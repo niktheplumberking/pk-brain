@@ -58,9 +58,21 @@ export const buildChunks = (WORDS: Word[], spec: string[], cuts: number[] = []):
     return { words: ws, a: 0, b: 0 };
   });
   if (i !== WORDS.length) throw new Error(`caption spec covers ${i} of ${WORDS.length} words`);
+  // a chunk whose words sit on both sides of a footage cut is split AT the cut (reviewer 29 Nov: "and I'm not gonna")
+  const split: Chunk[] = [];
+  for (const c of chunks) {
+    let cur: Chunk = { words: [], a: 0, b: 0 };
+    c.words.forEach((w, k) => {
+      if (k > 0 && cuts.some((x) => x > WORDS[c.words[k - 1].i].e - 0.02 && x <= WORDS[w.i].s)) { split.push(cur); cur = { words: [], a: 0, b: 0 }; }
+      cur.words.push(w);
+    });
+    split.push(cur);
+  }
+  chunks.splice(0, chunks.length, ...split);
   chunks.forEach((c, k) => {
     const first = WORDS[c.words[0].i], last = WORDS[c.words[c.words.length - 1].i];
-    c.a = first.s - 0.04;
+    const cutBefore = cuts.filter((x) => x <= first.s && x > first.s - 0.04).pop();
+    c.a = cutBefore ?? first.s - 0.04;
     const next = chunks[k + 1] ? WORDS[chunks[k + 1].words[0].i].s - 0.04 : last.e + 0.5;
     c.b = Math.min(next, last.e + 0.45);
     const cut = cuts.find((x) => x > last.e - 0.02 && x < c.b);
@@ -95,7 +107,7 @@ export const Captions: React.FC<{
   })();
   // estimated line width (Urbanist ~0.5 em per char + word margins); lines wider than 800 px are scaled down
   const lineW = (ws: { i: number; key: boolean }[], size: (w: { i: number; key: boolean }) => number) =>
-    ws.reduce((acc, w) => acc + WORDS[w.i].w.length * 0.5 * size(w) + 0.44 * size(w), 0);
+    ws.reduce((acc, w) => acc + WORDS[w.i].w.length * 0.58 * size(w) + 0.5 * size(w), 0);
   const fit = (wpx: number) => Math.min(1, 800 / wpx);
   const renderWord = (w: { i: number; key: boolean }, size: number) => {
     const W = WORDS[w.i];
