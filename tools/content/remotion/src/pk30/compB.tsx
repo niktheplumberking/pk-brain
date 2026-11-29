@@ -94,3 +94,36 @@ export const Peephole: React.FC<{ a: number; b: number; cx: number; cy: number; 
     </svg>
   );
 };
+
+/** Key glyph, SVG. */
+export const KeyIcon: React.FC<{ size: number; color?: string }> = ({ size, color = CHARCOAL }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24"><circle cx={7.5} cy={12} r={4.2} fill="none" stroke={color} strokeWidth={2.4} /><path d="M11.7 12H21M18 12v3.4M15 12v2.6" stroke={color} strokeWidth={2.4} strokeLinecap="round" /></svg>
+);
+
+/** Ring that sweeps from 0 to full between a and a+dur (a clock face for a time span). */
+export const SweepRing: React.FC<{ a: number; dur: number; size: number; color?: string; track?: string; children?: React.ReactNode }> =
+  ({ a, dur, size, color = PINK, track = "rgba(20,20,20,.1)", children }) => {
+    const t = useT();
+    const p = interpolate(t, [a, a + dur], [0, 1], { ...clamp, easing: easeOut });
+    const r = size / 2 - 10, L = 2 * Math.PI * r;
+    return (
+      <div style={{ position: "relative", width: size, height: size }}>
+        <svg width={size} height={size} style={{ position: "absolute", inset: 0, transform: "rotate(-90deg)" }}>
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={12} />
+          <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={12} strokeLinecap="round" strokeDasharray={L} strokeDashoffset={L * (1 - p)} />
+        </svg>
+        <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>{children}</div>
+      </div>
+    );
+  };
+
+/** Text typed letter by letter from a over dur, with a pink caret while typing (and blinking after if caret). */
+export const Typed: React.FC<{ text: string; a: number; dur: number; caret?: boolean }> = ({ text, a, dur, caret }) => {
+  const t = useT();
+  const n = Math.max(0, Math.min(text.length, Math.floor(((t - a) / dur) * text.length + 0.0001)));
+  const typing = t >= a && t < a + dur;
+  const blink = typing || Math.floor(t * 2.4) % 2 === 0;
+  return (
+    <span>{text.slice(0, n)}{caret || typing ? <span style={{ display: "inline-block", width: 4, height: "0.95em", marginLeft: 4, verticalAlign: "-0.12em", background: PINK, opacity: blink ? 1 : 0 }} /> : null}</span>
+  );
+};
