@@ -35,6 +35,7 @@ Quality bar: above average, never "cheap, basic, free-tool" looking. No rushing:
 9. REFS: study the inspiration reels component by component (reverse-engineer how they guide the eye) before every edit; never
    copy them. Nick's edit refs 29 Nov: instagram.com/reels/DbGpYlnKnex (slower, smooth, keeps pulling attention back) and
    instagram.com/reels/De25fKeTRl7 (component library, very smooth). He approved saving 2-3 ref videos into Dropbox 03 INSPIRATION.
+   Measured breakdown of all 8 refs (caption spec, camera spec, 15 components, harmony rules): `rules/content-ops/edit-refs-breakdown.md`.
 10. SELF-REVIEW before Nick sees anything: rewatch the whole reel frame by frame and listen to the audio (waveform and
     transcript of the export) at every cut; fix, then the pka-reel-reviewer agent. If a paid tool would clearly raise quality, name it to Nick.
 
