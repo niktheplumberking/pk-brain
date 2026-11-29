@@ -138,7 +138,7 @@ def main():
         # word guard: every word heard by the medium model inside the take is kept whole
         c0, c1 = max(0.0, ra - 0.4), rb + 0.5
         seg = x[int(c0 * SR): int(c1 * SR)]
-        a16 = seg[::3].astype(np.float32)  # 48k -> 16k
+        a16 = (seg[::3] * (10 ** (g / 20))).astype(np.float32)  # 48k -> 16k, with the take gain (quiet asides)
         ws, _ = model.transcribe(a16, language="en", word_timestamps=True)
         wall = [w for sg in ws for w in (sg.words or [])]
         keep = [ra - 0.25 <= c0 + w.start <= rb + 0.15 for w in wall]

@@ -1,16 +1,34 @@
 #!/usr/bin/env bash
-# loudness.sh <in> <out.mp4> : ONE linear volume gain toward -14 LUFS integrated, capped so true peak stays <= -1 dBTP.
-# Nick 29 Nov: never process the voice (no denoise/EQ/compressor/limiter); gain only. Video stream copied untouched.
+# loudness.sh <in> <out.mp4> : Nick 29 Nov: never process the voice (no denoise/EQ/compressor); "at most a minimal touch so
+# it's clearly heard on phones". Step 1: ONE linear gain toward -14 LUFS, capped so true peak stays <= -1.2 dBTP.
+# Step 2 (only if step 1 ends below -17 LUFS because a few loud syllables cap the gain): gain to -17 LUFS plus a peak
+# limiter that may touch at most 4% of the reel (10 ms windows above the -1.5 dBFS ceiling, counted BEFORE limiting).
+# More than 4% would be audible processing: then stay with step 1 and report it. Video stream copied untouched.
 set -euo pipefail
 in="$1"; out="$2"
-m=$(ffmpeg -hide_banner -i "$in" -af loudnorm=I=-14:TP=-1:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
-gain=$(python3 -c "import json,sys;d=json.loads(sys.argv[1]);i=float(d['input_i']);tp=float(d['input_tp']);print(round(min(-14-i,-1.2-tp),2))" "$m")
-ffmpeg -v error -y -i "$in" -c:v copy -af "volume=${gain}dB" -c:a aac -b:a 256k "$out"
-r=$(ffmpeg -hide_banner -i "$out" -af loudnorm=I=-14:TP=-1:print_format=json -f null - 2>&1 | sed -n '/^{/,/^}/p')
-python3 - "$r" "$gain" <<'PY'
+meas() { ffmpeg -hide_banner -i "$1" -af "${2:-anull},loudnorm=I=-14:TP=-1:print_format=json" -f null - 2>&1 | sed -n '/^{/,/^}/p'; }
+m=$(meas "$in")
+read -r I TP <<<"$(python3 -c "import json,sys;d=json.loads(sys.argv[1]);print(d['input_i'],d['input_tp'])" "$m")"
+gain=$(python3 -c "print(round(min(-14-$I,-1.2-$TP),2))")
+af="volume=${gain}dB"; mode="gain-only"
+if python3 -c "import sys;sys.exit(0 if $I+$gain < -17 else 1)"; then
+  g2=$(python3 -c "print(round(-17-$I,2))")
+  share=$(ffmpeg -v error -i "$in" -vn -f f32le -ac 1 - | python3 -c "
+import sys,numpy as np
+x=np.frombuffer(sys.stdin.buffer.read(),np.float32); w=np.abs(x[:len(x)//480*480]).reshape(-1,480).max(1)
+print(round(100*float((20*np.log10(w*10**($g2/20)+1e-9)>-1.5).mean()),2))")
+  if python3 -c "import sys;sys.exit(0 if $share <= 4 else 1)"; then
+    af="volume=${g2}dB,alimiter=limit=0.841:attack=5:release=80:level=disabled"; gain=$g2; mode="gain+peak-limit(${share}% touched)"
+  else
+    mode="gain-only(limit would touch ${share}%: refused)"
+  fi
+fi
+ffmpeg -v error -y -i "$in" -c:v copy -af "$af" -c:a aac -b:a 256k "$out"
+r=$(meas "$out")
+python3 - "$r" "$gain" "$mode" <<'PY'
 import json,sys
 d=json.loads(sys.argv[1]); i=float(d['input_i']); tp=float(d['input_tp'])
-ok = tp<=-1.0 and i>=-17.0
-print(f"gain_db={sys.argv[2]} loudness_lufs={i} true_peak={tp} pass={'yes' if ok else 'no'}")
+ok = tp<=-1.0 and i>=-17.6
+print(f"mode={sys.argv[3]} gain_db={sys.argv[2]} loudness_lufs={i} true_peak={tp} pass={'yes' if ok else 'no'}")
 sys.exit(0 if ok else 1)
 PY

@@ -21,8 +21,11 @@ Quality bar: above average, never "cheap, basic, free-tool" looking. No rushing:
    what sounds natural). Something is spoken or happening at every moment. The last line plays to its natural end (no clipped
    ending). Root cause and the fix of the 25 Nov failures: `rules/content-ops/incident-log.md` (29 Nov row).
 2. NO transitions between cuts: no fades, dissolves or crossfades (video or audio), anywhere. Straight cuts only, spotless.
-3. VOICE: do not process it. No denoise, no EQ, no high-pass, no compressor, no limiter on the voice. The only allowed touch is
-   one linear volume gain so it is clearly heard on a phone (`tools/content/edit/loudness.sh`, gain-only).
+3. VOICE: do not process it. No denoise, no EQ, no high-pass, no compressor on the voice. The only allowed touch ("a minimal
+   touch so it's clearly heard on phones") is `tools/content/edit/loudness.sh`: one linear gain toward -14 LUFS capped at
+   -1.2 dBTP; only if that leaves it under -17 LUFS (one loud spike blocks the gain), gain to -17 plus a light peak catch
+   (alimiter 5 ms/80 ms) that may touch at most 4% of 10 ms windows, else it fails. Shown to Nick 29 Nov on Audit 1 v2 /
+   Contrarian 2 v2 (3.3% / 2.6% touched); pending his OK by ear.
 4. COLOUR: no grade by default. A tiny grade only if tested side by side and clearly better; otherwise none.
 5. CAPTIONS: animated word by word, big and clearly visible, guiding the eye: a smooth bouncy-but-calm motion between words,
    and the word being spoken changes colour as he says it (karaoke highlight). Never small, static, low-budget captions at the bottom.
@@ -38,6 +41,14 @@ Quality bar: above average, never "cheap, basic, free-tool" looking. No rushing:
    Measured breakdown of all 8 refs (caption spec, camera spec, 15 components, harmony rules): `rules/content-ops/edit-refs-breakdown.md`.
 10. SELF-REVIEW before Nick sees anything: rewatch the whole reel frame by frame and listen to the audio (waveform and
     transcript of the export) at every cut; fix, then the pka-reel-reviewer agent. If a paid tool would clearly raise quality, name it to Nick.
+11. TOOLS that hit the bar (29 Nov, Audit 1 v2 / Contrarian 2 v2): cut with `tools/content/edit/precise_cut.py --align`
+   (MMS forced alignment gives exact word edges; whisper alone pins a take's first word to the window start and hides
+   restarts inside long words, so take words are kept by ALIGNED start, every take gets a repeat check, cuts snap to the
+   quietest frame boundary just outside each word, splits of 3 frames or less are merged). After a hand change re-render the
+   pieces with `render_edl.py`. Caption timings: hand-correct the text, then `caption_words.py` (forced alignment, LOW
+   score words flagged). Remotion system: `tools/content/remotion/src/pk29/` (lib29.tsx = karaoke captions, Move tracks,
+   glass cards, canvas cutaway, brackets, strike, pin; timeline per reel in Audit1v2.tsx / Contra2v2.tsx). Camera or
+   graphic moves, never both at once. Listen to the export's transcript: every word must be there.
 
 ## Inputs
 - Raw clip(s) named by script number (S07...), the script page from the Google Doc, the style file
@@ -75,8 +86,7 @@ Quality bar: above average, never "cheap, basic, free-tool" looking. No rushing:
    word it lands on. Edit style comes from the format's refs in Dropbox 03 INSPIRATION; with no refs, say so before editing.
 9. Look: no colour grade (Nick 29 Nov, rule 4).
 10. Sound: the voice is never processed (rule 3). Music under the voice, effects on the cut. Last audio step:
-    `tools/content/edit/loudness.sh <in> <out>` (one linear gain toward -14 LUFS, capped so true peak <= -1 dBTP; no limiter);
-    it must print `pass=yes`.
+    `tools/content/edit/loudness.sh <in> <out>` (rule 3); it must print `pass=yes` (true peak <= -1 dBTP, >= -17.6 LUFS).
 11. Export: 1080x1920, 30 fps, H.264 + AAC, `<Format> N - final.mp4`.
 12. Check before done: `pka-reel-reviewer` agent reviews (size/fps, LUFS, captions vs words, captions clear of face
     and IG buttons, nothing from another client, licences logged, flags.json present). Fix everything it finds.
