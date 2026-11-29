@@ -16,6 +16,8 @@ reference files below.
 - `rules/audit/AUDIT-STEP-PROMPTS.md` - exact prompts for each audit step.
 - `rules/hormozi-principles-for-scripts.md` - the Hormozi rules and checklist.
 - `rules/ed-flaw-list.md` - Ed's 36 audit flaws.
+- `rules/content-ops/spoken-vs-script.md` - how Nick actually says scripts on camera (batch 1 evidence: "why" bridge after the hook,
+  lines 1.5x longer, one fact per line, his CTA wording, words his accent flips). Read before writing a batch.
 
 If a file is unreadable, say so; never guess.
 Where a reference file disagrees with this skill, this skill wins (it holds the newer rule).
