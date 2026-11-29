@@ -1,0 +1,70 @@
+// pk30 components (fork B): designed UI breakdowns that SHOW what Nick says (skill rule 12). No emoji, no checkmarks,
+// no brand logos, no invented numbers. One focal element at a time; enter with a spring, leave by a 3-frame blur-out.
+import React from "react";
+import { interpolate } from "remotion";
+import { CHARCOAL, FONT, FPS, PINK, clamp, easeOut, sp, useT } from "../pk29/lib29";
+
+/** Card shell (light or dark) that springs in at a and blurs out over the last 3 frames before b. */
+export const Card: React.FC<{ a: number; b: number; x: number; y: number; w: number; dark?: boolean; from?: "up" | "down"; pad?: number; children: React.ReactNode }> =
+  ({ a, b, x, y, w, dark, from = "up", pad = 30, children }) => {
+    const t = useT();
+    if (t < a || t >= b) return null;
+    const s = sp(t, a, { damping: 17, stiffness: 260, mass: 0.6 });
+    const outP = interpolate(t, [b - 3 / FPS, b], [0, 1], clamp);
+    const d = (from === "up" ? -50 : 50) * (1 - s);
+    return (
+      <div style={{ position: "absolute", left: x, top: y, width: w, boxSizing: "border-box", padding: pad, borderRadius: 34, fontFamily: FONT,
+        background: dark ? "rgba(24,24,22,.9)" : "white", color: dark ? "white" : CHARCOAL, border: dark ? "1px solid rgba(255,255,255,.12)" : "none",
+        boxShadow: "0 24px 60px rgba(0,0,0,.32), 0 4px 12px rgba(0,0,0,.18)", transform: `translateY(${d}px) scale(${0.95 + 0.05 * s})`,
+        opacity: Math.min(1, s * 2) * (1 - outP), filter: `blur(${(1 - Math.min(1, s * 1.5)) * 8 + outP * 8}px)` }}>
+        {children}
+      </div>
+    );
+  };
+
+/** appear 0..1 for an element inside a card (spring at time a). */
+export const useIn = (a: number) => sp(useT(), a, { damping: 18, stiffness: 260, mass: 0.5 });
+
+export const Mag: React.FC<{ size: number; color?: string }> = ({ size, color = "#5f6368" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24"><circle cx={10} cy={10} r={6.5} fill="none" stroke={color} strokeWidth={2.6} /><path d="M15 15l5.5 5.5" stroke={color} strokeWidth={2.8} strokeLinecap="round" /></svg>
+);
+export const Cursor: React.FC<{ size: number }> = ({ size }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" style={{ filter: "drop-shadow(0 3px 5px rgba(0,0,0,.35))" }}>
+    <path d="M5 2.5l13.5 12.2-6.2.6 3.7 6.9-2.7 1.4-3.7-7-4.6 4.3z" fill="white" stroke={CHARCOAL} strokeWidth={1.6} strokeLinejoin="round" />
+  </svg>
+);
+export const Phone: React.FC<{ size: number; color?: string }> = ({ size, color = CHARCOAL }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill={color} /></svg>
+);
+
+/** Words revealed in sync with speech (each word appears at its spoken time). */
+export const SpokenText: React.FC<{ words: { w: string; s: number }[]; color?: string; caret?: boolean }> = ({ words, color = CHARCOAL, caret }) => {
+  const t = useT();
+  const shown = words.filter((w) => t >= w.s - 0.02);
+  const blink = Math.floor(t * 2.4) % 2 === 0;
+  return (
+    <span style={{ color }}>
+      {shown.map((w) => w.w).join(" ")}
+      {caret ? <span style={{ display: "inline-block", width: 4, height: "0.95em", marginLeft: 4, verticalAlign: "-0.12em", background: PINK, opacity: blink ? 1 : 0 }} /> : null}
+    </span>
+  );
+};
+
+/** Horizontal strike drawn left to right in 5 frames over an element (absolute, inside a relative parent). */
+export const LineStrike: React.FC<{ a: number; color?: string; h?: number }> = ({ a, color = PINK, h = 6 }) => {
+  const t = useT();
+  if (t < a) return null;
+  const p = interpolate(t, [a, a + 5 / FPS], [0, 1], { ...clamp, easing: easeOut });
+  return <span style={{ position: "absolute", left: -6, top: "50%", height: h, marginTop: -h / 2, width: `calc(${p * 100}% + 12px)`, background: color, borderRadius: h }} />;
+};
+
+/** Pill chip that pops in at a. */
+export const Chip: React.FC<{ a: number; children: React.ReactNode; color?: string; bg?: string; size?: number }> = ({ a, children, color = "white", bg = PINK, size = 40 }) => {
+  const t = useT();
+  if (t < a - 0.02) return null;
+  const s = sp(t, a - 0.02, { damping: 15, stiffness: 320, mass: 0.5 });
+  return (
+    <span style={{ display: "inline-block", padding: `${size * 0.22}px ${size * 0.55}px`, borderRadius: 999, background: bg, color, fontWeight: 800, fontSize: size,
+      transform: `scale(${0.6 + 0.4 * s})`, opacity: Math.min(1, s * 2), marginRight: 14 }}>{children}</span>
+  );
+};
