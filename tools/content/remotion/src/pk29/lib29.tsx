@@ -15,7 +15,9 @@ export const FPS = 30;
 export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const easeOut = Easing.bezier(0.16, 1, 0.3, 1); // expo-like out
 export const easeInOut = Easing.bezier(0.65, 0, 0.35, 1); // cubic in-out
-export const useT = () => useCurrentFrame() / useVideoConfig().fps;
+// +0.002 frame: cut times are typed to 4 decimals (3.1667 for frame 95 = 3.16667), so without it the layout would switch
+// one frame AFTER the footage cut (reviewer 29 Nov: 1-frame glitches at 5 cuts). Never moves anything by a whole frame.
+export const useT = () => (useCurrentFrame() + 0.002) / useVideoConfig().fps;
 export const within = (t: number, w: [number, number][]) => w.some(([a, b]) => t >= a && t < b);
 
 /** Spring 0..1 that starts at time a (calm bounce: < 3% overshoot, settles in ~8 f). */
@@ -43,7 +45,8 @@ export const focusTransform = (z: number, x: number, y: number, cx: number, cy: 
 export type Word = { w: string; s: number; e: number };
 type Chunk = { words: { i: number; key: boolean }[]; a: number; b: number };
 /** spec: list of chunk strings in word order; "*" before a word = keyword line. Words must match WORDS in order. */
-export const buildChunks = (WORDS: Word[], spec: string[]): Chunk[] => {
+/** cuts (output seconds): a caption never carries over a footage cut once its last word is spoken (reviewer 29 Nov). */
+export const buildChunks = (WORDS: Word[], spec: string[], cuts: number[] = []): Chunk[] => {
   let i = 0;
   const chunks: Chunk[] = spec.map((line) => {
     const ws = line.split(" ").filter(Boolean).map((tok) => {
@@ -60,6 +63,8 @@ export const buildChunks = (WORDS: Word[], spec: string[]): Chunk[] => {
     c.a = first.s - 0.04;
     const next = chunks[k + 1] ? WORDS[chunks[k + 1].words[0].i].s - 0.04 : last.e + 0.5;
     c.b = Math.min(next, last.e + 0.45);
+    const cut = cuts.find((x) => x > last.e - 0.02 && x < c.b);
+    if (cut !== undefined) c.b = cut;
   });
   return chunks;
 };
@@ -88,6 +93,10 @@ export const Captions: React.FC<{
     }
     return -1;
   })();
+  // estimated line width (Urbanist ~0.5 em per char + word margins); lines wider than 800 px are scaled down
+  const lineW = (ws: { i: number; key: boolean }[], size: (w: { i: number; key: boolean }) => number) =>
+    ws.reduce((acc, w) => acc + WORDS[w.i].w.length * 0.5 * size(w) + 0.44 * size(w), 0);
+  const fit = (wpx: number) => Math.min(1, 800 / wpx);
   const renderWord = (w: { i: number; key: boolean }, size: number) => {
     const W = WORDS[w.i];
     const spoken = t >= W.s - 0.02;
@@ -111,7 +120,7 @@ export const Captions: React.FC<{
   if (L.mode === "one") {
     return (
       <div style={style}>
-        <div style={{ fontWeight: 800, fontSize: 72, letterSpacing: -1.5, whiteSpace: "nowrap" }}>
+        <div style={{ fontWeight: 800, fontSize: 72, letterSpacing: -1.5, whiteSpace: "nowrap", transform: `scale(${fit(lineW(c.words, (w) => (w.key ? 88 : 72)))})` }}>
           {c.words.map((w) => (w.key ? <span key={w.i} style={{ fontSize: 88, fontWeight: 900 }}>{renderWord(w, 88)}</span> : renderWord(w, 72)))}
         </div>
       </div>
@@ -119,8 +128,8 @@ export const Captions: React.FC<{
   }
   return (
     <div style={style}>
-      {small.length ? <div style={{ fontWeight: 800, fontSize: 80, letterSpacing: -1.5 }}>{small.map((w) => renderWord(w, 80))}</div> : null}
-      {key.length ? <div style={{ fontWeight: 900, fontSize: 124, letterSpacing: -3, marginTop: 4 }}>
+      {small.length ? <div style={{ fontWeight: 800, fontSize: 80, letterSpacing: -1.5, whiteSpace: "nowrap", transform: `scale(${fit(lineW(small, () => 80))})` }}>{small.map((w) => renderWord(w, 80))}</div> : null}
+      {key.length ? <div style={{ fontWeight: 900, fontSize: 124, letterSpacing: -3, marginTop: 4, whiteSpace: "nowrap", transform: `scale(${fit(lineW(key, (w) => (w.key ? 124 : 80)))})` }}>
         {key.map((w) => (w.key ? renderWord(w, 124) : <span key={w.i} style={{ fontSize: 80, fontWeight: 800, letterSpacing: -1.5 }}>{renderWord(w, 80)}</span>))}</div> : null}
     </div>
   );
@@ -150,12 +159,11 @@ export const CanvasCut: React.FC<{ a: number; b: number; WORDS: Word[]; from: nu
   ({ a, b, WORDS, from, to, img, imgW = 860, imgRatio = 0.6, children, keyWords = [] }) => {
     const t = useT();
     if (t < a || t >= b) return null;
-    const zoom = interpolate(t, [a, b], [1.0, 0.9], { ...clamp, easing: easeOut });
     const ws = WORDS.slice(from, to + 1);
     const cardS = sp(t, a + 0.1, { damping: 18, stiffness: 220, mass: 0.6 });
     return (
       <AbsoluteFill style={{ background: CANVAS }}>
-        <AbsoluteFill style={{ transform: `scale(${zoom})` }}>
+        <AbsoluteFill>
           <div style={{ position: "absolute", top: 500, left: 70, right: 70, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 104, lineHeight: 1.04, letterSpacing: -4 }}>
             {ws.map((w, k) => {
               const g = interpolate(t, [w.s - 0.02, w.s + 0.08], [0, 1], clamp);

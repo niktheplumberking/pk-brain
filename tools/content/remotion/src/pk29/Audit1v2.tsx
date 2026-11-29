@@ -23,10 +23,10 @@ const SCR: Move[] = [
   { t: 1.95, z: 1.75, x: REVIEW.X, y: REVIEW.Y, d: 0.8 }, // "the reviews"
   { t: 3.1667, z: 1.0, x: C0.X, y: C0.Y, d: 0 }, // cut: header
   { t: 3.55, z: 2.1, x: EST.X, y: EST.Y, d: 0.75 }, // "been around since" -> Established in 1901
-  { t: 4.9333, z: 1.0, x: C0.X, y: C0.Y, d: 0 }, // cut: he scrolls (real)
+  { t: 4.7, z: 1.0, x: C0.X, y: C0.Y, d: 0 }, // page starts scrolling at 4.70 (measured): snap to full view, no zoom during a scroll
   { t: 6.25, z: 1.18, x: 900, y: 900, d: 1.0 }, // "scroll past" settles
   { t: 7.4333, z: 1.18, x: 900, y: 900, d: 0 },
-  { t: 7.5, z: 1.95, x: GLOVE.X, y: 900, d: 0.85 }, // "look what's next to it"
+  { t: 7.5, z: 1.95, x: GLOVE.X, y: 900, d: 0.6 }, // lands 8.10, before the brackets (8.15) // "look what's next to it"
   { t: 14.6, z: 1.0, x: C0.X, y: C0.Y, d: 0 }, // cut back to the site
   { t: 15.45, z: 1.65, x: REVIEW.X, y: REVIEW.Y, d: 0.85 }, // "what you should do"
   { t: 17.5333, z: 1.0, x: C0.X, y: C0.Y, d: 0 }, // cut
@@ -72,7 +72,7 @@ const SPEC = [
   "is make it", "*big and *dark,", "and this", "*fake-looking photo,", "you have to", "*change it", "and put *somebody", "who actually comes",
   "to the *job *site.", "*Easy.", "If *customers", "*can't *read it,", "your *reviews", "do *not *count", "*at *all.",
 ];
-const CHUNKS = buildChunks(WORDS, SPEC);
+const CHUNKS = buildChunks(WORDS, SPEC, CUTS.slice(1).map((c) => Math.round(c * FPS) / FPS));
 const iOf = (w: string, from = 0) => WORDS.findIndex((x, k) => k >= from && x.w === w);
 
 const Nick: React.FC = () => {
@@ -83,10 +83,8 @@ const Nick: React.FC = () => {
     const f = faceAt(t);
     transform = focusTransform(f.z, f.x, f.y, 540, 960);
   } else {
-    // split: lowered under the site card, breathing very slowly
-    const seg = CUTS.filter((c) => c <= t).pop() ?? 0;
-    const z = interpolate(t, [seg, seg + 3], [1.0, 1.035], clamp);
-    transform = `translate(0px, 285px) translate(540px, 600px) scale(${z}) translate(-540px, -600px)`;
+    // split: lowered under the site card and held still (the screen card carries the motion)
+    transform = `translate(0px, 285px)`;
   }
   return (
     <AbsoluteFill style={{ transformOrigin: "0 0", transform }}>
@@ -106,7 +104,7 @@ const Screen: React.FC = () => {
   return (
     <>
       <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: 28, overflow: "hidden",
-        boxShadow: "0 20px 60px rgba(0,0,0,.45)", filter: big ? `brightness(${interpolate(t, [bigA, bigA + 0.15], [1, 0.45], clamp)})` : undefined }}>
+        boxShadow: "0 20px 60px rgba(0,0,0,.45)", filter: big ? `brightness(${interpolate(t, [bigA, bigA + 0.15], [1, 0.3], clamp)}) blur(${interpolate(t, [bigA, bigA + 0.15], [0, 10], clamp)}px)` : undefined }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: 2560, height: 1440, transformOrigin: "0 0",
           transform: `translate(${CARD.w / 2 - X * k}px, ${CARD.h / 2 - Y * k}px) scale(${k})` }}>
           <OffthreadVideo src={staticFile("e29/a1scr.mp4")} muted style={{ width: 2560, height: 1440 }} />
@@ -139,9 +137,9 @@ const Overlays: React.FC = () => {
   const m = modeAt(t);
   const out: React.ReactNode[] = [];
   // brackets on "Established in 1901" while he says "since this year"
-  if (t >= 4.25 && t < 4.9333) {
+  if (t >= 4.31 && t < 4.7) {
     const p0 = pageToComp(t, 66, 192), p1 = pageToComp(t, 362, 252);
-    out.push(<Brackets key="est" a={4.25} b={4.9333} x={p0.x} y={p0.y} w={p1.x - p0.x} h={p1.y - p0.y} color="#FF3D8B" />);
+    out.push(<Brackets key="est" a={4.31} b={4.7} x={p0.x} y={p0.y} w={p1.x - p0.x} h={p1.y - p0.y} color="#FF3D8B" />);
   }
   // brackets on the glove: "next to it"
   if (t >= 8.15 && t < 8.7667) {
@@ -149,13 +147,13 @@ const Overlays: React.FC = () => {
     out.push(<Brackets key="glove" a={8.15} b={8.7667} x={p0.x} y={p0.y} w={p1.x - p0.x} h={p1.y - p0.y} color="white" />);
   }
   // strike through the fake-looking photo
-  if (t >= 17.93 && t < 18.9667) {
-    const p0 = pageToComp(17.93 + 0.4, 1040, 640), p1 = pageToComp(17.93 + 0.4, 1340, 980);
-    out.push(<Strike key="fake" a={17.93} b={18.9667} x1={Math.max(40, p0.x)} y1={Math.max(170, p0.y)} x2={Math.min(1040, p1.x)} y2={Math.min(660, p1.y)} />);
+  if (t >= 18.12 && t < 18.9667) { // after the zoom lands (18.10), on "fake-looking"
+    const p0 = pageToComp(18.2, 1040, 640), p1 = pageToComp(18.2, 1340, 980);
+    out.push(<Strike key="fake" a={18.12} b={18.9667} x1={Math.max(40, p0.x)} y1={Math.max(170, p0.y)} x2={Math.min(1040, p1.x)} y2={Math.min(660, p1.y)} />);
   }
   // viewfinder on Nick: "somebody who actually comes to the job site"
   if (m === "face" && t >= 20.47 && t < 22.5) {
-    const a = faceToComp(t, 350, 540), b = faceToComp(t, 730, 1160);
+    const a = faceToComp(t, 340, 520), b = faceToComp(t, 720, 1150);
     out.push(<Brackets key="vf" a={20.47} b={22.5} x={a.x} y={a.y} w={b.x - a.x} h={b.y - a.y} color="white" rec />);
   }
   return <>{out}</>;
@@ -191,10 +189,10 @@ export const Audit1v2: React.FC = () => {
       <Captions WORDS={WORDS} chunks={CHUNKS} layout={(tt) => {
         const mm = modeAt(tt);
         if (mm === "canvas") return null;
-        return mm === "split" ? { y: 768, mode: "one" } : { y: 1330, mode: "two" };
+        if (mm === "split") return { y: 768, mode: "one" };
+        return tt >= 18.9667 && tt < 22.9333 ? { y: 1450, mode: "two" } : { y: 1330, mode: "two" }; // under the viewfinder box
       }} />
       <Audio src={staticFile("e29/a1voice.wav")} />
-      {m === "canvas" ? null : null}
     </AbsoluteFill>
   );
 };

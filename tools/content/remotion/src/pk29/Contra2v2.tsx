@@ -1,6 +1,6 @@
 // Contrarian 2 v2 - "Five stars can cost you jobs" (redo after Nick's 29 Nov review). Cut: precise_cut.py --align
 // (15 segments, hidden triple restart removed, end held 0.5 s). Camera is the mirrored-back phone clip. Timeline: pk29/README.md.
-// Fact on screen: Spiegel Research Center (Northwestern University): purchase likelihood peaks at 4.2-4.5 stars.
+// Spoken fact "4.2-4.5 stars": Spiegel Research Center + PowerReviews 2015 study (purchase likelihood peaks at 4.2-4.5; later Spiegel work says 4.0-4.7).
 import React from "react";
 import { AbsoluteFill, Audio, OffthreadVideo, interpolate, staticFile } from "remotion";
 import { WORDS } from "./c2_words";
@@ -20,7 +20,7 @@ const CAM: Move[] = [
   { t: 7.0, z: 1.0, x: 540, y: 960, d: 0 }, // cuts carry the motion while the scale graphic plays
   { t: 7.4, z: 1.1, x: 530, y: 900, d: 0 },
   { t: 8.0667, z: 1.0, x: 540, y: 960, d: 0 },
-  { t: 9.6667, z: 1.0, x: 540, y: 960, d: 0 }, // he walks into frame on "But": wide, so the walk-in reads as intended
+  { t: 9.6667, z: 1.0, x: 540, y: 960, d: 0 }, // he walks in on "But": the ButPunch card covers 9.6667-9.9333, then him, wide
   { t: 10.15, z: 1.12, x: 530, y: 890, d: 0.9 }, // then push in: "the reason is very simple"
   { t: 11.4667, z: 1.0, x: 540, y: 960, d: 0 },
   { t: 12.55, z: 1.15, x: 525, y: 880, d: 0.9 }, // "a perfect score"
@@ -32,6 +32,7 @@ const CAM: Move[] = [
   { t: 21.9667, z: 1.12, x: 530, y: 890, d: 0 }, // hard punches on the jump cuts
   { t: 22.7, z: 1.0, x: 540, y: 960, d: 0 },
   { t: 23.2333, z: 1.12, x: 530, y: 890, d: 0 },
+  { t: 24.0, z: 1.2, x: 525, y: 870, d: 1.0 }, // slow push "just to cover it up" (no graphic moves 24.0-25.0)
   { t: 28.25, z: 1.0, x: 540, y: 960, d: 0 }, // back from the canvas
   { t: 29.15, z: 1.13, x: 530, y: 900, d: 0.8 }, // "natural"
   { t: 30.75, z: 1.22, x: 525, y: 880, d: 1.3 }, // "wins you the job" -> natural end
@@ -50,7 +51,8 @@ const SPEC = [
   "Real reviews with a few honest, prepared ones",
   "make the *business", "feel more *natural.", "And *natural", "*wins you", "the *job.",
 ];
-const CHUNKS = buildChunks(WORDS, SPEC);
+const CUTS = [17, 63, 210, 222, 242, 290, 344, 446, 542, 633, 659, 681, 697, 763].map((f) => f / FPS); // from C2F/edl.json
+const CHUNKS = buildChunks(WORDS, SPEC, [...CUTS, 9.9333].sort((a, b) => a - b));
 const at = (w: string, from = 0) => WORDS[WORDS.findIndex((x, k) => k >= from && x.w === w)].s;
 const idx = (w: string, from = 0) => WORDS.findIndex((x, k) => k >= from && x.w === w);
 
@@ -71,7 +73,7 @@ const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 const FlashPill: React.FC = () => {
   const t = useT();
   if (t >= 0.5667) return null;
-  const s = sp(t, 0.03, { damping: 18, stiffness: 260, mass: 0.5 });
+  const s = 1; // static: the camera eases in 0-0.55, so the pill does not animate in (camera or graphic, never both)
   const dot = 0.35 + 0.65 * Math.abs(Math.cos(t * Math.PI * 2.2));
   return (
     <div style={{ position: "absolute", top: 170, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `translateY(${-30 * (1 - s)}px)`, opacity: Math.min(1, s * 2),
@@ -84,14 +86,18 @@ const FlashPill: React.FC = () => {
   );
 };
 
-const ResearchCard: React.FC = () => {
-  const a = at("research") - 0.06, b = at("customers") - 0.06; // replaces the captions for "a research center proved that"
+// "But": full-frame punch word while he is still walking into frame (9.6667-9.9333, measured on the frames).
+const BUT: [number, number] = [9.6667, 9.9333];
+const ButPunch: React.FC = () => {
+  const t = useT();
+  if (t < BUT[0] || t >= BUT[1]) return null;
+  const s = sp(t, BUT[0], { damping: 16, stiffness: 300, mass: 0.5 });
   return (
-    <Glass a={a} b={b} x={100} y={110} w={880} from="up">
-      <Label>Research</Label>
-      <div style={{ fontWeight: 900, fontSize: 54, letterSpacing: -1.5, marginTop: 6 }}>Spiegel Research Center</div>
-      <div style={{ fontWeight: 700, fontSize: 36, color: "rgba(255,255,255,.7)", marginTop: 2 }}>Northwestern University</div>
-    </Glass>
+    <AbsoluteFill style={{ background: CHARCOAL, alignItems: "center", justifyContent: "center" }}>
+      <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 300, letterSpacing: -12, color: "white", transform: `scale(${0.86 + 0.14 * s})` }}>
+        But<span style={{ color: PINK }}>.</span>
+      </div>
+    </AbsoluteFill>
   );
 };
 
@@ -182,7 +188,6 @@ const Breakdown: React.FC = () => {
   );
 };
 
-const RESEARCH: [number, number] = [2.1, WORDS.find((w) => w.w === "customers")!.s - 0.06];
 
 export const Contra2v2: React.FC = () => {
   const rFrom = idx("Real"), rTo = idx("ones", idx("prepared"));
@@ -190,7 +195,7 @@ export const Contra2v2: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       <Cam />
       <FlashPill />
-      <ResearchCard />
+      <ButPunch />
       <PerfectCard />
       <ProfileCard />
       <Rules />
@@ -199,7 +204,7 @@ export const Contra2v2: React.FC = () => {
       </CanvasCut>
       <Captions WORDS={WORDS} chunks={CHUNKS} layout={(t) => {
         if (t >= CANVAS[0] && t < CANVAS[1]) return null;
-        if (t >= RESEARCH[0] && t < RESEARCH[1]) return null; // the research card carries these words
+        if (t >= BUT[0] && t < BUT[1]) return null; // the punch word carries "But"
         if (t >= 0.5667 && t < 9.6667) return { y: 300, mode: "one" }; // notebook on his chest: captions go above his head
         return { y: 1290, mode: "two" };
       }} />
