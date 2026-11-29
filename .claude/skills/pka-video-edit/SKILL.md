@@ -49,6 +49,10 @@ Quality bar: above average, never "cheap, basic, free-tool" looking. No rushing:
    score words flagged). Remotion system: `tools/content/remotion/src/pk29/` (lib29.tsx = karaoke captions, Move tracks,
    glass cards, canvas cutaway, brackets, strike, pin; timeline per reel in Audit1v2.tsx / Contra2v2.tsx). Camera or
    graphic moves, never both at once. Listen to the export's transcript: every word must be there.
+12. SHOW MORE (Nick 29 Nov 20:39 UTC, after approving Audit 1 v2 / Contrarian 2 v2: "getting better, take it to another
+   level"): more moments where the point is SHOWN, not only said: breakdowns, visual explanations, real UI, numbers built on
+   screen. Use far more of the component library from the refs (`rules/content-ops/edit-refs-breakdown.md`, 15 components),
+   picked per beat in the scene plan; still one focal element at a time and nothing overlapping.
 
 ## Inputs
 - Raw clip(s) named by script number (S07...), the script page from the Google Doc, the style file
