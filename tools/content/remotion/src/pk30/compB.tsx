@@ -68,3 +68,29 @@ export const Chip: React.FC<{ a: number; children: React.ReactNode; color?: stri
       transform: `scale(${0.6 + 0.4 * s})`, opacity: Math.min(1, s * 2), marginRight: 14 }}>{children}</span>
   );
 };
+
+/** Person silhouette (head + shoulders), SVG. */
+export const Person: React.FC<{ size: number; color?: string }> = ({ size, color = "rgba(20,20,20,.18)" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24"><circle cx={12} cy={8.5} r={4.2} fill={color} /><path d="M3.8 21c.6-4.6 4-7.2 8.2-7.2s7.6 2.6 8.2 7.2z" fill={color} /></svg>
+);
+/** Camera glyph, SVG. */
+export const CameraIcon: React.FC<{ size: number; color?: string }> = ({ size, color = "white" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24"><path d="M4 7.5h3.2L8.8 5h6.4l1.6 2.5H20a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5z" fill="none" stroke={color} strokeWidth={1.8} strokeLinejoin="round" /><circle cx={12} cy={13} r={3.6} fill="none" stroke={color} strokeWidth={1.8} /></svg>
+);
+
+/** Peephole: the frame closes to a circle around (cx, cy) like looking through a front-door viewer; hard off at b. */
+export const Peephole: React.FC<{ a: number; b: number; cx: number; cy: number; r: number }> = ({ a, b, cx, cy, r }) => {
+  const t = useT();
+  if (t < a || t >= b) return null;
+  const p = interpolate(t, [a, a + 8 / FPS], [0, 1], { ...clamp, easing: easeOut });
+  const R = r + (1400 - r) * (1 - p);
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      <defs>
+        <mask id="ph"><rect width={1080} height={1920} fill="white" /><circle cx={cx} cy={cy} r={R} fill="black" /></mask>
+      </defs>
+      <rect width={1080} height={1920} fill="#0d0d0d" mask="url(#ph)" />
+      <circle cx={cx} cy={cy} r={R} fill="none" stroke="rgba(255,255,255,.18)" strokeWidth={10} />
+    </svg>
+  );
+};
