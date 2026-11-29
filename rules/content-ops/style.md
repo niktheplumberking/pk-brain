@@ -9,7 +9,8 @@ before the render (@lamon.leonardo); an "avoid AI slop" list for cards and motio
 ## House style learned from 03 INSPIRATION (25 Nov)
 What all 6 refs share (fact, from frame grids every 0.5-1 s):
 1. Something changes every 1-2 s: a graphic lands, the frame cuts, text swaps, a card slides. Never 3 s of the same picture.
-2. Captions = 1-3 words at a time, ONE keyword much bigger and in the accent colour; the small words sit above/below it
+2. Captions (superseded 29 Nov by Nick: animated word by word, the spoken word changes colour; see pka-video-edit rule 5).
+   Old ref note: 1-3 words at a time, ONE keyword much bigger and in the accent colour; the small words sit above/below it
    ("Never / POST / another reel"). Mixed fonts are fine: a serif italic keyword over a plain sans line (showcase 1, Snap3/4).
 3. Text BEHIND the subject: huge numbers or one word behind the head ("4s", "60s", magazine title). Needs a person cut-out
    (matte); without a matte, put the big word in the empty wall area above the head instead.

@@ -13,6 +13,31 @@ real reel).
 ## Goal
 KEEP THE VIEWER WATCHING (Nick, 23 Nov). Full creative freedom inside these rules; not only cards and text.
 
+## Nick's review of the first edits (29 Nov 2026) - these rules win over everything below
+Quality bar: above average, never "cheap, basic, free-tool" looking. No rushing: time and tokens don't matter, precision does.
+1. CUTS are the single most important thing. Every cut sits on a word edge found in the AUDIO (waveform/energy), precise to
+   0.01 s, never on raw speech-to-text times. No mid-word or mid-sentence cuts, no breath tails, no silent turn-aways
+   (him quiet, turning to the side). Dead air is minimal: gaps between kept words are tightened (test around 0.1-0.2 s, keep
+   what sounds natural). Something is spoken or happening at every moment. The last line plays to its natural end (no clipped
+   ending). Root cause and the fix of the 25 Nov failures: `rules/content-ops/incident-log.md` (29 Nov row).
+2. NO transitions between cuts: no fades, dissolves or crossfades (video or audio), anywhere. Straight cuts only, spotless.
+3. VOICE: do not process it. No denoise, no EQ, no high-pass, no compressor, no limiter on the voice. The only allowed touch is
+   one linear volume gain so it is clearly heard on a phone (`tools/content/edit/loudness.sh`, gain-only).
+4. COLOUR: no grade by default. A tiny grade only if tested side by side and clearly better; otherwise none.
+5. CAPTIONS: animated word by word, big and clearly visible, guiding the eye: a smooth bouncy-but-calm motion between words,
+   and the word being spoken changes colour as he says it (karaoke highlight). Never small, static, low-budget captions at the bottom.
+6. PACE: a visual change every 1-2 s (cut, gentle controlled punch-in/out, graphic, motion). Start with a gentle camera move from
+   frame 1. Nothing crazy or jumpy.
+7. HARMONY: plan a TIMELINE first (every effect on a track with start/end); usually one main thing at a time, at most two that
+   support each other. Nothing ever overlaps by even a frame (text on text, graphic on caption, graphic on face). Check frame by frame.
+8. GRAPHICS: no cheap emoji, checkmarks or clip-art labels ("✓ REAL FACE = TRUST" was the example of what not to do). Use
+   designed motion graphics, kinetic type and word play that show the message visually, at the level of the refs in 03 INSPIRATION.
+9. REFS: study the inspiration reels component by component (reverse-engineer how they guide the eye) before every edit; never
+   copy them. Nick's edit refs 29 Nov: instagram.com/reels/DbGpYlnKnex (slower, smooth, keeps pulling attention back) and
+   instagram.com/reels/De25fKeTRl7 (component library, very smooth). He approved saving 2-3 ref videos into Dropbox 03 INSPIRATION.
+10. SELF-REVIEW before Nick sees anything: rewatch the whole reel frame by frame and listen to the audio (waveform and
+    transcript of the export) at every cut; fix, then the pka-reel-reviewer agent. If a paid tool would clearly raise quality, name it to Nick.
+
 ## Inputs
 - Raw clip(s) named by script number (S07...), the script page from the Google Doc, the style file
   `rules/content-ops/style.md` (learned from 03 INSPIRATION), the viewer profile (mind reader) if built.
@@ -38,7 +63,8 @@ KEEP THE VIEWER WATCHING (Nick, 23 Nov). Full creative freedom inside these rule
    reel 4 the third-last take of line 2", or one reel filmed as 2+ clips); read them before cutting. Rule:
    flags are applied only where Nick approved, or where the SOP allows auto-cuts (pauses >= 0.6 s, repeated takes).
 7. Scene plan: one line per block: what is on screen (card, number, zoom, B-roll, screen insert), which sound
-   lands where. Something changes every 2-3 s and always matches the words (plan s3). Check against the style file.
+   lands where, as a TIMELINE with tracks (see Nick's 29 Nov rules 6-7). Something changes every 1-2 s and always matches
+   the words. Check against the style file.
 8. Build: captions (rules below), motion that backs up his words (graphics, photos, screen inserts, video; face moved or
    shrunk to make room), motion cards/counters (Remotion + remocn), zooms
    (rules below), sound effects (CC0/own only, logged in `rules/content-ops/sound-credits.md`). For any Remotion code load skill
@@ -46,10 +72,10 @@ KEEP THE VIEWER WATCHING (Nick, 23 Nov). Full creative freedom inside these rule
    Sound effects stay UNDER the voice (Nick 24 Nov: D1 effects "too loud"): at most 1 effect per 5 s of reel, only on a
    real moment (card in, number, cut); start every effect at -18 dB under the voice and listen-check; never louder than the
    word it lands on. Edit style comes from the format's refs in Dropbox 03 INSPIRATION; with no refs, say so before editing.
-9. Look: light grade by the script's TONE line (happy = warm, serious = neutral, dramatic = more contrast, dramatic
-   ambience = darker edges). Subtle; it is a test.
-10. Sound: voice at -14 LUFS integrated (loudness standard), music under voice, effects on the cut. Last audio step:
-    `tools/content/edit/loudness.sh <in> <out>` (two-pass, true peak <= -1 dBTP); it must print `pass=yes`.
+9. Look: no colour grade (Nick 29 Nov, rule 4).
+10. Sound: the voice is never processed (rule 3). Music under the voice, effects on the cut. Last audio step:
+    `tools/content/edit/loudness.sh <in> <out>` (one linear gain toward -14 LUFS, capped so true peak <= -1 dBTP; no limiter);
+    it must print `pass=yes`.
 11. Export: 1080x1920, 30 fps, H.264 + AAC, `<Format> N - final.mp4`.
 12. Check before done: `pka-reel-reviewer` agent reviews (size/fps, LUFS, captions vs words, captions clear of face
     and IG buttons, nothing from another client, licences logged, flags.json present). Fix everything it finds.
@@ -60,8 +86,8 @@ KEEP THE VIEWER WATCHING (Nick, 23 Nov). Full creative freedom inside these rule
     reach = views + shares, follow = follows per 1K views, client = comments/DMs. A low-view client reel is not a failure.
 
 ## Rules carried over from Nick (Oct-Nov 2026)
-Placement:
-- Default: plain text, Urbanist, no box behind it, 2 px outline, centred at about 66% of the height.
+Placement (style: Nick's 29 Nov rule 5 wins):
+- Default: animated word-by-word captions, Urbanist, centred at about 66% of the height.
 - Outline colour: white on dark backgrounds; charcoal #141414 on bright screens, white pages, or when his
   shirt behind the captions is pink or white. Never black on pink.
 - B-roll: captions go in the empty space ABOVE Nick's head, NEVER over the monitor, laptop or what he is
@@ -75,7 +101,6 @@ Placement:
   video, white outline.
 
 Sound and words:
-- Voice levelled to -14 LUFS.
 - Fix speech-to-text mishears against his script before rendering (names, "plumber near me" and similar).
   Where he actually said something different from the script, keep what he said and flag it.
 
@@ -114,9 +139,8 @@ Files:
   needs libgles2/libegl1). Code: tools/content/remotion/src/pk25 + the matte script noted in tool-status.md.
 - Audit layout (Nick 25 Nov): site recording full width at the top (browser bar cropped off), Nick centred and pushed down under
   it; switch to full-frame Nick for the rehook, short reactions and the last line.
-- Sound effect gain is set against the VOICE, not full scale: level the voice track to about -16/-18 LUFS BEFORE it goes into
-  Remotion, then effects at 0.06-0.09 gain land ~18 dB under it. (Round 1 on 25 Nov had a -36 LUFS voice and every effect ended
-  up louder than Nick after the final loudness pass.)
+- Sound effect gain is set against the VOICE, not full scale: measure the voice's loudness first and set each effect ~18 dB
+  under it (gain only, rule 3). (Round 1 on 25 Nov had a -36 LUFS voice and every effect ended up louder than Nick.)
 - Graphic windows and caption positions use the SAME time window (incl. fade in/out), or captions sit on the graphic.
-- Cover a take's lead-in (him walking into frame, turning to camera) with the previous graphic instead of showing an empty frame.
+- Never keep a take's lead-in (him walking into frame, turning to camera, silent): cut it out on the word edge (rule 1).
 - The OBS screen recording carries no sound; sync by Nick's "~0.1 s" note plus a visual check of what is on screen.

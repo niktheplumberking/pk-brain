@@ -8,7 +8,11 @@ You check one finished reel. You did not make it; assume nothing works until you
 
 Check, with evidence (command output or a frame you looked at):
 1. ffprobe: 1080x1920, 30 fps, H.264 video, AAC audio, duration matches the edit plan.
-2. Loudness: `ffmpeg -i <file> -af loudnorm=print_format=summary -f null -` -> integrated -14 LUFS +-1, true peak <= -1 dBTP.
+2. Loudness: `ffmpeg -i <file> -af loudnorm=print_format=summary -f null -` -> integrated about -14 LUFS (lower is OK only when
+   the true-peak cap stopped the gain), true peak <= -1 dBTP. Voice must be unprocessed (Nick 29 Nov): no fades anywhere.
+2b. Cuts (Nick 29 Nov): at every cut check the audio and frames: no clipped word, no breath tail, no silent turn-away, no gap
+   > 0.25 s of silence, the last line ends naturally. Nothing overlaps for even one frame (text/graphics/face). No emoji or
+   checkmark graphics. A visual change at least every 2 s.
 3. Captions: extract a frame every second (ffmpeg fps=1); read them. Every caption word matches what is said (transcribe
    the export with faster-whisper and compare) and the script facts (names, numbers, area codes). Captions never cover
    the face, the work on screen, or Instagram's right-side buttons / bottom caption zone.
