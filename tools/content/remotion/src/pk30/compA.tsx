@@ -54,15 +54,17 @@ export const countUp = (t: number, a: number, value: number, dur = 0.45, decimal
 };
 
 /** Dark glass panel (fast spring in, 3 f blur-out). */
-export const Panel: React.FC<{ a: number; b: number; x: number; y: number; w: number; children: React.ReactNode; light?: boolean; pad?: number; from?: number }> =
-  ({ a, b, x, y, w, children, light, pad = 32, from = 40 }) => {
+export const Panel: React.FC<{ a: number; b: number; x: number; y: number; w: number; children: React.ReactNode; light?: boolean; pad?: number; from?: number; hard?: boolean }> =
+  ({ a, b, x, y, w, children, light, pad = 32, from = 40, hard }) => {
     const t = useT();
     const v = io(t, a, b);
     if (!v) return null;
+    // hard: fully opaque from its first frame (split entrances on a cut: no ghost frames), slides in, hard out
+    const st: React.CSSProperties = hard ? { transform: `translateY(${-from * (1 - v.s)}px)` } : inStyle(v.s, v.out, from);
     return (
       <div style={{ position: "absolute", left: x, top: y, width: w, boxSizing: "border-box", padding: pad, borderRadius: 34,
         background: light ? "white" : GLASS_BG, border: light ? "none" : GLASS_BORDER, boxShadow: SHADOW, fontFamily: FONT,
-        color: light ? CHARCOAL : "white", ...inStyle(v.s, v.out, from) }}>
+        color: light ? CHARCOAL : "white", ...st }}>
         {children}
       </div>
     );
