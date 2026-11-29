@@ -6,6 +6,14 @@ import { Audit1, A1_SECONDS } from "./pk25/Audit1";
 import { Contra2, C2_SECONDS } from "./pk25/Contra2";
 import { Audit1v2, A1V2_SECONDS } from "./pk29/Audit1v2";
 import { Contra2v2, C2V2_SECONDS } from "./pk29/Contra2v2";
+import { R3, R3_SECONDS } from "./pk30/R3";
+import { R4, R4_SECONDS } from "./pk30/R4";
+import { R5, R5_SECONDS } from "./pk30/R5";
+import { R6, R6_SECONDS } from "./pk30/R6";
+import { R7, R7_SECONDS } from "./pk30/R7";
+import { R8, R8_SECONDS } from "./pk30/R8";
+import { R9, R9_SECONDS } from "./pk30/R9";
+import { R10, R10_SECONDS } from "./pk30/R10";
 
 // Global constraints: 1080x1920, 30 fps. Duration comes from props (seconds).
 export const Root: React.FC = () => (
@@ -25,5 +33,13 @@ export const Root: React.FC = () => (
   <Composition id="Contra2" component={Contra2} width={1080} height={1920} fps={30} durationInFrames={Math.round(C2_SECONDS * 30)} />
   <Composition id="Audit1v2" component={Audit1v2} width={1080} height={1920} fps={30} durationInFrames={Math.round(A1V2_SECONDS * 30)} />
   <Composition id="Contra2v2" component={Contra2v2} width={1080} height={1920} fps={30} durationInFrames={Math.round(C2V2_SECONDS * 30)} />
+  <Composition id="R3" component={R3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R3_SECONDS * 30)} />
+  <Composition id="R4" component={R4} width={1080} height={1920} fps={30} durationInFrames={Math.round(R4_SECONDS * 30)} />
+  <Composition id="R5" component={R5} width={1080} height={1920} fps={30} durationInFrames={Math.round(R5_SECONDS * 30)} />
+  <Composition id="R6" component={R6} width={1080} height={1920} fps={30} durationInFrames={Math.round(R6_SECONDS * 30)} />
+  <Composition id="R7" component={R7} width={1080} height={1920} fps={30} durationInFrames={Math.round(R7_SECONDS * 30)} />
+  <Composition id="R8" component={R8} width={1080} height={1920} fps={30} durationInFrames={Math.round(R8_SECONDS * 30)} />
+  <Composition id="R9" component={R9} width={1080} height={1920} fps={30} durationInFrames={Math.round(R9_SECONDS * 30)} />
+  <Composition id="R10" component={R10} width={1080} height={1920} fps={30} durationInFrames={Math.round(R10_SECONDS * 30)} />
   </>
 );

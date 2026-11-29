@@ -1,0 +1,5 @@
+// Batch 1 reel #5 (pk30). Stub: replaced by the edit. Uses the pk29 system (../pk29/lib29).
+import React from "react";
+import { AbsoluteFill } from "remotion";
+export const R5_SECONDS = 10;
+export const R5: React.FC = () => <AbsoluteFill style={{ background: "#141414" }} />;
