@@ -7,8 +7,8 @@ const bar = (w: string | number, h = 18, o = 0.1): React.CSSProperties => ({ wid
 
 /** stars: how many of 5 are filled (animate 0 -> 1). reply: node or null. strike: 0..1 line across the (argument) body. */
 export const ReviewCard: React.FC<{
-  w: number; stars?: number; reply?: React.ReactNode; replyGlow?: number; argument?: number; argStrike?: number; compact?: boolean;
-}> = ({ w, stars = 1, reply, replyGlow = 0, argument = 0, argStrike = 0, compact }) => (
+  w: number; stars?: number; reply?: React.ReactNode; replyGlow?: number; argument?: number; argStrike?: number; compact?: boolean; replyTag?: React.ReactNode;
+}> = ({ w, stars = 1, reply, replyGlow = 0, argument = 0, argStrike = 0, compact, replyTag }) => (
   <div style={{ width: w, boxSizing: "border-box", padding: 34, borderRadius: 34, background: "white", fontFamily: FONT, color: CHARCOAL,
     boxShadow: "0 30px 80px rgba(0,0,0,.35), 0 6px 16px rgba(0,0,0,.15)" }}>
     <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
@@ -37,7 +37,10 @@ export const ReviewCard: React.FC<{
     {reply ? (
       <div style={{ marginTop: 24, padding: 24, borderRadius: 22, background: "#f4f1f5", border: `3px solid ${replyGlow > 0 ? PINK : "transparent"}`,
         boxShadow: replyGlow > 0 ? `0 0 0 ${8 * replyGlow}px rgba(255,61,139,.15)` : "none" }}>
-        <div style={{ fontWeight: 800, fontSize: 26, color: "rgba(20,20,20,.5)", marginBottom: 10 }}>Response from the owner</div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+          <span style={{ fontWeight: 800, fontSize: 26, color: "rgba(20,20,20,.5)" }}>Response from the owner</span>
+          {replyTag ?? null}
+        </div>
         <div style={{ fontWeight: 700, fontSize: 36, lineHeight: 1.25 }}>{reply}</div>
       </div>
     ) : null}
