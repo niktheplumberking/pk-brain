@@ -170,14 +170,19 @@ export const Kinetic: React.FC<{ W: Word[]; from: number; to: number; size: numb
           const on = t >= w.s - 0.03;
           const g = lerp(t, w.s - 0.03, w.s + 0.07, 0, 1);
           const isMark = mark.includes(clean), isGold = gold.includes(clean);
-          const m = isMark ? lerp(t, w.s, w.s + 5 / FPS, 0, 1) : 0;
           const base = dark ? (isGold ? GOLD : "#FFFFFF") : INK;
+          const box: React.CSSProperties = { position: "relative", display: "inline-block", margin: `0 ${size * 0.11}px`, transform: `translateY(${8 * (1 - g)}px)` };
+          if (isMark) {
+            // one change per word (independent review 30 Nov: the old `m > 0.5` switch left white letters past the marker edge on
+            // the light canvas for 1-2 frames): the word goes straight from its unspoken state to white-on-pink, revealed by the
+            // same left-to-right wipe as the marker, so white text only ever sits on the marker
+            const m = t < w.s - 0.03 ? 0 : lerp(t, w.s - 0.03, w.s - 0.03 + 5 / FPS, 0, 1);
+            return <span key={w.k} style={box}><MarkWipe m={m} base={base} under={hideUnspoken ? 0 : faint}>{w.w}</MarkWipe></span>;
+          }
           if (hideUnspoken && !on) return <span key={w.k} style={{ display: "inline-block", margin: `0 ${size * 0.11}px`, opacity: 0 }}>{w.w}</span>;
           return (
-            <span key={w.k} style={{ position: "relative", display: "inline-block", margin: `0 ${size * 0.11}px`, transform: `translateY(${8 * (1 - g)}px)` }}>
-              {isMark ? <span style={{ position: "absolute", left: -size * 0.08, top: size * 0.18, bottom: size * 0.02, width: `calc(${m * 100}% + ${size * 0.16 * m}px)`,
-                background: MARKER, borderRadius: size * 0.1, transform: "rotate(-1.5deg)" }} /> : null}
-              <span style={{ position: "relative", color: m > 0.5 ? "#FFFFFF" : base, opacity: on ? 1 : faint, // white on the pink marker (Nick 30 Nov)
+            <span key={w.k} style={box}>
+              <span style={{ position: "relative", color: base, opacity: on ? 1 : faint,
                 textShadow: dark && isGold && on ? "0 0 28px rgba(255,61,139,.55)" : undefined }}>{w.w}</span>
             </span>
           );
@@ -185,6 +190,29 @@ export const Kinetic: React.FC<{ W: Word[]; from: number; to: number; size: numb
       </div>
     );
   };
+
+/** Pink marker + white text revealed by ONE left-to-right wipe (m 0..1). The part not yet wiped shows the unspoken state
+ *  (`base` colour at `under` opacity). The marker band covers the whole glyph height (ascenders to descenders, plus the
+ *  -1.5deg tilt), so no white letter pixel can sit outside the pink. Sizes in em (the font size it inherits).
+ *  Used by Kinetic, R5 NegScene and realsites31 (KineticP, MarkW). */
+export const MarkWipe: React.FC<{ m: number; base?: string; under?: number; children: React.ReactNode; pad?: number; tilt?: number }> =
+  ({ m, base = INK, under = 0.16, children, pad, tilt = -1.5 }) => {
+    const px = pad !== undefined ? `${pad}px` : "0.08em";
+    return (
+      <span style={{ position: "relative", display: "inline-block", whiteSpace: "nowrap" }}>
+        <span style={{ position: "relative", color: base, opacity: under, clipPath: `inset(-0.4em -0.2em -0.4em ${m * 100}%)` }}>{children}</span>
+        {m > 0 ? (
+          <span style={{ position: "absolute", left: `calc(-1 * ${px})`, right: `calc(-1 * ${px})`, top: "-0.4em", bottom: "-0.4em", clipPath: `inset(0 ${(1 - m) * 100}% 0 0)` }}>
+            <span style={{ position: "absolute", left: 0, right: 0, top: `${0.4 + MARK_TOP}em`, bottom: `${0.4 + MARK_BOTTOM}em`, background: MARKER,
+              borderRadius: "0.1em", transform: `rotate(${tilt}deg)` }} />
+            <span style={{ position: "absolute", left: px, top: "0.4em", color: "#FFFFFF", whiteSpace: "nowrap" }}>{children}</span>
+          </span>
+        ) : null}
+      </span>
+    );
+  };
+/** marker band edges in em from the line box top / bottom (Urbanist 800 ink, checked on frame strips 30 Nov) */
+export const MARK_TOP = 0.1, MARK_BOTTOM = -0.18;
 
 // ---------------------------------------------------------------- scene stages
 /** Scene window helper: renders children only inside [a, b). Entry is a hard cut (refs: no cross-fades). */

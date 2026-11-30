@@ -65,15 +65,20 @@ const land = (t: number, w: number, cfg = { damping: 14, stiffness: 260, mass: 0
 // C1..C3; Nick 30 Nov: "keep my facecam better centred in the portrait and keep it throughout the whole calculation effect").
 // The HEAD is centred in the frame (face-box centre minus 30 px for the hair), not the eyes on the upper third (that cut the
 // hair and sat the face high). Face centre measured with a Haar detector on e31/r9/cam.mp4 every 2-6 frames (fix3/r9/face.py).
-// The crop follows him only while he really moves (sitting down 8.9-10.4 s, shifting after the footage cut at C2 12.6-13.35 s)
-// and is static otherwise; at the footage cut it jumps with the cut.
-const PIP_Z = 0.3, PIP_H = 200;
-const PIP_T = [8.93, 9.13, 9.33, 9.53, 9.73, 9.93, 10.13, 10.33, 10.5, 12.5667, F(378), 12.87, 12.93, 13.0, 13.07, 13.13, 13.2, 13.35];
-const PIP_X = [373, 371, 358, 358, 359, 349, 341, 343, 356, 356, 259, 261, 272, 285, 305, 317, 323, 331];
-const PIP_Y = [543, 561, 602, 646, 681, 723, 759, 776, 776, 776, 793, 790, 790, 790, 791, 791, 791, 790];
+// The crop follows him only while he really moves (sitting down 8.9-10.4 s) and is static otherwise. After the footage cut at
+// C2 (12.60 s) the crop is STATIC (fix 30 Nov, independent review: the old face-follow jumped to x 259 at the cut, which at
+// z 0.3 put the crop past the video's left edge, a dark 5-6 px strip inside the polaroid at 12.60-12.93 s, and then drifted
+// to 331 by 13.35 s). x 295 sits midway between where his face lands after the cut (259) and where it settles (331), so the
+// face is never more than ~11 px off-centre in the 170 px window. Every x is also clamped to the frame-fill limit.
+const PIP_Z = 0.3, PIP_H = 200, PIP_W = 170;
+const PIP_T = [8.93, 9.13, 9.33, 9.53, 9.73, 9.93, 10.13, 10.33, 10.5, 12.5667, F(378)];
+const PIP_X = [373, 371, 358, 358, 359, 349, 341, 343, 356, 356, 295];
+const PIP_Y = [543, 561, 602, 646, 681, 723, 759, 776, 776, 776, 790];
+// the 1080x1920 layer at scale z must cover the w x h window: x in [w/2/z, 1080 - w/2/z], y in [h/2/z, 1920 - h/2/z]
+const PIP_XMIN = PIP_W / 2 / PIP_Z, PIP_XMAX = 1080 - PIP_W / 2 / PIP_Z, PIP_YMIN = PIP_H / 2 / PIP_Z, PIP_YMAX = 1920 - PIP_H / 2 / PIP_Z;
 const pipFocus = (t: number) => ({
-  x: interpolate(t, PIP_T, PIP_X, clamp),
-  y: interpolate(t, PIP_T, PIP_Y, clamp) - 30,
+  x: Math.min(PIP_XMAX, Math.max(PIP_XMIN, interpolate(t, PIP_T, PIP_X, clamp))),
+  y: Math.min(PIP_YMAX, Math.max(PIP_YMIN, interpolate(t, PIP_T, PIP_Y, clamp) - 30)),
   z: PIP_Z,
 });
 
@@ -110,7 +115,7 @@ const DarkMath: React.FC = () => {
   const line = lerp(t, tIs, tIs + 0.35, 0, 1);
   const g155 = sp(t, t155, { damping: 12, stiffness: 200, mass: 0.7 });
   // the polaroid stays through both phases (same element and props, so the hard cut to phase B does not re-animate it)
-  const pip = <Polaroid src={CAM} x={64} y={1228} w={170} h={PIP_H} rot={-4} focus={pipFocus} enter={a + 0.25} />;
+  const pip = <Polaroid src={CAM} x={64} y={1228} w={PIP_W} h={PIP_H} rot={-4} focus={pipFocus} enter={a + 0.25} />;
   if (t < tSo) {
     return (
       <DarkStage>

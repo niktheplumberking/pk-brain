@@ -9,7 +9,7 @@ import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { WORDS } from "./r5_words31";
 import { SFX } from "./r5_sfx";
 import {
-  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, GOLD, INK, Kinetic, LightStage, MARKER, Scene, Shot, SfxTrack,
+  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, GOLD, INK, Kinetic, LightStage, MARKER, MarkWipe, Scene, Shot, SfxTrack,
   buildChunks31, chunkReport, easeInOut, lerp, sp, useT,
 } from "./lib31";
 import { EnvSfx, GResult, GoogleResults, SearchTermsReport, Tap, TermRow } from "./ui31";
@@ -189,11 +189,11 @@ const NegScene: React.FC = () => {
   };
   const word = (txt: string, tt: number) => {
     const g = sp(t, tt, { damping: 13, stiffness: 280, mass: 0.5 });
-    const m = lerp(t, tt + 0.03, tt + 0.2, 0, 1);
+    // one change per word (independent review 30 Nov): faint -> white on pink in ONE wipe; white only ever on the marker
+    const m = t < tt ? 0 : lerp(t, tt, tt + 5 / FPS, 0, 1);
     return (
-      <span style={{ position: "relative", display: "inline-block", margin: "0 18px", opacity: t < tt ? 0.16 : 1, transform: `translateY(${10 * (1 - Math.min(1, g))}px)` }}>
-        <span style={{ position: "absolute", left: -10, top: "22%", bottom: "2%", width: `calc(${m * 100}% + ${20 * m}px)`, background: MARKER, borderRadius: 12, transform: "rotate(-1.5deg)" }} />
-        <span style={{ position: "relative", color: m > 0.5 ? "#FFFFFF" : undefined }}>{txt}</span>
+      <span style={{ position: "relative", display: "inline-block", margin: "0 18px", transform: `translateY(${10 * (1 - Math.min(1, g))}px)` }}>
+        <MarkWipe m={m} base={INK} under={0.16}>{txt}</MarkWipe>
       </span>
     );
   };
@@ -239,8 +239,7 @@ export const R5v3: React.FC = () => {
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       {/* voice: untouched except the APPROVED light EQ on the hook clip 0-3.40 s (Nick, 30 Nov 07:26 UTC), see the r5 plan */}
       <Audio src={staticFile("e31/r5/voice_hookeq_j.wav")} />
-      <SfxTrack rows={SFX.filter((r) => !("env" in r))} dir="sfx31/r5" />
-      <EnvSfx rows={SFX.filter((r) => "env" in r)} dir="sfx31/r5" />
+      <SfxTrack rows={SFX} dir="sfx31/r5" />
     </AbsoluteFill>
   );
 };

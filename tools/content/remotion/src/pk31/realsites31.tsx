@@ -6,7 +6,7 @@
 // pink glow instead of gold), IgDmThreadP (DM header with Nick's real IG profile picture).
 import React from "react";
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { DARK, FONT, FPS, GFONT, GOLD, Grain, INK, MARKER, Word, clamp, easeOut, lerp, useT } from "./lib31";
+import { DARK, FONT, FPS, GFONT, GOLD, Grain, INK, MARKER, MarkWipe, Word, clamp, easeOut, lerp, useT } from "./lib31";
 
 const PINK_GLOW = "rgba(255,61,139,.55)";
 
@@ -23,17 +23,18 @@ export const KineticP: React.FC<{ W: Word[]; from: number; to: number; size: num
           const on = t >= w.s - 0.03;
           const g = lerp(t, w.s - 0.03, w.s + 0.07, 0, 1);
           const isMark = mark.includes(clean), isGold = gold.includes(clean);
-          const m = isMark ? lerp(t, w.s, w.s + 5 / FPS, 0, 1) : 0;
           const base = dark ? (isGold ? GOLD : "#FFFFFF") : INK;
+          const box: React.CSSProperties = { position: "relative", display: "inline-block", margin: `0 ${size * 0.11}px`, transform: `translateY(${8 * (1 - g)}px)` };
+          if (isMark && !dark) {
+            // one change per word (independent review 30 Nov): unspoken -> white on pink in ONE wipe; white only ever on the marker
+            const m = t < w.s - 0.03 ? 0 : lerp(t, w.s - 0.03, w.s - 0.03 + 5 / FPS, 0, 1);
+            return <span key={w.k} style={box}><MarkWipe m={m} base={base} under={hideUnspoken ? 0 : faint}>{w.w}</MarkWipe></span>;
+          }
           if (hideUnspoken && !on) return <span key={w.k} style={{ display: "inline-block", margin: `0 ${size * 0.11}px`, opacity: 0 }}>{w.w}</span>;
           return (
-            <span key={w.k} style={{ position: "relative", display: "inline-block", margin: `0 ${size * 0.11}px`, transform: `translateY(${8 * (1 - g)}px)` }}>
-              {isMark ? <span style={{ position: "absolute", left: -size * 0.08, top: size * 0.18, bottom: size * 0.02, width: `calc(${m * 100}% + ${size * 0.16 * m}px)`,
-                background: MARKER, borderRadius: size * 0.1, transform: "rotate(-1.5deg)" }} /> : null}
+            <span key={w.k} style={box}>
               <span style={{ position: "relative", color: base, opacity: on ? 1 : faint,
                 textShadow: dark && isGold && on ? `0 0 28px ${PINK_GLOW}` : undefined }}>{w.w}</span>
-              {/* white copy revealed by the same left-to-right wipe as the marker: no frame shows charcoal on pink or white on the canvas */}
-              {isMark && m > 0 && !dark ? <span style={{ position: "absolute", left: 0, top: 0, color: "#FFFFFF", clipPath: `inset(-20% ${(1 - m) * 100}% -20% -10%)` }}>{w.w}</span> : null}
             </span>
           );
         })}
@@ -41,17 +42,11 @@ export const KineticP: React.FC<{ W: Word[]; from: number; to: number; size: num
     );
   };
 
-/** Pink highlighter swipe behind inline content, the content turns white as the marker passes. */
+/** Pink highlighter swipe behind inline content: charcoal -> white on pink in ONE wipe (white only ever on the marker). */
 export const MarkW: React.FC<{ a: number; children: React.ReactNode; pad?: number }> = ({ a, children, pad = 8 }) => {
   const t = useT();
   const m = t < a ? 0 : interpolate(t, [a, a + 6 / FPS], [0, 1], { ...clamp, easing: easeOut });
-  return (
-    <span style={{ position: "relative", display: "inline-block" }}>
-      <span style={{ position: "absolute", left: -pad, top: "8%", bottom: "4%", width: `calc(${m * 100}% + ${2 * pad * m}px)`, background: MARKER, borderRadius: 10, transform: "rotate(-1deg)" }} />
-      <span style={{ position: "relative" }}>{children}</span>
-      {m > 0 ? <span style={{ position: "absolute", left: 0, top: 0, whiteSpace: "nowrap", color: "#FFFFFF", clipPath: `inset(-20% ${(1 - m) * 100}% -20% -10%)` }}>{children}</span> : null}
-    </span>
-  );
+  return <MarkWipe m={m} base="inherit" under={1} pad={pad} tilt={-1}>{children}</MarkWipe>;
 };
 
 const Icon: React.FC<{ d: string; size: number; color?: string }> = ({ d, size, color = "#5f6368" }) => (

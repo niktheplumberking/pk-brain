@@ -122,3 +122,36 @@ used to audition and time sounds. A reel uses a FRESH download of the same ID sa
 | sfxlib/typing_keys.mp3 | epidemic_sound:0a6c168c… "Computers, Keyboard & Mouse, Keyboard, Small, Bluetooth, Typing, Short, Key Presses 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
 | sfxlib/wrong_buzzer.mp3 | epidemic_sound:cb68563b… "Alarms, Buzzer, Wrong Answer, Incorrect, Error, Meme Redesign" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
 | sfxlib/notify_message.mp3 | epidemic_sound:fddcb5ce… "Communications, Cellphone, Smartphone, Message Tone, Notification 04" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+
+Library pass 30 Nov 2026 (sfx-library.md): fresh download of each library ID per reel, trimmed as the library row says.
+
+| File | Source (Epidemic Sound id prefix, title) | Licence | Author | Downloaded | Used in |
+|---|---|---|---|---|---|
+| sfx31/r5/whoosh_transition.mp3 | epidemic_sound:36d506f7… "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 5 - v3 (R5v3), library pass |
+| sfx31/r5/cash_register.mp3 | epidemic_sound:6caad476… "Cash Register, Kaching, Money" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 5 - v3 (R5v3), library pass |
+| sfx31/r5/typing_keys.mp3 | epidemic_sound:0a6c168c… "Computers, Keyboard & Mouse, Keyboard, Small, Bluetooth, Typing, Short, Key Presses 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 5 - v3 (R5v3), library pass |
+| sfx31/r5/click_ui.mp3 | epidemic_sound:081238b1… "User Interface, Click, Button, Generic UI Click x2" (first click) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 5 - v3 (R5v3), library pass |
+| sfx31/r5/boom_reveal.mp3 | epidemic_sound:2f0a40ab… "Designed, Boom, Cinematic, Deep, Boom, Impact" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 5 - v3 (R5v3), library pass |
+| sfx31/r5/pop_text.mp3 | epidemic_sound:b359f164… "Water, Bubbles, Bubble, Single Pop 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 5 - v3 (R5v3), library pass |
+| sfx31/r5/sparkle_success.mp3 | epidemic_sound:caaa5d4f… "Magic, Shimmer, Spell, Cast, Buff, Power Up, Twinkle, Glimmer, Positive 07" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 5 - v3 (R5v3), library pass |
+| sfx31/r5/ding_key.mp3 | epidemic_sound:dbfce0fc… "Bells, Handbell, Small, Reception Desk Bell, Single Ring" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 5 - v3 (R5v3), library pass |
+| sfx31/r9/whoosh_transition.mp3 | epidemic_sound:36d506f7… "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Money math 9 - v4 (R9v3), library pass |
+| sfx31/r9/thump_text.mp3 | epidemic_sound:8b884170… "Designed, Boom, Bass, Boom, Low, Thump" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Money math 9 - v4 (R9v3), library pass |
+| sfx31/r9/pop_text.mp3 | epidemic_sound:b359f164… "Water, Bubbles, Bubble, Single Pop 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Money math 9 - v4 (R9v3), library pass |
+| sfx31/r9/boom_reveal.mp3 | epidemic_sound:2f0a40ab… "Designed, Boom, Cinematic, Deep, Boom, Impact" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Money math 9 - v4 (R9v3), library pass |
+| sfx31/r9/ding_key.mp3 | epidemic_sound:dbfce0fc… "Bells, Handbell, Small, Reception Desk Bell, Single Ring" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Money math 9 - v4 (R9v3), library pass |
+| sfx31/r3/whoosh_transition.mp3 | epidemic_sound:36d506f7… "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Build in public 3 - v3 (R3v3), library pass |
+| sfx31/r3/thump_text.mp3 | epidemic_sound:8b884170… "Designed, Boom, Bass, Boom, Low, Thump" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Build in public 3 - v3 (R3v3), library pass |
+| sfx31/r3/notify_message.mp3 | epidemic_sound:fddcb5ce… "Communications, Cellphone, Smartphone, Message Tone, Notification 04" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Build in public 3 - v3 (R3v3), library pass |
+| sfx31/r3/wrong_buzzer.mp3 | epidemic_sound:cb68563b… "Alarms, Buzzer, Wrong Answer, Incorrect, Error, Meme Redesign" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Build in public 3 - v3 (R3v3), library pass |
+| sfx31/r3/pop_text.mp3 | epidemic_sound:b359f164… "Water, Bubbles, Bubble, Single Pop 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Build in public 3 - v3 (R3v3), library pass |
+| sfx31/r3/sparkle_success.mp3 | epidemic_sound:caaa5d4f… "Magic, Shimmer, Spell, Cast, Buff, Power Up, Twinkle, Glimmer, Positive 07" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Build in public 3 - v3 (R3v3), library pass |
+| sfx31/r3/ding_key.mp3 | epidemic_sound:dbfce0fc… "Bells, Handbell, Small, Reception Desk Bell, Single Ring" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Build in public 3 - v3 (R3v3), library pass |
+| sfx31/r3/click_ui.mp3 | epidemic_sound:081238b1… "User Interface, Click, Button, Generic UI Click x2" (first click) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Build in public 3 - v3 (R3v3), library pass |
+| sfx31/r10/whoosh_transition.mp3 | epidemic_sound:36d506f7… "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 10 - v3 (R10v3), library pass |
+| sfx31/r10/wrong_buzzer.mp3 | epidemic_sound:cb68563b… "Alarms, Buzzer, Wrong Answer, Incorrect, Error, Meme Redesign" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 10 - v3 (R10v3), library pass |
+| sfx31/r10/typing_keys.mp3 | epidemic_sound:0a6c168c… "Computers, Keyboard & Mouse, Keyboard, Small, Bluetooth, Typing, Short, Key Presses 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 10 - v3 (R10v3), library pass |
+| sfx31/r10/pop_text.mp3 | epidemic_sound:b359f164… "Water, Bubbles, Bubble, Single Pop 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 10 - v3 (R10v3), library pass |
+| sfx31/r10/boom_reveal.mp3 | epidemic_sound:2f0a40ab… "Designed, Boom, Cinematic, Deep, Boom, Impact" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 10 - v3 (R10v3), library pass |
+| sfx31/r10/notify_message.mp3 | epidemic_sound:fddcb5ce… "Communications, Cellphone, Smartphone, Message Tone, Notification 04" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 10 - v3 (R10v3), library pass |
+| sfx31/r10/ding_key.mp3 | epidemic_sound:dbfce0fc… "Bells, Handbell, Small, Reception Desk Bell, Single Ring" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Edu 10 - v3 (R10v3), library pass |

@@ -85,6 +85,10 @@ This guide is the house style after Nick's 30 Nov review and the independent rev
   - Place it at x < 900 and y < 1500 (clear of IG's right buttons and bottom UI).
   - Frame his face from the first frame, eyes on the upper third. If he moves (sits down), interpolate the measured eyes over time.
   - #9 uses x 64, y 1228, w 170, z 0.3.
+  - **Exception (Nick 30 Nov):** when Nick asks for it, the polaroid may stay through a whole calculation (longer than ~4 s).
+    #9 keeps it for the whole grid + equation (Nick: "keep it throughout the whole calculation effect").
+  - **Crop must always fill the window:** clamp the focus to x in [w/2/z, 1080 - w/2/z] and y in [h/2/z, 1920 - h/2/z]
+    (#9: x ≥ 284), or the video's edge shows as a dark strip. After a footage cut use a static crop (no face-follow drift).
 
 ## 4. Scene types (pick by what the words need)
 

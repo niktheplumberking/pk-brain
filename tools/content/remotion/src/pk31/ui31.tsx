@@ -6,7 +6,7 @@
 // No check badges, no verified seals, no emoji (pk31-style §6).
 import React from "react";
 import { Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile } from "remotion";
-import { FPS, GFONT, MARKER, clamp, lerp, sp, easeInOut } from "./lib31";
+import { FPS, GFONT, MARKER, MarkWipe, clamp, lerp, sp, easeInOut } from "./lib31";
 
 export const UI = "Roboto, 'Helvetica Neue', Arial, sans-serif";
 export const IG_BLUE = "#0095F6";
@@ -525,8 +525,8 @@ export const SearchTermsReport: React.FC<{ w: number; rows: TermRow[]; show?: (i
         </div>
         <div style={{ padding: `0 ${44 * k}px ${26 * k}px` }}>
           <span style={{ position: "relative", fontSize: 66 * k, fontWeight: 500, color: "#202124" }}>
-            <span style={{ position: "absolute", left: -8 * k, right: `${(1 - titleMark) * 100}%`, top: "22%", bottom: "4%", background: MARKER, borderRadius: 8 * k, opacity: titleMark > 0 ? 1 : 0 }} />
-            <span style={{ position: "relative", color: titleMark > 0.5 ? "#FFFFFF" : undefined }}>Search terms</span>
+            {/* one wipe (independent review 30 Nov): charcoal -> white on pink, white only ever on the marker */}
+            <MarkWipe m={titleMark} base="inherit" under={1} pad={8 * k}>Search terms</MarkWipe>
           </span>
         </div>
         <div style={{ display: "flex", padding: `${18 * k}px ${44 * k}px`, background: "#F8F9FA", borderTop: "1px solid #E8EAED", borderBottom: "1px solid #E8EAED", fontSize: 30 * k, fontWeight: 600, color: "#5F6368" }}>
