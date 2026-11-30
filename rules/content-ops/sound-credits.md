@@ -88,3 +88,10 @@ download again for every new video. Files in `tools/content/remotion/public/sfx3
 | sfx31/r5/typing.mp3 | epidemic_sound:5222d212… "Smartphone, Type, Sentence, Words, Clicks" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
 | sfx31/r5/kaching.mp3 | epidemic_sound:6caad476… "Cash Register, Kaching, Money" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
 | sfx31/r5/boom.mp3 | epidemic_sound:2f0a40ab… "Designed, Boom, Cinematic, Deep, Boom, Impact" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r8/door_knock.mp3 | epidemic_sound:975e3dfe… "Doors, Knock, Wood, Two Knocks, Very Short" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
+| sfx31/r8/shutter.mp3 | epidemic_sound:d8dd8d3d… "Communications, Camera, Digital SLR, Sony Alpha, Take Photo, Shutter Click Only" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
+| sfx31/r8/marker.mp3 | epidemic_sound:bc31f107… "Objects, Writing, Marker On Carton Stroke 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
+| sfx31/r8/whoosh_soft.mp3 | epidemic_sound:f8576ec3… "Swooshes, Whoosh, Soft, Clean" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
+| sfx31/r8/tick.mp3 | epidemic_sound:d2ed6a8c… "User Interface, Click, UI Buttons, Select, Previous" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
+| sfx31/r8/chime_soft.mp3 | epidemic_sound:2ba9d0a1… "Musical, Chime, Koshi Terra Chime, Soft Ringing Bell Wind Chime 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
+| sfx31/r8/ui_pop.mp3 | epidemic_sound:998fe887… "User Interface, Click, UI Buttons, Confirm, Menu" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
