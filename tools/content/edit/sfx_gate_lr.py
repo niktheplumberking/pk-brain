@@ -1,8 +1,10 @@
 # sfx_gate_lr.py <final_master.mp4> <voice.wav> <rN_sfx.ts> [--fix] [png]
 # Per-channel (L and R separately) check on the FINAL post-loudness master. Per channel: residual = channel - fitted voice;
 # sfx peak = residual peak over the played window; voice peak = the voice in that channel within +-0.5 s of the sfx peak,
-# capped by the channel's own peak there (limiter-aware). Worse channel must be 8-12 dB under; sfx RMS under voice RMS.
-# --fix rewrites vol so the worse channel sits 10 dB under (rows outside 8.8-11.5 only).
+# capped by the channel's own peak there (limiter-aware). Rule (skill, 30 Nov): no channel closer than 8 dB to the voice
+# (too loud), and the LOUDER channel not more than 12 dB under (too quiet); a panned effect may be quieter on its other side.
+# Both bounds therefore apply to the louder channel (the smaller "under"). sfx RMS stays under the voice RMS in each channel.
+# --fix rewrites vol so the louder channel sits 10 dB under (rows outside 8.8-11.5 only, or with an RMS margin < 0.5 dB).
 import json, numpy as np, sys, subprocess
 sr=48000
 args=[a for a in sys.argv[1:] if not a.startswith('--')]; fix='--fix' in sys.argv

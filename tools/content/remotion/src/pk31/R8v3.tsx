@@ -17,8 +17,8 @@ export const R8V3_SECONDS = 1098 / FPS; // 36.6: "right?" ends 36.51
 const F = (f: number) => f / FPS;
 // footage cuts (frames) of the re-cut: 157, 293, 372, 481, 611, 696, 785, 830, 943
 const C1 = F(157), C2 = F(293), C3 = F(372), C4 = F(481), C6 = F(696), C7 = F(785), C9 = F(943), END = R8V3_SECONDS;
-// the split returns at 23.00 (after "issues." ends 22.96), 0.20 s before the take cut C6, so "So what you" reads 0.67 s
-const SPL = F(690);
+// the split returns exactly on the take cut C6 (23.20): one cut, no micro-jump in the small face
+const SPL = C6;
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
 const snap = (t: number) => Math.round(t * FPS) / FPS;
@@ -139,9 +139,14 @@ const SPEC = [
   "I mean, customers", "usually call", "real plumbers,", "but I guess", "that is simply", "the point, right?",
 ];
 const CHUNKS = buildChunks31(WORDS, SPEC, SHOW);
-// "So what you" (23.29-23.67) would flash for 0.38 s and cannot merge (4 words): it appears on the split cut (23.00), 0.29 s
-// before "So", in the upcoming (white 55%) style, so it reads for 0.67 s and each word still lights on its own onset.
-{ const c = CHUNKS.find((x) => x.text === "So what you"); if (!c) throw new Error("So what you"); c.a = SPL; }
+// "So what you" alone would read 0.38 s (23.29-23.67): "can" is moved into it after the build (reviewer's regroup, 30 Nov),
+// so "So what you can" reads 23.29-23.85 (0.56 s) and "actually do" 23.85-24.39 (0.54 s). Nothing shows before "So".
+{
+  const k = CHUNKS.findIndex((x) => x.text === "So what you"); const n = CHUNKS[k + 1];
+  if (k < 0 || !n || n.text !== "can actually do") throw new Error("So what you / can actually do");
+  const can = n.words.shift()!; CHUNKS[k].words.push(can); CHUNKS[k].text = "So what you can"; CHUNKS[k].b = WORDS[n.words[0].i].s;
+  n.a = WORDS[n.words[0].i].s; n.text = "actually do";
+}
 // ============ the door: who is coming through their door (N21 photoreal still) ============
 const Door: React.FC = () => {
   const t = useT();
