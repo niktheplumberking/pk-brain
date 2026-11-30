@@ -10,12 +10,12 @@ import { WORDS } from "./r7_words";
 import { CHARCOAL, Captions, FPS, Move, PINK, buildChunks, clamp, focusTransform, sp, track, useT } from "../pk29/lib29";
 import { Card, Chip, KeyIcon, LineStrike, Phone, useIn } from "./compB";
 
-export const R7_SECONDS = 1305 / FPS; // 43.5 (pauses over 0.25 s tightened)
+export const R7_SECONDS = 1282 / FPS; // 42.73 (pauses over 0.25 s tightened; murmur after "Okay," cut)
 // speaker/footage cuts. Pauses tightened inside one take leave 1-2 frame skips (out 307, 521, 786, 811, 1203): each gets a
 // hard camera punch (PU) so it reads as a jump cut; captions split at cuts and punches alike.
-const CUTF = [74, 152, 252, 392, 435, 506, 601, 677, 801, 945, 983, 1038, 1179, 1270];
+const CUTF = [74, 152, 252, 392, 435, 506, 601, 677, 801, 922, 960, 1015, 1156, 1247];
 const C = CUTF.map((f) => f / FPS);
-const PU = [307, 521, 786, 811, 1203].map((f) => f / FPS);
+const PU = [307, 521, 786, 810, 1180].map((f) => f / FPS); // 810: murmur cut after "Okay,"
 const SPLITS = [...C, ...PU].sort((x, y) => x - y);
 const at = (i: number) => WORDS[i].s;
 const GREY = "rgba(20,20,20,.45)";
@@ -34,11 +34,11 @@ const CAM: Move[] = [
   { t: C[4], z: 1.3, x: MX, y: ZY, d: 0 },
   { t: C[5], z: 1.18, x: PX, y: ZY, d: 0 },
   { t: PU[1], z: 1.32, x: PX, y: ZY, d: 0 }, // jump cut punch
-  { t: C[6], z: 1.32, x: PX, y: ZY, d: 0 },
+  { t: C[6], z: 1.14, x: PX, y: ZY, d: 0 }, // framing change on the plumber-to-plumber cut
   { t: C[7], z: 1.08, x: 600, y: 940, d: 0 },
   { t: PU[2], z: 1.24, x: PX, y: ZY, d: 0 }, // jump cut punch
   { t: C[8], z: 1.16, x: MX, y: ZY, d: 0 },
-  { t: PU[3], z: 1.32, x: MX, y: ZY, d: 0 }, // jump cut punch after "Okay," (silence)
+  { t: PU[3], z: 1.32, x: MX, y: ZY, d: 0 }, // jump cut punch after "Okay," (murmur cut)
   { t: C[9], z: 1.18, x: MX, y: ZY, d: 0 },
   { t: C[10], z: 1.3, x: MX, y: ZY, d: 0 },
   { t: C[11], z: 1.12, x: 620, y: 930, d: 0 }, // plumber to camera
@@ -46,7 +46,7 @@ const CAM: Move[] = [
   { t: C[12], z: 1.0, x: 540, y: 960, d: 0 }, // wide: the marketer points while he finishes
   { t: PU[4], z: 1.1, x: 560, y: 940, d: 0 }, // jump cut punch (KEEP row enters after it)
   { t: C[13], z: 1.0, x: 540, y: 960, d: 0 },
-  { t: C[13] + 0.35, z: 1.08, x: 480, y: 930, d: 0.9 }, // "Yep, he is right." after the label pop
+  { t: C[13] + 0.25, z: 1.08, x: 480, y: 930, d: 0.55 }, // "Yep, he is right." after the label pop; lands 0.37 s before the end
 ];
 
 const SPEC = [
@@ -110,7 +110,6 @@ const ReportCard: React.FC = () => {
   const simT = at(20) - 0.04, simIn = useIn(simT);
   return (
     <Card a={a} b={b} x={150} y={90} w={780} pad={28}>
-      <Label>CAMPAIGN REPORT</Label>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginTop: 10 }}>
         <span style={{ fontSize: 44, fontWeight: 800 }}>Impressions</span>
         <span style={{ fontSize: 64, fontWeight: 900, color: PINK, fontVariantNumeric: "tabular-nums" }}>{n.toLocaleString("en-US")}</span>
@@ -161,9 +160,9 @@ const LeadCard: React.FC = () => {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <span style={{ fontSize: 56, fontWeight: 900 }}>New leads</span>
         {t >= pT ? (
-          <span style={{ padding: "8px 26px", borderRadius: 18, border: `5px solid ${PINK}`, color: PINK, fontWeight: 900, fontSize: 64,
-            transform: `rotate(-6deg) scale(${1.5 - 0.5 * p})`, opacity: Math.min(1, p * 2) }}>$50</span>
-        ) : <span style={{ fontSize: 56, fontWeight: 900, color: "rgba(20,20,20,.2)" }}>$..</span>}
+          <span style={{ padding: "8px 26px", borderRadius: 18, border: `5px solid ${PINK}`, color: PINK, fontWeight: 900, fontSize: 56,
+            transform: `rotate(-6deg) scale(${1.5 - 0.5 * p})`, opacity: Math.min(1, p * 2) }}>50 bucks</span>
+        ) : null}
       </div>
     </Card>
   );
@@ -193,14 +192,15 @@ const QualityCard: React.FC = () => {
 const CancelCard: React.FC = () => {
   const a = C[6] + 0.1, b = C[7];
   const t = useT();
-  const offT = at(81) - 0.04;
+  const offT = at(79) - 0.04; // "not gonna continue"
+  const wT = at(82) - 0.04, wIn = useIn(wT); // "working with you"
   const off = interpolate(t, [offT, offT + 5 / FPS], [0, 1], clamp);
   return (
     <Card a={a} b={b} x={170} y={120} w={740} pad={30}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div>
-          <Label>MARKETING AGENCY</Label>
-          <div style={{ fontSize: 48, fontWeight: 900, marginTop: 4, color: off > 0.5 ? PINK : CHARCOAL }}>{off > 0.5 ? "Cancelled" : "Active"}</div>
+        <div style={{ minHeight: 110 }}>
+          {t >= offT ? <div style={{ fontSize: 48, fontWeight: 900, color: PINK }}>not gonna continue</div> : null}
+          {t >= wT ? <div style={{ fontSize: 36, fontWeight: 800, marginTop: 4, color: GREY, opacity: wIn }}>working with you</div> : null}
         </div>
         <div style={{ width: 150, height: 84, borderRadius: 999, background: off > 0.5 ? "#DFE1E5" : CHARCOAL, position: "relative" }}>
           <div style={{ position: "absolute", top: 8, left: 8 + 66 * (1 - off), width: 68, height: 68, borderRadius: 999, background: "white", boxShadow: "0 3px 8px rgba(0,0,0,.25)" }} />
@@ -239,21 +239,20 @@ const ContractCard: React.FC = () => {
   const Row: React.FC<{ s: number; on: boolean; label: string }> = ({ s, on, label }) => (
     <div style={{ display: "flex", alignItems: "center", gap: 16, padding: "8px 4px", borderTop: "2px solid #F1F3F4", opacity: s, transform: `translateX(${24 * (1 - s)}px)` }}>
       <KeyIcon size={40} /><span style={{ fontSize: 40, fontWeight: 900 }}>{label}</span>
-      <span style={{ marginLeft: "auto", fontSize: 32, fontWeight: 800, padding: "6px 18px", borderRadius: 999, border: `3px solid ${on ? PINK : "#DFE1E5"}`, color: on ? PINK : GREY,
-        transform: `scale(${on ? 0.85 + 0.15 * nm : 1})` }}>{on ? "Agency's name" : "Owner"}</span>
+      <span style={{ marginLeft: "auto", fontSize: 32, fontWeight: 800, padding: "6px 18px", borderRadius: 999, border: `3px solid ${PINK}`, color: PINK,
+        transform: `scale(${0.6 + 0.4 * nm})`, opacity: on ? nm : 0 }}>our name</span>
     </div>
   );
   return (
     <Card a={a} b={b} x={110} y={80} w={860} pad={24}>
-      <Label>OWNED BY</Label>
       <div style={{ marginTop: 6 }}>
         {t >= at(115) - 0.04 ? <Row s={r1} on={t >= nameT} label="Google profile" /> : null}
         {t >= at(118) - 0.04 ? <Row s={r2} on={t >= nameT} label="Website" /> : null}
       </div>
       {t >= cT ? (
         <div style={{ marginTop: 6, paddingTop: 10, borderTop: "2px dashed #DFE1E5", display: "flex", alignItems: "center", justifyContent: "space-between", opacity: cIn, transform: `translateY(${12 * (1 - cIn)}px)` }}>
-          <span style={{ fontSize: 40, fontWeight: 900 }}>Contract</span>
-          <span style={{ fontSize: 44, fontWeight: 900, color: PINK }}>12 months</span>
+          <span style={{ fontSize: 40, fontWeight: 900 }}>Signed</span>
+          <span style={{ fontSize: 44, fontWeight: 900, color: PINK }}>12-month contract</span>
         </div>
       ) : null}
     </Card>

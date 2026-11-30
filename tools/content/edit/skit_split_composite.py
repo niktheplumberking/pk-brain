@@ -64,7 +64,19 @@ def layer(k):
         p.wait()
         while got < n: yield last_frame[k]; got += 1
 x = np.arange(1080); SEAM, FE = 520, 40
-w = np.clip((x - (SEAM - FE / 2)) / FE, 0, 1)[None, :, None].astype(np.float32)
+# seam.json (optional, work dir): [[f0, f1, seam_x], ...] moves the seam for out frames f0..f1 (6-frame ramps) so no part
+# of a hand ever sits in the feather (e.g. #7 f398-400, the marketer's fingertips at x 500-505).
+import os
+OVR = json.load(open('seam.json')) if os.path.exists('seam.json') else []
+def seam_at(i):
+    sx = SEAM
+    for f0, f1, v in OVR:
+        r = 6
+        if f0 - r <= i <= f1 + r:
+            k = 1.0 if f0 <= i <= f1 else (1 - (f0 - i) / r if i < f0 else 1 - (i - f1) / r)
+            sx = SEAM + (v - SEAM) * k
+    return sx
+def wmask(sx): return np.clip((x - (sx - FE / 2)) / FE, 0, 1)[None, :, None].astype(np.float32)
 DX, DY = 6, 4  # plumber layer shift: content moves DX left and DY down to line up with the marketer take
 enc = S.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1080x1920', '-r', '30', '-i', '-',
                '-c:v', 'libx264', '-crf', '14', '-preset', 'fast', '-pix_fmt', 'yuv420p', 'comp.mp4'], stdin=S.PIPE)
@@ -74,6 +86,7 @@ for i, (m, p) in enumerate(zip(layer('M'), layer('P'))):
     ps = np.pad(p, ((DY, 0), (0, DX), (0, 0)), mode='edge')[:1920, DX:DX + 1080]  # ps[y,x] = p[y-DY, x+DX], borders edge-replicated
     mf = m.astype(np.float32); pf = ps.astype(np.float32)
     g0 = mf[ys, xs].mean() / max(1, pf[ys, xs].mean()); g = g0 if not gains else 0.7 * gains[-1] + 0.3 * g0; gains.append(g)
+    w = wmask(seam_at(i))
     c = mf * (1 - w) + np.clip(pf * g, 0, 255) * w
     enc.stdin.write(c.astype(np.uint8).tobytes())
 enc.stdin.close(); enc.wait()
