@@ -1,6 +1,7 @@
 # Sound credits
 
-Only CC0 sounds, sounds we generate ourselves with Earshot (licence "own"; tools/content/sfx/README.md, C4) or Nick's own
+Only CC0 sounds, Epidemic Sound tracks downloaded through Higgsfield (Nick 30 Nov: "the biggest database" he gave access to;
+one download per track per video), sounds we generate ourselves with Earshot (licence "own"; tools/content/sfx/README.md, C4) or Nick's own
 recordings go into a reel (music cleared for IG, TikTok and YouTube). One row per sound
 file used. pka-reel-reviewer fails a reel that uses a sound with no row here.
 
