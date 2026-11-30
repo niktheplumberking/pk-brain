@@ -87,14 +87,14 @@ Rule for ours:
 | Brysbaert 2019, J. Memory and Language, "How many words do we read per minute?" | Silent reading of English non-fiction about 238 wpm (fiction 260) | On-screen lines of 4-8 words need ≥ 1.0-2.0 s if the viewer reads them; that is why scene text holds 1.5-3 s |
 | Szarkowska & Gerber-Morón 2018, PLoS ONE 13(6): e0199331 | Viewers spend about 40-60% of the subtitle time reading at 12-20 cps; comprehension does not drop at 20 cps | Captions can run at speech speed; the picture still gets about half the attention, so it must explain on its own |
 | Mayer, redundancy and signalling principles (multimedia learning) | Signalling helped in 26 of 28 tests; full on-screen text that repeats the narration hurts learning | Scenes show **keywords next to the picture** ("$69 ÷ 0.45", "+7.7%"), not the full sentence; full captions only on face shots |
-| IG Reels safe zones (no official Meta number for organic Reels; third-party measurements) | Top about 14% (≈ 250-270 px), bottom about 35% (≈ 670 px) at 1080×1920, sides about 6%; the right rail of icons is 120-230 px wide | Key graphics sit between y 190 and 1250; captions use one fixed y = 1240 (64.6% H), which Nick approved, at the edge of the bottom zone, centred away from the right rail |
+| IG Reels safe zones (no official Meta number for organic Reels; third-party measurements) | Top about 14% (≈ 250-270 px), bottom about 35% (≈ 670 px) at 1080×1920, sides about 6%; the right rail of icons is 120-230 px wide | Key graphics sit between y 190 and 1250; captions use one fixed y = 1350 (70.3% H), chosen in review round 3 to clear the hook paper; the line bottom (≈ 1396) stays above the UI at ≤ 1420, centred away from the right rail. Nick prefers captions lower |
 
 ## 5. Rules this gives for v3 edits (all 7 reels)
 
 1. **Face share 25-50%.** The rest is a full-screen picture of the point (Db light canvas, M8I dark gold, or an N21 photoreal still), or a large object on his chest (De, main, PsF).
 2. **Pills, cards and stickers in the dark-glass style: at most 10% of moments.** Prefer real UI replicas, photographs, diagrams and numbers.
 3. **Every shown element lands on its word** (word onset - 0.03 s), **is ≥ 45% W, and holds ≥ 1.5 s** (the key stat ≥ 2 s).
-4. **Captions follow the pk31 spec** (`pk31-style.md` §1, after the 30 Nov review): one line, 1-3 words, one fixed y, one font size. Each word changes once, from 55% to 100% opacity. There is no marker box and no blur. Each chunk holds ≥ 0.7 s at ≤ 20 cps. Captions appear only on face shots.
-5. **Camera caps: the opening ≤ 1.08x and face shots ≤ 1.30x. No punch-ins.** A push stays inside the cap and needs a reason word, logged in code (`push.why`).
+4. **Captions follow the pk31 spec** (`pk31-style.md` §1, review round 3): one line, 1-3 words, one fixed y (1350), one size. Sync wins. Each word changes once, from white 55% to charcoal 100%. Captions appear only on full-screen face shots.
+5. **Camera caps: the opening ≤ 1.08x and face shots ≤ 1.30x. No punch-ins.** Off-centre takes go into a framed shot (`FramedCam`), not a bigger zoom.
 6. **A sound goes on every event, 10 dB under the voice.** No silent transitions.
 7. **One accent family per reel** (gold/yellow). No pink.

@@ -44,39 +44,47 @@ This guide is the house style after Nick's 30 Nov review and the independent rev
    - Make side-by-side gate images against the refs.
    - Commit (git pull first). Delete temporary frames.
 
-## 1. Captions (the reviewer's spec; `Captions31` + `buildChunks31` already do this)
-- **ONE line of 1-3 words.**
-  - Fixed y = 1240 (64.6% H) for every chunk, on every reel.
-  - One size: 84 px Urbanist 800, charcoal `#16141A`, with a white glow because they sit over his white shirt.
-  - No two-tier layout and no bigger keyword size.
-  - Max line width is about 18 characters. `buildChunks31` throws on more than 3 words; `Captions31` throws on a line that is too wide.
-- **Karaoke: exactly ONE change per word.** An upcoming word is 55% opacity in its final colour; a spoken word is 100%.
-  - No marker box, no grey/black swap, no pink.
-  - A keyword may use the accent colour (`accent` prop), still with that single change.
-- **No blur, no slide, no scale.** A chunk appears and leaves with a 2-frame opacity cut.
-- **Reading:**
-  - At least 0.7 s per chunk and at most 20 characters per second (Netflix adult).
-  - The scheduler moves chunks up to about 0.3 s off the word onset to meet this. It runs a forward pass, then a backward pass inside each face window.
-  - If a window cannot fit the chunks, merge words (keeping 1-3 words) or widen the window by a frame or two.
-  - Check with `python3 tools/content/edit/capcheck31.py <words.json> <R.tsx> "<a-b,a-b face windows>"`. It must print `fails 0`. A copy of the logic is in `chunkReport()`.
-- **Captions appear on face shots only.** Full-screen scenes carry his words as kinetic type (§4).
-- Never flash a word for less than 0.7 s before a cut. Hold the chunk, or do not show it.
+## 1. Captions (review round 3; `Captions31` + `buildChunks31` already do this)
+- **ONE line of 1-3 words, at ONE fixed y for the whole reel.**
+  - The y is 1350 (70.3% H). It clears a prop held at chest height (the #9 paper's bottom edge is about 1295), and the line bottom (about 1396) stays above IG's bottom UI (≤ 1420).
+  - Before you choose the y, measure the props in the hook: render stills with gridlines every 50 px.
+  - One size: 84 px Urbanist 800. No two-tier layout, no bigger keyword size. Max about 18 characters.
+- **SYNC WINS over every reading target.**
+  - A chunk appears exactly on its first word's onset and never leaves before its last word ends.
+  - It stays on through the silence until the next chunk (or the window end).
+  - Every word lights on its own onset.
+- **Karaoke makes exactly ONE change per word.**
+  - Upcoming words are white at 55% with a soft dark shadow, so they read on his white shirt. Never use grey.
+  - A spoken word is charcoal at 100% with a white glow.
+  - A keyword may use the accent colour, still with that single change.
+  - No marker box, no blur, no slide or scale. A chunk cuts in and out over 2 frames.
+- **Reading targets: ≥ 0.7 s and ≤ 20 characters/s (Netflix adult).**
+  - Reach them only by merging words in SPEC (keeping 1-3 words per chunk) or through silence. Never move a chunk off its words.
+  - When he speaks faster than the rule (the #9 hook runs at about 27 characters/s spoken), log the misses in the plan.
+  - Check: `python3 tools/content/edit/capcheck31.py <words.json> <R.tsx> "<a-b,…face windows>"`. It prints every chunk with `MISS` reasons.
+- **Captions appear only on full-screen face shots.** Framed shots and scenes carry his words as kinetic type (§4).
 
-## 2. Camera
-- **The opening shot is at most 1.08x. Every face shot is at most 1.30x.** No punch-ins. Nick said the face must not be too big.
-- **Centring.** Get as close to face x = 540 as the cap allows.
-  - The frame stays filled when x ≥ 540/z, x ≤ 1080 - 540/z, y ≥ 960/z and y ≤ 1920 - 960/z (`shotTransform` throws otherwise).
-  - Batch 1 has him at x 317-436, so the leftover offset is 30-130 px. Log it in the plan's departures.
-- **One static framing per shot.** A push is allowed only inside the cap, on a reason word, with `push.why` filled in.
-- If the footage shows something confusing (a paper flip, a stop, a reach), start the face shot after it or cover it with the next scene.
+## 2. Camera and the framed shot
+- **Full-screen face shots:** the opening is at most 1.08x and every face shot is at most 1.30x. No punch-ins.
+  - The frame fills when x ≥ 540/z, x ≤ 1080 - 540/z, y ≥ 960/z and y ≤ 1920 - 960/z (`shotTransform` throws otherwise).
+  - Use one static framing per shot. A push needs a reason word and `push.why`, and stays inside the cap.
+- **THE fix for any off-centre take is the framed shot (`FramedCam`).** Refs: the main_components phone card plus the Db canvas.
+  - His video sits inside a 930x940 rounded frame (86% of the width), at top 510, on the light canvas, with a 3% breathing scale.
+  - The video is cropped inside the frame so his face is centred and his eyes sit on the frame's upper third. The crop is static: never track his face (Nick hated the face-following in #5).
+  - Kinetic type of his sentence sits above the frame (88-100 px, with a marker on the 1-2 key words).
+  - Choose the scale inside the frame (`z`) so face.x × z ≥ 465 to centre him exactly. If that would make the face larger than about 1.4x, use the largest z ≤ 1.4; the face then sits left of centre (logged).
+  - Measure face x and eyes y with a Haar face + eye detector (see `w9/an` or the snippet in the #9 plan) before choosing.
+  - #9 uses it for the turn, the claim and the payoff. The hook stays full screen.
+- If the footage shows something confusing (a paper flip, a stop, a reach), start the shot after it or cover it with the next scene.
 
 ## 3. Face against shown
-- **Face on screen 25-50% of the reel.** #9 is 33%: hook, turn, claim and payoff.
+- **Face on screen 25-50% of the reel**, counting framed shots. #9 is 30%: the hook full screen; the turn, claim and payoff framed.
 - Every number, noun, process or comparison goes full screen.
 - **Dark-glass pills, cards and stickers: at most 10% of moments.** #9 uses 0.
 - **The polaroid PIP of Nick (M8I):** at most about 4 s per reel, only inside one explainer scene.
   - Place it at x < 900 and y < 1500 (clear of IG's right buttons and bottom UI).
-  - #9 uses x 64, y 1228, w 170.
+  - Frame his face from the first frame, eyes on the upper third. If he moves (sits down), interpolate the measured eyes over time.
+  - #9 uses x 64, y 1228, w 170, z 0.3.
 
 ## 4. Scene types (pick by what the words need)
 
@@ -86,9 +94,15 @@ This guide is the house style after Nick's 30 Nov review and the independent rev
 | **Dark gold explainer** (`DarkStage`) | M8I | Math, a process, counts, "how it works" | `#0A0806`, gold radial glow, grain, Caveat gold for hand notes | key number 330-380 px gold with glow; icons ≥ 120 px; Caveat ≥ 88 px |
 | **Photoreal still** (`BrollStill`) | N21 | A physical idea ("before you touch a wrench") | Higgsfield image, Ken Burns 1.0 → 1.08, grain, a white flash dip in | number 210 px; kinetic ≥ 82 px |
 | **Real-UI replica** (`LsaCard`, Google results card) | Db UI cards, main_components | "these ads", "ranking on Google", any app or site | Real layout measured from a Playwright capture; generic business names; no verified badges or check marks | card 860-920 px wide; result titles ≥ 48 px |
-| **Face with captions** | De, PsF | Human beats: hook, claim, action, payoff | Static centred framing (§2) | captions §1 |
+| **Face with captions** | De, PsF | The hook, or any human beat whose take is centred | Static framing within the caps (§2) | captions §1 |
+| **Framed shot** (`FramedCam`) | main_components card + Db | Human beats from off-centre takes: turn, claim, payoff | 930x940 rounded frame, face centred inside it, kinetic sentence above it | kinetic 88-100 px; frame 86% of the width |
 
-**Text per scene:** what he says in that scene plus the one number.
+**Text per scene:** the essentials of what he says plus the one number.
+- #9 examples:
+  - The toolbox shows "$155" plus "before you touch a wrench".
+  - The ad card shows only the photo, the name and the phone icon (no stars, "Sponsored" or badge).
+  - Results show business names only (no URLs or titles).
+  - The lead shows "$69 per lead" plus "not the real numbers".
 - No sub-labels, no source lines, no "12 years in business".
 - Nothing under 80 px, except UI inside a replica (≥ 28 px, and only because it IS the UI).
 - If a heading would be under 80 px, drop it.
@@ -131,4 +145,9 @@ This guide is the house style after Nick's 30 Nov review and the independent rev
   - A PIP in the bottom-right sat under IG's buttons.
 - **Reading time:** a 0.17 s "pay $69" flash before a cut was unreadable.
 - **Timing source:** build every time from words plus cuts. Moving #9 to a new re-cut took minutes.
-- **Facts:** flag any on-screen number you cannot verify (#9: $69 and +7.7% were not verified). Make the on-screen math match the script (#9: $69 ÷ 0.445 ≈ $155, while he says "0.45%").
+- **Facts:** flag any on-screen number you cannot verify (#9: $69 and +7.7% were not verified). Show the math as the viewer thinks of it, with percent rather than decimal (#9: "$69 ÷ 44.5% ≈ $155"; he says "0.45%", flagged).
+- **Round 3 lessons:**
+  - A camera cap cannot centre a take that sits far off-centre. Use the framed shot instead.
+  - Captions scheduled off their words read as out of sync. Sync wins.
+  - Grey upcoming words vanish on a white shirt.
+  - Long sound effects need `dur` or `not_before`. Check every effect peak survives a trim: the claim whoosh was trimmed silent once, and the checker caught it at 42 dB under.

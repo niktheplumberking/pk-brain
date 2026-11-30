@@ -57,13 +57,14 @@ export const Cam: React.FC<{ src: string; shots: Shot[] }> = ({ src, shots }) =>
   );
 };
 
-// ---------------------------------------------------------------- captions (pk31 spec, reviewer 30 Nov)
-// ONE line, 1-3 words, one fixed y, one font size. Each word changes ONCE: upcoming 55% opacity -> spoken 100%
-// (same colour; a keyword may use the accent colour, still one change). No marker box, no blur, no movement:
-// a chunk appears / leaves with a 2-frame opacity cut. Reading: >= 0.7 s per chunk and <= 20 characters/s
-// (Netflix adult). When he talks faster than that, chunks are scheduled up to ~0.3 s off the word onset (forward then
-// backward pass), never shorter than 0.7 s. `report` lists every chunk with its duration, cps and offset for the plan.
-export type Chunk = { a: number; b: number; words: { i: number; key: boolean }[]; text: string; lag: number };
+// ---------------------------------------------------------------- captions (pk31 spec, review round 3)
+// ONE line, 1-3 words, one fixed y, one font size. SYNC WINS: a chunk appears exactly on its first word's onset and
+// never leaves before its last word ends; it stays up through the silence until the next chunk (or the window end).
+// Each word changes ONCE on its own onset: upcoming = white 55% with a soft dark shadow (readable on his white shirt),
+// spoken = charcoal 100% with a white glow. No marker, no blur, no movement; 2-frame opacity cut in/out.
+// Targets >= 0.7 s and <= 20 cps are met by merging chunks in the SPEC; `chunkReport` lists any chunk that cannot be
+// (speech faster than the rule) so the plan can log it.
+export type Chunk = { a: number; b: number; words: { i: number; key: boolean }[]; text: string };
 export const CAP_MIN = 0.7, CAP_CPS = 20, CAP_SIZE = 84;
 export const buildChunks31 = (W: Word[], spec: string[], show: [number, number][]): Chunk[] => {
   let i = 0;
@@ -74,33 +75,29 @@ export const buildChunks31 = (W: Word[], spec: string[], show: [number, number][
       return { i: i++, key };
     });
     if (words.length > 3) throw new Error(`caption chunk "${line}" has more than 3 words`);
-    return { a: 0, b: 0, words, text: words.map((w) => W[w.i].w).join(" "), lag: 0 };
+    return { a: 0, b: 0, words, text: words.map((w) => W[w.i].w).join(" ") };
   });
   if (i !== W.length) throw new Error(`caption spec covers ${i} of ${W.length} words`);
   const win = (t: number) => show.find(([a, b]) => t >= a - 0.05 && t < b);
   const out: Chunk[] = [];
   show.forEach((wn) => {
-    const cs = raw.filter((c) => win(W[c.words[0].i].s) === wn); // chunks spoken inside this face window
-    if (!cs.length) return;
-    // forward: never before the window, never closer than CAP_MIN to the previous chunk
-    const minD = (c: Chunk) => Math.max(CAP_MIN, c.text.length / CAP_CPS);
-    cs.forEach((c, k) => { const want = Math.max(wn[0], W[c.words[0].i].s - 0.04); c.a = k ? Math.max(want, cs[k - 1].a + minD(cs[k - 1])) : want; });
-    // backward: the last chunk must still get CAP_MIN before the window ends
-    for (let k = cs.length - 1; k >= 0; k--) { const lim = k === cs.length - 1 ? wn[1] - minD(cs[k]) : cs[k + 1].a - minD(cs[k]); cs[k].a = Math.max(wn[0], Math.min(cs[k].a, lim)); }
+    const cs = raw.filter((c) => win(W[c.words[0].i].s) === wn);
+    cs.forEach((c) => { c.a = Math.max(wn[0], W[c.words[0].i].s); });
     cs.forEach((c, k) => {
       const last = W[c.words[c.words.length - 1].i];
       const nx = cs[k + 1];
-      let b = Math.max(last.e + 0.5, c.a + minD(c));
-      if (nx && nx.a - last.e < 0.9) b = nx.a;
-      c.b = Math.min(b, nx ? nx.a : wn[1], wn[1]);
-      c.lag = c.a - (W[c.words[0].i].s - 0.04);
+      c.b = nx ? nx.a : Math.min(wn[1], Math.max(last.e + 0.5, c.a + CAP_MIN));
+      if (c.b < last.e) throw new Error(`caption "${c.text}" would leave before its last word ends`);
       out.push(c);
     });
   });
   return out;
 };
-export const chunkReport = (chunks: Chunk[]) => chunks.map((c) => ({ a: +c.a.toFixed(3), b: +c.b.toFixed(3), d: +(c.b - c.a).toFixed(2),
-  cps: +(c.text.length / (c.b - c.a)).toFixed(1), lag: +c.lag.toFixed(2), text: c.text }));
+export const chunkReport = (W: Word[], chunks: Chunk[]) => chunks.map((c) => {
+  const d = c.b - c.a, cps = c.text.length / d;
+  return { a: +c.a.toFixed(3), b: +c.b.toFixed(3), d: +d.toFixed(2), cps: +cps.toFixed(1), ok: d >= CAP_MIN - 0.001 && cps <= CAP_CPS + 0.05, text: c.text,
+    lastLit: +(W[c.words[c.words.length - 1].i].s).toFixed(3) };
+});
 
 export const Captions31: React.FC<{ W: Word[]; chunks: Chunk[]; y: number; accent?: string; maxW?: number }> =
   ({ W, chunks, y, accent, maxW = 900 }) => {
@@ -108,21 +105,45 @@ export const Captions31: React.FC<{ W: Word[]; chunks: Chunk[]; y: number; accen
     const c = chunks.find((x) => t >= x.a && t < x.b);
     if (!c) return null;
     const op = interpolate(t, [c.a, c.a + 2 / FPS, c.b - 2 / FPS, c.b], [0, 1, 1, 0], clamp); // 2-frame cut in and out
-    const est = c.text.length * CAP_SIZE * 0.55;
-    if (est > maxW * 1.12) throw new Error(`caption "${c.text}" is too wide for one line at ${CAP_SIZE}px`);
+    if (c.text.length * CAP_SIZE * 0.55 > maxW * 1.12) throw new Error(`caption "${c.text}" is too wide for one line at ${CAP_SIZE}px`);
     return (
       <div style={{ position: "absolute", left: 0, right: 0, top: y, transform: "translateY(-50%)", display: "flex", justifyContent: "center",
         fontFamily: FONT, fontWeight: 800, fontSize: CAP_SIZE, letterSpacing: -1.6, lineHeight: 1.1, whiteSpace: "nowrap", opacity: op }}>
         {c.words.map((w) => {
-          const spoken = t >= W[w.i].s - 0.03;
+          const spoken = t >= W[w.i].s;
           return (
-            <span key={w.i} style={{ margin: `0 ${CAP_SIZE * 0.12}px`, color: w.key && accent ? accent : INK, opacity: spoken ? 1 : 0.55,
-              textShadow: "0 0 16px rgba(255,255,255,.95), 0 0 5px rgba(255,255,255,.95)" }}>{W[w.i].w}</span>
+            <span key={w.i} style={{ margin: `0 ${CAP_SIZE * 0.12}px`,
+              color: spoken ? (w.key && accent ? accent : INK) : "rgba(255,255,255,.55)",
+              textShadow: spoken ? "0 0 16px rgba(255,255,255,.95), 0 0 5px rgba(255,255,255,.95)" : "0 2px 10px rgba(0,0,0,.45), 0 0 3px rgba(0,0,0,.35)" }}>{W[w.i].w}</span>
           );
         })}
       </div>
     );
   };
+
+// ---------------------------------------------------------------- framed shot (main_components phone card + Db canvas)
+/** THE fix for an off-centre take: his video inside a big rounded frame (>= 86% W) on the light canvas. The video is
+ *  cropped inside the frame so his face is centred (eyes on the frame's upper third) without a camera zoom past the cap.
+ *  Static crop (no face tracking). Throws if the crop would show past the video edge. */
+export const FramedCam: React.FC<{ src: string; a: number; b: number; face: { x: number; eyes: number }; z: number;
+  top?: number; w?: number; h?: number; breathe?: number }> = ({ src, a, b, face, z, top = 500, w = 930, h = 940, breathe = 0.03 }) => {
+  const t = useT();
+  let tx = w / 2 - face.x * z;
+  const ty = h / 3 - face.eyes * z;
+  if (tx > 0) tx = 0; // video's left edge reached: face sits left of frame centre by face.x*z - w/2 (logged in the plan)
+  if (tx + 1080 * z < w || ty > 0 || ty + 1920 * z < h) throw new Error(`FramedCam ${a}: crop leaves the video (tx ${tx}, ty ${ty}, z ${z})`);
+  const s = lerp(t, a, b, 1, 1 + breathe, Easing.bezier(0.33, 0, 0.2, 1));
+  const enter = sp(t, a, { damping: 18, stiffness: 240, mass: 0.6 });
+  return (
+    <div style={{ position: "absolute", left: (1080 - w) / 2, top, width: w, height: h, borderRadius: 48, overflow: "hidden",
+      boxShadow: "0 40px 90px rgba(30,30,60,.22), 0 8px 20px rgba(30,30,60,.12)", background: "#ddd",
+      transform: `scale(${s * (0.96 + 0.04 * enter)})`, opacity: Math.min(1, enter * 3) }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${z})` }}>
+        <OffthreadVideo src={staticFile(src)} muted style={{ width: 1080, height: 1920 }} />
+      </div>
+    </div>
+  );
+};
 
 // ---------------------------------------------------------------- kinetic type (Db: words land as he says them)
 /** Words build in place as spoken: each word goes from faint to solid ONCE at its onset (no second colour step).
@@ -272,7 +293,7 @@ export const PhoneGlyph: React.FC<{ size: number; color?: string }> = ({ size, c
 /** Layout measured from Google's own Local Services Ads page (business.google.com/us/ad-solutions/local-service-ads/,
  *  Playwright capture 30 Nov): photo on top, scalloped blue verified seal over the photo's bottom-left corner, blue
  *  business name, 5 yellow stars + "Sponsored", two grey detail lines, blue phone glyph right. Business name is generic. */
-export const LsaCard: React.FC<{ w: number; photo: string; name: string; lines?: string[]; badge?: boolean }> = ({ w, photo, name, lines = [], badge = true }) => {
+export const LsaCard: React.FC<{ w: number; photo: string; name: string; lines?: string[]; badge?: boolean; stars?: boolean }> = ({ w, photo, name, lines = [], badge = true, stars = true }) => {
   const k = w / 860;
   return (
     <div style={{ width: w, background: "white", borderRadius: 34 * k, boxShadow: "0 40px 90px rgba(30,30,60,.18), 0 8px 20px rgba(30,30,60,.10)", position: "relative", fontFamily: GFONT }}>
@@ -282,9 +303,9 @@ export const LsaCard: React.FC<{ w: number; photo: string; name: string; lines?:
       {badge ? <div style={{ position: "absolute", left: -34 * k, top: 452 * k }}><VerifiedSeal size={128 * k} /></div> : null}
       <div style={{ padding: `${46 * k}px ${50 * k}px ${44 * k}px ${50 * k}px`, position: "relative" }}>
         <div style={{ color: "#1A73E8", fontSize: 50 * k, fontWeight: 500, letterSpacing: -0.3 }}>{name}</div>
-        <div style={{ display: "flex", alignItems: "center", gap: 14 * k, marginTop: 14 * k, color: "#5f6368", fontSize: 34 * k }}>
+        {stars ? <div style={{ display: "flex", alignItems: "center", gap: 14 * k, marginTop: 14 * k, color: "#5f6368", fontSize: 34 * k }}>
           <Stars size={36 * k} /><span>·</span><span>Sponsored</span>
-        </div>
+        </div> : null}
         {lines.length ? <div style={{ marginTop: 26 * k, color: "#5f6368", fontSize: 34 * k, lineHeight: 1.4 }}>{lines.map((l, j) => <div key={j}>{l}</div>)}</div> : null}
         <div style={{ position: "absolute", right: 56 * k, bottom: 64 * k }}><PhoneGlyph size={64 * k} /></div>
       </div>

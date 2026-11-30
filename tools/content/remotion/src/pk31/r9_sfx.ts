@@ -22,8 +22,18 @@ export const SFX = [
   "at": 6.639,
   "from": 0.0,
   "vol": 0.1282,
+  "dur": 0.6,
   "why": "highlighter swipe on 'real numbers'",
   "note": "event 6.71s voice peak -11.3 dBFS, sfx peak -> -21.3 dBFS (-17.8 dB)"
+ },
+ {
+  "file": "ui_swipe.mp3",
+  "at": 7.2,
+  "from": 1.6,
+  "vol": 0.1876,
+  "dur": 0.8,
+  "why": "cut to the framed turn shot",
+  "note": "event 7.36s voice peak -11.0 dBFS, sfx peak -> -21.0 dBFS (-14.5 dB)"
  },
  {
   "file": "whoosh_medium.mp3",
@@ -64,7 +74,7 @@ export const SFX = [
   "at": 17.105,
   "from": 0.0,
   "vol": 0.0553,
-  "dur": 1.5,
+  "dur": 1.05,
   "why": "$155 lands",
   "note": "event 17.27s voice peak -18.8 dBFS, sfx peak -> -28.8 dBFS (-25.1 dB)"
  },
@@ -82,14 +92,23 @@ export const SFX = [
   "at": 20.524,
   "from": 0.0,
   "vol": 0.1121,
-  "dur": 1.0,
+  "dur": 0.55,
   "why": "'touch a wrench'",
   "note": "event 20.78s voice peak -9.3 dBFS, sfx peak -> -19.3 dBFS (-19.0 dB)"
  },
  {
+  "file": "whoosh_airy.mp3",
+  "at": 21.08,
+  "from": 0.597,
+  "vol": 0.2338,
+  "dur": 0.6,
+  "why": "cut to the framed claim shot",
+  "note": "event 21.23s voice peak -9.0 dBFS, sfx peak -> -19.0 dBFS (-12.6 dB)"
+ },
+ {
   "file": "riser_short.mp3",
-  "at": 21.784,
-  "from": 2.271,
+  "at": 21.7,
+  "from": 2.187,
   "vol": 0.316,
   "why": "'only up' rises into the ads canvas",
   "note": "event 23.63s voice peak -6.6 dBFS, sfx peak -> -16.6 dBFS (-10.0 dB)"
@@ -114,9 +133,10 @@ export const SFX = [
  },
  {
   "file": "ui_swipe.mp3",
-  "at": 29.284,
-  "from": 0.0,
+  "at": 30.9,
+  "from": 1.616,
   "vol": 0.1904,
+  "dur": 0.6,
   "why": "Google results card slides in on 'compare'",
   "note": "event 31.04s voice peak -10.9 dBFS, sfx peak -> -20.9 dBFS (-14.4 dB)"
  },
@@ -127,6 +147,15 @@ export const SFX = [
   "vol": 0.2693,
   "why": "Your Plumbing Co. takes #1 on 'higher'",
   "note": "event 33.28s voice peak -12.3 dBFS, sfx peak -> -22.3 dBFS (-11.4 dB)"
+ },
+ {
+  "file": "ui_swipe.mp3",
+  "at": 33.98,
+  "from": 1.607,
+  "vol": 0.1942,
+  "dur": 0.8,
+  "why": "cut to the framed payoff shot",
+  "note": "event 34.13s voice peak -10.7 dBFS, sfx peak -> -20.7 dBFS (-14.2 dB)"
  },
  {
   "file": "chime_soft.mp3",

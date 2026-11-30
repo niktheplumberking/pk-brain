@@ -7,7 +7,7 @@ import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { WORDS } from "./r9_words31";
 import { SFX } from "./r9_sfx";
 import {
-  BrollStill, Cam, Captions31, DarkStage, FONT, FPS, FlashDip, GFONT, GOLD, HAND, INK, Kinetic, LightStage, LsaCard,
+  BrollStill, Cam, Captions31, DarkStage, FramedCam, FONT, FPS, FlashDip, GFONT, GOLD, HAND, INK, Kinetic, LightStage, LsaCard,
   MARKER, PersonIcon, Polaroid, Scene, Shot, SfxTrack, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, sp, useT,
 } from "./lib31";
 import { interpolate } from "remotion";
@@ -27,20 +27,22 @@ const C3 = snap(at("and", idx("$155,")) - 0.04); // b-roll on "and that's even b
 const S77 = snap(at("7.7%") - 0.03); // hard cut to the 7.7% moment one frame before he says it
 // compare canvas from "So track the costs…": also covers the footage cut at C6 and the paper flip at 28.63-29.3
 const CMP = snap(at("So", idx("year.")) - 0.03);
-const SHOW: [number, number][] = [[0, C0], [LEAD_END, C1], [C4, C5], [C7, END]]; // face windows (captions on)
+const SHOW: [number, number][] = [[0, C0]]; // full-screen face only in the hook (captions on); turn, claim and payoff are framed shots
 
-// ---- camera: static centring reframe per shot, capped (reviewer 30 Nov): opening <= 1.08x, face shots <= 1.30x ----
-// Raw framing puts Nick at x 317-436 of 1080. Fill needs x >= 540/z, so the cap leaves him left of centre on the
-// standing shots (face x 413-471 instead of 540): accepted and logged in the plan's departures. No punch-ins.
+// ---- camera: the hook is the only full-screen face shot (cap 1.08x; fill needs x >= 540/z, so face x 471) ----
 const SHOTS: Shot[] = [
-  { a: 0, b: C0, z: 1.08, x: 500, y: 1031 }, // hook: face 436 -> 471, paper as high as the fill allows
-  { a: LEAD_END, b: C1, z: 1.2, x: 450, y: 857 }, // "So let's actually do the math": face 421 -> 505
-  { a: C4, b: C5, z: 1.3, x: 416, y: 1033 }, // "trust me … only up": face 375 -> 462
-  { a: C7, b: END, z: 1.3, x: 416, y: 828 }, // payoff: face 318 -> 413
+  { a: 0, b: C0, z: 1.08, x: 500, y: 1031 }, // hook: paper as high as the fill allows
 ];
+// ---- framed shots (the fix for off-centre takes): static crop inside a 930x940 rounded frame, eyes on the upper third.
+// Face x / eyes y measured with a Haar face + eye detector on the re-cut (w9/an). z is the scale inside the frame.
+const FRAMED = {
+  turn: { face: { x: 422, eyes: 555 }, z: 1.12 }, // face centred
+  claim: { face: { x: 380, eyes: 778 }, z: 1.24 }, // face centred
+  payoff: { face: { x: 318, eyes: 556 }, z: 1.4 }, // video edge reached: face 20 px left of frame centre (1.46 would centre it but enlarge the face)
+};
 
-// ---- captions: ONE line of 1-3 words at ONE fixed y (1240 = 64.6% H), only on face shots ----
-const CAP_Y = 1240;
+// ---- captions: ONE line of 1-3 words at ONE fixed y, only on full-screen face shots (sync wins: see lib31) ----
+const CAP_Y = 1350; // 70.3% H: clears the hook paper (bottom edge ~1295) and stays above IG's bottom UI (line bottom ~1396)
 const SPEC = [
   "Did you know", "that plumbers", "on average", "pay $69", "per each lead", "they get?",
   "And that is", "SearchLight's average", "and not the", "real numbers.",
@@ -60,26 +62,27 @@ const land = (t: number, w: number, cfg = { damping: 14, stiffness: 260, mass: 0
   return { opacity: t < w ? 0 : Math.min(1, s * 2.5), transform: `translateY(${30 * (1 - s)}px) scale(${0.86 + 0.14 * s})`, display: "inline-block" };
 };
 // PIP focus (Nick's face in the 1080 layer) for the one polaroid moment (grid phase, ~3.8 s)
-const pipFocus = (t: number) => (t < C2 ? { x: 357, y: 840, z: 0.5 } : { x: 332, y: 850, z: 0.5 });
+const PIP_Z = 0.3, PIP_H = 200;
+const pipFocus = (t: number) => {
+  // he sits down during the first second of this take: follow the measured eyes so they stay on the upper third
+  const eyes = interpolate(t, [8.95, 9.5, 10.5, 12.6], [513, 607, 733, 730], clamp);
+  const x = interpolate(t, [8.95, 9.5, 10.5, 12.6], [371, 356, 346, 356], clamp);
+  return { x, y: eyes + (PIP_H / 2 - PIP_H / 3) / PIP_Z, z: PIP_Z };
+};
 
 // ============ S1 lead: light canvas (Db): "SearchLight's average / $69 per lead / and not the real numbers" ============
 const LeadCanvas: React.FC = () => {
   const t = useT();
   const s69 = sp(t, C0, { damping: 16, stiffness: 240, mass: 0.6 });
-  const src = at("SearchLight's") - 0.03;
   return (
     <LightStage a={C0} b={LEAD_END}>
-      <div style={{ position: "absolute", top: 360, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 80, color: "#8B8790", letterSpacing: -2,
-        opacity: t < src ? 0 : 1 }}>
-        <span style={land(t, src)}>SearchLight's average</span>
-      </div>
-      <div style={{ position: "absolute", top: 480, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK,
+      <div style={{ position: "absolute", top: 540, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK,
         transform: `translateY(${40 * (1 - s69)}px)`, opacity: Math.min(1, s69 * 2) }}>
         <div style={{ fontWeight: 900, fontSize: 420, letterSpacing: -21, lineHeight: 0.95 }}>$69</div>
-        <div style={{ fontWeight: 800, fontSize: 88, letterSpacing: -2, marginTop: 6 }}>per lead</div>
+        <div style={{ fontWeight: 800, fontSize: 96, letterSpacing: -2, marginTop: 6 }}>per lead</div>
       </div>
-      <Kinetic W={WORDS} from={idx("and", idx("average"))} to={idx("numbers.")} size={112} mark={["real", "numbers"]} hideUnspoken
-        style={{ position: "absolute", top: 1090, left: 70, right: 70 }} />
+      <Kinetic W={WORDS} from={idx("not")} to={idx("numbers.")} size={120} mark={["real", "numbers"]} hideUnspoken
+        style={{ position: "absolute", top: 1190, left: 70, right: 70 }} />
     </LightStage>
   );
 };
@@ -117,7 +120,7 @@ const DarkMath: React.FC = () => {
             <span style={{ ...land(t, t45 + 0.12), fontSize: 90, fontWeight: 700, color: "rgba(255,255,255,.85)" }}>closed</span>
           </div>
         </div>
-        <Polaroid src={CAM} x={64} y={1228} w={170} h={200} rot={-4} focus={pipFocus} enter={a + 0.25} />
+        <Polaroid src={CAM} x={64} y={1228} w={170} h={PIP_H} rot={-4} focus={pipFocus} enter={a + 0.25} />
       </DarkStage>
     );
   }
@@ -127,7 +130,7 @@ const DarkMath: React.FC = () => {
         <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", gap: 30, fontWeight: 900, fontSize: 160, letterSpacing: -7, lineHeight: 1 }}>
           <span style={land(t, t69)}>$69</span>
           <span style={{ ...land(t, tDiv), color: GOLD, fontSize: 130 }}>÷</span>
-          <span style={land(t, tQ)}>0.445</span>
+          <span style={land(t, tQ)}>44.5%</span>
         </div>
         <div style={{ margin: "40px auto 0", height: 8, borderRadius: 4, background: GOLD, boxShadow: "0 0 24px rgba(255,170,40,.7)", width: 860 * line }} />
         <div style={{ marginTop: 30, display: "flex", justifyContent: "center", alignItems: "center", gap: 34 }}>
@@ -144,12 +147,14 @@ const DarkMath: React.FC = () => {
 // ============ S3 b-roll (N21): closed toolbox, "$155 before you even touch a wrench" ============
 const Broll: React.FC = () => {
   const t = useT();
+  const tB = at("before") - 0.03, tT = at("touch") - 0.03;
   return (
     <BrollStill a={C3} b={C4} src="img31/r9/toolbox.jpg" from={1.0} to={1.08} origin="50% 75%">
       <div style={{ position: "absolute", top: 250, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 210, letterSpacing: -10,
         color: GOLD, textShadow: "0 0 50px rgba(255,170,40,.5)" }}>$155</div>
-      <Kinetic W={WORDS} from={idx("and", idx("$155,"))} to={idx("wrench.")} size={82} dark gold={["touch", "wrench"]} weight={800} faint={0.25}
-        style={{ position: "absolute", top: 520, left: 90, right: 90 }} />
+      <div style={{ position: "absolute", top: 510, left: 60, right: 60, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 92, letterSpacing: -3, lineHeight: 1.08, color: "white" }}>
+        <span style={land(t, tB)}>before you</span>{" "}<span style={{ ...land(t, tT), color: GOLD }}>touch a wrench</span>
+      </div>
     </BrollStill>
   );
 };
@@ -162,7 +167,7 @@ const AdsCanvas: React.FC = () => {
     <LightStage a={C5} b={S77}>
       <Kinetic W={WORDS} from={idx("Plumbers")} to={idx("ads")} size={100} mark={["ads"]} style={{ position: "absolute", top: 200, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 470, left: 110, transform: `translateY(${50 * (1 - card)}px)`, opacity: Math.min(1, card * 2) }}>
-        <LsaCard w={860} photo="img31/r9/plumber.jpg" name="Rapid Flow Plumbing" badge={false} />
+        <LsaCard w={860} photo="img31/r9/plumber.jpg" name="Rapid Flow Plumbing" badge={false} stars={false} />
       </div>
       <Kinetic W={WORDS} from={idx("last")} to={idx("October")} size={110} hideUnspoken style={{ position: "absolute", top: 1240, left: 60, right: 60 }} />
     </LightStage>
@@ -188,9 +193,9 @@ const SevenSeven: React.FC = () => {
 
 // ============ S6 compare: "$155 per booked job" (ads) as big type, then Google results where YOUR business climbs ============
 const RESULTS = [
-  { site: "mainstreetdrain.com", name: "Main Street Plumbing & Drain", title: "Drain Cleaning & Repair" },
-  { site: "citywideplumbers.com", name: "Citywide Plumbers", title: "Licensed Local Plumbers" },
-  { site: "yourplumbing.co", name: "Your Plumbing Co.", title: "Your Local Plumber, Booked Today", you: true },
+  { name: "Main Street Plumbing" },
+  { name: "Citywide Plumbers" },
+  { name: "Your Plumbing Co.", you: true },
 ];
 const Compare: React.FC = () => {
   const t = useT();
@@ -203,7 +208,7 @@ const Compare: React.FC = () => {
   const down = lerp(t, tHi, tHi + 0.3, 0, 1, easeInOut);
   const out = lerp(t, tHi, tHi + 0.1, 1, 0);
   const inn = lerp(t, tHi + 0.25, tHi + 0.45, 0, 1);
-  const ROW = 172;
+  const ROW = 132;
   return (
     <LightStage a={CMP} b={C7} breathe={0.04}>
       <div style={{ position: "absolute", top: 250, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK }}>
@@ -221,14 +226,11 @@ const Compare: React.FC = () => {
             const yy = r.you ? (t < tHi + 0.25 ? 2 : 0) : i + down;
             const op = r.you ? (t < tHi + 0.25 ? out : inn) : 1;
             return (
-              <div key={i} style={{ position: "absolute", left: 30, right: 30, top: yy * ROW, height: ROW - 16, borderRadius: 22, padding: "14px 22px", boxSizing: "border-box",
-                background: r.you ? "#FFF6D6" : "transparent", border: r.you ? `3px solid ${MARKER}` : "none", opacity: op }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 32, color: "#4d5156" }}>
-                  <div style={{ width: 54, height: 54, borderRadius: 27, background: r.you ? INK : "#E8EAED", color: r.you ? MARKER : "#5f6368", display: "flex", alignItems: "center",
-                    justifyContent: "center", fontSize: 30, fontWeight: 500 }}>{r.name[0]}</div>
-                  <div><div style={{ color: "#202124", fontSize: 34 }}>{r.name}</div><div style={{ fontSize: 28 }}>{r.site}</div></div>
-                </div>
-                <div style={{ color: "#1a0dab", fontSize: 48, marginTop: 6, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{r.title}</div>
+              <div key={i} style={{ position: "absolute", left: 30, right: 30, top: yy * ROW, height: ROW - 16, borderRadius: 22, padding: "0 24px", boxSizing: "border-box",
+                display: "flex", alignItems: "center", gap: 22, background: r.you ? "#FFF6D6" : "transparent", border: r.you ? `3px solid ${MARKER}` : "none", opacity: op }}>
+                <div style={{ width: 64, height: 64, borderRadius: 32, background: r.you ? INK : "#E8EAED", color: r.you ? MARKER : "#5f6368", display: "flex", alignItems: "center",
+                  justifyContent: "center", fontSize: 34, fontWeight: 500, flex: "none" }}>{r.name[0]}</div>
+                <div style={{ color: r.you ? "#1a0dab" : "#1a0dab", fontSize: 54, whiteSpace: "nowrap" }}>{r.name}</div>
               </div>
             );
           })}
@@ -238,6 +240,14 @@ const Compare: React.FC = () => {
   );
 };
 
+// ============ framed shots: turn / claim / payoff (light canvas + kinetic words above + his video in a frame) ============
+const Framed: React.FC<{ a: number; b: number; k: keyof typeof FRAMED; from: number; to: number; size: number; mark: string[] }> = ({ a, b, k, from, to, size, mark }) => (
+  <LightStage a={a} b={b} breathe={0.015}>
+    <Kinetic W={WORDS} from={from} to={to} size={size} mark={mark} faint={0.14} style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
+    <FramedCam src={CAM} a={a} b={b} face={FRAMED[k].face} z={FRAMED[k].z} top={510} />
+  </LightStage>
+);
+
 export const R9v3: React.FC = () => {
   const t = useT();
   void interpolate; void clamp; void easeOut; void AbsoluteFill;
@@ -246,11 +256,14 @@ export const R9v3: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
       <Scene a={C0} b={LEAD_END}><LeadCanvas /></Scene>
+      <Scene a={LEAD_END} b={C1}><Framed a={LEAD_END} b={C1} k="turn" from={idx("So")} to={idx("math.")} size={100} mark={["math"]} /></Scene>
       <Scene a={C1} b={C3}><DarkMath /></Scene>
       <Scene a={C3} b={C4}><Broll /><FlashDip at={C3} /></Scene>
+      <Scene a={C4} b={C5}><Framed a={C4} b={C5} k="claim" from={idx("And", idx("wrench."))} to={idx("up.")} size={88} mark={["only", "up"]} /></Scene>
       <Scene a={C5} b={S77}><AdsCanvas /></Scene>
       <Scene a={S77} b={CMP}><SevenSeven /></Scene>
       <Scene a={CMP} b={C7}><Compare /></Scene>
+      <Scene a={C7} b={END}><Framed a={C7} b={END} k="payoff" from={idx("where")} to={idx("organic.")} size={96} mark={["completely", "organic"]} /></Scene>
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       <Audio src={staticFile("e31/r9/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx31/r9" />
@@ -259,4 +272,4 @@ export const R9v3: React.FC = () => {
 };
 
 // exported for the plan/reading-time checker
-export const R9V3_TIMELINE = { C0, C1, C2, C3, C4, C5, C6, C7, END, LEAD_END, S77, CMP, SHOW, CHUNKS: chunkReport(CHUNKS) };
+export const R9V3_TIMELINE = { C0, C1, C2, C3, C4, C5, C6, C7, END, LEAD_END, S77, CMP, SHOW, CHUNKS: chunkReport(WORDS, CHUNKS) };
