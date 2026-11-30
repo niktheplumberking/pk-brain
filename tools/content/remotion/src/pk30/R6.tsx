@@ -11,10 +11,10 @@ import { CanvasCut, Captions, FPS, Move, PINK, buildChunks, clamp, easeOut, focu
 import { CamLayer, PhonePop, Sticker, inStyle } from "./compA";
 import { NameChip, ReviewCard } from "./r6_review";
 
-export const R6_SECONDS = 926 / FPS; // 30.867
+export const R6_SECONDS = 919 / FPS; // 30.633
 // the 8 cuts of the first edit (C(0)..C(7)) plus one jump cut from tightening ("reply: | please")
-const CUTS = [82, 105, 234, 312, 479, 572, 691, 830].map((f) => f / FPS);
-const ALL_CUTS = [...CUTS, 662 / FPS].sort((a, b) => a - b);
+const CUTS = [82, 105, 234, 309, 476, 565, 684, 823].map((f) => f / FPS);
+const ALL_CUTS = [...CUTS, 655 / FPS].sort((a, b) => a - b);
 const C = (i: number) => CUTS[i];
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
