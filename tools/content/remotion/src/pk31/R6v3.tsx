@@ -11,7 +11,7 @@
 // type in the light band above (no empty or black space). The review card now first appears at "Start by writing".
 // Pink accent (Nick 30 Nov): highlights are white text on PK pink (pink31.tsx).
 import React from "react";
-import { AbsoluteFill, Audio, OffthreadVideo, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Easing, OffthreadVideo, staticFile } from "remotion";
 import { WORDS } from "./r6_words31";
 import { SFX } from "./r6_sfx";
 import { BrollStill, CANVAS, Cam, Captions31, FPS, FramedCam, GFONT, LightStage, Scene, Shot, SfxTrack, buildChunks31, chunkReport, lerp, useT } from "./lib31";
@@ -19,18 +19,20 @@ import { Avatar, GStar, enter } from "./ui31b";
 import { KineticW as Kinetic, MarkW as Mark } from "./pink31";
 
 const CAM = "e31/r6/cam.mp4"; // 1620x2880 source scaled to 1080x1920 (same 9:16)
-export const R6V3_SECONDS = 942 / FPS; // 31.4: last word "job." ends 31.36
+export const R6V3_SECONDS = 940 / FPS; // 31.33: last word "job." ends 31.29 (final pass: 2 silent frames removed at the 8.07 cut)
 const F = (f: number) => f / FPS;
-// footage cuts (frames) of the re-cut: 77, 103, 242, 324, 496, 588, 717, 859
-const C1 = F(77), C2 = F(103), C3 = F(242), C4 = F(324), C5 = F(496), C6 = F(588), C7 = F(717), C8 = F(859), END = R6V3_SECONDS;
+// footage cuts (frames) of the re-cut: 77, 103, 242, 324, 496, 588, 717, 859; final pass: frames 242-243 (silence after the
+// 8.07 cut) removed, so every cut after C3 is 2 frames earlier
+const C1 = F(77), C2 = F(103), C3 = F(242), C4 = F(322), C5 = F(494), C6 = F(586), C7 = F(715), C8 = F(857), END = R6V3_SECONDS;
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
 const end = (w: string, from = 0) => WORDS[idx(w, from)].e;
 
 // ---- face windows: full screen only where the take is centred (face x 475-580 in the 1080 layer, face ~600 px wide at 1.0x,
 // so no zoom is needed). The opening (he leans back, face very close and left) is covered by the review scene.
-const SHOW: [number, number][] = [[C1, C2], [C3, C4], [C8, END]];
-const SHOTS: Shot[] = SHOW.map(([a, b]) => ({ a, b, z: 1.0, x: 540, y: 960 }));
+// final pass: the hook is full screen on his face too (captions on), see FaceHook
+const SHOW: [number, number][] = [[0, C1], [C1, C2], [C3, C4], [C8, END]];
+const SHOTS: Shot[] = SHOW.filter(([a]) => a > 0).map(([a, b]) => ({ a, b, z: 1.0, x: 540, y: 960 }));
 
 const CAP_Y = 1350; // per-reel y (pk31 §1)
 const SPEC = [
@@ -90,7 +92,8 @@ const ReviewCard: React.FC<{ reply: React.ReactNode; active?: boolean; starPop?:
   );
 };
 // scene entries never start empty: the card is fully opaque on the cut frame and only settles 40 px upward (0.3 s)
-const slide = (t: number, a: number): React.CSSProperties => ({ transform: `translateY(${40 * (1 - lerp(t, a, a + 0.3, 0, 1))}px)` });
+// final pass (review: card drop/settle at 19.60 and 23.90): the card sits still at its place on every cut, one continuous card
+const slide = (_t: number, _a: number): React.CSSProperties => ({});
 const NAME = "Mike,";
 const L1 = " sorry this happened to you.";
 const L2 = " We do not work this way.";
@@ -99,18 +102,26 @@ const L3 = "Please call me directly:\n(555) 014-2290.";
 // ============ A hook: his face from frame 0, the wider crop (see top), his words above it ============
 // hook_wide.mp4 = original frames 160-236 of the condensed proxy window (source 199.900 s + n/30), crop x 1180-2680 of the
 // 3840x2160 take, scaled to 1080x1556; frame-aligned with cam.mp4 (checked: mean abs diff 3.4 at offset 0, >= 7 at +-1).
-const HOOK_TOP = 1920 - 1556;
+// Final pass (review + Nick's note "start with my face and zoom out a little bit without black space"): the hook is FULL
+// SCREEN on his face. hook_wide.mp4 (1080x1556) fills the 1080x1920 frame at scale 1.234 (its full height, no black edge);
+// it opens 1.15x tighter (scale 1.419) and eases out to 1.234 by the cut at C1, where his face (~518 px) matches the next
+// take's framing (cam.mp4 at 1.0x, face ~520 px), so there is no jump back in at 2.57 s. Face centre x 490 (hook_wide px),
+// eyes y 440. Both end framings fill the frame, and the path between them is a straight line, so every frame fills too.
+const HOOK_FILL = 1920 / 1556;
 const FaceHook: React.FC = () => {
   const t = useT();
-  const tFor = at("for") - 0.03;
+  const p = lerp(t, 0, C1, 0, 1, Easing.bezier(0.33, 0, 0.25, 1));
+  const s0 = HOOK_FILL * 1.15, s1 = HOOK_FILL;
+  const sc = s0 + (s1 - s0) * p;
+  const L0 = 540 - 490 * s0, T0 = 560 - 440 * s0;   // start: face centred, eyes at y 560
+  const L1 = 540 - 490 * s1, T1 = 0;                // end: full height, top edge at 0
+  const left = L0 + (L1 - L0) * p, top = T0 + (T1 - T0) * p;
+  if (left > 0.01 || left + 1080 * sc < 1079.99 || top > 0.01 || top + 1556 * sc < 1919.99) throw new Error(`FaceHook leaves the frame at ${t.toFixed(2)}`);
   return (
-    <AbsoluteFill style={{ background: CANVAS }}>
-      <div style={{ position: "absolute", left: 0, top: HOOK_TOP, width: 1080, height: 1556, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: "#000" }}>
+      <div style={{ position: "absolute", left, top, width: 1080, height: 1556, transformOrigin: "0 0", transform: `scale(${sc})` }}>
         <OffthreadVideo src={staticFile("e31/r6/hook_wide.mp4")} muted style={{ width: 1080, height: 1556 }} />
       </div>
-      {/* words shown faint from frame 0 (the band is never empty), each lights on its onset */}
-      {t < tFor ? kin("Steal", "reply", { size: 92, hideUnspoken: false, style: { top: 200 } })
-        : kin("for", "review.", { size: 84, hideUnspoken: false, mark: ["one-star"], style: { top: 160, left: 90, right: 90 } })}
     </AbsoluteFill>
   );
 };
@@ -153,7 +164,7 @@ const Build: React.FC = () => {
   const nm = s.slice(0, NAME.length);
   return (
     <LightStage a={C4} b={C5} breathe={0.03}>
-      {t < tAnd ? kin("Start", "name", { mark: ["first", "name"] }) : kin("and", "says", {}, idx("name"))}
+      {t < tAnd ? kin("Start", "name", { mark: ["first", "name"], hideUnspoken: false }) : kin("and", "says", {}, idx("name"))}
       <ReviewCard style={{ top: 600, ...slide(t, C4) }} active={typing}
         reply={<>{s.length === 0 ? <span style={{ color: "#9AA0A6" }}>Write a reply…</span> : null}
           {nm ? <Mark a={at("name") - 0.03}>{nm}</Mark> : null}{s.slice(NAME.length)}{typing ? <Caret /> : null}</>} />
@@ -164,7 +175,7 @@ const Build: React.FC = () => {
 // ============ F the part most owners get wrong (framed shot + kinetic; "wrong" changes colour once) ============
 const Wrong: React.FC = () => (
   <LightStage a={C5} b={C6} breathe={0.03}>
-    {kin("Now", "wrong.", { size: 88 })}
+    {kin("Now", "wrong.", { size: 88, hideUnspoken: false })}
     <FramedCam src={CAM} a={C5 - 0.25} b={C6} face={{ x: 540, eyes: 640 }} z={0.92} top={560} h={900} />
   </LightStage>
 );
@@ -178,12 +189,13 @@ const Fix: React.FC = () => {
   const tAnd = at("and", idx("public")) - 0.03;
   const tArg = at("argument") - 0.03, tPub = at("public") - 0.03, tPl = at("please") - 0.03;
   const strike = lerp(t, tPub, tPub + 0.3, 0, 1);
-  const gone = lerp(t, tAnd, tAnd + 0.3, 1, 0);
+  // review round: the wrong line stays 2.3 s; once struck (tPub + 0.3) it holds >= 1.5 s, then fades in the 0.12 s before "please" is typed
+  const gone = lerp(t, tPl - 0.12, tPl, 1, 0);
   const l3 = typedText(t, [{ text: L3, a: tPl, dur: end("directly.") - at("please") }]);
   const typing = t >= tPl && t < end("directly.") + 0.3;
   return (
     <LightStage a={C6} b={C7} breathe={0.03}>
-      {t < tAnd ? kin("Just", "public", { mark: ["argument"] }) : kin("and", "reply:", { mark: ["add"] }, idx("public"))}
+      {t < tAnd ? kin("Just", "public", { mark: ["argument"], hideUnspoken: false }) : kin("and", "reply:", { mark: ["add"] }, idx("public"))}
       <ReviewCard style={{ top: 600, ...slide(t, C6) }} active={typing}
         reply={<>{NAME}{L1}{L2}
           {t >= tArg && gone > 0 ? (
@@ -203,7 +215,7 @@ const Seen: React.FC = () => {
   const tThat = at("that", idx("see")) - 0.03;
   return (
     <LightStage a={C7} b={C8} breathe={0.03}>
-      {t < tThat ? kin("Now", "see", { size: 88 }, idx("directly.")) : kin("that", "work.", { size: 88, mark: ["owner", "who", "cares"] }, idx("see"))}
+      {t < tThat ? kin("Now", "see", { size: 88, hideUnspoken: false }, idx("directly.")) : kin("that", "work.", { size: 88, mark: ["owner", "who", "cares"] }, idx("see"))}
       <ReviewCard style={{ top: 600, ...slide(t, C7) }} headMark={at("owner", idx("you're")) - 0.03}
         reply={<>{NAME}{L1}{L2}<div style={{ marginTop: 8 }}>{L3}</div></>} />
     </LightStage>

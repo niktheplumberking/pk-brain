@@ -325,9 +325,9 @@ void GFONT; void sp;
 export type Field = { label: string; kind?: "text" | "select" | "area"; value?: string };
 /** keep(i) 0..1 = yellow keep ring; gone(i) 0..1 = row collapses away; typed(i) = characters of `value` shown. */
 export const ContactForm: React.FC<{ w: number; title: string; fields: Field[]; keep?: (i: number) => number; gone?: (i: number) => number;
-  typed?: (i: number) => number; button?: string; sent?: number; accent?: string; rowH?: number; scroll?: number; strike?: (i: number) => number; fs?: number;
+  typed?: (i: number) => number; button?: string; sent?: number; accent?: string; sentBg?: string; rowH?: number; scroll?: number; strike?: (i: number) => number; fs?: number;
   ring?: [string, string] }> =
-  ({ w, title, fields, keep = () => 0, gone = () => 0, typed = () => 0, button = "Send request", sent = 0, accent = "#E8590C", rowH = 150, scroll = 0, strike = () => 0, fs = 1,
+  ({ w, title, fields, keep = () => 0, gone = () => 0, typed = () => 0, button = "Send request", sent = 0, accent = "#E8590C", sentBg = "#1E8E3E", rowH = 150, scroll = 0, strike = () => 0, fs = 1,
     ring = [MARK, "rgba(255,212,59,.45)"] }) => {  // ring (optional, added 30 Nov for R4 pink): keep-ring colour + glow; default unchanged
     const k = w / 900;
     const kf = k * fs; // text scale (fs > 1 for a form shown small, e.g. on a phone beside his head)
@@ -354,7 +354,7 @@ export const ContactForm: React.FC<{ w: number; title: string; fields: Field[]; 
             );
           })}
         </div>
-        <div style={{ marginTop: 26 * k, height: 104 * k * Math.max(1, fs * 0.8), borderRadius: 18 * k, background: sent > 0.5 ? "#1E8E3E" : accent, color: "#fff", fontSize: 36 * kf, fontWeight: 800,
+        <div style={{ marginTop: 26 * k, height: 104 * k * Math.max(1, fs * 0.8), borderRadius: 18 * k, background: sent > 0.5 ? sentBg : accent, color: "#fff", fontSize: 36 * kf, fontWeight: 800,
           display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${1 + 0.05 * Math.sin(Math.min(1, sent) * Math.PI)})` }}>
           {sent > 0.5 ? "Request sent" : button}
         </div>

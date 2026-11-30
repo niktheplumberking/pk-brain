@@ -1,13 +1,13 @@
 [
  {"t": 0.733, "file": "whoosh_transition.mp3", "dur": 1.2, "under": 15.0, "why": "whoosh_transition: full-screen cut to the long form on a phone (extra dB: the master limiter takes ~5 dB off the voice peaks here)"},
- {"t": 4.467, "file": "whoosh_transition.mp3", "dur": 1.2, "why": "whoosh_transition: flash dip into the full-screen sink photo"},
- {"t": 6.71, "file": "pop_text.mp3", "why": "pop_text: the pink '14 boxes!' note pops on beside the phone"},
+ {"t": 4.5, "file": "whoosh_transition.mp3", "dur": 1.2, "why": "whoosh_transition: hard cut to the full-screen sink photo"},
+ {"t": 6.713, "file": "pop_text.mp3", "why": "pop_text: the pink '14 boxes!' note pops on beside the phone"},
  {"t": 9.267, "file": "whoosh_transition.mp3", "dur": 1.2, "why": "whoosh_transition: full-screen cut to the boxes canvas"},
- {"t": 12.40, "file": "swoosh_quick.mp3", "why": "swoosh_quick: every box flies off on 'leave'"},
- {"t": 14.46, "file": "thump_text.mp3", "dur": 0.8, "why": "thump_text: the trimmed form card lands ('Their name')"},
- {"t": 22.66, "file": "thump_text.mp3", "dur": 0.8, "why": "thump_text: the 4-box form card lands ('Delete the email box')"},
- {"t": 25.78, "file": "click_ui.mp3", "why": "click_ui: the call screen comes up on 'call' (tap to call)"},
- {"t": 30.79, "file": "typing_keys.mp3", "why": "typing_keys: the 3 boxes get typed in as he names them", "sustain": true},
- {"t": 32.63, "file": "sparkle_success.mp3", "dur": 1.3, "why": "sparkle_success: 'filled.' the form sends (the after state)"},
- {"t": 34.13, "file": "notify_message.mp3", "why": "notify_message: Nick's reply comes in on 'I'll'"}
+ {"t": 12.405, "file": "swoosh_quick.mp3", "why": "swoosh_quick: every box flies off on 'leave'"},
+ {"t": 14.463, "file": "thump_text.mp3", "dur": 0.8, "why": "thump_text: the trimmed form card lands ('Their name')"},
+ {"t": 22.663, "file": "thump_text.mp3", "dur": 0.8, "why": "thump_text: the 4-box form card lands ('Delete the email box')"},
+ {"t": 25.71, "file": "click_ui.mp3", "why": "click_ui: the call screen comes up on 'call' (tap to call)"},
+ {"t": 30.723, "file": "typing_keys.mp3", "why": "typing_keys: the 3 boxes get typed in as he names them"},
+ {"t": 32.563, "file": "sparkle_success.mp3", "dur": 1.3, "why": "sparkle_success: 'filled.' the form sends (the after state, now pink)"},
+ {"t": 34.063, "file": "notify_message.mp3", "why": "notify_message: Nick's reply comes in on 'I'll'"}
 ]

@@ -14,7 +14,7 @@ import { AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, staticFile } fro
 import { WORDS } from "./r4_words31";
 import { SFX } from "./r4_sfx";
 import {
-  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, FlashDip, GOLD, HAND, INK, LightStage, Scene, Shot, SfxTrack,
+  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, GOLD, HAND, INK, LightStage, MARKER, Scene, Shot, SfxTrack,
   buildChunks31, chunkReport, easeInOut, lerp, shotTransform, sp, useT,
 } from "./lib31";
 import { KineticW as Kinetic, MarkW } from "./pink31";
@@ -22,9 +22,10 @@ import { CallBig, ContactForm, Field, IgComments, PhoneShell, Tap } from "./ui31
 const RING: [string, string] = ["#FF3D8B", "rgba(255,61,139,.30)"]; // keep ring in PK pink (was yellow)
 
 const CAM = "e31/r4/cam.mp4";
-export const R4V3_SECONDS = 1080 / FPS; // 36.0, the 30 Nov re-cut (last word "form." ends 35.94)
+export const R4V3_SECONDS = 1078 / FPS; // 35.93: the 30 Nov re-cut minus 2 silent frames at the 22.63 cut (final pass; "form." ends 35.87)
 const F = (f: number) => f / FPS;
-const [C0, C1, C2, C3, C4, C5, C6, C7, , C9] = [71, 278, 379, 433, 619, 679, 743, 829, 945, 980].map(F);
+// final pass: frames 679-680 (silence after the cut) removed, so every cut after C5 is 2 frames earlier
+const [C0, C1, C2, C3, C4, C5, C6, C7, , C9] = [71, 278, 379, 433, 619, 679, 741, 827, 943, 978].map(F);
 const END = R4V3_SECONDS;
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
@@ -87,11 +88,11 @@ const TRIM: Field[] = [
   { label: "How did you hear about us?", kind: "select" }, { label: "What's the issue?", kind: "area" },
 ];
 const FOUR: Field[] = [{ label: "Full name" }, { label: "Phone number" }, { label: "Email" }, { label: "What's the issue?", kind: "area" }];
-const ACCENT = "#E8590C";
 
-const Card: React.FC<{ x: number; y: number; w: number; s: number; children: React.ReactNode }> = ({ x, y, w, s, children }) => (
+const Card: React.FC<{ x: number; y: number; w: number; s: number; children: React.ReactNode }> = ({ x, y, w, children }) => (
   <div style={{ position: "absolute", left: x, top: y, width: w, borderRadius: 44, overflow: "hidden", background: "#fff",
-    boxShadow: "0 40px 100px rgba(20,20,50,.16), 0 10px 26px rgba(20,20,50,.10)", opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 60}px)` }}>
+    boxShadow: "0 40px 100px rgba(20,20,50,.16), 0 10px 26px rgba(20,20,50,.10)" }}>
+    {/* final pass (review: no empty canvas on a cut, no card drop/settle): the card is fully there and still from the cut frame (s kept for callers) */}
     {children}
   </div>
 );
@@ -99,17 +100,18 @@ const Card: React.FC<{ x: number; y: number; w: number; s: number; children: Rea
 // ============ S1 hook: "contact form have too many boxes?" (main_components phone card on the Db canvas): an endless form ============
 const LongFormPhone: React.FC = () => {
   const t = useT();
-  // calm entrance (Nick: "pops too fast"): 0.8 s ease-out rise from 240 px with a 0.3 s fade, no spring overshoot
+  // calm entrance (Nick: "pops too fast"): 0.8 s ease-out rise from 160 px, no spring overshoot; fully opaque on the cut
+  // frame (final-pass review: the canvas must not open empty, frame 22 showed only a ghost of the phone)
   const s = lerp(t, FORM_A, FORM_A + 0.8, 0, 1, Easing.bezier(0.22, 1, 0.36, 1));
-  const fade = lerp(t, FORM_A, FORM_A + 0.3, 0, 1, Easing.linear);
+  const fade = 1;
   const scroll = lerp(t, at("form") + 0.25, C0, 0, 560, easeInOut); // starts once the phone has nearly settled; stops before the Send button leaves white below
   return (
     <LightStage a={FORM_A} b={C0} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("contact")} to={idx("boxes?")} size={100} mark={["boxes"]} style={{ position: "absolute", top: 150, left: 60, right: 60 }} />
-      <div style={{ position: "absolute", top: 440, left: (1080 - 701) / 2, opacity: fade, transform: `translateY(${(1 - s) * 240}px) scale(${0.97 + 0.03 * s})` }}>
+      <div style={{ position: "absolute", top: 440, left: (1080 - 701) / 2, opacity: fade, transform: `translateY(${(1 - s) * 160}px) scale(${0.97 + 0.03 * s})` }}>
         <PhoneShell w={660}>
           <div style={{ position: "absolute", top: 90, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
-            <ContactForm w={660} title="Request service" fields={LONG} rowH={150} fs={1.35} scroll={scroll} />
+            <ContactForm accent={INK} sentBg={MARKER} w={660} title="Request service" fields={LONG} rowH={150} fs={1.35} scroll={scroll} />
           </div>
         </PhoneShell>
       </div>
@@ -157,14 +159,14 @@ const PhoneBeside: React.FC = () => {
         <div style={{ transform: "rotateY(-22deg) rotateX(4deg) rotateZ(7deg)", transformOrigin: "30% 60%", filter: "drop-shadow(-18px 30px 40px rgba(0,0,0,.35))" }}>
           <PhoneShell w={380}>
             <div style={{ position: "absolute", top: 52, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
-              <ContactForm w={380} title="Request service" fields={LONG} rowH={240} fs={2.1} scroll={scroll} />
+              <ContactForm accent={INK} sentBg={MARKER} w={380} title="Request service" fields={LONG} rowH={240} fs={2.1} scroll={scroll} />
             </div>
           </PhoneShell>
         </div>
       </div>
       <MatteCam />
       {t >= tS ? (
-        <div style={{ position: "absolute", top: 1060, left: 640, width: 330, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 96, color: GOLD,
+        <div style={{ position: "absolute", top: 1060, left: 555, width: 330, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 96, color: GOLD,
           lineHeight: 1, textShadow: "0 3px 14px rgba(0,0,0,.55)", opacity: Math.min(1, hand * 2), transform: `rotate(-4deg) scale(${0.85 + 0.15 * hand})` }}>
           14 boxes!
           <svg width={300} height={40} viewBox="0 0 440 40" style={{ display: "block", margin: "2px auto 0", overflow: "visible" }}>
@@ -217,15 +219,18 @@ const Trim: React.FC = () => {
     return <span style={{ display: "inline-block", opacity: t < tt ? 0.16 : 1, transform: `translateY(${8 * (1 - Math.min(1, g))}px)` }}>{w}</span>;
   };
   return (
-    <LightStage a={C3} b={C4} breathe={0.02}>
+    <LightStage a={C3} b={C4} breathe={0}>
+      {/* final pass: a LINEAR slow breathe over the whole 6.2 s scene (LightStage's eased breathe was at rest from 19.67) */}
+      <AbsoluteFill style={{ transform: `scale(${lerp(t, C3, C4, 1, 0.97, Easing.linear)})` }}>
       <div style={{ position: "absolute", top: 170, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 104, color: INK, letterSpacing: -3.5 }}>
         {head("name", kAt[0])}<span style={{ color: "#B9B4BE" }}> · </span>{head("phone", kAt[1])}<span style={{ color: "#B9B4BE" }}> · </span>{head("issue", tIssue)}
       </div>
       <Card x={90} y={390} w={900} s={s}>
-        <ContactForm w={900} title="Request service" fields={TRIM} rowH={132} fs={1.15} ring={RING}
+        <ContactForm accent={INK} sentBg={MARKER} w={900} title="Request service" fields={TRIM} rowH={132} fs={1.15} ring={RING}
           keep={(i) => { const k = keepIdx.indexOf(i); return k < 0 ? 0 : sp(t, kAt[k], { damping: 12, stiffness: 260, mass: 0.5 }); }}
           gone={(i) => ([3, 4, 5, 6].includes(i) ? lerp(t, tD, tD + 0.34, 0, 1, easeInOut) : 0)} />
       </Card>
+      </AbsoluteFill>
     </LightStage>
   );
 };
@@ -239,7 +244,7 @@ const EmailGone: React.FC = () => {
     <LightStage a={C5} b={C6} breathe={0.02}>
       <Kinetic W={WORDS} from={idx("Delete")} to={idx("well")} size={100} mark={["email"]} style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
       <Card x={90} y={460} w={900} s={s}>
-        <ContactForm w={900} title="Request service" fields={FOUR} rowH={150} fs={1.2} ring={RING} keep={(i) => (i === 2 ? 0 : 1)}
+        <ContactForm accent={INK} sentBg={MARKER} w={900} title="Request service" fields={FOUR} rowH={150} fs={1.2} ring={RING} keep={(i) => (i === 2 ? 0 : 1)}
           strike={(i) => (i === 2 ? lerp(t, tE, tE + 0.3, 0, 1) : 0)} gone={(i) => (i === 2 ? lerp(t, tA, tA + 0.35, 0, 1, easeInOut) : 0)} />
       </Card>
     </LightStage>
@@ -272,7 +277,7 @@ const ShortForm: React.FC = () => {
     <LightStage a={SHORT_A} b={C9} breathe={0.02}>
       <Kinetic W={WORDS} from={idx("short")} to={idx("filled.")} size={100} mark={["filled"]} style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
       <Card x={90} y={520} w={900} s={s}>
-        <ContactForm w={900} title="Request service" fields={SHORT} rowH={160} fs={1.25} keep={() => 0}
+        <ContactForm accent={INK} sentBg={MARKER} w={900} title="Request service" fields={SHORT} rowH={160} fs={1.25} keep={() => 0}
           typed={(i) => lerp(t, T[i], T[i] + D[i], 0, SHORT[i].value!.length + 1, (x) => x)} sent={sp(t, tF, { damping: 12, stiffness: 260, mass: 0.5 })} />
       </Card>
     </LightStage>
@@ -299,7 +304,7 @@ const CtaScene: React.FC = () => {
         {/* faint until the wipe, then white on pink: one change (the old wrapper went faint -> charcoal -> white) */}
         <MarkW a={tSite} pad={10} faint={0.16}>SITE</MarkW>
       </div>
-      <div style={{ position: "absolute", left: CTA_X, top: CTA_Y, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 140}px)` }}>
+      <div style={{ position: "absolute", left: CTA_X, top: CTA_Y, transform: `translateY(${(1 - s) * 140}px)` }}>{/* opaque from the cut frame (slides up 140 px) */}
         <IgComments w={CTA_W} h={CTA_H} creator="nick.bennettx" word="SITE" typed={typed} sendPress={press} posted={posted} replied={replied}
           reply="I'll check your site and form." replyFs={37} replyIndent={40} avatar={{ src: CAM, x: 516, y: 700, z: 0.38 }} />
       </div>
@@ -315,7 +320,7 @@ export const R4v3: React.FC = () => {
     <AbsoluteFill style={{ background: CANVAS }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
       <Scene a={FORM_A} b={C0}><LongFormPhone /></Scene>
-      <Scene a={SINK_A} b={PHONE_A}><SinkStill /><FlashDip at={SINK_A} /></Scene>
+      <Scene a={SINK_A} b={PHONE_A}><SinkStill /></Scene>{/* final pass: hard cut, no white flash (the whoosh carries it) */}
       <Scene a={PHONE_A} b={C1}><PhoneBeside /></Scene>
       <Scene a={C1} b={C2}><ExtraBoxes /></Scene>
       <Scene a={C3} b={C4}><Trim /></Scene>

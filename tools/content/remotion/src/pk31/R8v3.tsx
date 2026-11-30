@@ -14,10 +14,11 @@ import { BrollStill, CANVAS, Captions31, FPS, GFONT, LightStage, MARKER, Scene, 
 import { KineticW as Kinetic } from "./pink31";
 import { BrowserWindow, enter } from "./ui31b";
 
-export const R8V3_SECONDS = 1098 / FPS; // 36.6: "right?" ends 36.51
+export const R8V3_SECONDS = 1095 / FPS; // 36.5: "right?" ends 36.41 (final pass: 3 silent frames removed before the 23.2 cut)
 const F = (f: number) => f / FPS;
-// footage cuts (frames) of the re-cut: 157, 293, 372, 481, 611, 696, 785, 830, 943
-const C1 = F(157), C2 = F(293), C3 = F(372), C4 = F(481), C6 = F(696), C7 = F(785), C9 = F(943), END = R8V3_SECONDS;
+// footage cuts (frames) of the re-cut: 157, 293, 372, 481, 611, 696, 785, 830, 943; final pass: frames 693-695 (silence before
+// the 23.2 cut) removed from cam, scr and voice, so the cut is now 693 and every later cut is 3 frames earlier
+const C1 = F(157), C2 = F(293), C3 = F(372), C4 = F(481), C6 = F(693), C7 = F(782), C9 = F(940), END = R8V3_SECONDS;
 // the split returns exactly on the take cut C6 (23.20): one cut, no micro-jump in the small face
 const SPL = C6;
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
@@ -63,7 +64,7 @@ const TEAM_Z = 1.6, TEAM_X = 1030, TEAM_Y = 1026; // the Meet the Team names and
 const FAM_ROW: Box = [976, 256, 1228, 290]; // the site's "Family owned & operated" (page coords, static until his scroll at 13.0)
 const FZ = { z0: 2.2, z: 650 / (FAM_ROW[2] - FAM_ROW[0]) / K0, X: (FAM_ROW[0] + FAM_ROW[2]) / 2, Y: (FAM_ROW[1] + FAM_ROW[3]) / 2 + 70 }; // row lands at screen y ~520 (below the top 25% band), less white above the page
 const FZ_IN_E = at("family") + 0.06, FZ_OUT_A = 12.3, FZ_OUT_E = 12.9;
-const view = (t: number) => {
+const view0 = (t: number) => {
   if (t < C2) { // block A: one zoom in on the team after his scroll (1.0-1.3), held to the cut
     const p = interpolate(t, [1.6, 2.3], [0, 1], { ...clamp, easing: easeInOut });
     return { z: ZB + (TEAM_Z - ZB) * p, X: 1290 + (TEAM_X - 1290) * p, Y: YB + (TEAM_Y - YB) * p };
@@ -76,20 +77,29 @@ const view = (t: number) => {
     const z = ZB + (FZ.z - ZB) * pin, X = 1290 + (FZ.X - 1290) * pin, Y = YB + (FZ.Y - YB) * pin;
     return { z: z + (ZB - z) * pout, X: X + (1290 - X) * pout, Y: Y + (YB - Y) * pout };
   }
-  const p = interpolate(t, [24.9, 25.5], [0, 1], { ...clamp, easing: easeInOut }); // block C: "bold names like this"
+  const p = interpolate(t, [24.8, 25.4], [0, 1], { ...clamp, easing: easeInOut }); // block C: "bold names like this" (final pass: -0.1 s with the cut)
   return { z: ZB + (TEAM_Z - ZB) * p, X: 1290 + (TEAM_X - 1290) * p, Y: YB + (TEAM_Y - YB) * p };
+};
+// final pass (review: the page sat still 14.5-18.6 s): a slow linear push on the page from 14.4 s to the door cut, so the
+// picture keeps moving (centre fixed, so the view only shrinks inside the page)
+const view = (t: number) => {
+  const v = view0(t);
+  if (t < 14.4 || t >= DOOR) return v;
+  return { ...v, z: v.z * (1 + 0.06 * interpolate(t, [14.4, DOOR], [0, 1], clamp)) };
 };
 // [from, to, frame]: frame 45 (1.5 s) is the team view with no cursor on the page (same scroll as 24.2 s)
 // [C2, FAM]: the split now stays on through "and this all seems like a" (was a face shot): the recording scrolls there, so the
 // page is held on the clean frame it shows at FAM (same scroll as the family zoom that follows)
-const HOLD: [number, number, number][] = [[1.4, C2, 45], [C2, FAM, Math.round(FAM * FPS) + 1], [23.55, C7, 45]];
+const HOLD: [number, number, number][] = [[1.4, C2, 45], [C2, FAM, Math.round(FAM * FPS) + 1], [23.45, C7, 45]];
 type Box = [number, number, number, number];
 const HEAD: Record<string, Box> = { james: [700, 990, 1000, 1018], jr: [700, 1130, 952, 1158], austin: [700, 1269, 1105, 1297] };
 const NAME: Record<string, Box> = { james: [700, 990, 773, 1018], jr: [700, 1130, 810, 1158], austin: [700, 1269, 787, 1297] };
 const ROLE: Record<string, Box> = { james: [788, 990, 1000, 1018], jr: [824, 1130, 952, 1158], austin: [801, 1269, 1105, 1297] };
 // ONE pass per block: every mark lands on its word and stays until the block ends (nothing is cleared and re-marked)
 const MARKS: { a: number; b: number; r: Box; outline?: boolean }[] = [
-  { a: at("zero") - 0.03, b: C2, r: [684, 930, 1890, 1396], outline: true }, // "zero photos": the whole Meet the Team block
+  // final pass (review: the outline ran off the right edge): the block runs past the zoomed view (page x 649-1411), so the
+  // outline closes at page x 1370 (~45 px inside the frame edge)
+  { a: at("zero") - 0.03, b: C2, r: [684, 930, 1370, 1396], outline: true }, // "zero photos": the Meet the Team block
   // (role marks on "owners"/"crew" removed: calmer, one mark per spoken name only)
   { a: at("James") - 0.03, b: C2, r: NAME.james }, { a: at("James", idx("James") + 1) - 0.03, b: C2, r: NAME.jr }, { a: at("Austin") - 0.03, b: C2, r: NAME.austin },
   { a: at("family") - 0.03, b: FZ_OUT_E, r: FAM_ROW }, // "family business": the site's own "Family owned & operated", gone before the scroll
@@ -199,7 +209,8 @@ const Fix: React.FC = () => {
 const AFTER_DY = 252 - WIN.top; // the 896 px tall page group sits centred in the panel band (150-1250)
 const After: React.FC = () => {
   const t = useT();
-  const z = lerp(t, C9, END, 1, 1.02, easeInOut);
+  // final pass (review: 5.2 s static ending): a slow linear push on the fixed page, the picture keeps moving to the end
+  const z = lerp(t, C9, END, 1, 1.08, (x) => x);
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: PANEL.top + PANEL.h, background: CANVAS, overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,.18)" }}>
       <div style={{ position: "absolute", inset: 0, transform: `translateY(${AFTER_DY}px) scale(${z})`, transformOrigin: "50% 50%" }}>
