@@ -59,7 +59,8 @@ const SPEC = [
   "Only pay for", "the leads", "and not for", "the lessons.",
 ];
 const CHUNKS = buildChunks31(WORDS, SPEC, SHOW);
-const HOOK_CHUNKS = CHUNKS.filter((c) => c.a < C0), REST_CHUNKS = CHUNKS.filter((c) => c.a >= C0);
+// re-review 30 Nov: a hook chunk never runs past the hook clip (C0, 3.40 s): "to tell you." sat on his forehead at frame 102
+const HOOK_CHUNKS = CHUNKS.filter((c) => c.a < C0).map((c) => ({ ...c, b: Math.min(c.b, C0) })), REST_CHUNKS = CHUNKS.filter((c) => c.a >= C0);
 
 // ---- the one story's cast (generic names, no real brands) ----
 const QUERY = "how to fix a leaking faucet";
@@ -75,13 +76,14 @@ const TERMS: TermRow[] = [
 
 // ============ S1 "some of your clicks will never call you, but you still have to pay for them." (Db counters) ============
 // review 30 Nov: the "You pay" marker is the shared MarkWipe (one left-to-right wipe, white text only on the pink), not its own span
-const Stat: React.FC<{ label: string; value: string; on: number; t: number; mark?: number }> = ({ label, value, on, t, mark }) => {
+const Stat: React.FC<{ label: string; value: string; on: number; t: number; mark?: number; grow?: number }> = ({ label, value, on, t, mark, grow = 1 }) => {
   const s = sp(t, on, { damping: 15, stiffness: 240, mass: 0.6 });
   return (
     <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", padding: "0 70px", height: 250, opacity: t < on ? 0 : Math.min(1, s * 2),
       transform: `translateY(${30 * (1 - s)}px)` }}>
       <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 92, color: "#6E6A73", letterSpacing: -2.5 }}>{label}</div>
-      <div style={{ position: "relative", fontFamily: FONT, fontWeight: 900, fontSize: 210, color: INK, letterSpacing: -9, fontVariantNumeric: "tabular-nums", lineHeight: 1.3 }}>{/* 1.3: the band (MARK_TOP below the box top) then clears the top of the "$" */}
+      <div style={{ position: "relative", fontFamily: FONT, fontWeight: 900, fontSize: 210, color: INK, letterSpacing: -9, fontVariantNumeric: "tabular-nums", lineHeight: 1.3,
+        transform: `scale(${grow})`, transformOrigin: "100% 60%" }}>{/* 1.3: the band (MARK_TOP below the box top) then clears the top of the "$" */}
         {mark !== undefined ? <MarkWipe m={mark} base={INK} under={1} pad={16}>{value}</MarkWipe> : value}
       </div>
     </div>
@@ -100,7 +102,8 @@ const ClicksScene: React.FC = () => {
         <div style={{ height: 3, background: "#E3DEE6", margin: "0 70px" }} />
         <Stat label="Calls" value="0" on={tCall} t={t} />
         <div style={{ height: 3, background: "#E3DEE6", margin: "0 70px" }} />
-        <Stat label="You pay" value={`$${cost.toLocaleString("en-US")}`} on={tCall} t={t} mark={t < tPay ? 0 : lerp(t, tPay, tPay + 5 / FPS, 0, 1)} />
+        <Stat label="You pay" value={`$${cost.toLocaleString("en-US")}`} on={tCall} t={t} mark={t < tPay ? 0 : lerp(t, tPay, tPay + 5 / FPS, 0, 1)}
+          grow={lerp(t, tPay + 5 / FPS, CLICKS_B, 1, 1.08)} />{/* re-review 30 Nov: a slow scale to the cut, so 9.17-9.80 is not frozen */}
       </div>
     </LightStage>
   );
@@ -148,14 +151,13 @@ const ResultsScene: React.FC = () => {
       </div>
       <Tap x={540} y={440 + 520} t={t} at={tTap} />
       {t >= tBoom ? (
-        // review 30 Nov: the sub-lines were 38 px; cut to 4 words, every line >= 80 px, opaque from its first frame
+        // re-review 30 Nov: only "Click charged" (2 words, readable in its 1.95 s), 92 px, opaque from its first frame
         <div style={{ position: "absolute", top: 600, left: 110, width: 860, borderRadius: 44, background: "#fff", padding: "50px 40px 56px", boxSizing: "border-box",
           boxShadow: "0 50px 120px rgba(20,20,50,.28)", display: "flex", flexDirection: "column", alignItems: "center", gap: 26, transform: `scale(${0.8 + 0.2 * boom})` }}>
           <div style={{ width: 170, height: 170, borderRadius: "50%", background: GOLD, display: "flex", alignItems: "center", justifyContent: "center", flex: "none",
             fontFamily: FONT, fontWeight: 900, fontSize: 120, color: "#FFFFFF", boxShadow: "0 0 50px rgba(255,61,139,.5)" }}>$</div>
           <div style={{ fontFamily: "Roboto, Arial, sans-serif", textAlign: "center", lineHeight: 1.1 }}>
             <div style={{ fontSize: 92, fontWeight: 700, color: "#202124", letterSpacing: -1 }}>Click charged</div>
-            <div style={{ fontSize: 80, fontWeight: 500, color: "#5F6368", marginTop: 10 }}>for a DIY search</div>
           </div>
         </div>
       ) : null}

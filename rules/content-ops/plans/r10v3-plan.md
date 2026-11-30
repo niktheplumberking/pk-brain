@@ -223,3 +223,12 @@ van), gpt_image_2_6 3:2, 0.75 credits, upscaled to 2048x1360.
 - **Proof of our real work.** It is shown elsewhere. The DM card carries Nick's real profile, and the 1 s branded Paul capture
   before the end was skipped because it crowds the ending (DM card, checklist, payoff in the last 8 s). Plumbing by Paul stays the
   proof in R3 (Build in public 3), where it is shown unblurred as our own build.
+
+## Round 7 (re-review 30 Nov)
+- **Face shots start earlier.** They now begin at "Here's the" (7.32) and "But unfortunately," (14.06), so both phrases get
+  captions. The canvases no longer hold frozen and wordless over them.
+- **"in less than 24 hours"** scales slowly to the cut: the block goes 1 -> 1.07 and "24" goes 1 -> 1.08, both linear. The hold
+  already runs as long as speech allows: "Now" follows "hours?" after a 0.29 s pause.
+- **Paul capture fully anonymous.** These are now blurred too: the family's faces, the worker's face, the technician in the inset
+  photo, "St. Pete's family plumber,", "PLUMBING PINELLAS with Heart", both "947 Google reviews", both "Best of the Bay", "Family-owned
+  since 2015" and the body text naming St. Petersburg.

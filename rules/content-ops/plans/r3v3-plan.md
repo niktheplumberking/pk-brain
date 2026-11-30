@@ -162,3 +162,10 @@ Nick's #3 notes and where each is answered:
 - **Instagram:** one "Try Again Later" card, opaque from its first frame.
 - **Captions.** The short chunks are merged as far as the rule allows. "I'm not gonna" (0.44 s), "to y'all." (0.41 s) and "will
   come" / "right after." cannot get a longer shortest chunk with any valid split (3 words and 18 characters at most).
+
+## Round 7 (re-review 30 Nov)
+- **28.80 "Show the work" beat.** It shows a different piece of the same real work: the Paul site on a phone. This is a Playwright
+  scroll capture at 390 px with an iPhone user agent, passing the call buttons, family photo, licence chips and estimate form
+  (`real31/r3/paul_mobile_scroll.mp4`, 56 frames). The desktop hero now appears only at 24.10.
+- **"1 no-show"** is plain 150 px type, with no pill.
+- **sound-credits.md** has a row for `music_bed_end.flac`: a trimmed copy of the same Epidemic track, with no new download.

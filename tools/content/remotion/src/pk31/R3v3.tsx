@@ -152,9 +152,10 @@ const CalScene: React.FC = () => {
         <span style={{ ...land(t, tM), fontSize: 340, letterSpacing: -16, lineHeight: 1 }}>4</span>
         <span style={{ ...land(t, at("meetings,") - 0.03), fontSize: 120, letterSpacing: -3.5, marginLeft: 30 }}>meetings</span>
       </div>
-      <div style={{ position: "absolute", top: 1000, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 120, letterSpacing: -3.5,
-        opacity: t < tNo ? 0 : Math.min(1, no * 2.5), transform: `translateY(${30 * (1 - no)}px)` }}>
-        <span style={{ display: "inline-block", background: MARKER, color: "#FFFFFF", borderRadius: 26, padding: "4px 40px 14px" }}>1 no-show</span>
+      {/* re-review 30 Nov: plain big type, no pill (shapes under 10% of the reel) */}
+      <div style={{ position: "absolute", top: 990, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 150, letterSpacing: -5,
+        color: INK, lineHeight: 1, opacity: t < tNo ? 0 : 1, transform: `translateY(${30 * (1 - no)}px) scale(${0.9 + 0.1 * no})` }}>
+        1 no-show
       </div>
     </LightStage>
   );
@@ -203,17 +204,24 @@ const SiteBuild: React.FC = () => {
 
 // ============ S7 "Show the work and value first," : OUR real work (review 30 Nov: no AI-generated people, real proof only) ============
 // The Plumbing by Paul preview we built (Playwright capture), larger than in S6 with a slow push; hard cut in (no flash dip).
+// Re-review 30 Nov: 24.10 already shows the Paul desktop hero, so this beat shows a different piece of the same real work: the
+// Paul site on a phone. Playwright scroll capture of plumbing-by-paul.vercel.app at 390 px (iPhone UA, 2x): 10 frames at the top,
+// then an eased 640 px scroll over 46 frames past the call buttons, the family photo, the licence chips and the estimate form
+// (public/real31/r3/paul_mobile_scroll.mp4, 56 frames = this scene).
 const WorkScene: React.FC = () => {
   const t = useT();
-  const BW = 1000, k = BW / 1440;
-  const z = lerp(t, C11, STILL_B, 1.0, 1.06, easeInOut);
+  const PW = 560, SB = 54 * (PW / 400);
   return (
     <LightStage a={C11} b={STILL_B} breathe={0.02}>
       <KineticP W={WORDS} from={idx("Show")} to={idx("first,")} size={104} mark={["work", "value"]} style={{ position: "absolute", top: 200, left: 60, right: 60 }} />
-      <div style={{ position: "absolute", top: 560, left: 40, transform: `scale(${z})`, transformOrigin: "50% 30%" }}>
-        <BrowserShell w={BW} h={700} url="plumbing-by-paul.vercel.app">
-          <Img src={staticFile(PAUL)} style={{ position: "absolute", left: 0, top: 0, width: BW, height: 913 * k }} />
-        </BrowserShell>
+      <div style={{ position: "absolute", top: 520, left: (1080 - PW - 24) / 2 }}>
+        <PhoneShell w={PW}>
+          <div style={{ position: "absolute", top: SB, left: 0, width: PW, height: PW * 2.1 - SB, overflow: "hidden", background: "#fff" }}>
+            <Sequence from={Math.round(C11 * FPS)} durationInFrames={56} layout="none">
+              <OffthreadVideo src={staticFile("real31/r3/paul_mobile_scroll.mp4")} muted style={{ width: PW, height: PW * (1638 / 780), display: "block" }} />
+            </Sequence>
+          </div>
+        </PhoneShell>
       </div>
     </LightStage>
   );

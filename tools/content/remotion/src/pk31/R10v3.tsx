@@ -24,9 +24,10 @@ const SETUP = C0; // canvas from "If your agency holds your domain…" (the hook
 const ADMIN = C5; // canvas from "Ask the agency who has the admin logins"
 const C2 = F(272); // "Look up …": the lookup canvas
 const FEND = snap(at("secure") - 0.03); // closing face shot from "secure your website as a plumber business owner." (restored to ~32.98, the ending Nick liked)
-// review 30 Nov (reading time): the error page holds into "Here's the" (2.4 s) and "Your Agency LLC" into "But unfortunately," (2.8 s)
-const SETUP_E = snap(at("first") - 0.03);
-const LOOK_E = snap(at("the", idx("unfortunately,")) - 0.03);
+// re-review 30 Nov: the face shots start on the phrase starts "Here's the" and "But unfortunately," so those words get their
+// captions (the canvases used to hold frozen and wordless through them); the reading-rule holds of the canvases are accepted
+const SETUP_E = snap(at("Here's") - 0.03);
+const LOOK_E = snap(at("But", idx("problem.")) - 0.03);
 // review 30 Nov: the comment bar starts on "Now if you" (no frozen tail on "24 hours") and the typed OWNER holds until "I'll"
 const BOTH_E = snap(at("Now") - 0.03);
 const DM_A = snap(at("I'll") - 0.03);
@@ -194,10 +195,12 @@ const Both: React.FC = () => {
         {tile("Domain", <Globe size={130} color={GOLD} bg="none" />, 0)}
         {tile("Admin logins", <Key size={130} />, 0.08)}
       </div>
-      <div style={{ position: "absolute", top: 800, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: "white" }}>
+      {/* re-review 30 Nov: the "24 hours" block keeps moving to the cut (a slow linear scale), no frozen tail */}
+      <div style={{ position: "absolute", top: 800, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: "white",
+        transform: `scale(${lerp(t, tLess, BOTH_E, 1, 1.07)})`, transformOrigin: "50% 40%" }}>
         <div style={{ fontWeight: 800, fontSize: 88, letterSpacing: -2, ...enter(t, tLess, 20) }}>in less than</div>
         <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -12, lineHeight: 1, color: GOLD, textShadow: `0 0 ${70 * s24}px rgba(255,61,139,.6)`,
-          opacity: t < t24 ? 0 : Math.min(1, s24 * 2.5), transform: `scale(${(0.7 + 0.3 * s24) * lerp(t, t24 + 0.6, BOTH_E, 1, 1.05, easeInOut)})` }}>24</div>
+          opacity: t < t24 ? 0 : Math.min(1, s24 * 2.5), transform: `scale(${(0.7 + 0.3 * s24) * lerp(t, t24 + 0.3, BOTH_E, 1, 1.08)})` }}>24</div>
         <div style={{ fontWeight: 900, fontSize: 110, letterSpacing: -4, marginTop: -16, ...enter(t, t24 + 0.12, 16) }}>hours</div>
       </div>
     </DarkStageP>

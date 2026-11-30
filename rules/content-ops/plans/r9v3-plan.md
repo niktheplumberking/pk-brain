@@ -175,3 +175,8 @@ Each block below gives the time range and words, what is shown (with its ref), t
 - **Payoff framed shot** is 1.25x (was 1.4x), so his face sits ~67 px left of the frame centre, at the video edge.
 - **"SearchLight's average"** is now 84 px at y 496 (it was 72 px at y 430, inside the top 25% band).
 - **Sound.** The turn thump is cut to 0.5 s so it no longer overlaps the next whoosh.
+
+## Round 7 (re-review 30 Nov)
+- **Payoff face centred.** It lands at x ~520 (range 490-543 as he moves). His face is at x 292-333 of the 1080 layer, so the crop
+  already sits on the video edge and no crop shift can move it. The fix is the 1.3x face cap in a frame 860 wide (80% of the width
+  instead of the style's 86%). This is a logged departure; splitting the shot would not help because the edge blocks both halves.

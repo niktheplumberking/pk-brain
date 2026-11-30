@@ -43,7 +43,10 @@ const SHOTS: Shot[] = [
 const FRAMED = {
   turn: { face: { x: 422, eyes: 555 }, z: 1.12 }, // face centred
   claim: { face: { x: 380, eyes: 778 }, z: 1.24 }, // face centred
-  payoff: { face: { x: 318, eyes: 556 }, z: 1.25 }, // review 30 Nov: <= 1.25x. Video edge reached: face ~67 px left of frame centre
+  // re-review 30 Nov: centre the payoff face (540 +-40). His face is at x 292-333 (mean 315) of the 1080 layer, so the crop is
+  // already on the video's left edge and no crop shift can move it. At 1.3x (the face cap) in a frame 860 wide (80% W instead of
+  // 86%, logged in the plan) the face lands at x 110 + 315 * 1.3 = 520 (range 490-543).
+  payoff: { face: { x: 318, eyes: 556 }, z: 1.3, w: 860 },
 };
 
 // ---- captions: ONE line of 1-3 words at ONE fixed y, only on full-screen face shots (sync wins: see lib31) ----
@@ -280,12 +283,15 @@ const Compare: React.FC = () => {
 };
 
 // ============ framed shots: turn / claim / payoff (light canvas + kinetic words above + his video in a frame) ============
-const Framed: React.FC<{ a: number; b: number; k: keyof typeof FRAMED; from: number; to: number; size: number; mark: string[] }> = ({ a, b, k, from, to, size, mark }) => (
+const Framed: React.FC<{ a: number; b: number; k: keyof typeof FRAMED; from: number; to: number; size: number; mark: string[] }> = ({ a, b, k, from, to, size, mark }) => {
+  const f: { face: { x: number; eyes: number }; z: number; w?: number } = FRAMED[k];
+  return (
   <LightStage a={a} b={b} breathe={0.015}>
     <Kinetic W={WORDS} from={from} to={to} size={size} mark={mark} faint={0.14} style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
-    <FramedCam src={CAM} a={a} b={b} face={FRAMED[k].face} z={FRAMED[k].z} top={510} solid />
+    <FramedCam src={CAM} a={a} b={b} face={f.face} z={f.z} w={f.w} top={510} solid />
   </LightStage>
-);
+  );
+};
 
 export const R9v3: React.FC = () => {
   const t = useT();

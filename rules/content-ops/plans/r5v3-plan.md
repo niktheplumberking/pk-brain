@@ -125,3 +125,8 @@ Nick's #5 notes and where each is answered:
 - **27.80-28.47 freeze.** The kinetic line now carries "...shown for these guys." as he says it.
 - **No tonal sounds near the end.** sparkle_success at 26.9 becomes pop_text on "stop", and ding_key at 30.5 becomes thump_text on
   "lessons" (a fresh library download, with its credit row). No quiet sound was added on the cuts back to his face (not required).
+
+## Round 7 (re-review 30 Nov)
+- **Hook captions** cannot run past the hook clip (C0, 3.40 s). "to tell you." no longer lands on his forehead at frame 102.
+- **"Click charged" card** keeps only those 2 words (92 px).
+- **"$1,184"** scales slowly (1 -> 1.08) from the end of the wipe to the cut, so 9.17-9.80 is not frozen.
