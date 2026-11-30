@@ -102,14 +102,14 @@ Each block below gives the time range and words, what is shown (with its ref), t
   - main_components real-UI card: the Google review, and the framed shot.
   - N21 photoreal still: the claim.
   - De marker: "one-star", "first name", "argument", "add", "owner who cares".
-- **Sfx:** 13 events (8 files, all fresh Epidemic downloads for this reel). Re-levelled 30 Nov after review: each peak sits 9.1-10.0 dB under the voice peak measured within ±0.5 s of the effect, and each effect's RMS is under the voice RMS over its window (`tools/sfxgate05.py` on the final mix: fails 0; `audit/edit-gate/r6v3/gate_sfx_waveform.png`). No overlaps.
+- **Sfx:** 13 events (8 files, all fresh Epidemic downloads for this reel). Round 3 (30 Nov): every effect 9.2-11.1 dB under on the worse channel, RMS under the voice, fails 0. Measured with `tools/content/edit/sfx_gate_lr.py` on the FINAL post-loudness master, per channel (L and R separately): the residual (channel minus the fitted voice) peak over the effect's played window against the voice peak in that channel within ±0.5 s (capped by the channel's own peak, so the limiter is accounted for); the worse channel counts. RMS of the effect stays under the voice RMS in both channels. whoosh_hit 16.48: 9.2 dB (R) / 10.1 (L) (was 4.1 L / 4.7 R on the final master; the earlier 9.9 figure was taken before the limiter). Waveform: `audit/edit-gate/r6v3/gate_sfx_waveform.png`.
 - **Higgsfield:** 1 image (homeowner.jpg), 2 credits.
 - **Evidence:** `audit/edit-gate/r6v3/gate_1.jpg` and `gate_2.jpg` (ref vs ours, 6 pairs). There are no black frames, freezes or silences over 0.8 s.
 
 ## Review fixes (30 Nov, round 2)
 1. **No empty frames at scene entries.** The review cards in Build/Fix/Seen no longer fade in from opacity 0; they are opaque from the first frame and slide up 40 px over 0.3 s. The framed face shot starts 0.25 s before its cut, so its fade is done before it is seen. Frames 77, 103, 242, 324, 496, 497, 588, 717 and 859 checked; a scan of all 942 frames finds no low-content (empty) frame.
 2. **Kinetic text clear of the card.** The cards in Build/Fix/Seen sit at y 600 (hook card stays at 700). In the payoff (frames 790 and 856) the 3-line kinetic block ends at about y 520, about 85 px above the card.
-3. **Sfx re-levelled** (numbers above). chime_warm 31.12: 9.8 dB under (was +2.7 over). ui_pop 27.05: 9.8. hit_low 19.24: 9.1 dB, RMS -24.1 vs voice -18.3. typing 11.86: 10.0.
+3. **Sfx re-levelled** (numbers above; round 3 re-measured per channel on the final master).
 4. Notes taken: the payoff header marker is now 42 px (was 38).
 
 ## Departures (logged)

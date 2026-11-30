@@ -17,6 +17,8 @@ export const R8V3_SECONDS = 1098 / FPS; // 36.6: "right?" ends 36.51
 const F = (f: number) => f / FPS;
 // footage cuts (frames) of the re-cut: 157, 293, 372, 481, 611, 696, 785, 830, 943
 const C1 = F(157), C2 = F(293), C3 = F(372), C4 = F(481), C6 = F(696), C7 = F(785), C9 = F(943), END = R8V3_SECONDS;
+// the split returns at 23.00 (after "issues." ends 22.96), 0.20 s before the take cut C6, so "So what you" reads 0.67 s
+const SPL = F(690);
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
 const snap = (t: number) => Math.round(t * FPS) / FPS;
@@ -29,9 +31,9 @@ const REAL = snap(at("real") - 0.03), REAL_E = snap(at("that", idx("guess")) - 0
 // face: full-frame Nick (the 2560x1440 take filled to 1920 high: the minimum fill, face centred x 540, static)
 // scene: door photo (N21) and the Meet Our Team fix (Db canvas)
 type Mode = "split" | "face" | "scene";
-const MODES: [number, Mode][] = [[0, "split"], [C2, "face"], [FAM, "split"], [C4, "face"], [DOOR, "scene"], [C6, "split"], [C7, "scene"], [C9, "face"], [REAL, "scene"], [REAL_E, "face"]];
+const MODES: [number, Mode][] = [[0, "split"], [C2, "face"], [FAM, "split"], [C4, "face"], [DOOR, "scene"], [SPL, "split"], [C7, "scene"], [C9, "face"], [REAL, "scene"], [REAL_E, "face"]];
 const modeAt = (t: number) => { let m: Mode = "split"; for (const [a, mm] of MODES) if (t >= a) m = mm; return m; };
-const SHOW: [number, number][] = [[0, DOOR], [C6, C7], [C9, REAL], [REAL_E, END]]; // captions on split and face, kinetic on scenes
+const SHOW: [number, number][] = [[0, DOOR], [SPL, C7], [C9, REAL], [REAL_E, END]]; // captions on split and face, kinetic on scenes
 
 // ---- camera (source face: x 1273-1326, eyes y 545-637, face box 494 px wide) ----
 const FACE = { x: 1300, eyes: 585 };
@@ -61,12 +63,22 @@ const K0 = 1080 / 1220; // page content x 680-1900 = the panel width at z 1
 const PAGE_TOP = 205, PAGE_BOT = 1415; // usable page rows: browser bar above, the screen's black bottom edge below (measured)
 const ZB = 1.05, YB = 810; // base view: page y 218-1402, content x 709-1871
 const TEAM_Z = 1.6, TEAM_X = 1030, TEAM_Y = 1026; // the Meet the Team names and bios (left column), page y 638-1414
+const FAM_ROW: Box = [976, 256, 1228, 290]; // the site's "Family owned & operated" (page coords, static until his scroll at 13.0)
+const FZ = { z0: 2.2, z: 650 / (FAM_ROW[2] - FAM_ROW[0]) / K0, X: (FAM_ROW[0] + FAM_ROW[2]) / 2, Y: (FAM_ROW[1] + FAM_ROW[3]) / 2 + 70 }; // row lands at screen y ~520 (below the top 25% band), less white above the page
+const FZ_IN_E = at("family") + 0.06, FZ_OUT_A = 12.3, FZ_OUT_E = 12.9;
 const view = (t: number) => {
   if (t < C2) { // block A: one zoom in on the team after his scroll (1.0-1.3), held to the cut
     const p = interpolate(t, [1.6, 2.3], [0, 1], { ...clamp, easing: easeInOut });
     return { z: ZB + (TEAM_Z - ZB) * p, X: 1290 + (TEAM_X - 1290) * p, Y: YB + (TEAM_Y - YB) * p };
   }
-  if (t < C4) return { z: ZB, X: 1290, Y: YB }; // block B: his real scrolls, no zoom
+  if (t < C4) { // block B: on "nice family" a slow eased zoom onto the site's own "Family owned & operated" row (650 px wide,
+    // text ~52 px, row at screen y ~520), landing on "family"; fully back out 12.30-12.90, before his real scroll at 13.0
+    if (t >= FZ_OUT_E) return { z: ZB, X: 1290, Y: YB };
+    const pin = interpolate(t, [FAM, FZ_IN_E], [0, 1], { ...clamp, easing: easeInOut });
+    const pout = interpolate(t, [FZ_OUT_A, FZ_OUT_E], [0, 1], { ...clamp, easing: easeInOut });
+    const z = FZ.z0 + (FZ.z - FZ.z0) * pin, X = FZ.X, Y = FZ.Y;
+    return { z: z + (ZB - z) * pout, X: X + (1290 - X) * pout, Y: Y + (YB - Y) * pout };
+  }
   const p = interpolate(t, [24.9, 25.5], [0, 1], { ...clamp, easing: easeInOut }); // block C: "bold names like this"
   return { z: ZB + (TEAM_Z - ZB) * p, X: 1290 + (TEAM_X - 1290) * p, Y: YB + (TEAM_Y - YB) * p };
 };
@@ -82,7 +94,7 @@ const MARKS: { a: number; b: number; r: Box; outline?: boolean }[] = [
   { a: at("owners") - 0.03, b: C2, r: ROLE.james }, // "the owners": "Owner & Master Plumber"
   { a: at("crew.") - 0.03, b: C2, r: ROLE.jr }, { a: at("crew.") + 0.05, b: C2, r: ROLE.austin }, // "or the crew": the two crew roles
   { a: at("James") - 0.03, b: C2, r: NAME.james }, { a: at("James", idx("James") + 1) - 0.03, b: C2, r: NAME.jr }, { a: at("Austin") - 0.03, b: C2, r: NAME.austin },
-  { a: at("family") - 0.03, b: C4, r: [976, 256, 1228, 290] }, // "family business": the site's own "Family owned & operated"
+  { a: at("family") - 0.03, b: FZ_OUT_E, r: FAM_ROW }, // "family business": the site's own "Family owned & operated", gone before the scroll
   { a: at("names") - 0.03, b: C7, r: NAME.james }, { a: at("names") + 0.05, b: C7, r: NAME.jr }, { a: at("names") + 0.13, b: C7, r: NAME.austin },
 ];
 const MarkBox: React.FC<{ r: Box; a: number; outline?: boolean; k: number }> = ({ r, a, outline, k }) => {
@@ -99,12 +111,13 @@ const Panel: React.FC = () => {
   const k = K0 * z;
   const hold = HOLD.find(([a, b]) => t >= a && t < b);
   const vid = <OffthreadVideo src={staticFile("e31/r8/scr.mp4")} muted style={{ width: 2560, height: 1440 }} />;
-  if (Y - PANEL.h / 2 / k < PAGE_TOP - 0.5 || Y + PANEL.h / 2 / k > PAGE_BOT + 0.5) throw new Error(`panel view leaves the page at ${t.toFixed(2)}`);
+  const famZoom = t >= FAM && t < FZ_OUT_E; // only the "family" zoom may look above the page top: the chrome is clipped to white
+  if ((!famZoom && Y - PANEL.h / 2 / k < PAGE_TOP - 0.5) || Y + PANEL.h / 2 / k > PAGE_BOT + 0.5) throw new Error(`panel view leaves the page at ${t.toFixed(2)}`);
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: PANEL.top + PANEL.h, background: "white", overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,.18)" }}>
       <div style={{ position: "absolute", left: 0, top: PANEL.top, width: 1080, height: PANEL.h, overflow: "hidden" }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: 2560, height: 1440, transformOrigin: "0 0", transform: `translate(${540 - X * k}px, ${PANEL.h / 2 - Y * k}px) scale(${k})` }}>
-          {hold ? <Freeze frame={hold[2]}>{vid}</Freeze> : vid}
+          <div style={{ position: "absolute", inset: 0, clipPath: `inset(${PAGE_TOP}px 0 ${1440 - PAGE_BOT}px 0)` }}>{hold ? <Freeze frame={hold[2]}>{vid}</Freeze> : vid}</div>
           {MARKS.filter((m) => t >= m.a && t < m.b).map((m, i) => <MarkBox key={i} r={m.r} a={m.a} outline={m.outline} k={k} />)}
         </div>
       </div>
@@ -126,9 +139,9 @@ const SPEC = [
   "I mean, customers", "usually call", "real plumbers,", "but I guess", "that is simply", "the point, right?",
 ];
 const CHUNKS = buildChunks31(WORDS, SPEC, SHOW);
-// "So what you" (23.29-23.67) would flash for 0.38 s and cannot merge (4 words): it appears on the cut (23.20), 0.09 s before
-// "So", in the upcoming (white 55%) style, so it reads for 0.47 s and each word still lights on its own onset.
-{ const c = CHUNKS.find((x) => x.text === "So what you"); if (!c) throw new Error("So what you"); c.a = C6; }
+// "So what you" (23.29-23.67) would flash for 0.38 s and cannot merge (4 words): it appears on the split cut (23.00), 0.29 s
+// before "So", in the upcoming (white 55%) style, so it reads for 0.67 s and each word still lights on its own onset.
+{ const c = CHUNKS.find((x) => x.text === "So what you"); if (!c) throw new Error("So what you"); c.a = SPL; }
 // ============ the door: who is coming through their door (N21 photoreal still) ============
 const Door: React.FC = () => {
   const t = useT();
@@ -136,7 +149,7 @@ const Door: React.FC = () => {
   const k = (from: string, to: string, gold: string[], fa: number) =>
     <Kinetic W={WORDS} from={idx(from, fa)} to={idx(to, fa)} size={90} dark gold={gold} hideUnspoken style={{ position: "absolute", top: 1170, left: 60, right: 60 }} />;
   return (
-    <BrollStill a={DOOR} b={C6} src="img31/r8/door.jpg" from={1.0} to={1.05} origin="45% 30%">
+    <BrollStill a={DOOR} b={SPL} src="img31/r8/door.jpg" from={1.0} to={1.05} origin="45% 30%">
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 66%, rgba(0,0,0,.7) 100%)" }} />
       {t < tAnd ? k("who's", "door", ["door"], idx("actually", idx("want"))) : k("and", "issues.", ["help"], idx("door"))}
     </BrollStill>
@@ -198,7 +211,7 @@ export const R8v3: React.FC = () => {
     <AbsoluteFill style={{ background: "#F2EEE8" }}>
       {m === "face" ? <FullFace /> : null}
       {m === "split" ? <><LandCam s={SPLIT_S} eyesY={SPLIT_EYES} /><Panel /></> : null}
-      <Scene a={DOOR} b={C6}><Door /></Scene>
+      <Scene a={DOOR} b={SPL}><Door /></Scene>
       <Scene a={C7} b={C9}><Fix /></Scene>
       <Scene a={REAL} b={REAL_E}><Real /></Scene>
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
@@ -208,4 +221,4 @@ export const R8v3: React.FC = () => {
   );
 };
 
-export const R8V3_TIMELINE = { C1, C2, C3, C4, C6, C7, C9, END, DOOR, FAM, REAL, REAL_E, SHOW, CHUNKS: chunkReport(WORDS, CHUNKS) };
+export const R8V3_TIMELINE = { C1, C2, C3, C4, C6, SPL, C7, C9, END, DOOR, FAM, REAL, REAL_E, SHOW, CHUNKS: chunkReport(WORDS, CHUNKS) };

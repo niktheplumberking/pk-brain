@@ -149,8 +149,8 @@ Main thread: **Claude Editor**.
 - **Captions:** On.
 
 ## Numbers
-**Face against shown** (after the 30 Nov round-2 fixes; face windows 0-2.07, 7.10-9.07, 13.87-17.47, 34.39-35.65)
-- Face shots: 2.07 + 1.97 + 3.60 + 1.26 = **8.9 s of 35.65 s = 25%**. Shown scenes 75%. The 23.77-25.30 face shot was cut so "You · No access" can hold.
+**Face against shown** (after the 30 Nov round-3 fixes; face windows 0-2.07, 7.10-9.07, 13.87-17.47, 33.00-35.65)
+- Face shots: 2.07 + 1.97 + 3.60 + 2.65 = **10.3 s of 35.65 s = 29%**. Shown scenes 71%. The closing face shot is restored to start at 33.00 ("secure your website as a plumber business owner.", centred, push on "business"), the ending Nick liked. The 23.77-25.30 face shot stays cut so "You · No access" can hold.
 - Pills, stickers, dark-glass cards, check badges: **0** (0%). All UI is replicas of real screens at 860-920 px.
 - PIP: none.
 - Refs used: Db, De, M8I, main_components, N21 (photo inside the page) = 5.
@@ -161,12 +161,7 @@ chunk appears on its first word's onset and stays until the next chunk. Re-chunk
 targets (he speaks at 22-29 characters/s and the face windows end on a cut; shortest "should check." 0.44 s and "thing for
 you" 0.44 s, both ending at a cut). Sync wins (pk31 §1); logged here.
 
-**Sound effects**: 23 events (13 Epidemic files). Re-levelled 30 Nov on the final mix (`tools/sfxgate05.py`: mix minus the
-aligned voice; each effect's peak against the voice peak within ±0.5 s, and its RMS against the voice RMS over its played
-window): every effect 8.3-11.0 dB under, every effect's RMS under the voice RMS, fails 0
-(`audit/edit-gate/r10v3/gate_sfx_waveform.png`). ui_pop plays about 6 dB louder than its mono decode (a stereo file), so its
-volume is set from the measured mix. hit_dark (16.90) now plays 1.0 s and its tail runs under the 17.46 whoosh (combined peak
-8.3 dB under). The closing chime ends at 35.55 with a 4-frame fade (no hard cut).
+**Sound effects**: 22 events (13 Epidemic files; the third checklist tick was dropped when the rows moved). Round 3 (30 Nov): every effect 9.2-10.6 dB under on the worse channel, RMS under the voice, fails 0. Measured with `tools/content/edit/sfx_gate_lr.py` on the FINAL post-loudness master, per channel (L and R separately): the residual (channel minus the fitted voice) peak over the effect's played window against the voice peak in that channel within ±0.5 s (capped by the channel's own peak, so the limiter is accounted for); the worse channel counts. RMS of the effect stays under the voice RMS in both channels. Turned down this round: whoosh_airy 2.07, whoosh_soft 9.08 and 25.31, hit_dark + whoosh_airy 17.46, ui_swipe 29.20 and the closing chime (now 9.6 dB under, peak 35.43, ends 35.55 with a 4-frame fade). ui_pop is set from the measured mix (stereo file). Waveform: `audit/edit-gate/r10v3/gate_sfx_waveform.png`.
 
 **Checks on the master**: no empty or near-black frame anywhere (scan of all 1069 frames; every scene entry checked at
 2.07, 9.07, 17.47, 25.30, 29.20 and 30.07: the next scene is opaque from its first frame, cards slide up 40-60 px instead of
@@ -177,13 +172,18 @@ first frame 0.07 s before the voice rise; last frame 0.05 s after "owner." ends.
 was the same person as "Rapid Flow Plumbing" in #9: new hero is a different man (late 50s, grey beard, glasses, beside a white
 van), gpt_image_2_6 3:2, 0.75 credits, upscaled to 2048x1360.
 
+**Round-3 review fixes (30 Nov)**
+1. Sfx re-measured per channel on the final master and turned down (above).
+2. The DM kinetic line is now "on everything you have to do to" (2 lines, ends about y 420), so nothing hides behind the DM card (about 70 px clear); "secure your website" is in the captions on the closing face shot.
+3. Closing face shot restored to 33.00 (2.65 s); OWNER still reads 3.4 s.
+
 **Round-2 review fixes (30 Nov)**
-1. "OWNER" is typed into the comment bar at 29.63 and then shown as the sent DM bubble from 30.07 to 34.39 (4.8 s on screen).
+1. "OWNER" is typed into the comment bar at 29.63 and then shown as the sent DM bubble from 30.07 to 33.00 (3.4 s on screen).
 2. Sfx re-levelled (above).
 3. Caption flashes re-chunked (above).
 4. "and if it's in their name," is now its own kinetic phase on the lookup (11.49-12.83), with the registrant "Your Agency LLC" filled in.
 5. "You · No access" holds 2.3 s (23.03-25.30).
-6. Graphics hold to the reading rule: checklist rows 3.3 / 3.2 / 2.5 s, "24" 1.8 s, "hours" 1.7 s.
+6. Graphics hold to the reading rule: checklist rows land from "send you" (30.49 / 30.70 / 30.90) and hold 2.5 / 2.3 / 2.1 s to the face shot; "24" 1.8 s, "hours" 1.7 s.
 7. No entry starts empty (checks above). The payoff opens on the two tiles at 32% opacity, lit on "both".
 
 ## Departures (logged)

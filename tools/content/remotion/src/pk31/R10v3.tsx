@@ -22,7 +22,7 @@ const snap = (t: number) => Math.round(t * FPS) / FPS;
 const SETUP = C0; // canvas from "If your agency holds your domain…" (the hook stays on his face)
 const ADMIN = C5; // canvas from "Ask the agency who has the admin logins"
 const C2 = F(272); // "Look up …": the lookup canvas
-const FEND = snap(at("as", idx("website", idx("secure"))) - 0.03); // face for "as a plumber business owner." (the DM checklist holds until then)
+const FEND = snap(at("secure") - 0.03); // closing face shot from "secure your website as a plumber business owner." (restored to ~32.98, the ending Nick liked)
 const BOTH_E = snap(at("24") - 0.03 + 1.8); // "24 hours" holds 1.8 s (reading rule), into the comment line
 const SHOW: [number, number][] = [[0, C0], [C1, C2], [C4, C5], [FEND, END]]; // face windows (captions on)
 // entries never start empty: a scene's main card is fully opaque on the cut frame and only settles upward
@@ -213,12 +213,13 @@ const ITEMS = ["Domain in your name", "Google profile owner", "Website admin log
 const Dm: React.FC = () => {
   const t = useT();
   const tMsg = at("I'll") - 0.02;
-  // rows land on "checklist" (two) and "everything" and hold to the face shot (>= 2.4 s each)
-  const rows = [at("checklist") - 0.03, at("checklist") + 0.12, at("everything") - 0.03];
+  // rows land from "send you" so each holds to the face shot (33.0) for the reading rule: 2.5 / 2.3 / 2.1 s
+  const r0 = at("you", idx("send")) - 0.03;
+  const rows = [r0, r0 + 0.21, r0 + 0.41];
   const card = lerp(t, C9, C9 + 0.3, 0, 1);
   return (
     <LightStage a={C9} b={FEND} breathe={0.03}>
-      {t < at("on", idx("checklist")) - 0.03 ? kin("I'll", "checklist", { mark: ["checklist"] }) : kin("on", "website", { mark: ["secure"], size: 88 }, idx("checklist"), idx("checklist"))}
+      {t < at("on", idx("checklist")) - 0.03 ? kin("I'll", "checklist", { mark: ["checklist"] }) : kin("on", "to", { mark: ["everything"], size: 88 }, idx("checklist"), idx("do", idx("checklist")))}
       <div style={{ position: "absolute", top: 480, left: 80, transform: `translateY(${50 * (1 - card)}px)` }}>
         <IgDmThread w={920} name="Nick" letter="N">
           <div style={{ minHeight: 560 }}>

@@ -104,7 +104,7 @@ Each block below gives the time range and words, what is shown (with its ref), t
   - N21 photoreal still: the door.
   - Db light canvas with real UI (main_components): the fix.
 - **Zooms:** 2 (both 1.6x on the names, eased 0.6-0.7 s, held) plus one gentle eased push on his face to 1.07x on "homeowners" (16.65, 0.7 s).
-- **Sfx:** 17 events (7 files, all fresh Epidemic downloads for this reel). Re-levelled 30 Nov after review: each peak sits 9.0-11.3 dB under the voice peak measured within ±0.5 s, and each effect's RMS is under the voice RMS (`tools/sfxgate05.py` on the final mix: fails 0; `audit/edit-gate/r8v3/gate_sfx_waveform.png`). No overlaps.
+- **Sfx:** 17 events (7 files, all fresh Epidemic downloads for this reel). Round 3 (30 Nov): every effect 9.4-11.0 dB under on the worse channel, RMS under the voice, fails 0. Measured with `tools/content/edit/sfx_gate_lr.py` on the FINAL post-loudness master, per channel (L and R separately): the residual (channel minus the fitted voice) peak over the effect's played window against the voice peak in that channel within ±0.5 s (capped by the channel's own peak, so the limiter is accounted for); the worse channel counts. RMS of the effect stays under the voice RMS in both channels. The whoosh_soft file is louder in R, so R is the measured channel for those. Waveform: `audit/edit-gate/r8v3/gate_sfx_waveform.png`.
 - **Higgsfield:** 2 images (door.jpg, team.jpg), 4 credits.
 - **Evidence:** `audit/edit-gate/r8v3/gate_1.jpg` and `gate_2.jpg` (ref vs ours, 6 pairs). There are no black frames, freezes or silences over 0.8 s.
 
@@ -112,9 +112,15 @@ Each block below gives the time range and words, what is shown (with its ref), t
 1. **No black band when zoomed.** The site panel is now 150-1250 and the page is kept filled at every zoom (usable page top 205, below the browser chrome). Checked at 3.0, 8.0 and 12.0.
 2. **Captions at one fixed y 1350**, under his chin in face shots and over the wall above his head in the split. Checked at 11.0, 16.3, 31.65, 33.0, 36.55 and split frames 3.0 / 8.0.
 3. **Highlights in one pass.** Each marker is drawn once on its spoken word and stays to the end of its block (no show-clear-re-show). The held frame has no cursor (frame 45).
-4. **No caption flash under 0.45 s.** Re-chunked (1-3 words, synced). Shortest now: "So what you" 0.47 s (shown from the cut at 23.20), "throughout the" 0.48 s, "bold names" 0.48 s.
+4. **No caption flash under 0.45 s.** Re-chunked (1-3 words, synced). Shortest now: "throughout the" 0.48 s, "bold names" 0.48 s ("So what you" 0.67 s after round 3).
 5. **Sfx re-levelled** (numbers above). 12.33 whoosh moved to the "nice family" cut (peak 10.99, 11.3 dB under); 18.61 whoosh 9.5 dB; chime 36.35 9.0 dB.
 6. **Nothing static over 2 s.** 9.77-12.40: back to the site on "nice family" (11.04) with the "Family owned & operated" mark (11.39), then his real scroll from 13.0. 16.03-18.60: an eased push to 1.07x on "homeowners". 31.43-36.60: the fixed page (team photo) on "real plumbers, but I guess" (33.03-34.95), with a soft whoosh, then his face for the last line.
+
+## Review fixes (30 Nov, round 3)
+1. **"Family owned & operated" proof, readable and tracked.** On the cutback (11.04) the panel cuts in at 2.2x on the row and eases to 2.91x (the row 650 px wide, text about 52 px, at screen y about 520), landing on "family" (11.45); the row is marked on "family" (11.36). It eases fully back out 12.30-12.90 and the mark ends at 12.90, before his real scroll at 13.0, so nothing is painted on the moving page. While zoomed, the browser chrome above the page is clipped to white (page coords y < 205), never shown.
+2. **"So what you" reads 0.67 s.** The split now returns at 23.00 (after "issues." ends 22.96) instead of the take cut 23.20, so the face in the split has one jump cut at 23.20 (like the existing one at 12.40). The chunk shows from 23.00 in the upcoming style and each word lights on its onset. The cut whoosh moved with it (22.60).
+3. **Sfx re-measured per channel on the final master** (numbers above).
+4. Optional notes not taken: "James B. Jr.," stays split over two chunks ("we've got James" / "B. Jr.,") because "we've got" alone would flash 0.34 s; the gold "real plumbers, but I guess" kinetic stays one line on the fixed page (shortening it would leave "but I guess" with no text).
 
 ## Departures (logged)
 1. **The screen leaves the frame while zoomed.** The two zooms do not zoom back out: the screen is cut away while zoomed, at 9.77 (to his face) and 26.17 (to the fix). An eased zoom-out would have landed on his words "and this all seems…" and "next time…". The page itself never moves during his scrolls.
@@ -122,7 +128,7 @@ Each block below gives the time range and words, what is shown (with its ref), t
 3. **17 caption chunks miss the 0.7 s / 20 cps reading targets (none under 0.45 s)** (most are under 0.7 s; some run 20-29 cps). He speaks at about 3 words a second, so they cannot be fixed without breaking sync or the 1-3 word rule. Checker: `tools/content/edit/capcheck31.py`, misses 17.
 4. **His face in the split is about 316 px wide.** This keeps one caption y (1350) above his head in the split and under his chin in face shots.
 5. **The fix page is a replica** ("yourplumbing.com/about") with an AI crew photo and no names. The audited site's team (James B., James B. Jr., Austin B.) is never put on the AI faces.
-6. **"So what you" starts at the cut (23.20), 0.09 s before he says it**, to reach 0.47 s on screen.
+6. **"So what you" appears at 23.00, 0.29 s before he says it** (upcoming style), to reach 0.67 s on screen.
 
 ## Facts to check before posting
 - The site shown is a real plumber's site (Piper Plumbing Heating & Cooling, Kansas City), as in every audit. Nick to confirm he is fine naming it.
