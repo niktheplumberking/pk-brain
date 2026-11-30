@@ -10,12 +10,12 @@ import { WORDS } from "./r7_words";
 import { CHARCOAL, Captions, FPS, Move, PINK, buildChunks, clamp, focusTransform, sp, track, useT } from "../pk29/lib29";
 import { Card, Chip, KeyIcon, LineStrike, Phone, useIn } from "./compB";
 
-export const R7_SECONDS = 1282 / FPS; // 42.73 (pauses over 0.25 s tightened; murmur after "Okay," cut)
-// speaker/footage cuts. Pauses tightened inside one take leave 1-2 frame skips (out 307, 521, 786, 811, 1203): each gets a
-// hard camera punch (PU) so it reads as a jump cut; captions split at cuts and punches alike.
-const CUTF = [74, 152, 252, 392, 435, 506, 601, 677, 801, 922, 960, 1015, 1156, 1247];
+export const R7_SECONDS = 1306 / FPS; // 43.53 (pauses over 0.25 s tightened)
+// speaker/footage cuts. Pauses tightened inside one take leave 1-2 frame skips (out 307, 521, 786, 1204): each gets a
+// hard camera punch (PU) so it reads as a jump cut; PU 837 is a punch only. Captions split at cuts and punches alike.
+const CUTF = [74, 152, 252, 392, 435, 506, 601, 677, 801, 946, 984, 1039, 1180, 1271];
 const C = CUTF.map((f) => f / FPS);
-const PU = [307, 521, 786, 810, 1180].map((f) => f / FPS); // 810: murmur cut after "Okay,"
+const PU = [307, 521, 786, 837, 1204].map((f) => f / FPS); // 837: no skip, a punch on "but" (visual change after the long "Okay,")
 const SPLITS = [...C, ...PU].sort((x, y) => x - y);
 const at = (i: number) => WORDS[i].s;
 const GREY = "rgba(20,20,20,.45)";
@@ -38,7 +38,7 @@ const CAM: Move[] = [
   { t: C[7], z: 1.08, x: 600, y: 940, d: 0 },
   { t: PU[2], z: 1.24, x: PX, y: ZY, d: 0 }, // jump cut punch
   { t: C[8], z: 1.16, x: MX, y: ZY, d: 0 },
-  { t: PU[3], z: 1.32, x: MX, y: ZY, d: 0 }, // jump cut punch after "Okay," (murmur cut)
+  { t: PU[3], z: 1.32, x: MX, y: ZY, d: 0 }, // punch on "but are you sure"
   { t: C[9], z: 1.18, x: MX, y: ZY, d: 0 },
   { t: C[10], z: 1.3, x: MX, y: ZY, d: 0 },
   { t: C[11], z: 1.12, x: 620, y: 930, d: 0 }, // plumber to camera

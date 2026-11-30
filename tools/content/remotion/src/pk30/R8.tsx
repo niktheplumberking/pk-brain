@@ -72,15 +72,15 @@ const FACE: Move[] = [
   { t: 0, z: 1.0, x: 1300, y: 740, d: 0 },
   { t: C[2], z: 1.0, x: 1300, y: 740, d: 0 }, // team card above his hair
   { t: C[4], z: 1.0, x: 1300, y: 740, d: 0 },
-  { t: 15.8, z: 1.1, x: 1300, y: 720, d: 0.8 }, // "homeowners want to actually see" (lands 16.6)
+  { t: 15.8, z: 1.1, x: 1300, y: 735, d: 0.8 }, // "homeowners want to actually see" (lands 16.6)
   { t: C[5], z: 1.05, x: 1300, y: 730, d: 0 }, // cut: punch "and who's gonna help them"
   { t: C[7], z: 1.0, x: 1300, y: 740, d: 0 },
   { t: C[8], z: 1.05, x: 1300, y: 735, d: 0 },
   { t: C[9], z: 1.0, x: 1300, y: 740, d: 0 },
   { t: 31.0, z: 1.08, x: 1300, y: 725, d: 0.9 }, // closer (lands 31.9, before the pill at 32.18)
-  { t: C[10], z: 1.12, x: 1300, y: 718, d: 0 },
+  { t: C[10], z: 1.12, x: 1300, y: 735, d: 0 },
   { t: C[11], z: 1.04, x: 1300, y: 735, d: 0 },
-  { t: C[12], z: 1.1, x: 1300, y: 720, d: 0 },
+  { t: C[12], z: 1.1, x: 1300, y: 735, d: 0 },
 ];
 const faceAt = (t: number) => {
   const v = track(FACE, t);
@@ -247,11 +247,15 @@ const PeepholeOnNick: React.FC = () => {
   return <Peephole a={a} b={b} cx={c.x} cy={c.y} r={460} />;
 };
 
+// face captions: y 1460, lowered to 1500 in the zoomed segments (z 1.08-1.12 brings the chin to ~1341-1351; caption top
+// then ~1386, >= 30 px clear, bottom ~1615 above the 15% line). Switches only at cuts.
+const capY = (t: number) => ((t >= C[4] && t < C[5]) || (t >= C[9] && t < C[11]) || t >= C[12] ? 1500 : 1460);
+
 // face mode: soft dark patch behind the two-tier captions (white shirt + mic below the chin; same treatment as #10)
 const FacePatch: React.FC = () => {
   const t = useT();
   if (modeAt(t) !== "face") return null;
-  return <AbsoluteFill style={{ background: "radial-gradient(ellipse 640px 260px at 540px 1460px, rgba(0,0,0,.55), rgba(0,0,0,0))" }} />;
+  return <AbsoluteFill style={{ background: `radial-gradient(ellipse 640px 260px at 540px ${capY(t)}px, rgba(0,0,0,.55), rgba(0,0,0,0))` }} />;
 };
 
 export const R8: React.FC = () => (
@@ -266,7 +270,7 @@ export const R8: React.FC = () => (
     <MeetTeamCard />
     <RealPill />
     <FacePatch />
-    <Captions WORDS={WORDS} chunks={CHUNKS} layout={(t) => (modeAt(t) === "split" ? { y: 724, mode: "one" } : { y: 1460, mode: "two" })} />
+    <Captions WORDS={WORDS} chunks={CHUNKS} layout={(t) => (modeAt(t) === "split" ? { y: 724, mode: "one" } : { y: capY(t), mode: "two" })} />
     <Audio src={staticFile("e30/r8/voice.wav")} />
   </AbsoluteFill>
 );
