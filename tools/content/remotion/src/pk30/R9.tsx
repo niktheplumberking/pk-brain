@@ -10,10 +10,10 @@ import { WORDS } from "./r9_words";
 import { CHARCOAL, CanvasCut, Captions, FONT, FPS, Move, PINK, buildChunks, clamp, easeOut, focusTransform, sp, track, useT } from "../pk29/lib29";
 import { CamLayer, Mark, Panel, Sticker, inStyle, io } from "./compA";
 
-export const R9_SECONDS = 1089 / FPS; // 36.3
+export const R9_SECONDS = 1099 / FPS; // 36.633
 // the 8 cuts of the first edit (C(0)..C(7)) plus one jump cut from tightening ("about | $155")
-const CUTS = [139, 267, 381, 556, 618, 686, 834, 999].map((f) => f / FPS);
-const JUMP = 512 / FPS;
+const CUTS = [139, 267, 381, 557, 628, 696, 844, 1009].map((f) => f / FPS);
+const JUMP = 513 / FPS;
 const ALL_CUTS = [...CUTS, JUMP].sort((a, b) => a - b);
 const C = (i: number) => CUTS[i];
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
