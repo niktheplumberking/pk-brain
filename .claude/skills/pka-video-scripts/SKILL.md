@@ -280,3 +280,11 @@ script is delivered.
   script; don't paste its output unless Nick asks. Ignore hookscore's low marks on audit openers: accuracy
   to the screen comes first.
 - Jev: only when needed or asked, max 5 calls per task.
+
+## 14. Nick 30 Nov 2026 (batch 2 onward)
+- Client-progress / build-in-public reels: 1-2 per 14 at most. Never show his personal client notes or trackers on screen.
+- Ideas come from REAL research each batch (competitors, trending reels in and outside the niche, keyword/pain-point research,
+  proven concepts recreated our way; skill pka-content-research). Say plainly in the delivery line what research was done.
+- Filming spots he has (Bangkok): sunset lounge (not always free), billiards, gym, garden/outside, his room. Write for these.
+- Walking talk-to-camera reels (DJI gimbal, outside): allowed, 1-2 per batch, job FOLLOW (rapport): a daily thought or a
+  personal lesson; research what works for the format before writing.
