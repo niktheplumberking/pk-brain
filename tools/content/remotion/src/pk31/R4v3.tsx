@@ -12,7 +12,7 @@ import {
   BrollStill, CANVAS, Cam, Captions31, FONT, FPS, FlashDip, GOLD, HAND, INK, Kinetic, LightStage, Scene, Shot, SfxTrack,
   buildChunks31, chunkReport, easeInOut, lerp, sp, useT,
 } from "./lib31";
-import { CallBig, ContactForm, Field, IgComments, PhoneShell, Tap } from "./ui31";
+import { CallBig, ContactForm, EnvSfx, Field, IgComments, PhoneShell, Tap } from "./ui31";
 import { MARKER } from "./lib31";
 
 const CAM = "e31/r4/cam.mp4";
@@ -300,7 +300,8 @@ export const R4v3: React.FC = () => {
       <Scene a={C9} b={END}><CtaScene /></Scene>
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       <Audio src={staticFile("e31/r4/voice.wav")} />
-      <SfxTrack rows={SFX} dir="sfx31/r4" />
+      <SfxTrack rows={SFX.filter((r) => !("env" in r))} dir="sfx31/r4" />
+      <EnvSfx rows={SFX.filter((r) => "env" in r)} dir="sfx31/r4" />
     </AbsoluteFill>
   );
 };

@@ -22,9 +22,9 @@ export const SFX = [
   "file": "swipe.mp3",
   "at": 4.7,
   "from": 1.16,
-  "vol": 0.0746,
+  "vol": 0.0828,
   "why": "phone with the plumber site rises in",
-  "note": "event 5.30s voice peak -16.7 dBFS (+-0.5 s), sfx peak -> -26.7 dBFS (-22.5 dB)"
+  "note": "event 5.30s voice peak -16.7 dBFS (+-0.5 s), sfx peak -> -26.7 dBFS (-22.5 dB) | round 3: +1.5 dB per channel review (vol 0.0746 -> 0.0887) | per-channel master check put L at 8.6: to ~9.2 (-0.6 dB, vol 0.0887 -> 0.0828)"
  },
  {
   "file": "dial_beeps.mp3",
@@ -74,10 +74,10 @@ export const SFX = [
   "file": "error_short.mp3",
   "at": 18.54,
   "from": 0.0,
-  "vol": 0.1259,
+  "vol": 0.1334,
   "dur": 0.8,
   "why": "second dialog: 'couple of times'",
-  "note": "event 18.66s voice peak -14.3 dBFS (+-0.5 s), sfx peak -> -26.3 dBFS (-18.0 dB)"
+  "note": "event 18.66s voice peak -14.3 dBFS (+-0.5 s), sfx peak -> -26.3 dBFS (-18.0 dB) | round 3: +0.5 dB per channel review (vol 0.1259 -> 0.1334)"
  },
  {
   "file": "whoosh_medium.mp3",
@@ -127,9 +127,9 @@ export const SFX = [
   "file": "swipe.mp3",
   "at": 31.93,
   "from": 1.16,
-  "vol": 0.148,
+  "vol": 0.1568,
   "why": "cut to the ? / 5 canvas",
-  "note": "event 32.53s voice peak -10.7 dBFS (+-0.5 s), sfx peak -> -20.7 dBFS (-16.6 dB)"
+  "note": "event 32.53s voice peak -10.7 dBFS (+-0.5 s), sfx peak -> -20.7 dBFS (-16.6 dB) | round 3: +2.2 dB per channel review (vol 0.148 -> 0.1907) | per-channel master check put L at 7.8: back to ~9.5 (-1.7 dB, vol 0.1907 -> 0.1568)"
  },
  {
   "file": "counter.mp3",
@@ -144,10 +144,10 @@ export const SFX = [
   "file": "thud.mp3",
   "at": 35.35,
   "from": 0.0,
-  "vol": 0.043,
+  "vol": 0.0493,
   "dur": 0.25,
   "why": "? lands on 'able'",
-  "note": "event 35.54s voice peak -17.3 dBFS (+-0.5 s), sfx peak -> -27.8 dBFS (-27.3 dB)"
+  "note": "event 35.54s voice peak -17.3 dBFS (+-0.5 s), sfx peak -> -27.8 dBFS (-27.3 dB) | round 3: +0.5 dB per channel review (vol 0.043 -> 0.0455) | residual L 12.2: to ~11.5 (+0.7 dB, vol 0.0455 -> 0.0493)"
  },
  {
   "file": "whoosh_airy.mp3",

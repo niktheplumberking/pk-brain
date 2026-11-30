@@ -94,7 +94,17 @@
   "file": "ringback_1.mp3",
   "not_before": 25.74,
   "dur": 1.85,
-  "why": "the call rings (the object's own sound)"
+  "why": "the call rings (the object's own sound)",
+  "env": [
+   [
+    25.95,
+    -1.9
+   ],
+   [
+    26.05,
+    2.4
+   ]
+  ]
  },
  {
   "t": 30.04,
@@ -108,7 +118,25 @@
   "file": "typing.mp3",
   "not_before": 30.42,
   "dur": 1.4,
-  "why": "the 3 boxes fill as he names them"
+  "why": "the 3 boxes fill as he names them",
+  "env": [
+   [
+    30.7,
+    1.5
+   ],
+   [
+    31.0,
+    0
+   ],
+   [
+    31.26,
+    3.2
+   ],
+   [
+    31.74,
+    6.6
+   ]
+  ]
  },
  {
   "t": 32.2,

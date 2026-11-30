@@ -12,7 +12,7 @@ import {
   BrollStill, CANVAS, Cam, Captions31, FONT, FPS, GOLD, INK, Kinetic, LightStage, MARKER, Scene, Shot, SfxTrack,
   buildChunks31, chunkReport, easeInOut, lerp, sp, useT,
 } from "./lib31";
-import { GResult, GoogleResults, SearchTermsReport, Tap, TermRow } from "./ui31";
+import { EnvSfx, GResult, GoogleResults, SearchTermsReport, Tap, TermRow } from "./ui31";
 
 const CAM = "e31/r5/cam_j.mp4"; // the re-cut minus output frames 102-106 (handheld swing at the 3.40 room change; review 30 Nov)
 export const R5V3_SECONDS = 924 / FPS; // 30.80: the 30 Nov re-cut minus 5 frames at the 3.40 join
@@ -85,9 +85,9 @@ const Stat: React.FC<{ label: string; value: string; on: number; t: number; mark
 };
 const ClicksScene: React.FC = () => {
   const t = useT();
-  const tC = at("clicks") - 0.03, tCall = at("call") - 0.03, tNever = at("never") - 0.03, tBut = at("but") - 0.03, tPay = at("pay") - 0.03;
+  const tC = at("clicks") - 0.03, tCall = at("call") - 0.03, tBut = at("but") - 0.03, tPay = at("pay") - 0.03;
   const clicks = Math.round(lerp(t, tC, tBut, 0, 37, (x) => x));
-  const cost = Math.round(lerp(t, tNever, tBut, 0, 1184, easeInOut)); // the row lands on "never", the count ends on "but", marker on "pay"
+  const cost = Math.round(lerp(t, tCall, tBut, 0, 1184, easeInOut)); // round 3: the row lands on "call" (rows build 1-2-3), the count ends on "but", marker on "pay"
   return (
     <LightStage a={CLICKS_A} b={CLICKS_B} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("some")} to={idx("them.")} size={84} mark={["never", "pay"]} style={{ position: "absolute", top: 170, left: 50, right: 50 }} />
@@ -96,7 +96,7 @@ const ClicksScene: React.FC = () => {
         <div style={{ height: 3, background: "#E3DEE6", margin: "0 70px" }} />
         <Stat label="Calls" value="0" on={tCall} t={t} />
         <div style={{ height: 3, background: "#E3DEE6", margin: "0 70px" }} />
-        <Stat label="You pay" value={`$${cost.toLocaleString("en-US")}`} on={tNever} t={t} mark={t >= tPay} />
+        <Stat label="You pay" value={`$${cost.toLocaleString("en-US")}`} on={tCall} t={t} mark={t >= tPay} />
       </div>
     </LightStage>
   );
@@ -239,7 +239,8 @@ export const R5v3: React.FC = () => {
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       {/* voice: untouched except the APPROVED light EQ on the hook clip 0-3.40 s (Nick, 30 Nov 07:26 UTC), see the r5 plan */}
       <Audio src={staticFile("e31/r5/voice_hookeq_j.wav")} />
-      <SfxTrack rows={SFX} dir="sfx31/r5" />
+      <SfxTrack rows={SFX.filter((r) => !("env" in r))} dir="sfx31/r5" />
+      <EnvSfx rows={SFX.filter((r) => "env" in r)} dir="sfx31/r5" />
     </AbsoluteFill>
   );
 };

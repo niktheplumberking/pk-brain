@@ -60,7 +60,7 @@ for p in json.load(open(plan)):
         if float(np.abs(seg_v).max()) > 10**(-45/20):
             over = rms_db(buf) - (rms_db(seg_v) - 1.0)
             if over > 0: gain_db -= over
-    rows.append({"file": p['file'], "at": round(start, 3), "from": round(trim, 3), "vol": round(float(10**(gain_db/20)), 4), **({"dur": p["dur"]} if "dur" in p else {}), "why": p.get("why", ""),
+    rows.append({"file": p['file'], "at": round(start, 3), "from": round(trim, 3), "vol": round(float(10**(gain_db/20)), 4), **({"dur": p["dur"]} if "dur" in p else {}), **({"env": p["env"]} if "env" in p else {}), "why": p.get("why", ""),
                  "note": f"event {t:.2f}s voice peak {vpk:.1f} dBFS (+-{WIN or 1} s), sfx peak -> {spk+gain_db:.1f} dBFS ({gain_db:+.1f} dB)"})
     print(rows[-1]["file"], rows[-1]["note"])
 with open(out, "w") as f:

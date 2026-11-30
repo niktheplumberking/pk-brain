@@ -43,7 +43,7 @@ Nick's #5 notes and where each is answered:
 
 ### 6.34-9.80 · CLICKS ≠ CALLS (Db counters)
 - **Words:** "some of your clicks will never call you, but you still have to pay for them."
-- **Shown:** the sentence as kinetic type at 84 px (marker on "never" and "pay"); three big rows land on their words: **Clicks** counts up from "clicks", **Calls 0** lands on "call", **You pay $** lands on "never" (7.75), counts up to $1,184 by "but" (8.09) and gets its gold marker on "pay" (9.05); $1,184 holds 1.7 s.
+- **Shown:** the sentence as kinetic type at 84 px (marker on "never" and "pay"); three big rows land on their words: **Clicks** counts up from "clicks", **Calls 0** lands on "call", **You pay $** lands on "call" (7.45) with Calls, counts up to $1,184 by "but" (8.09) and gets its gold marker on "pay" (9.05); $1,184 holds 1.7 s.
 - **Hold:** 3.6 s. **Sfx:** whoosh_airy 6.16, marker 7.19, kaching 9.07. **Camera:** off. **Captions:** off.
 
 ### 9.80-12.76 · THE SEARCHER (N21 photoreal still)
@@ -95,8 +95,9 @@ Nick's #5 notes and where each is answered:
 ## Review fixes (30 Nov)
 - **Sound-effect rule (review 30 Nov, all three reels):** each effect is now measured against the voice within ±0.5 s of where it lands (not ±1 s): peak 8-12 dB under the voice peak there, and the effect's RMS under the voice's RMS there. Levelled with `tools/content/edit/sfx_level.py ... 0.5`, checked with `tools/content/edit/sfx_check31.py`.
 - **Per channel on the master (round 2):** every effect is now checked on L and R separately in the final post-loudness master (`sfx_check31.py ... --master`), worse side 8-12 dB under the voice within ±0.5 s and RMS under the voice. Finding: a stereo sfx file plays about +3 dB per side in a Remotion render (a mono file 0 dB), so wide whooshes and chimes that read 10 dB under in a mono sum were only 4-6 dB under per side. `sfx_level.py` (with the window argument) now levels the louder side as rendered, and all effects were re-levelled.
+- **Round 3:** the You pay row lands with Calls on "call" (7.45), so the rows build 1-2-3; the count runs from "call" to "but" (8.09), holds to 9.80, marker on "pay". The typing cue's last keystrokes (11.66, where the voice dips) get -4.2 dB through a gain envelope (`EnvSfx`).
 - **3.40 join:** output frames 102-106 (the handheld swing at the room change, 0.17 s) are cut from the camera and the voice: `public/e31/r5/cam_j.mp4` and `voice_hookeq_j.wav` (4 ms fade-in at the join). The reel is now **30.80 s** (924 frames); every time after 3.40 in this plan is 0.17 s earlier in the render. `r5_words31.ts` is shifted to match.
-- **"You pay" counter (round 2):** the row lands on "never" (7.75), the count ends on "but" (8.09), the marker lands on "pay" (9.05), and **$1,184** holds **1.7 s** to the cut on "Someone" (9.80), where the DIY still builds with "Someone searching on Google". The white flash dip is removed.
+- **"You pay" counter (round 2, row timing changed in round 3):** the row now lands on "call" (7.45), the count ends on "but" (8.09), the marker lands on "pay" (9.05), and **$1,184** holds **1.7 s** to the cut on "Someone" (9.80), where the DIY still builds with "Someone searching on Google". The white flash dip is removed.
 - **Kaching:** now 10 dB under the voice within ±0.5 s (was 0-3 dB); the marker at 20.19 (was 20.31) is 10 dB under too.
 - **Short caption chunks:** the hook is regrouped ("Plumbers, if" / "you're still paying" / "for Google" / "Ads, I have" / "terrible news" / "to tell you." ... "say this? Well," / "it's simply because"). Shortest left: "But there is" 0.38 s and "Now you must" 0.40 s; they cannot be regrouped further within 3 words.
 - **Search terms card:** its rows are on screen from its first frame (17.40).

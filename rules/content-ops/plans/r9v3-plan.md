@@ -142,7 +142,7 @@ Each block below gives the time range and words, what is shown (with its ref), t
 **Other numbers**
 - Face (full screen plus framed) is 30% of the reel.
 - The polaroid is on screen 3.7 s.
-- There are 19 sound effects. Each one's peak sits 9.7-10.5 dB under the voice, checked on the final mix. No effects overlap beyond a 0.05 s fade.
+- There are 19 sound effects. Re-levelled 30 Nov per channel on the final master (`sfx_check31.py --master`, voice within ±0.5 s): both sides of every effect sit 8.8-11.9 dB under the voice and each effect's RMS is under the voice's (19 of 19 pass; report in `audit/edit-gate/r9v3/sfx_check_per_channel.txt`). The old mono-sum levels hid +3 dB per side on stereo files: before the re-level 11 effects failed (whooshes 1-6 dB under, the wrench 5 dB OVER the voice, chime_soft 4.7). Only the volumes changed; picture, captions and timing are identical. No effects overlap beyond a 0.05 s fade.
 
 ## Departures (logged)
 1. The hook is at 1.08x with his face at x 471 (69 px off). That is the cap. The paper is the subject.

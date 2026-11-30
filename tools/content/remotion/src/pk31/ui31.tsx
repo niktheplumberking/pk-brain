@@ -5,8 +5,8 @@
 // sheet, Google results page. Business names are generic, phone numbers use the fictional 555-01xx range.
 // No check badges, no verified seals, no emoji (pk31-style §6).
 import React from "react";
-import { Img, OffthreadVideo, staticFile } from "remotion";
-import { GFONT, lerp, sp, easeInOut } from "./lib31";
+import { Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile } from "remotion";
+import { FPS, GFONT, clamp, lerp, sp, easeInOut } from "./lib31";
 
 export const UI = "Roboto, 'Helvetica Neue', Arial, sans-serif";
 export const IG_BLUE = "#0095F6";
@@ -568,3 +568,28 @@ export const CallBig: React.FC<{ w: number; name: string; status: string; initia
     </div>
   );
 };
+
+// ---------------------------------------------------------------- sfx row with a gain envelope (review 30 Nov round 3)
+/** Like SfxTrack, for long cues whose voice bed changes under them: env = [[reel time s, gain dB], ...], linear in dB between
+ *  points and held outside them, on top of vol; the last 4 frames fade out. sfx_check31.py models the same envelope. */
+export type EnvSfxRow = { file: string; at: number; from: number; vol: number; dur?: number; env?: readonly (readonly [number, number])[] };
+export const EnvSfx: React.FC<{ rows: readonly EnvSfxRow[]; dir: string }> = ({ rows, dir }) => (
+  <>
+    {rows.map((r, k) => {
+      const n = r.dur ? Math.round(r.dur * FPS) : undefined;
+      const a0 = Math.round(r.at * FPS);
+      const env = r.env ?? [[0, 0]];
+      const gainDb = (t: number) => {
+        if (t <= env[0][0]) return env[0][1];
+        for (let i = 1; i < env.length; i++) if (t <= env[i][0]) return env[i - 1][1] + (env[i][1] - env[i - 1][1]) * (t - env[i - 1][0]) / (env[i][0] - env[i - 1][0]);
+        return env[env.length - 1][1];
+      };
+      return (
+        <Sequence key={k} from={a0} durationInFrames={n} layout="none">
+          <Audio src={staticFile(`${dir}/${r.file}`)} startFrom={Math.round(r.from * FPS)}
+            volume={(f) => r.vol * Math.pow(10, gainDb((a0 + f) / FPS) / 20) * (n ? interpolate(f, [n - 4, n], [1, 0], clamp) : 1)} />
+        </Sequence>
+      );
+    })}
+  </>
+);

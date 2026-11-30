@@ -132,10 +132,20 @@ export const SFX = [
   "file": "ringback_1.mp3",
   "at": 25.74,
   "from": 0.63,
-  "vol": 0.5971,
+  "vol": 0.6325,
   "dur": 1.85,
   "why": "the call rings (the object's own sound)",
-  "note": "event 25.80s voice peak -17.7 dBFS (+-0.5 s), sfx peak -> -27.7 dBFS (-4.5 dB)"
+  "note": "event 25.80s voice peak -17.7 dBFS (+-0.5 s), sfx peak -> -27.7 dBFS (-4.5 dB) | round 3: gain envelope (dB) so every part of the cue sits 8-12 dB under the voice on both sides | +0.5 dB (parts were 12.0-12.2 under), vol 0.5971 -> 0.6325",
+  "env": [
+   [
+    25.95,
+    -1.9
+   ],
+   [
+    26.05,
+    2.4
+   ]
+  ]
  },
  {
   "file": "whoosh_airy.mp3",
@@ -153,7 +163,25 @@ export const SFX = [
   "vol": 0.3943,
   "dur": 1.4,
   "why": "the 3 boxes fill as he names them",
-  "note": "event 31.00s voice peak -16.0 dBFS (+-0.5 s), sfx peak -> -26.0 dBFS (-8.1 dB)"
+  "note": "event 31.00s voice peak -16.0 dBFS (+-0.5 s), sfx peak -> -26.0 dBFS (-8.1 dB) | round 3: gain envelope (dB) so every part of the cue sits 8-12 dB under the voice on both sides",
+  "env": [
+   [
+    30.7,
+    1.5
+   ],
+   [
+    31.0,
+    0
+   ],
+   [
+    31.26,
+    3.2
+   ],
+   [
+    31.74,
+    6.6
+   ]
+  ]
  },
  {
   "file": "chime.mp3",

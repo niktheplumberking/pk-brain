@@ -43,7 +43,17 @@ export const SFX = [
   "vol": 0.428,
   "dur": 1.2,
   "why": "he types the query",
-  "note": "event 11.40s voice peak -15.3 dBFS (+-0.5 s), sfx peak -> -25.3 dBFS (-7.4 dB)"
+  "note": "event 11.40s voice peak -15.3 dBFS (+-0.5 s), sfx peak -> -25.3 dBFS (-7.4 dB) | round 3: gain envelope, the last keystrokes (11.66, voice dips) -4.2 dB",
+  "env": [
+   [
+    11.5,
+    0
+   ],
+   [
+    11.62,
+    -4.2
+   ]
+  ]
  },
  {
   "file": "swipe.mp3",
