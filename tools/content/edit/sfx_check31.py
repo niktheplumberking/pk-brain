@@ -115,13 +115,16 @@ for r, s, a, tr in stems:
                 tp = (p0 + int(np.argmax(np.abs(sp_))))/SR
                 vw_ = g[c]*v[int(max(0, tp-WIN)*SR):int((tp+WIN)*SR), c]; vpk_ = db(vw_)
                 if M is not None: vpk_ = min(vpk_, db(M[int(max(0, tp-WIN)*SR):int((tp+WIN)*SR), c]))
-                worst.append((vpk_ - db(sp_), tp, 'LR'[c]))
-                if "-v" in sys.argv: print("   part", round(tp, 2), "LR"[c], round(vpk_ - db(sp_), 1))
+                worst.append((vpk_ - db(sp_), tp, 'LR'[c], rms(vw_) - rms(sp_)))
+                if "-v" in sys.argv: print("   part", round(tp, 2), "LR"[c], round(vpk_ - db(sp_), 1), "rms", round(rms(vw_) - rms(sp_), 1))
         if worst:
             # every part must stay >= 8 dB under (never too loud); a SUSTAINED cue (a row with a gain envelope: typing, a ringback)
             # must also keep every part <= 12 dB under. Single sounds with softer strokes or a swell (marker, chime) only get the first rule.
-            lo, hi = min(worst), max(worst); badc = not (8 <= lo[0] and (hi[0] <= 12.05 or not r.get('env')))
-            print(f"{'FAIL' if badc else 'ok  '}        {r['file']:18s} long cue parts: {lo[0]:.1f} ({lo[2]} {lo[1]:.2f}) to {hi[0]:.1f} ({hi[2]} {hi[1]:.2f}) dB under")
+            # and (review round 4) every part's RMS must sit >= 3 dB under the voice RMS around it: a sustained tone can pass
+            # the peak rule while it sits level with the voice in RMS. The 12 dB upper bound applies to rows marked "sustain".
+            lo, hi = min(worst), max(worst); rmin = min(x[3] for x in worst)
+            badc = not (8 <= lo[0] and (hi[0] <= 12.05 or not r.get('sustain')) and rmin >= 3)
+            print(f"{'FAIL' if badc else 'ok  '}        {r['file']:18s} long cue parts: {lo[0]:.1f} ({lo[2]} {lo[1]:.2f}) to {hi[0]:.1f} ({hi[2]} {hi[1]:.2f}) dB under; part RMS >= {rmin:.1f} dB under the voice")
             fails += badc
     nz = np.where(np.max(np.abs(a), 1) > 10**(-50/20))[0]; spans.append((s/SR+nz[0]/SR, s/SR+nz[-1]/SR, r['file']))
 spans.sort()

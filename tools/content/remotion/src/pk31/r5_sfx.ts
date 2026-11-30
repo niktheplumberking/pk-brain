@@ -53,7 +53,8 @@ export const SFX = [
     11.62,
     -4.2
    ]
-  ]
+  ],
+  "sustain": true
  },
  {
   "file": "swipe.mp3",

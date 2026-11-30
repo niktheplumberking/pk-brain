@@ -132,18 +132,18 @@ export const SFX = [
   "file": "ringback_1.mp3",
   "at": 25.74,
   "from": 0.63,
-  "vol": 0.6325,
+  "vol": 0.5637,
   "dur": 1.85,
   "why": "the call rings (the object's own sound)",
-  "note": "event 25.80s voice peak -17.7 dBFS (+-0.5 s), sfx peak -> -27.7 dBFS (-4.5 dB) | round 3: gain envelope (dB) so every part of the cue sits 8-12 dB under the voice on both sides | +0.5 dB (parts were 12.0-12.2 under), vol 0.5971 -> 0.6325",
+  "note": "round 4: no swell. -1.3 dB on 'call', then a 0.4 s fade down to -5.5 dB under continuous speech ('call the'), so every 0.25 s of the ring keeps its RMS >= 3 dB under the voice; first ring ~11.8 dB under at its peak",
   "env": [
    [
-    25.95,
-    -1.9
+    25.8,
+    -1.3
    ],
    [
-    26.05,
-    2.4
+    26.2,
+    -5.5
    ]
   ]
  },
@@ -181,7 +181,8 @@ export const SFX = [
     31.74,
     6.6
    ]
-  ]
+  ],
+  "sustain": true
  },
  {
   "file": "chime.mp3",

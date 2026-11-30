@@ -94,15 +94,15 @@
   "file": "ringback_1.mp3",
   "not_before": 25.74,
   "dur": 1.85,
-  "why": "the call rings (the object's own sound)",
+  "why": "the call rings (round 4: fade-down envelope, vol set by hand)",
   "env": [
    [
-    25.95,
-    -1.9
+    25.8,
+    -1.3
    ],
    [
-    26.05,
-    2.4
+    26.2,
+    -5.5
    ]
   ]
  },
@@ -136,7 +136,8 @@
     31.74,
     6.6
    ]
-  ]
+  ],
+  "sustain": true
  },
  {
   "t": 32.2,
