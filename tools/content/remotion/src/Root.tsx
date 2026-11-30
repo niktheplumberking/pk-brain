@@ -21,6 +21,7 @@ import { R5v3, R5V3_SECONDS } from "./pk31/R5v3";
 import { R10v3, R10V3_SECONDS } from "./pk31/R10v3";
 import { R6v3, R6V3_SECONDS } from "./pk31/R6v3";
 import { R8v3, R8V3_SECONDS } from "./pk31/R8v3";
+import { R7v3, R7V3_SECONDS } from "./pk31/R7v3";
 
 // Global constraints: 1080x1920, 30 fps. Duration comes from props (seconds).
 export const Root: React.FC = () => (
@@ -53,6 +54,7 @@ export const Root: React.FC = () => (
   <Composition id="R3v3" component={R3v3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R3V3_SECONDS * 30)} />
   <Composition id="R4v3" component={R4v3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R4V3_SECONDS * 30)} />
   <Composition id="R5v3" component={R5v3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R5V3_SECONDS * 30)} />
+  <Composition id="R7v3" component={R7v3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R7V3_SECONDS * 30)} />
   <Composition id="R9v3" component={R9v3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R9V3_SECONDS * 30)} />
   <Composition id="R10" component={R10} width={1080} height={1920} fps={30} durationInFrames={Math.round(R10_SECONDS * 30)} />
   </>

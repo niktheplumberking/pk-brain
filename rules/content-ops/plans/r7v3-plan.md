@@ -196,20 +196,32 @@ Only L8 is long, and there it carries the hand-to-head action.
   - The plumber's hand gestures in L7 and L9 stay at x ≥ 550: no change.
 - The opening frame shows the marketer finishing his turn from the laptop: 2 frames before "Buddy". It is accepted as part of his line.
 
-## 8. Phase 2 build notes (not done yet)
+## 8. Phase 2 build (done 30 Nov)
+- **Composition:** `tools/content/remotion/src/pk31/R7v3.tsx` (id `R7v3`, registered in `Root.tsx`), with words in `r7_words31.ts`. `lib31.tsx` is unchanged and R9v3 still renders.
 - **Labels "MARKETER" / "PLUMBER":**
-  - on screen from frame 0 to the end with no on/off;
-  - straight (no tilt), big, bold;
-  - centred above each head (heads at about x 175 / y 820 and x 755 / y 800 in the composite).
-  - No punch-ins that crop either person: a static two-shot, ≤ 1.05x, so both labels and both people stay in frame.
+  - white, 74 px Urbanist 900, letter spacing 1, dark shadow, no tilt;
+  - centre y 680 (text about y 643-717), on screen from frame 0 to the last frame;
+  - MARKETER centred at x 285 (about 105-465, right of the window glare); PLUMBER centred at x 775 (about 620-930), so there is a gap of about 150 px.
+  - Heads stay at y ≥ about 740, so no label touches a head. That includes the plumber's hand on his forehead in L8 and the marketer pointing in L9-L10.
+  - The labels are far below IG's top UI (≤ about 250).
+  - The first try (92 px at y 610) read as one word, "MARKETERPLUMBER", and was rejected.
 - **Captions:**
-  - one fixed low line at leg level;
-  - big (84 px Urbanist 800, pk31 §1);
-  - one line, 1-3 words;
-  - each chunk held until the next.
-  - Check them with `capcheck31.py` against `words.json`. Log the fast plumber lines that miss 20 cps.
-- **No props or graphics** (v2 had cards for report, calls, lead price and contract). The conversation is the hook. Any sfx must be minimal and approved under rule 17 (skit exception to confirm with Nick).
-- Then: render, `loudness.sh`, the `pka-reel-reviewer` agent, and delivery to Dropbox `CLAUDE EDITOR\07 DONE`.
+  - one line, 1-3 words, 84 px, fixed centre y 1350 (line bottom about 1396). That is at knee and shin level and clear of IG's bottom UI (about 1420).
+  - Sync wins (lib31): a chunk appears on its first word and never leaves before its last word ends. It holds through silence until the next chunk, at most 0.53 s after its last word ("ownership.").
+  - **Speaker tint:** spoken words take the speaker's colour, marketer #B0124F (his pink tee) and plumber #0B4FA8 (his jeans). Each word still changes colour once. It reads clean in every frame.
+  - The upcoming words (white 55%, house style) are faint where they sit on the light jeans. This is accepted so the lib default stays the same.
+  - `capcheck31.py`: **35 of 64 chunks miss** the ≥ 0.7 s or ≤ 20 cps target. Both roles speak at 20-30 chars/s, and the 3-word / one-line cap means a chunk cannot slow them down. Sync wins, and no chunk leaves early.
+- **Graphics:** none.
+- **SFX:** none (an editor's choice). A deadpan, realistic two-person argument is the hook, and a stinger on "not gonna continue working with you" made it read like a meme edit. The marketer's whip-round already lands that beat. **This clashes with skill rule 17 ("a reel with no sfx fails"). Flag it to Nick** as a possible skit exception.
+- **Camera:** a static two-shot at 1.0x with no punch-ins. Pace (rule 6) comes from the 10 listener cuts and the caption changes every 0.3-1.1 s.
+- **Render:** `out/r7v3_l.mp4`, 1080x1920, 30 fps, 46.40 s (1392 frames), h264 + aac.
+  - `loudness.sh`: gain 19.26 dB plus a peak limit touching 3.58%. Result -17.35 LUFS, -1.4 dBTP, pass=yes. The voice is quiet against its few loud syllables, so the -14 target is not reachable within the peak cap.
+- **Self-review:**
+  - 2 fps contact sheet of all 93 frames: labels and captions are in place in every frame, and the tint matches the speaker throughout.
+  - Seam strip at 2 fps: no hand or arm is cut.
+  - Gaze: the listener looks at the speaker except at the 3 logged moments (L3, L6, L8).
+  - A faster-whisper transcript of the export has every scripted word in order (ASR spelling slips only).
+- Still to do (not part of this build): the `pka-reel-reviewer` pass and delivery to Dropbox `CLAUDE EDITOR\07 DONE`, after Nick answers the questions below.
 
 ## Decisions for Nick
 1. L3: is the plumber's deadpan look to the camera OK? The alternative is 3-4 jump cuts of him looking at the marketer.

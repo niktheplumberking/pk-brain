@@ -1,0 +1,57 @@
+// Batch 1 reel #7 SKIT "Marketer vs plumber" (Nick plays both), v3 after Nick's 30 Nov review (skill pka-video-edit rule 23).
+// Plan: rules/content-ops/plans/r7v3-plan.md. Footage: the gaze-planned two-role composite (`e31/r7/cam.mp4`, built by
+// /tmp/claude-0/edit/b1v3/r7/tools/comp_v3.py from edl.json: listener picked by measured head pose, no source span reused,
+// every line whole from one take). The conversation is the hook, so: a locked two-shot (no punch-in, both people and both
+// role labels always in frame), the role labels on screen for the whole reel, low captions at leg level, no graphics and
+// no sound effects (logged in the plan). Voice untouched (loudness.sh after render).
+import React from "react";
+import { AbsoluteFill, Audio, OffthreadVideo, staticFile } from "remotion";
+import { WORDS } from "./r7_words31";
+import { Captions31, FONT, FPS, buildChunks31 } from "./lib31";
+
+export const R7V3_SECONDS = 1392 / FPS; // 46.40
+
+// ---- role labels: fixed, straight, above each head for the whole reel ----
+// Heads (measured over every frame with MediaPipe on both layers): marketer x 220-310, top of head >= ~750;
+// plumber x 645-855, top >= ~740. The window glare is x 0-105 (white), so the marketer label starts right of it.
+export const LABEL = { y: 680, size: 74, m: 285, p: 775 };
+const Label: React.FC<{ text: string; x: number }> = ({ text, x }) => (
+  <div style={{ position: "absolute", left: x, top: LABEL.y, transform: "translate(-50%, -50%)", fontFamily: FONT, fontWeight: 900,
+    fontSize: LABEL.size, letterSpacing: 1, lineHeight: 1, color: "#FFFFFF", whiteSpace: "nowrap",
+    textShadow: "0 3px 0 rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.55), 0 0 4px rgba(0,0,0,.6)" }}>{text}</div>
+);
+
+// ---- captions: ONE line, 1-3 words, one fixed y at leg level (sync wins, lib31) ----
+// Legs run y ~1150-1650 (knees ~1170); IG's bottom UI starts ~1420, so the line centre is 1350 (bottom ~1396).
+const CAP_Y = 1350;
+const SPEC = [
+  "Buddy, you just", "got 40,000", "impressions.", "Oh, that's", "actually cool.", "How many calls",
+  "did we get?", "Well, impressions", "are something similar", "to the call.", "How many", "did you get?",
+  "Really? Because", "I only got", "like two calls", "and both calls", "were from", "the guys",
+  "similar to you.", "Okay, okay, okay.", "I got it.", "I'm gonna buy", "you new leads,", "but it's gonna",
+  "cost you", "50 bucks.", "I don't think", "you quite match", "the quality", "you described",
+  "so I'm just", "not gonna continue", "working with you.", "And I also", "need you to", "send me back",
+  "my website", "so that I", "can have full", "control over it.", "Okay?", "Okay,",
+  "but are you", "sure about that", "because your", "Google profile", "and website", "are under",
+  "our name", "and you signed", "for a 12-month", "contract?", "And this is", "exactly, guys,",
+  "why you should", "never ever ask", "for anything else", "rather than call", "and always", "keep everything",
+  "under your full", "ownership.", "Yep,", "he is right.",
+];
+const CHUNKS = buildChunks31(WORDS, SPEC, [[0, R7V3_SECONDS]]);
+// who speaks: the spoken word takes the speaker's colour (marketer = his pink tee, plumber = his jeans blue) so a sound-off
+// viewer knows who talks. Still ONE colour change per word (upcoming white -> spoken colour). Off = charcoal for both.
+export const TINT = { on: true, M: "#B0124F", P: "#0B4FA8" };
+const byWho = (who: "M" | "P") => CHUNKS.filter((c) => WORDS[c.words[0].i].who === who)
+  .map((c) => ({ ...c, words: c.words.map((w) => ({ ...w, key: TINT.on })) }));
+const CH_M = byWho("M"), CH_P = byWho("P");
+
+export const R7v3: React.FC = () => (
+  <AbsoluteFill style={{ background: "#000" }}>
+    <OffthreadVideo src={staticFile("e31/r7/cam.mp4")} muted style={{ width: 1080, height: 1920 }} />
+    <Label text="MARKETER" x={LABEL.m} />
+    <Label text="PLUMBER" x={LABEL.p} />
+    <Captions31 W={WORDS} chunks={CH_M} y={CAP_Y} accent={TINT.M} />
+    <Captions31 W={WORDS} chunks={CH_P} y={CAP_Y} accent={TINT.P} />
+    <Audio src={staticFile("e31/r7/voice.wav")} />
+  </AbsoluteFill>
+);
