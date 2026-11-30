@@ -1,0 +1,125 @@
+[
+ {
+  "t": 1.833,
+  "file": "whoosh_airy.mp3",
+  "dur": 1.0,
+  "why": "cut to the goal canvas (5 plumber clients)"
+ },
+ {
+  "t": 2.39,
+  "file": "marker.mp3",
+  "why": "highlighter on 'goal'",
+  "dur": 0.9
+ },
+ {
+  "t": 5.3,
+  "file": "swipe.mp3",
+  "why": "phone with the plumber site rises in",
+  "not_before": 4.7
+ },
+ {
+  "t": 11.65,
+  "file": "dial_beeps.mp3",
+  "why": "call log enters: dialing beeps (the object's own sound)",
+  "not_before": 11.45,
+  "dur": 0.55
+ },
+ {
+  "t": 12.28,
+  "file": "thud.mp3",
+  "dur": 0.8,
+  "why": "600+ lands"
+ },
+ {
+  "t": 13.7,
+  "file": "pop_glass.mp3",
+  "why": "4 meetings pop into the calendar"
+ },
+ {
+  "t": 15.03,
+  "file": "error_short.mp3",
+  "dur": 0.8,
+  "why": "one meeting turns into a No-show"
+ },
+ {
+  "t": 16.92,
+  "file": "error_short.mp3",
+  "dur": 0.8,
+  "why": "Instagram 'Try Again Later' dialog"
+ },
+ {
+  "t": 18.66,
+  "file": "error_short.mp3",
+  "dur": 0.8,
+  "under": 12,
+  "why": "second dialog: 'couple of times'"
+ },
+ {
+  "t": 24.09,
+  "file": "whoosh_medium.mp3",
+  "dur": 1.2,
+  "why": "cut to the browser"
+ },
+ {
+  "t": 24.92,
+  "file": "pop_glass.mp3",
+  "why": "the site builds on 'build'",
+  "not_before": 24.5
+ },
+ {
+  "t": 26.49,
+  "file": "marker.mp3",
+  "why": "highlighter on 'free'",
+  "dur": 0.9
+ },
+ {
+  "t": 28.8,
+  "file": "whoosh_airy.mp3",
+  "dur": 1.0,
+  "why": "flash dip into the owner still"
+ },
+ {
+  "t": 30.95,
+  "file": "chime.mp3",
+  "dur": 1.2,
+  "why": "payoff word 'trust'"
+ },
+ {
+  "t": 32.53,
+  "file": "swipe.mp3",
+  "why": "cut to the ? / 5 canvas",
+  "not_before": 31.93
+ },
+ {
+  "t": 35.45,
+  "file": "counter.mp3",
+  "dur": 1.35,
+  "not_before": 35.4,
+  "why": "slot reel spins"
+ },
+ {
+  "t": 36.83,
+  "file": "thud.mp3",
+  "dur": 0.25,
+  "under": 12,
+  "why": "? lands on 'year'"
+ },
+ {
+  "t": 37.12,
+  "file": "whoosh_airy.mp3",
+  "dur": 0.55,
+  "not_before": 37.1,
+  "why": "cut to the Instagram profile"
+ },
+ {
+  "t": 37.99,
+  "file": "tap_glassy.mp3",
+  "why": "finger taps Follow"
+ },
+ {
+  "t": 38.12,
+  "file": "pop_glass.mp3",
+  "why": "Follow -> Following",
+  "not_before": 38.1
+ }
+]

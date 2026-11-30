@@ -37,6 +37,7 @@ download again for every new video. Files in `tools/content/remotion/public/sfx3
 | sfx31/r3/whoosh_medium.mp3 | epidemic_sound:36d506f7… "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #3 Build in public v3 (R3v3) |
 | sfx31/r3/tap_glassy.mp3 | epidemic_sound:45c94b43… "User Interface, Click, UI Buttons, Glassy, Touch" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #3 Build in public v3 (R3v3) |
 | sfx31/r3/dial.mp3 | epidemic_sound:167227fe… "Communications, Cellphone, Dialing Sequence, Beeps, Ring" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #3 Build in public v3 (R3v3) |
+| sfx31/r3/dial_beeps.mp3 | epidemic_sound:167227fe… "Communications, Cellphone, Dialing Sequence, Beeps, Ring" (first 1.8 s of dial.mp3, same download) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #3 Build in public v3 (R3v3) |
 | sfx31/r3/error_short.mp3 | epidemic_sound:1f675370… "User Interface, Alert, Notification, Error, Cancel, Short, Negative" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #3 Build in public v3 (R3v3) |
 | sfx31/r3/thud.mp3 | epidemic_sound:e4fa7af5… "Designed, Stinger, Cinematic Hit, Impact, Thud, Low Pitch, Reverb" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #3 Build in public v3 (R3v3) |
 | sfx31/r3/counter.mp3 | epidemic_sound:8f704576… "Mechanical, Relay, Medium, Ramp Up, Number Counter 04" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #3 Build in public v3 (R3v3) |
@@ -57,3 +58,14 @@ download again for every new video. Files in `tools/content/remotion/public/sfx3
 | sfx31/r10/pen_tick.mp3 | epidemic_sound:2c5ad018… "Objects, Writing, Pen, Check, Singular, Classic" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #10 Who owns your website v3 (R10v3) |
 | sfx31/r10/lock.mp3 | epidemic_sound:d4ef5e99… "Mechanical, Lock, Padlocks, Simple, Double" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #10 Who owns your website v3 (R10v3) |
 | sfx31/r10/chime_soft.mp3 | epidemic_sound:ca606dde… "User Interface, Alert, Tonal, Soft Confirm Chime" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #10 Who owns your website v3 (R10v3) |
+| sfx31/r4/whoosh_airy.mp3 | epidemic_sound:89724499… "Swooshes, Whoosh, Airy, Clean, Short, Light, Crisp" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r4/swipe.mp3 | epidemic_sound:6e879a49… "User Interface, Motion, Short Swish, Swipe, Open, Close, Variations 04" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r4/pop_glass.mp3 | epidemic_sound:9da883ac… "User Interface, Click, Pops, Glass, UI, Pops" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r4/marker.mp3 | epidemic_sound:6795270a… "Marker Pen, Draw Line On Cardboard Sheet 03" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r4/drip.mp3 | epidemic_sound:da7885a5… "Water, Drip, Drop, Single" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r4/typing.mp3 | epidemic_sound:5222d212… "Smartphone, Type, Sentence, Words, Clicks" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r4/trash.mp3 | epidemic_sound:6d8f6224… "Device, Item, Trash 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r4/message.mp3 | epidemic_sound:ae404061… "Notification, Message, Text 03" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r4/swish_fast.mp3 | epidemic_sound:0777d9b6… "Fast Swipe Through Air 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r4/ringback.mp3 | epidemic_sound:4e1ad1fe… "Telephone Ringback Tone" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r4/chime.mp3 | epidemic_sound:ca606dde… "User Interface, Alert, Tonal, Soft Confirm Chime" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
