@@ -25,7 +25,8 @@ const MODES: [number, Mode][] = [[0, "face"], [C(0), "split"], [C(1), "canvas"],
 const modeAt = (t: number) => { let m: Mode = "face"; for (const [a, mm] of MODES) if (t >= a) m = mm; return m; };
 
 // face camera (1080x1920 layer): face about x 360-450, y 530-780; the paper sits at chest (440, 1185) after the drop
-const T_PUNCH = at("pay") - 0.02, T_BACK = at("per") - 0.02;
+// on the same frame as the caption chunk that starts there (chunks start 0.04 s before their first word), so no caption crosses a punch
+const T_PUNCH = at("pay") - 0.045, T_BACK = at("per") - 0.045;
 const CAM: Move[] = [
   { t: 0, z: 1.3, x: 450, y: 700, d: 0 }, // paper up in front of his face, then the drop
   { t: T_PUNCH, z: 2.0, x: 440, y: 1170, d: 0 }, // hard punch onto the "$69" paper ("pay $69")

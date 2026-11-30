@@ -31,7 +31,7 @@ const CAM: Move[] = [
   { t: C(0), z: 1.18, x: 541, y: 780, d: 0 }, // "But why?" punch
   { t: C(2), z: 1.1, x: 541, y: 800, d: 0 }, // "So next time just copy this word for word" (static; the sticker lands on "copy")
   { t: C(7), z: 1.12, x: 541, y: 800, d: 0 }, // "One calm reply ..." (static; sticker on "calm")
-  { t: at("win") - 0.02, z: 1.26, x: 541, y: 770, d: 0 }, // hard punch on "might win you the next job" 
+  { t: at("might") - 0.045, z: 1.26, x: 541, y: 770, d: 0 }, // hard punch on "might win you the next job", on the chunk's first frame
 ];
 const faceT = (t: number) => { const v = track(CAM, t); return focusTransform(v.z, v.x, v.y, 540, 960); };
 // measured (haar, full res): with 280 px his hair top stays >= ~565 and the chin <= ~1530 in every split take
