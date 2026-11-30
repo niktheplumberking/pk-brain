@@ -54,6 +54,42 @@ Quality bar: above average, never "cheap, basic, free-tool" looking. No rushing:
    screen. Use far more of the component library from the refs (`rules/content-ops/edit-refs-breakdown.md`, 15 components),
    picked per beat in the scene plan; still one focal element at a time and nothing overlapping.
 
+## Nick's review of batch 1 #3-#10 (30 Nov 2026 05:29 UTC) - wins over the 29 Nov rules where they differ
+Verdict: cuts, smoothness and captions improved; the STYLE is cheap ("every video looks the same"). Nick gives a human
+viewer's opinion (dictated with Wispr, so read for meaning, not exact words), not exact instructions: verify each point
+against facts and editing knowledge, then fix.
+13. REFS, ALL OF THEM: the edits copied ONE ref (snap_AQNt0, now deleted by Nick, never use it again) and ignored the rest. Every
+   edit draws on the whole 03 INSPIRATION set (Db, De, main components showcase, components showcase 1, M8I, N21, PsF): note
+   per reel which ref each component came from.
+14. SHAPES AT 10%: the dark-glass pills/cards/stickers/labels ("HOTTEST PROSPECT", "SO FAR" list, "copy word for word" sticker,
+   "Follow -> Following" pill, typed comment card, small floating badges) may be at most ~10% of the visual moments. The other
+   90% = things SHOWN: real UI/screens, photos and b-roll, full-screen explainers, big numbers built on screen, text behind
+   him, objects, diagrams. Never a small random object next to his head that just repeats a word.
+15. SHOW, NOT FACE: his face was on screen ~95% of the time. Cut away to what he talks about whenever it explains the point.
+16. EXPLAIN, DON'T DECORATE: every element must make the message clearer to a plumber who knows nothing ("I made the video and
+   still don't know what it's about"). One idea per graphic; it stays until the idea is done (no element that leaves and comes
+   back pointing at something else, #5 search bar). Text on screen stays long enough to read (reading-time rule in the plan).
+   Big numbers/stats he says (e.g. #9 "7.7% more than last October") get a strong, readable moment.
+17. SOUND EFFECTS ARE REQUIRED on graphic entries, transitions and key moments, from a big library (not only our few synth
+   sounds), under the voice and logged in sound-credits.md. A reel with no sfx fails.
+18. CAMERA: zooms only with a reason tied to the words (emphasis, reveal, return). No constant pushing, no face-tracking or
+   following camera (#5), no long tight zoom, no iris/circle vignette closing on his face (#8 at 18 s).
+19. NICK CENTRED: he is the narrator, centred in frame most of the time; move him off-centre only when a component needs it
+   (#9 kept him left for no reason).
+20. CAPTIONS: one fixed position per reel (never jumping around), low on the frame like film subtitles (above the IG UI),
+   big and readable; a chunk stays long enough to read; no colour flicker (#6 "wrong": grey -> black -> pink).
+21. CUT IN/OUT: the reel starts on the first rise of his voice (at most ~0.1 s before), never on him settling in or looking
+   at the laptop (#6, #10); it ends right after the last word's natural end; no silent tail, no visible "stop recording"
+   moment (#4, #5, #6).
+22. ENDINGS/CTA: the comment-word ending must look premium and make the viewer want to comment (#4's typed "SITE" card was ugly).
+23. SKIT (#7, do it LAST, after the new style works): role labels "MARKETER" (left) / "PLUMBER" (right) on screen the WHOLE
+   reel, big, bold, straight (no tilt); captions low (leg level), big, readable; pick takes by gaze and body language so the
+   listener looks at the speaker (never reuse the same looking-at-the-floor clip); longer shots where he acted the reaction;
+   little or no extra graphics (the two-of-him conversation is the hook).
+24. HARMONY: plan every reel from the script's structure (hook, lead, bodies, loops, CTA); each block gets the visual that
+   delivers its message; fewer, better elements; too much at once pushes viewers away.
+   Liked (keep): #4 6-11 s zoom cuts + drawn graphics; #8 calm feel; #10 overall cut and ending; #9 caption position; #7 concept.
+
 ## Inputs
 - Raw clip(s) named by script number (S07...), the script page from the Google Doc, the style file
   `rules/content-ops/style.md` (learned from 03 INSPIRATION), the viewer profile (mind reader) if built.
