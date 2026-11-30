@@ -176,6 +176,9 @@ Files:
 - Save as "<Format> N - final.mp4" (e.g. "Audit 3 - final.mp4", "Skit 1 - final.mp4") in the folder Nick uses
   (Dropbox CLAUDE EDITOR 07 DONE, route in `rules/content-ops/folders.md`) (clash 15).
 - Never overwrite a file name; save under a new name. Verify the PC copy by hash before saying it is saved.
+- 07 DONE holds ONLY the newest version of each reel (Nick, 30 Nov 12:34 UTC: "only leave what needs to be checked by me").
+  After the new version is delivered and its hash checked, delete the older versions of that reel from 07 DONE with the Dropbox
+  connector (they stay restorable in Dropbox Deleted files) and say so in the report.
 - /mnt/project-files rewrites the .mp4 container (streams stay identical; check stream md5s, see
   `rules/content-ops/folders.md`). Device commits cap at about 19-22 MB per file in practice (25 Nov: 19.0 MB went through, 22.9 MB was refused as "over 25 MB"). Two-pass encode the reel to about 18 MB (SSIM 0.99 vs the master, still above IG's upload bitrate) when the PC's Linux workspace is off; otherwise: zip -0, split, re-hash, then join and check the
   hash on the PC.
