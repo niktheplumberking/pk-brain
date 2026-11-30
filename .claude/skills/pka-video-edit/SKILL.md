@@ -204,6 +204,11 @@ Files:
 - Never keep a take's lead-in (him walking into frame, turning to camera, silent): cut it out on the word edge (rule 1).
 - The OBS screen recording carries no sound; sync by Nick's "~0.1 s" note plus a visual check of what is on screen.
 
+## Sound-effect library (Nick 30 Nov 17:56 UTC)
+Use ONLY the most recognised, viral sound effects (the ones viewers already know from top reels, e.g. the sounds in Dropbox
+03 INSPIRATION refs). Pick from the approved list in rules/content-ops/sfx-library.md (licensed equivalents, never ripped
+audio). A sound not on that list is not used. Levels rule (step 8) still applies.
+
 ## Brand colour (Nick 30 Nov)
 Highlights, markers and key numbers use Plumber King hot pink #FF3D8B wherever it fits (white text on pink only). Spec: rules/content-ops/pk31-style.md.
 
