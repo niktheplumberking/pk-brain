@@ -132,7 +132,7 @@ export const Captions: React.FC<{
   if (L.mode === "one") {
     return (
       <div style={style}>
-        <div style={{ fontWeight: 800, fontSize: 72, letterSpacing: -1.5, whiteSpace: "nowrap", transform: `scale(${fit(lineW(c.words, (w) => (w.key ? 88 : 72)))})` }}>
+        <div style={{ fontWeight: 800, fontSize: 72, letterSpacing: -1.5, whiteSpace: "nowrap", display: "flex", justifyContent: "center", alignItems: "baseline", transform: `scale(${fit(lineW(c.words, (w) => (w.key ? 88 : 72)))})` }}>
           {c.words.map((w) => (w.key ? <span key={w.i} style={{ fontSize: 88, fontWeight: 900 }}>{renderWord(w, 88)}</span> : renderWord(w, 72)))}
         </div>
       </div>
@@ -140,8 +140,8 @@ export const Captions: React.FC<{
   }
   return (
     <div style={style}>
-      {small.length ? <div style={{ fontWeight: 800, fontSize: 80, letterSpacing: -1.5, whiteSpace: "nowrap", transform: `scale(${fit(lineW(small, () => 80))})` }}>{small.map((w) => renderWord(w, 80))}</div> : null}
-      {key.length ? <div style={{ fontWeight: 900, fontSize: 124, letterSpacing: -3, marginTop: 4, whiteSpace: "nowrap", transform: `scale(${fit(lineW(key, (w) => (w.key ? 124 : 80)))})` }}>
+      {small.length ? <div style={{ fontWeight: 800, fontSize: 80, letterSpacing: -1.5, whiteSpace: "nowrap", display: "flex", justifyContent: "center", alignItems: "baseline", transform: `scale(${fit(lineW(small, () => 80))})` }}>{small.map((w) => renderWord(w, 80))}</div> : null}
+      {key.length ? <div style={{ fontWeight: 900, fontSize: 124, letterSpacing: -3, marginTop: 4, whiteSpace: "nowrap", display: "flex", justifyContent: "center", alignItems: "baseline", transform: `scale(${fit(lineW(key, (w) => (w.key ? 124 : 80)))})` }}>
         {key.map((w) => (w.key ? renderWord(w, 124) : <span key={w.i} style={{ fontSize: 80, fontWeight: 800, letterSpacing: -1.5 }}>{renderWord(w, 80)}</span>))}</div> : null}
     </div>
   );
