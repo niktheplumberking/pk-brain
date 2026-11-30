@@ -4,12 +4,19 @@
 // (a Google review with the owner reply, full width) so a plumber can read and copy it; no stickers, pills or tiny phones;
 // every word changes colour once (no grey -> black -> pink); the reel ends right after the last word.
 // Every time comes from the word timings (r6_words31.ts, the 30 Nov re-cut) and the footage cut list. Voice untouched.
+// Round after Nick's 30 Nov note ("video needs to start with my face and zoom out a little bit if possible without creating
+// black space"): the hook is his face from frame 0. The 9:16 take already uses the camera's full height, so it cannot zoom out
+// full screen; the hook therefore uses a WIDER crop of the 4K landscape original (1500 px of 3840 instead of 1216, 0.72x
+// instead of 0.89x: his face ~19% smaller) filling the frame width and the bottom 1556 px, with his spoken words as kinetic
+// type in the light band above (no empty or black space). The review card now first appears at "Start by writing".
+// Pink accent (Nick 30 Nov): highlights are white text on PK pink (pink31.tsx).
 import React from "react";
-import { AbsoluteFill, Audio, staticFile } from "remotion";
+import { AbsoluteFill, Audio, OffthreadVideo, staticFile } from "remotion";
 import { WORDS } from "./r6_words31";
 import { SFX } from "./r6_sfx";
-import { BrollStill, Cam, Captions31, FPS, FramedCam, GFONT, Kinetic, LightStage, Scene, Shot, SfxTrack, buildChunks31, chunkReport, lerp, useT } from "./lib31";
-import { Avatar, GStar, Mark, enter } from "./ui31b";
+import { BrollStill, CANVAS, Cam, Captions31, FPS, FramedCam, GFONT, LightStage, Scene, Shot, SfxTrack, buildChunks31, chunkReport, lerp, useT } from "./lib31";
+import { Avatar, GStar, enter } from "./ui31b";
+import { KineticW as Kinetic, MarkW as Mark } from "./pink31";
 
 const CAM = "e31/r6/cam.mp4"; // 1620x2880 source scaled to 1080x1920 (same 9:16)
 export const R6V3_SECONDS = 942 / FPS; // 31.4: last word "job." ends 31.36
@@ -89,8 +96,25 @@ const L1 = " sorry this happened to you.";
 const L2 = " We do not work this way.";
 const L3 = "Please call me directly:\n(555) 014-2290.";
 
-// ============ A hook: the one-star review, full screen from frame 0 (Db canvas + Google review) ============
-const Hook: React.FC = () => {
+// ============ A hook: his face from frame 0, the wider crop (see top), his words above it ============
+// hook_wide.mp4 = original frames 160-236 of the condensed proxy window (source 199.900 s + n/30), crop x 1180-2680 of the
+// 3840x2160 take, scaled to 1080x1556; frame-aligned with cam.mp4 (checked: mean abs diff 3.4 at offset 0, >= 7 at +-1).
+const HOOK_TOP = 1920 - 1556;
+const FaceHook: React.FC = () => {
+  const t = useT();
+  const tFor = at("for") - 0.03;
+  return (
+    <AbsoluteFill style={{ background: CANVAS }}>
+      <div style={{ position: "absolute", left: 0, top: HOOK_TOP, width: 1080, height: 1556, overflow: "hidden" }}>
+        <OffthreadVideo src={staticFile("e31/r6/hook_wide.mp4")} muted style={{ width: 1080, height: 1556 }} />
+      </div>
+      {/* words shown faint from frame 0 (the band is never empty), each lights on its onset */}
+      {t < tFor ? kin("Steal", "reply", { size: 92, hideUnspoken: false, style: { top: 200 } })
+        : kin("for", "review.", { size: 84, hideUnspoken: false, mark: ["one-star"], style: { top: 160, left: 90, right: 90 } })}
+    </AbsoluteFill>
+  );
+};
+export const Hook: React.FC = () => {
   const t = useT();
   const tReply = at("reply") - 0.03;
   return (
@@ -190,7 +214,7 @@ export const R6v3: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
-      <Scene a={0} b={C1}><Hook /></Scene>
+      <Scene a={0} b={C1}><FaceHook /></Scene>
       <Scene a={C2} b={C3}><Reader /></Scene>
       <Scene a={C4} b={C5}><Build /></Scene>
       <Scene a={C5} b={C6}><Wrong /></Scene>

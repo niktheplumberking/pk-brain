@@ -98,3 +98,7 @@ download again for every new video. Files in `tools/content/remotion/public/sfx3
 | sfx31/r8/tick.mp3 | epidemic_sound:d2ed6a8c… "User Interface, Click, UI Buttons, Select, Previous" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
 | sfx31/r8/chime_soft.mp3 | epidemic_sound:2ba9d0a1… "Musical, Chime, Koshi Terra Chime, Soft Ringing Bell Wind Chime 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
 | sfx31/r8/ui_pop.mp3 | epidemic_sound:998fe887… "User Interface, Click, UI Buttons, Confirm, Menu" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
+| sfx31/r8/es_low_boom.mp3 | epidemic_sound:240e5b47… "Designed, Boom, Cinematic Hit, Low Boom" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3, round 5 (R8v3) |
+| sfx31/r8/es_whoosh_soft.mp3 | epidemic_sound:f040a2a4… "Swooshes, Whoosh, Softs" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3, round 5 (R8v3) |
+| sfx31/r8/es_shutter.mp3 | epidemic_sound:d8dd8d3d… "Communications, Camera, Digital SLR, Sony Alpha, Take Photo, Shutter Click Only" (fresh download for round 5) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3, round 5 (R8v3) |
+| sfx31/r8/es_ui_pop.mp3 | epidemic_sound:9da883ac… "User Interface, Click, Pops, Glass, UI, Pops" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3, round 5 (R8v3) |

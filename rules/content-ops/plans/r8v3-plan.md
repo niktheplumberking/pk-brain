@@ -137,3 +137,8 @@ Each block below gives the time range and words, what is shown (with its ref), t
 ## Facts to check before posting
 - The site shown is a real plumber's site (Piper Plumbing Heating & Cooling, Kansas City), as in every audit. Nick to confirm he is fine naming it.
 - The crew photo on the fix page is AI-generated (Higgsfield). It illustrates the advice and is not the audited company's team.
+
+## Round 5: Nick's notes (30 Nov, after v3): "bad sfx and lots of things going on, face too zoomed"
+- Face: the 2560x1440 take fills 9:16 only at 1.33x (its full height), so the full-frame face shots cannot zoom out. They are removed: Nick stays in the audit split (face ~296 px under the site) for the whole reel; the ending (31.4 s to the end) keeps the split with the FIXED page (Meet Our Team + crew photo) in the panel. The rehook push is gone. Departure from the 25 Nov audit-layout rule (full-frame rehook/last line), by Nick's note.
+- Calmer: 10 layout switches -> 4 (split, door photo, split, fix scene, split-after); the "owners"/"crew" role marks are gone; highlights are thin pink underlines (no dark text on pink); the split holds a clean page frame where the recording was mid-scroll (9.8-11.0 s).
+- Sound: 17 effects -> 5, fresh Epidemic downloads on the real moments only: soft low hit on "zero photos", a soft whoosh into the door photo and into the job-site photo, the shutter on "take a couple of photos", one soft pop when the Meet Our Team page assembles. Ticks, markers, knock and chime removed.

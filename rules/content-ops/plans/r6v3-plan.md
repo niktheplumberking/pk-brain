@@ -128,3 +128,7 @@ Each block below gives the time range and words, what is shown (with its ref), t
 ## Facts to check before posting
 - The reply wording on screen is Nick's script ("sorry this happened to you, we do not work this way" and "please call me directly"). "Mike," stands in for "their first name". Nick to confirm that he is fine with the 555 phone number shown as the example.
 - Nothing else in this reel is a statistic or a claim that needs a source.
+
+## Round 5: Nick's notes (30 Nov, after v3)
+- "Video needs to start with my face and zoom out a little bit if possible without creating black space": the hook (0-2.57 s) is now his face from frame 0. The 9:16 take already used the 4K camera's full height (1216 x 2160 of 3840 x 2160), so a full-screen zoom-out cannot exist without bars or invented pixels. The hook therefore uses a wider crop of the same original (1500 x 2160, x 1180, scaled to 1080 x 1556 = 0.72x instead of 0.89x, face about 19% smaller), filling the full width and the bottom 1556 px, with his words as kinetic type (faint from frame 0, lit on each onset, "one-star" marked) in the 364 px light band above: no black or empty space. `public/e31/r6/hook_wide.mp4` = condensed-proxy window 0 (source 199.900 s) frames 160-236, frame-aligned with cam.mp4 (mean abs diff 3.4 at offset 0 vs >= 7 at +-1). The later face shots are unchanged (already the widest the take allows, z 1.0). The one-star review card now first appears at "Start by writing".
+- Pink accent: highlights white on pink (pink31.tsx).

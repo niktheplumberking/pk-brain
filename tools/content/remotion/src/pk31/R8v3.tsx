@@ -10,7 +10,8 @@ import React from "react";
 import { AbsoluteFill, Audio, Freeze, Img, OffthreadVideo, interpolate, staticFile } from "remotion";
 import { WORDS } from "./r8_words31";
 import { SFX } from "./r8_sfx";
-import { BrollStill, Captions31, FPS, GFONT, Kinetic, LightStage, MARKER, Scene, SfxTrack, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, sp, useT } from "./lib31";
+import { BrollStill, CANVAS, Captions31, FPS, GFONT, LightStage, MARKER, Scene, SfxTrack, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, sp, useT } from "./lib31";
+import { KineticW as Kinetic } from "./pink31";
 import { BrowserWindow, enter } from "./ui31b";
 
 export const R8V3_SECONDS = 1098 / FPS; // 36.6: "right?" ends 36.51
@@ -26,14 +27,19 @@ const DOOR = snap(at("who's") - 0.03); // the door photo from "who's the one com
 const FAM = snap(at("nice") - 0.03); // back to the site on "nice family business": the site's own "Family owned & operated"
 const REAL = snap(at("real") - 0.03), REAL_E = snap(at("that", idx("guess")) - 0.03); // "real plumbers, but I guess": the fixed page
 
-// ---- layout modes ----
+// ---- layout modes (round after Nick's 30 Nov note "bad sfx and lots of things going on, face too zoomed") ----
+// The 2560x1440 take can only fill the 9:16 frame at 1.33x (its full height), so the full-frame face shots were as wide as
+// the footage allows and still read "too zoomed". They are gone: Nick stays in the audit split (face ~296 px, under the
+// site) for the whole reel, and the ending keeps the split with the FIXED page on top ("after"). That also removes six layout
+// switches and the rehook push (calmer). Logged departure from the 25 Nov audit layout rule (full-frame rehook/last line).
 // split: site panel y 150-1250 (full width), Nick below (face ~296 px wide, eyes at y 1567, centred x 540)
 // face: full-frame Nick (the 2560x1440 take filled to 1920 high: the minimum fill, face centred x 540, static)
 // scene: door photo (N21) and the Meet Our Team fix (Db canvas)
-type Mode = "split" | "face" | "scene";
-const MODES: [number, Mode][] = [[0, "split"], [C2, "face"], [FAM, "split"], [C4, "face"], [DOOR, "scene"], [SPL, "split"], [C7, "scene"], [C9, "face"], [REAL, "scene"], [REAL_E, "face"]];
+type Mode = "split" | "after" | "scene";
+const MODES: [number, Mode][] = [[0, "split"], [DOOR, "scene"], [SPL, "split"], [C7, "scene"], [C9, "after"]];
 const modeAt = (t: number) => { let m: Mode = "split"; for (const [a, mm] of MODES) if (t >= a) m = mm; return m; };
-const SHOW: [number, number][] = [[0, DOOR], [SPL, C7], [C9, REAL], [REAL_E, END]]; // captions on split and face, kinetic on scenes
+const SHOW: [number, number][] = [[0, DOOR], [SPL, C7], [C9, END]]; // captions on the split, kinetic on scenes
+void C1; void C3; void C4; void REAL; void REAL_E;
 
 // ---- camera (source face: x 1273-1326, eyes y 545-637, face box 494 px wide) ----
 const FACE = { x: 1300, eyes: 585 };
@@ -45,15 +51,6 @@ const LandCam: React.FC<{ s: number; eyesY: number }> = ({ s, eyesY }) => {
       <OffthreadVideo src={staticFile("e31/r8/cam.mp4")} muted style={{ width: 2560, height: 1440 }} />
     </div>
   );
-};
-const FULL_S = 1920 / 1440; // face shots: fill exactly, top edge at 0 (eyes at y 780, chin ~1240, above the caption line 1304-1396)
-// the rehook gets ONE gentle eased push (1.00 -> 1.07 of the fill) on its reason word "homeowners" (who the site is for);
-// the eyes stay at the same screen height
-const PUSH = { a: at("homeowners") - 0.03, d: 0.7, z: 1.07 };
-const FullFace: React.FC = () => {
-  const t = useT();
-  const z = t >= C4 && t < DOOR ? lerp(t, PUSH.a, PUSH.a + PUSH.d, 1, PUSH.z, easeInOut) : 1;
-  return <LandCam s={FULL_S * z} eyesY={FACE.eyes * FULL_S} />;
 };
 const SPLIT_S = 0.6, SPLIT_EYES = 1567; // face ~296 px, hair top ~1410: clear of the caption line (1304-1396)
 
@@ -73,17 +70,19 @@ const view = (t: number) => {
   }
   if (t < C4) { // block B: on "nice family" a slow eased zoom onto the site's own "Family owned & operated" row (650 px wide,
     // text ~52 px, row at screen y ~520), landing on "family"; fully back out 12.30-12.90, before his real scroll at 13.0
-    if (t >= FZ_OUT_E) return { z: ZB, X: 1290, Y: YB };
+    if (t >= FZ_OUT_E || t < FAM) return { z: ZB, X: 1290, Y: YB }; // C2..FAM: the page as he recorded it (split stays)
     const pin = interpolate(t, [FAM, FZ_IN_E], [0, 1], { ...clamp, easing: easeInOut });
     const pout = interpolate(t, [FZ_OUT_A, FZ_OUT_E], [0, 1], { ...clamp, easing: easeInOut });
-    const z = FZ.z0 + (FZ.z - FZ.z0) * pin, X = FZ.X, Y = FZ.Y;
+    const z = ZB + (FZ.z - ZB) * pin, X = 1290 + (FZ.X - 1290) * pin, Y = YB + (FZ.Y - YB) * pin;
     return { z: z + (ZB - z) * pout, X: X + (1290 - X) * pout, Y: Y + (YB - Y) * pout };
   }
   const p = interpolate(t, [24.9, 25.5], [0, 1], { ...clamp, easing: easeInOut }); // block C: "bold names like this"
   return { z: ZB + (TEAM_Z - ZB) * p, X: 1290 + (TEAM_X - 1290) * p, Y: YB + (TEAM_Y - YB) * p };
 };
 // [from, to, frame]: frame 45 (1.5 s) is the team view with no cursor on the page (same scroll as 24.2 s)
-const HOLD: [number, number, number][] = [[1.4, C2, 45], [23.55, C7, 45]];
+// [C2, FAM]: the split now stays on through "and this all seems like a" (was a face shot): the recording scrolls there, so the
+// page is held on the clean frame it shows at FAM (same scroll as the family zoom that follows)
+const HOLD: [number, number, number][] = [[1.4, C2, 45], [C2, FAM, Math.round(FAM * FPS) + 1], [23.55, C7, 45]];
 type Box = [number, number, number, number];
 const HEAD: Record<string, Box> = { james: [700, 990, 1000, 1018], jr: [700, 1130, 952, 1158], austin: [700, 1269, 1105, 1297] };
 const NAME: Record<string, Box> = { james: [700, 990, 773, 1018], jr: [700, 1130, 810, 1158], austin: [700, 1269, 787, 1297] };
@@ -91,8 +90,7 @@ const ROLE: Record<string, Box> = { james: [788, 990, 1000, 1018], jr: [824, 113
 // ONE pass per block: every mark lands on its word and stays until the block ends (nothing is cleared and re-marked)
 const MARKS: { a: number; b: number; r: Box; outline?: boolean }[] = [
   { a: at("zero") - 0.03, b: C2, r: [684, 930, 1890, 1396], outline: true }, // "zero photos": the whole Meet the Team block
-  { a: at("owners") - 0.03, b: C2, r: ROLE.james }, // "the owners": "Owner & Master Plumber"
-  { a: at("crew.") - 0.03, b: C2, r: ROLE.jr }, { a: at("crew.") + 0.05, b: C2, r: ROLE.austin }, // "or the crew": the two crew roles
+  // (role marks on "owners"/"crew" removed: calmer, one mark per spoken name only)
   { a: at("James") - 0.03, b: C2, r: NAME.james }, { a: at("James", idx("James") + 1) - 0.03, b: C2, r: NAME.jr }, { a: at("Austin") - 0.03, b: C2, r: NAME.austin },
   { a: at("family") - 0.03, b: FZ_OUT_E, r: FAM_ROW }, // "family business": the site's own "Family owned & operated", gone before the scroll
   { a: at("names") - 0.03, b: C7, r: NAME.james }, { a: at("names") + 0.05, b: C7, r: NAME.jr }, { a: at("names") + 0.13, b: C7, r: NAME.austin },
@@ -103,7 +101,8 @@ const MarkBox: React.FC<{ r: Box; a: number; outline?: boolean; k: number }> = (
   const pad = 6;
   if (outline) return <div style={{ position: "absolute", left: r[0] - pad, top: r[1] - pad, width: r[2] - r[0] + 2 * pad, height: r[3] - r[1] + 2 * pad,
     border: `${5 / k}px solid ${MARKER}`, borderRadius: 14 / k, opacity: p, boxShadow: `0 0 0 ${2 / k}px rgba(0,0,0,.08)` }} />;
-  return <div style={{ position: "absolute", left: r[0] - pad, top: r[1] - 2, height: r[3] - r[1] + 4, width: (r[2] - r[0] + 2 * pad) * p, background: MARKER, mixBlendMode: "multiply", borderRadius: 4 }} />;
+  // pink underline under the site's own text (Nick 30 Nov: white text on pink only, so no fill behind the page's dark text)
+  return <div style={{ position: "absolute", left: r[0] - 2, top: r[3] + 1, height: 6, width: (r[2] - r[0] + 4) * p, background: MARKER, borderRadius: 3 }} />;
 };
 const Panel: React.FC = () => {
   const t = useT();
@@ -194,31 +193,38 @@ const Fix: React.FC = () => {
   );
 };
 
-// ============ "real plumbers, but I guess": the fixed page again (Db canvas + the finished Meet Our Team page) ============
-const Real: React.FC = () => (
-  <LightStage a={REAL} b={REAL_E} breathe={0.03}>
-    <Kinetic W={WORDS} from={idx("real")} to={idx("guess")} size={88} hideUnspoken mark={["real", "plumbers"]} style={{ position: "absolute", top: 236, left: 60, right: 60 }} />
-    <div style={{ position: "absolute", left: WIN.left, top: WIN.top }}>
-      <BrowserWindow w={WIN.w} url="yourplumbing.com/about" tab="Meet Our Team | Your Plumbing Co." pageH={771}>
-        <div style={{ padding: "34px 34px 0", fontFamily: GFONT, fontSize: 62, lineHeight: "72px", fontWeight: 700, color: "#202124" }}>Meet Our Team</div>
-      </BrowserWindow>
+// ============ the ending ("I mean, customers usually call real plumbers, but I guess that is simply the point, right?"):
+// the audit split stays, with the FIXED page (Meet Our Team + the crew photo) where the site was, so the reel ends on the
+// result, calm, with no more layout switches. Same page as the fix scene, moved up into the panel (one cut at C9). ============
+const AFTER_DY = 252 - WIN.top; // the 896 px tall page group sits centred in the panel band (150-1250)
+const After: React.FC = () => {
+  const t = useT();
+  const z = lerp(t, C9, END, 1, 1.02, easeInOut);
+  return (
+    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: PANEL.top + PANEL.h, background: CANVAS, overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,.18)" }}>
+      <div style={{ position: "absolute", inset: 0, transform: `translateY(${AFTER_DY}px) scale(${z})`, transformOrigin: "50% 50%" }}>
+        <div style={{ position: "absolute", left: WIN.left, top: WIN.top }}>
+          <BrowserWindow w={WIN.w} url="yourplumbing.com/about" tab="Meet Our Team | Your Plumbing Co." pageH={771}>
+            <div style={{ padding: "34px 34px 0", fontFamily: GFONT, fontSize: 62, lineHeight: "72px", fontWeight: 700, color: "#202124" }}>Meet Our Team</div>
+          </BrowserWindow>
+        </div>
+        <div style={{ position: "absolute", left: PHOTO.left, top: PHOTO.top, width: PHOTO.w, height: PHOTO.h, borderRadius: 18, overflow: "hidden" }}>
+          <Img src={staticFile("img31/r8/team.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: "scale(1.05)" }} />
+        </div>
+      </div>
     </div>
-    <div style={{ position: "absolute", left: PHOTO.left, top: PHOTO.top, width: PHOTO.w, height: PHOTO.h, borderRadius: 18, overflow: "hidden" }}>
-      <Img src={staticFile("img31/r8/team.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: "scale(1.05)" }} />
-    </div>
-  </LightStage>
-);
+  );
+};
 
 export const R8v3: React.FC = () => {
   const t = useT();
   const m = modeAt(t);
   return (
     <AbsoluteFill style={{ background: "#F2EEE8" }}>
-      {m === "face" ? <FullFace /> : null}
       {m === "split" ? <><LandCam s={SPLIT_S} eyesY={SPLIT_EYES} /><Panel /></> : null}
+      {m === "after" ? <><LandCam s={SPLIT_S} eyesY={SPLIT_EYES} /><After /></> : null}
       <Scene a={DOOR} b={SPL}><Door /></Scene>
       <Scene a={C7} b={C9}><Fix /></Scene>
-      <Scene a={REAL} b={REAL_E}><Real /></Scene>
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       <Audio src={staticFile("e31/r8/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx31/r8" />

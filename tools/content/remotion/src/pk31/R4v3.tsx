@@ -4,16 +4,22 @@
 // Voice untouched (loudness.sh after render). No component from snap_AQNt0.
 // Nick's #4 notes: keep the spirit of the old 6-11 s (cuts + graphics drawn on the video: phone beside his head, one hard
 // punch), effects must match the message, and a PREMIUM comment CTA: the real IG comments sheet, big and centred, with sfx.
+// Round after Nick's 30 Nov notes: (1) "phone at 8 seconds needs to be layered behind my back ... 3D kind of look": the
+// phone now rises from BEHIND him (person matte of cam.mp4 frames 180-281, Robust Video Matting, tools/content/edit/matte_rvm.py,
+// rendered over the phone with the same shot transform) and sits tilted in perspective behind his head and shoulder;
+// (2) "contact form pops too fast at the start": the hook phone eases up over 0.8 s instead of a 0.4 s spring pop.
+// Pink accent: highlights are white text on PK pink (pink31.tsx), keep rings pink.
 import React from "react";
-import { AbsoluteFill, Audio, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { WORDS } from "./r4_words31";
 import { SFX } from "./r4_sfx";
 import {
-  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, FlashDip, GOLD, HAND, INK, Kinetic, LightStage, Scene, Shot, SfxTrack,
-  buildChunks31, chunkReport, easeInOut, lerp, sp, useT,
+  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, FlashDip, GOLD, HAND, INK, LightStage, Scene, Shot, SfxTrack,
+  buildChunks31, chunkReport, easeInOut, lerp, shotTransform, sp, useT,
 } from "./lib31";
+import { KineticW as Kinetic, MarkW } from "./pink31";
 import { CallBig, ContactForm, EnvSfx, Field, IgComments, PhoneShell, Tap } from "./ui31";
-import { MARKER } from "./lib31";
+const RING: [string, string] = ["#FF3D8B", "rgba(255,61,139,.30)"]; // keep ring in PK pink (was yellow)
 
 const CAM = "e31/r4/cam.mp4";
 export const R4V3_SECONDS = 1080 / FPS; // 36.0, the 30 Nov re-cut (last word "form." ends 35.94)
@@ -93,12 +99,14 @@ const Card: React.FC<{ x: number; y: number; w: number; s: number; children: Rea
 // ============ S1 hook: "contact form have too many boxes?" (main_components phone card on the Db canvas): an endless form ============
 const LongFormPhone: React.FC = () => {
   const t = useT();
-  const s = sp(t, FORM_A, { damping: 20, stiffness: 170, mass: 0.7 });
-  const scroll = lerp(t, at("form"), C0, 0, 560, easeInOut); // stops before the Send button leaves white below
+  // calm entrance (Nick: "pops too fast"): 0.8 s ease-out rise from 240 px with a 0.3 s fade, no spring overshoot
+  const s = lerp(t, FORM_A, FORM_A + 0.8, 0, 1, Easing.bezier(0.22, 1, 0.36, 1));
+  const fade = lerp(t, FORM_A, FORM_A + 0.3, 0, 1, Easing.linear);
+  const scroll = lerp(t, at("form") + 0.25, C0, 0, 560, easeInOut); // starts once the phone has nearly settled; stops before the Send button leaves white below
   return (
     <LightStage a={FORM_A} b={C0} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("contact")} to={idx("boxes?")} size={100} mark={["boxes"]} style={{ position: "absolute", top: 150, left: 60, right: 60 }} />
-      <div style={{ position: "absolute", top: 440, left: (1080 - 701) / 2, transform: `translateY(${(1 - s) * 500}px)` }}>
+      <div style={{ position: "absolute", top: 440, left: (1080 - 701) / 2, opacity: fade, transform: `translateY(${(1 - s) * 240}px) scale(${0.97 + 0.03 * s})` }}>
         <PhoneShell w={660}>
           <div style={{ position: "absolute", top: 90, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
             <ContactForm w={660} title="Request service" fields={LONG} rowH={150} fs={1.35} scroll={scroll} />
@@ -118,26 +126,45 @@ const SinkStill: React.FC = () => (
   </BrollStill>
 );
 
-// ============ S3 face + the form on a phone beside his head; on "stressed" a gold hand note counts the boxes (drawn on the video;
-// not "stressed out", which the caption already says: no redundant text) ============
+// ============ S3 face + the form on a phone BEHIND him (Nick 30 Nov: layered behind his back, 3D look). The phone rises from
+// behind his shoulder, tilted in perspective, and his head and shoulder stay in front of it (person matte layer on top, same
+// shot transform as Cam, so every punch-in cut moves him and his matte together). The pink hand note stays drawn on top. ============
+const MATTE_F0 = 180; // matte webm = cam frames 180-281 (covers PHONE_A frame 187 .. C1 frame 278)
+const MatteCam: React.FC = () => {
+  const t = useT();
+  const s = SHOTS.find((k) => t >= k.a && t < k.b);
+  if (!s) return null;
+  return (
+    <AbsoluteFill style={{ transformOrigin: "0 0", transform: shotTransform(s, t) }}>
+      <Sequence from={MATTE_F0} layout="none">
+        <OffthreadVideo src={staticFile("e31/r4/matte_phone.webm")} transparent muted style={{ width: 1080, height: 1920 }} />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
 const PhoneBeside: React.FC = () => {
   const t = useT();
-  const s = sp(t, PHONE_A, { damping: 17, stiffness: 190, mass: 0.7 });
+  const rise = lerp(t, PHONE_A, PHONE_A + 0.6, 0, 1, Easing.bezier(0.2, 1.1, 0.35, 1)); // eases up from behind him, tiny settle
+  const fade = lerp(t, PHONE_A, PHONE_A + 0.12, 0, 1, Easing.linear);
   const scroll = lerp(t, at("fill"), C1, 0, 760, easeInOut);
-  const tS = PHONE_A + 0.4; // the note lands with the phone and holds to the cut (review: >= 1.8 s)
+  const tS = PHONE_A + 0.45; // the note lands with the phone and holds to the cut (review: >= 1.8 s)
   const draw = lerp(t, tS, tS + 0.45, 0, 1);
   const hand = sp(t, tS, { damping: 14, stiffness: 240, mass: 0.6 });
   return (
     <>
-      <div style={{ position: "absolute", top: 300, left: 612, transform: `translateX(${(1 - s) * 520}px) rotate(${2 * s}deg)` }}>
-        <PhoneShell w={300}>
-          <div style={{ position: "absolute", top: 42, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
-            <ContactForm w={300} title="Request service" fields={LONG} rowH={270} fs={2.4} scroll={scroll} />
-          </div>
-        </PhoneShell>
+      <div style={{ position: "absolute", top: 250, left: 500, width: 380, perspective: 1600, opacity: fade,
+        transform: `translateY(${(1 - rise) * 640}px)` }}>
+        <div style={{ transform: "rotateY(-22deg) rotateX(4deg) rotateZ(7deg)", transformOrigin: "30% 60%", filter: "drop-shadow(-18px 30px 40px rgba(0,0,0,.35))" }}>
+          <PhoneShell w={380}>
+            <div style={{ position: "absolute", top: 52, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
+              <ContactForm w={380} title="Request service" fields={LONG} rowH={240} fs={2.1} scroll={scroll} />
+            </div>
+          </PhoneShell>
+        </div>
       </div>
+      <MatteCam />
       {t >= tS ? (
-        <div style={{ position: "absolute", top: 1010, left: 596, width: 330, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 96, color: GOLD,
+        <div style={{ position: "absolute", top: 1060, left: 640, width: 330, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 96, color: GOLD,
           lineHeight: 1, textShadow: "0 3px 14px rgba(0,0,0,.55)", opacity: Math.min(1, hand * 2), transform: `rotate(-4deg) scale(${0.85 + 0.15 * hand})` }}>
           14 boxes!
           <svg width={300} height={40} viewBox="0 0 440 40" style={{ display: "block", margin: "2px auto 0", overflow: "visible" }}>
@@ -195,7 +222,7 @@ const Trim: React.FC = () => {
         {head("name", kAt[0])}<span style={{ color: "#B9B4BE" }}> · </span>{head("phone", kAt[1])}<span style={{ color: "#B9B4BE" }}> · </span>{head("issue", tIssue)}
       </div>
       <Card x={90} y={390} w={900} s={s}>
-        <ContactForm w={900} title="Request service" fields={TRIM} rowH={132} fs={1.15}
+        <ContactForm w={900} title="Request service" fields={TRIM} rowH={132} fs={1.15} ring={RING}
           keep={(i) => { const k = keepIdx.indexOf(i); return k < 0 ? 0 : sp(t, kAt[k], { damping: 12, stiffness: 260, mass: 0.5 }); }}
           gone={(i) => ([3, 4, 5, 6].includes(i) ? lerp(t, tD, tD + 0.34, 0, 1, easeInOut) : 0)} />
       </Card>
@@ -212,7 +239,7 @@ const EmailGone: React.FC = () => {
     <LightStage a={C5} b={C6} breathe={0.02}>
       <Kinetic W={WORDS} from={idx("Delete")} to={idx("well")} size={100} mark={["email"]} style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
       <Card x={90} y={460} w={900} s={s}>
-        <ContactForm w={900} title="Request service" fields={FOUR} rowH={150} fs={1.2} keep={(i) => (i === 2 ? 0 : 1)}
+        <ContactForm w={900} title="Request service" fields={FOUR} rowH={150} fs={1.2} ring={RING} keep={(i) => (i === 2 ? 0 : 1)}
           strike={(i) => (i === 2 ? lerp(t, tE, tE + 0.3, 0, 1) : 0)} gone={(i) => (i === 2 ? lerp(t, tA, tA + 0.35, 0, 1, easeInOut) : 0)} />
       </Card>
     </LightStage>
@@ -269,9 +296,8 @@ const CtaScene: React.FC = () => {
     <LightStage a={C9} b={END} breathe={0.02}>
       <Kinetic W={WORDS} from={idx("comment")} to={idx("word")} size={104} style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 190 + 112, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 104, letterSpacing: -3.6, color: INK }}>
-        <span style={{ position: "relative", display: "inline-block", opacity: t < tSite + 0.02 ? 0.16 : 1 }}>
-          <span style={{ position: "absolute", left: -10, top: 20, bottom: 2, width: `calc(${lerp(t, tSite + 0.05, tSite + 0.22, 0, 1) * 100}% + ${20 * lerp(t, tSite + 0.05, tSite + 0.22, 0, 1)}px)`, background: MARKER, borderRadius: 10, transform: "rotate(-1.5deg)" }} />
-          <span style={{ position: "relative" }}>SITE</span>
+        <span style={{ position: "relative", display: "inline-block", opacity: t < tSite ? 0.16 : 1 }}>
+          <MarkW a={tSite} pad={10}>SITE</MarkW>
         </span>
       </div>
       <div style={{ position: "absolute", left: CTA_X, top: CTA_Y, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 140}px)` }}>

@@ -320,8 +320,10 @@ void GFONT; void sp;
 export type Field = { label: string; kind?: "text" | "select" | "area"; value?: string };
 /** keep(i) 0..1 = yellow keep ring; gone(i) 0..1 = row collapses away; typed(i) = characters of `value` shown. */
 export const ContactForm: React.FC<{ w: number; title: string; fields: Field[]; keep?: (i: number) => number; gone?: (i: number) => number;
-  typed?: (i: number) => number; button?: string; sent?: number; accent?: string; rowH?: number; scroll?: number; strike?: (i: number) => number; fs?: number }> =
-  ({ w, title, fields, keep = () => 0, gone = () => 0, typed = () => 0, button = "Send request", sent = 0, accent = "#E8590C", rowH = 150, scroll = 0, strike = () => 0, fs = 1 }) => {
+  typed?: (i: number) => number; button?: string; sent?: number; accent?: string; rowH?: number; scroll?: number; strike?: (i: number) => number; fs?: number;
+  ring?: [string, string] }> =
+  ({ w, title, fields, keep = () => 0, gone = () => 0, typed = () => 0, button = "Send request", sent = 0, accent = "#E8590C", rowH = 150, scroll = 0, strike = () => 0, fs = 1,
+    ring = [MARK, "rgba(255,212,59,.45)"] }) => {  // ring (optional, added 30 Nov for R4 pink): keep-ring colour + glow; default unchanged
     const k = w / 900;
     const kf = k * fs; // text scale (fs > 1 for a form shown small, e.g. on a phone beside his head)
     return (
@@ -336,8 +338,8 @@ export const ContactForm: React.FC<{ w: number; title: string; fields: Field[]; 
               <div key={i} style={{ height: h, overflow: "hidden", opacity: Math.max(0, 1 - 2.5 * g) }}>
                 <div style={{ fontSize: 28 * kf, fontWeight: 600, color: st > 0.05 ? "#D93025" : "#33404f", marginBottom: 10 * k, marginTop: 6 * k, lineHeight: 1.15 }}>{f.label}</div>
                 <div style={{ position: "relative", height: (f.kind === "area" ? rowH * 1.45 - 34 * fs - 30 : rowH - 34 * fs - 30) * k, borderRadius: 16 * k,
-                  border: `${2 + 3 * Math.max(kp, st)}px solid ${st > 0.05 ? "#D93025" : kp > 0.05 ? MARK : "#CED4DD"}`,
-                  boxShadow: kp > 0.05 ? `0 0 0 ${8 * kp * k}px rgba(255,212,59,.45)` : "none", background: "#FAFBFC", display: "flex", alignItems: f.kind === "area" ? "flex-start" : "center",
+                  border: `${2 + 3 * Math.max(kp, st)}px solid ${st > 0.05 ? "#D93025" : kp > 0.05 ? ring[0] : "#CED4DD"}`,
+                  boxShadow: kp > 0.05 ? `0 0 0 ${8 * kp * k}px ${ring[1]}` : "none", background: "#FAFBFC", display: "flex", alignItems: f.kind === "area" ? "flex-start" : "center",
                   padding: `${f.kind === "area" ? 18 * k : 0}px ${24 * k}px`, boxSizing: "border-box", fontSize: 32 * kf, color: "#111", justifyContent: "space-between" }}>
                   {st > 0.02 ? <div style={{ position: "absolute", left: 16 * k, top: "50%", height: 6 * k, borderRadius: 3 * k, background: "#D93025", width: `calc(${st * 100}% - ${32 * k * st}px)` }} /> : null}
                   <span>{shown}{f.value && typed(i) > 0 && typed(i) < f.value.length ? <span style={{ borderLeft: `${3 * k}px solid ${IG_BLUE}`, marginLeft: 2 }} /> : null}</span>

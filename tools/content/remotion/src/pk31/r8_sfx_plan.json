@@ -1,0 +1,7 @@
+[
+ {"t": 2.67, "file": "es_low_boom.mp3", "dur": 1.2, "why": "'zero photos': THE point, the team block gets its pink outline (soft low hit)"},
+ {"t": 18.57, "file": "es_whoosh_soft.mp3", "dur": 0.6, "not_before": 18.2, "why": "cut to the door photo"},
+ {"t": 26.17, "file": "es_whoosh_soft.mp3", "dur": 0.6, "not_before": 25.8, "why": "cut to the job-site photo"},
+ {"t": 27.75, "file": "es_shutter.mp3", "dur": 0.35, "why": "'take a couple of photos': shutter with the white flash"},
+ {"t": 29.11, "file": "es_ui_pop.mp3", "dur": 0.3, "why": "'use': the Meet Our Team page assembles around the photo"}
+]

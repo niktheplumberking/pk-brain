@@ -117,3 +117,8 @@ Nick's #4 notes and where each is answered:
 - "Short contact forms always get filled" and the advice itself are Nick's claims; no study is quoted on screen.
 - The comment reply on screen is shortened to "I'll check your site and form." (it can only hold 1.9 s before the reel ends; flag). It is his spoken promise; make sure it is a promise he will keep for every SITE comment.
 - The CTA word is SITE: match it in the post description.
+
+## Round 5: Nick's notes (30 Nov, after v3)
+- "Phone at 8 seconds needs to be layered behind my back ... 3D kind of look": S3 (6.23-9.27 s) now has the phone rising from BEHIND him (0.6 s ease, tiny settle), tilted in perspective (rotateY -22, rotateX 4, rotateZ 7, soft shadow), tucked behind his head and right shoulder. His cut-out (Robust Video Matting, `tools/content/edit/matte_rvm.py`, cam frames 180-281, `public/e31/r4/matte_phone.webm`) is drawn over the phone with the same shot transform as the camera, so the punch-in cuts move him and his matte together. Every frame of the section checked (edges, no flicker). The pink "14 boxes!" hand note stays on top.
+- "Contact form pops too fast at the start": the hook phone now eases up over 0.8 s from 240 px with a 0.3 s fade (was a 0.4 s spring from 500 px); its scroll starts 0.25 s later so it never scrolls while still rising.
+- Pink accent: highlighter words are white on pink (pink31.tsx `KineticW`, `MarkW` for the CTA "SITE"), keep rings pink (ContactForm `ring`). Nothing else changed.
