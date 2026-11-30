@@ -7,7 +7,7 @@
 // role labels always in frame), the role labels on screen for the whole reel, low captions at leg level, no graphics and
 // no sound effects (logged in the plan). Voice untouched (loudness.sh after render).
 import React from "react";
-import { AbsoluteFill, Audio, OffthreadVideo, staticFile } from "remotion";
+import { AbsoluteFill, Audio, OffthreadVideo, staticFile, useCurrentFrame } from "remotion";
 import { WORDS } from "./r7_words31";
 import { Captions31, FONT, FPS, buildChunks31 } from "./lib31";
 
@@ -17,8 +17,8 @@ export const R7V4_SECONDS = 1392 / FPS; // 46.40
 // Heads (measured over every frame with MediaPipe on both layers): marketer x 220-310, top of head >= ~750;
 // plumber x 645-855, top >= ~740. The window glare is x 0-105 (white), so the marketer label starts right of it.
 export const LABEL = { y: 680, size: 74, m: 285, p: 775 };
-const Label: React.FC<{ text: string; x: number }> = ({ text, x }) => (
-  <div style={{ position: "absolute", left: x, top: LABEL.y, transform: "translate(-50%, -50%)", fontFamily: FONT, fontWeight: 900,
+const Label: React.FC<{ text: string; x: number; y?: number }> = ({ text, x, y = LABEL.y }) => (
+  <div style={{ position: "absolute", left: x, top: y, transform: "translate(-50%, -50%)", fontFamily: FONT, fontWeight: 900,
     fontSize: LABEL.size, letterSpacing: 1, lineHeight: 1, color: "#FFFFFF", whiteSpace: "nowrap",
     textShadow: "0 3px 0 rgba(0,0,0,.55), 0 0 18px rgba(0,0,0,.55), 0 0 4px rgba(0,0,0,.6)" }}>{text}</div>
 );
@@ -53,13 +53,27 @@ const byWho = (who: "M" | "P") => CHUNKS.filter((c) => WORDS[c.words[0].i].who =
   .map((c) => ({ ...c, words: c.words.map((w) => ({ ...w, key: TINT.on })) }));
 const CH_M = byWho("M"), CH_P = byWho("P");
 
-export const R7v4: React.FC = () => (
-  <AbsoluteFill style={{ background: "#000" }}>
-    <OffthreadVideo src={staticFile("e31/r7/cam_hf.mp4")} muted style={{ width: 1080, height: 1920 }} />
-    <Label text="MARKETER" x={LABEL.m} />
-    <Label text="PLUMBER" x={LABEL.p} />
-    <Captions31 W={WORDS} chunks={CH_M} y={CAP_Y} accent={TINT.M} look={LOOK} />
-    <Captions31 W={WORDS} chunks={CH_P} y={CAP_Y} accent={TINT.P} look={LOOK} />
-    <Audio src={staticFile("e31/r7/voice.wav")} />
-  </AbsoluteFill>
-);
+// Two-camera look (review fix, 30 Nov): the 5 generated clips meet at frames 156, 403, 710 and 1104, and the laptop's
+// lid flips grey->silver at frame 867 (closing). A locked shot made those read as glitches, so every one of those frames is
+// a hard cut between a wide (1.0x) and a tight (1.15x) framing, like a second camera. Origin (540, 900) keeps both heads,
+// both labels and the leg-level captions in frame.
+// Extra cuts on speaker turns (2.55, 8.6, 17.65, 45.37 s) so no shot runs much past 8 s.
+const CUTS = [76, 156, 258, 403, 529, 710, 867, 1104, 1361];
+const TIGHT = 1.15, OX = 540, OY = 900;
+export const R7v4: React.FC = () => {
+  const f = useCurrentFrame();
+  const seg = CUTS.filter((c) => f >= c).length;
+  const k = seg % 2 === 1 ? TIGHT : 1;
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <AbsoluteFill style={{ transform: `scale(${k})`, transformOrigin: `${OX}px ${OY}px` }}>
+        <OffthreadVideo src={staticFile("e31/r7/cam_hf.mp4")} muted style={{ width: 1080, height: 1920 }} />
+      </AbsoluteFill>
+      <Label text="MARKETER" x={OX + k * (LABEL.m - OX)} y={OY + k * (LABEL.y - OY)} />
+      <Label text="PLUMBER" x={OX + k * (LABEL.p - OX)} y={OY + k * (LABEL.y - OY)} />
+      <Captions31 W={WORDS} chunks={CH_M} y={CAP_Y} accent={TINT.M} look={LOOK} />
+      <Captions31 W={WORDS} chunks={CH_P} y={CAP_Y} accent={TINT.P} look={LOOK} />
+      <Audio src={staticFile("e31/r7/voice.wav")} />
+    </AbsoluteFill>
+  );
+};
