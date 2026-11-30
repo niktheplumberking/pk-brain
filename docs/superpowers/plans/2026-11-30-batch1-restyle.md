@@ -94,3 +94,29 @@
 | #7 gaze still wrong | Head-pose numbers per clip, not guesses; listener must face the speaker |
 | Disk (13 GB free) | Delete old b1 renders/frames after each reel passes |
 | PC offline at delivery | Dropbox route via device folder; if offline, attach + say so |
+
+---
+## Revision 1 (30 Nov, after the independent plan review) - wins over the text above where they differ
+1. Shown things are BIG: full frame or >= 60% of the width. Real screenshots/screen recordings (real Google, Angi, IG, plumber
+   sites captured with Playwright) come before hand-built replicas. No wireframe placeholders (#3 "FREE" browser card), nothing
+   small in the 0-25% H band (#5 search pill, #6 sticker).
+2. Captions: Nick's direct words ("captions should always be downward... like Netflix") win over the breakdown's chest band:
+   one fixed y per reel, block centre ~y 1220-1260 (63-66% H), clear of the IG bottom UI; #7 at leg level (~y 1450), checked
+   against IG UI. Departure log keeps this decision.
+3. Reading time: Task 1 researches it with cited sources. Until then: a shown graphic holds the whole spoken idea and at least
+   1.5 s + 0.3 s per extra word/number; captions <= 17 cps and >= 0.83 s, chunks merged (no loophole).
+4. Non-face: 25-50% for monologues (#8 low end, #7 ~0%); his face plus a big shown object counts as shown.
+5. Camera: no oversized opening (<= 1.08x, gentle); centring is a static reframe per shot, never keyframed; hard punch-ins on
+   cuts are allowed as the main motion (Nick liked #4 6-11 s); eased moves only on a reason.
+6. SFX: peak of each effect 8-12 dB under the voice peak around it (not -18 LUFS); the old "1 per 5 s" cap is replaced by
+   "on every real entry/transition, never stacked". Source: Epidemic Sound via Higgsfield (Nick's "biggest database").
+7. Missing points added: #3 a great Follow -> Following moment (click + sfx), calmer zooms; #5 17-18 s section rebuilt so it
+   makes sense, and the 3-4 s audio fault root-caused and checked on every splice of all 8; all inner cuts re-checked
+   (#4 imprecise); #7 marketer must face the plumber at 22-25 s, no reused floor clip (13-14 s, 25-26 s), fallback = closest
+   gaze, never a reuse; #9 7.7% fact checked against script/source; a departure log (where we follow or depart from Nick, why).
+8. Ref quota: every ref used across the batch; each reel >= 2 refs, each pick justified by its beat.
+9. New order: T0 audio fault + cut re-check (all 8) -> T1 refs + research -> reviewer update (old Task 9 step 1) -> #9 plan ->
+   only the components #9 needs -> pilot #9 + hard gate -> other plans -> grow library -> sfx -> build -> #7 -> deliver.
+10. Hard gate (pilot and every reel): pilot frames side by side with ref frames at matched beats; fixed checks: element size,
+    looks like the refs' graphics, hold times, sfx present on the waveform; FAIL if anything matches a pattern Nick circled.
+11. Render/disk check per reel (delete intermediates after pass; keep >= 6 GB free).
