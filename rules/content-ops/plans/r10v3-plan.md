@@ -1,0 +1,186 @@
+# #10 Who owns your website (EDUCATIONAL): v3 scene plan (R10v3, 30 Nov 2026, built on lib31 round 3)
+
+Main thread: **Claude Editor**.
+- Code: `tools/content/remotion/src/pk31/R10v3.tsx` (library `pk31/lib31.tsx` + UI replicas in `pk31/ui31b.tsx`; `ui31.tsx` is the #3-#5 kit).
+- Master: `tools/content/remotion/out/r10v3_l.mp4` (loudness.sh pass=yes, -17.21 LUFS / -1.49 dBTP, 1080x1920, 30 fps, 35.65 s).
+- Gate evidence: `audit/edit-gate/r10v3/` (gate_1-2 ref vs ours, gate_sfx_waveform.png).
+- House style: `rules/content-ops/pk31-style.md`. Pilot: `plans/r9v3-plan.md`.
+- Footage: the 30 Nov re-cut (`/tmp/claude-0/edit/b1v3/r10/`, copied to `public/e31/r10/`, gitignored), 35.633 s (1069 f),
+  cuts at frames 62, 213, 272, 342, 416, 524, 713, 759, 855 and 902. It starts on his first word ("Do", voice rise 0.07 s in);
+  the laptop lid finishes closing in the first 0.3 s (his visual hook, kept). It ends 0.05 s after "owner.".
+- Every other time comes from `pk31/r10_words31.ts` (Nick's corrected words on the new timeline).
+- Mind reader: `flags.json` re-run on the new words (beats labelled hook, setup, announce, steps, announce, steps, claim,
+  payoff, cta, cta; 0 flags), in `/tmp/claude-0/edit/b1v3/r10/`.
+- Nick's notes: he liked the cut and the ending (kept: same cut, the ending is still his face with a gentle push on
+  "business owner"); replace the cheap objects with things shown big (all old dark-glass cards are gone); add sfx.
+- Face: centred already (face x 524-549 in the source), so every face shot is full screen and centred (x 540 +/- 15); no framed shot needed.
+
+## Blocks
+
+### 0.00-2.07 · HOOK
+- **Words:** "Do you actually own your plumbing website?"
+- **Shown:** His face while his hand finishes closing the laptop lid (0-0.3 s): the action is the hook.
+- **Ref:** De / PsF (human beat with captions).
+- **Why:** A direct question to the owner; the closed laptop sets up "your website".
+- **Hold:** 2.07 s.
+- **Sfx:** none (the lid's own sound is in his recording; nothing added on top of the first word).
+- **Camera:** 1.08x (opening cap), face x 540.
+- **Captions:** On.
+
+### 2.07-7.10 · SETUP (the risk)
+- **Words:** "If your agency holds your domain, your website can go with them the moment you stop paying."
+- **Shown:** A Db light canvas with a real-UI browser window (920 px wide) showing a plumber's homepage ("yourplumbing.com",
+  photoreal hero photo):
+  - kinetic line on top, words landing as said: "If your agency holds your domain," (marker on "domain"); the address bar
+    gets the same yellow highlight on "domain" (3.57);
+  - on "your website can go with them" the line changes to those words; on "go" the page glitches to Chrome's
+    "This site can't be reached / DNS_PROBE_FINISHED_NXDOMAIN" (what a domain that no longer resolves shows);
+  - on "the moment" the line changes to "the moment you stop paying." (marker on "stop paying").
+- **Ref:** Db @2 / @33 (kinetic line + a real UI card); photoreal hero still (N21 style) inside the page.
+- **Why:** He says "domain" and the viewer sees exactly what a domain is (the address); he says "go with them" and the
+  site is gone in front of them.
+- **Hold:** 5.0 s (site 3.1 s, error page 1.9 s).
+- **Sfx:** whoosh_airy at 2.07 (entry), marker_line at 3.60 (domain), glitch_off at 5.20 (site gone), marker_line at 6.47 (stop paying).
+- **Camera:** off his face.
+- **Captions:** off (kinetic type carries the words).
+
+### 7.10-9.07 · ANNOUNCE 1
+- **Words:** "Here's the first thing you should check."
+- **Shown:** His face.
+- **Why:** A human signpost before the step.
+- **Hold:** 1.97 s.
+- **Sfx:** none.
+- **Camera:** 1.20x, face x 540, static.
+- **Captions:** On.
+
+### 9.07-13.87 · STEP 1 (domain lookup)
+- **Words:** "Look up who your domain is registered to, and if it's in their name, that might be a problem."
+- **Shown:** Light canvas with a domain-lookup card (ICANN Lookup style, 900 px):
+  - search field types "yourplumbing.com" on "Look up";
+  - result rows land on "registered": Domain name YOURPLUMBING.COM, Registrant Organization "…";
+  - on "their name" the registrant value fills in: **"Your Agency LLC"**;
+  - on "problem" it gets the yellow marker.
+  - Kinetic line on top: "Look up who your domain is registered to," then "and if it's in their name," then
+    "that might be a problem." (each lands word by word, marker on "problem").
+- **Ref:** Db @33 (UI card, the one figure highlighted); main_components (a real UI used as the demo).
+- **Why:** The plumber sees where to look and what a bad answer looks like (the agency's name, not his).
+- **Hold:** 4.8 s (covers the footage cut at 11.40).
+- **Sfx:** whoosh_soft at 9.07, typing at 9.30, ui_pop at 12.10 (registrant appears), marker_line at 13.46 (problem).
+- **Camera:** off.
+- **Captions:** off.
+
+### 13.87-17.47 · ANNOUNCE 2
+- **Words:** "But unfortunately, the second thing for you to check is much, much scarier."
+- **Shown:** His face.
+- **Why:** The tension beat; his delivery carries it.
+- **Hold:** 3.6 s.
+- **Sfx:** hit_dark on "scarier" (16.98).
+- **Camera:** 1.15x, face x 540; one eased push to 1.28x from "much," (16.48, 0.6 s). `push.why`: "much, much scarier".
+- **Captions:** On.
+
+### 17.47-23.77 · STEP 2 (admin logins)
+- **Words:** "Ask the agency who has the admin logins to your Google profile and to your website. Because if you do not have them,"
+- **Shown:** Light canvas:
+  - kinetic line "Ask the agency who has the admin logins" (marker on "admin logins");
+  - two real-UI cards (880 px) are on screen from the cut, each asking "Who has the login?": a Google Business Profile
+    "People and access" card and a website "Users" card (so the canvas never opens empty);
+  - on "Google profile" the first fills: Your Agency LLC · Primary owner; on "website." the second: Your Agency LLC · Administrator;
+  - on "Because" the line changes to "Because if you do not have them,";
+  - on "not" a row "You · No access" lands in BOTH cards (lock sound).
+- **Ref:** Db (UI cards on the light canvas); M8I @34 (a real dashboard card as the proof).
+- **Why:** "Admin logins" is abstract to a plumber; the two real screens show where the logins live and who holds them.
+- **Hold:** 6.3 s (two cards build; each idea ≥ 1.5 s).
+- **Sfx:** whoosh_airy at 17.47, ui_pop at 20.13, ui_pop at 21.61, lock at 23.06.
+- **Camera:** off.
+- **Captions:** off.
+
+### 23.77-25.30 · CLAIM
+- **Words:** "it's not your website."
+- **Shown:** His face.
+- **Why:** The verdict comes from him.
+- **Hold:** 1.53 s.
+- **Sfx:** none (the lock just landed).
+- **Camera:** 1.30x (cap), face x 540, static (1.5 s < 2 s tight-hold limit).
+- **Captions:** On.
+
+### 25.30-28.50 · PAYOFF (both, in under 24 hours)
+- **Words:** "And did you know that you can get both in less than 24 hours?"
+- **Shown:** M8I dark gold scene:
+  - kinetic "And did you know that you can get both" (88 px, "both" in gold) from the first frame;
+  - on "both" two tiles land side by side: a globe "Domain" and a key "Admin logins" (icons 130 px, labels 60 px);
+  - "in less than" (88 px), then on "24" the number lands at 300 px gold with a glow, "hours" (110 px) on its word.
+- **Ref:** M8I @8 (dark gold, the big number is the largest thing).
+- **Why:** "Both" = the two checks just shown; the number is the promise.
+- **Hold:** 3.2 s (number 1.1 s on screen plus "hours").
+- **Sfx:** whoosh_soft at 25.30, ui_pop at 26.63 (both), boom_low at 27.43 (24).
+- **Camera:** off.
+- **Captions:** off.
+
+### 28.50-30.07 · CTA 1 (comment)
+- **Words:** "Now if you comment the word OWNER,"
+- **Shown:** Light canvas, kinetic "Now if you comment the word" on top and a big Instagram comment bar (920 px, text 64 px):
+  "Add a comment…" → "OWNER" typed as he says it, the Post button lights.
+- **Ref:** De @23 (DM / comment UI at 60%+ width).
+- **Why:** Shows exactly what to do, in the real place they will do it.
+- **Hold:** 1.57 s.
+- **Sfx:** ui_swipe at 28.50, typing at 29.66.
+- **Camera:** off.
+- **Captions:** off.
+
+### 30.07-32.98 · CTA 2 (the checklist arrives)
+- **Words:** "I'll send you the full checklist on everything you have to do to"
+- **Shown:** Light canvas, Instagram DM thread (900 px): a message from Nick lands on "I'll" ("Here's your full checklist"),
+  then an attachment card "Website ownership checklist" whose three numbered rows land on "checklist", "everything" and
+  "have": 1 Domain in your name · 2 Owner of your Google profile · 3 Admin login to your website.
+  Kinetic line on top: "I'll send you the full checklist".
+- **Ref:** De @23 (DM bubble), Db (list builds as said).
+- **Why:** They see what they get for commenting; the rows are the reel's own checks.
+- **Hold:** 2.9 s.
+- **Sfx:** notify at 30.26, pen_tick at 31.11 / 31.97 / 32.47.
+- **Camera:** off.
+- **Captions:** off.
+
+### 32.98-35.63 · END
+- **Words:** "secure your website as a plumber business owner."
+- **Shown:** His face (Nick liked this ending; kept).
+- **Hold:** 2.65 s.
+- **Sfx:** chime_soft on "owner." (35.32).
+- **Camera:** 1.15x, face x 540; eased push to 1.25x from "business" (34.94, 0.6 s). `push.why`: "names who it is for, closing beat (Nick liked the old ending push)".
+- **Captions:** On.
+
+## Numbers
+**Face against shown** (face windows 0-2.07, 7.10-9.07, 13.87-17.47, 23.77-25.30, 32.98-35.63)
+- Face shots: 2.07 + 1.97 + 3.60 + 1.53 + 2.65 = **11.8 s of 35.6 s = 33%**. Shown scenes 67%.
+- Pills, stickers, dark-glass cards, check badges: **0** (0%). All UI is replicas of real screens at 860-920 px.
+- PIP: none.
+- Refs used: Db, De, M8I, main_components, N21 (photo inside the page) = 5.
+
+**Captions** (lib31 round 3, sync first): 18 chunks, one line of 1-3 words, 84 px, **y 1350** (clear of his hands at chest
+height; line bottom above IG's bottom UI), only on full-screen face windows. Each chunk appears on its first word's onset
+and stays until the next chunk. `capcheck31.py`: 10 chunks miss the 0.7 s / 20 cps targets because he speaks at 22-26
+characters/s and the face windows end on a cut (worst: "check." 0.26 s before the cut to the lookup, "for you to" 0.38 s,
+"website?" 0.53 s). Sync wins (pk31 §1); logged here.
+
+**Sound effects**: 23 events (13 Epidemic files), levelled by `sfx_level.py`, never overlapping (heads trimmed with
+`not_before`, tails with `dur`). Measured on the final mix (mix minus the aligned voice): every effect 9.3-10.2 dB under the
+voice peak around it (`audit/edit-gate/r10v3/gate_sfx_waveform.png`).
+
+**Checks on the master**: no black frames, freezes or silences > 0.6 s (ffmpeg blackdetect / freezedetect / silencedetect);
+first frame 0.07 s before the voice rise; last frame 0.05 s after "owner." ends.
+
+**Higgsfield**: 1 image (r10/hero.jpg, gpt_image_2_6 high 2k) = 2 credits.
+
+## Departures (logged)
+1. **No captions on the CTA.** The CTA is two full-screen UI scenes (comment bar, DM) with kinetic type, so captions are off
+   there like on every other scene (pk31 §1).
+2. **Error page is a replica** of Chrome's "This site can't be reached" (DNS_PROBE_FINISHED_NXDOMAIN), the real result of a
+   domain that no longer resolves. Domain and agency names are generic ("yourplumbing.com", "Your Agency LLC").
+3. **Caption reading targets missed in 10 chunks** (fast speech; see Captions). Sync kept, as the guide orders.
+4. **Kinetic lines carry his full sentence** on canvases (a sound-off viewer gets every block), not only keywords.
+5. **Checklist rows are worded by me** from his three checks (domain, Google profile, website). Nick to confirm.
+
+## Facts to check before posting
+- "you can get both in less than 24 hours": his claim (domain transfer of registrant + admin access). A registrar
+  transfer can take up to 5 days; changing the registrant contact or getting admin access inside the same registrar is
+  usually same-day. **Nick to confirm the claim.**
+- The checklist he sends must exist before posting (CTA "comment OWNER").
