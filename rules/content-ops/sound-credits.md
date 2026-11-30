@@ -102,3 +102,23 @@ download again for every new video. Files in `tools/content/remotion/public/sfx3
 | sfx31/r8/es_whoosh_soft.mp3 | epidemic_sound:f040a2a4… "Swooshes, Whoosh, Softs" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3, round 5 (R8v3) |
 | sfx31/r8/es_shutter.mp3 | epidemic_sound:d8dd8d3d… "Communications, Camera, Digital SLR, Sony Alpha, Take Photo, Shutter Click Only" (fresh download for round 5) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3, round 5 (R8v3) |
 | sfx31/r8/es_ui_pop.mp3 | epidemic_sound:9da883ac… "User Interface, Click, Pops, Glass, UI, Pops" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3, round 5 (R8v3) |
+
+Approved viral SFX library (30 Nov 2026, `rules/content-ops/sfx-library.md`): master picks in `tools/content/remotion/public/sfxlib/`,
+used to audition and time sounds. A reel uses a FRESH download of the same ID saved in `sfx31/<reel>/` with its own row.
+
+| File | Source (Epidemic Sound id prefix, title) | Licence | Author | Downloaded | Used in |
+|---|---|---|---|---|---|
+| sfxlib/whoosh_transition.mp3 | epidemic_sound:36d506f7… "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/swoosh_quick.mp3 | epidemic_sound:93505bfe… "Swooshes, Swish, Short, Bright, Fast, Flyby" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/pop_text.mp3 | epidemic_sound:b359f164… "Water, Bubbles, Bubble, Single Pop 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/click_ui.mp3 | epidemic_sound:081238b1… "User Interface, Click, Button, Generic UI Click x2" (first click) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/thump_text.mp3 | epidemic_sound:8b884170… "Designed, Boom, Bass, Boom, Low, Thump" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/boom_reveal.mp3 | epidemic_sound:2f0a40ab… "Designed, Boom, Cinematic, Deep, Boom, Impact" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/riser_reveal.mp3 | epidemic_sound:7ab8bf54… "Designed, Riser, Transition, Fast, Short, Clean 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/ding_key.mp3 | epidemic_sound:dbfce0fc… "Bells, Handbell, Small, Reception Desk Bell, Single Ring" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/sparkle_success.mp3 | epidemic_sound:caaa5d4f… "Magic, Shimmer, Spell, Cast, Buff, Power Up, Twinkle, Glimmer, Positive 07" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/cash_register.mp3 | epidemic_sound:6caad476… "Cash Register, Kaching, Money" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/camera_shutter.mp3 | epidemic_sound:a0d92bb8… "Communications, Camera, Camera, Click, Take Photo" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/typing_keys.mp3 | epidemic_sound:0a6c168c… "Computers, Keyboard & Mouse, Keyboard, Small, Bluetooth, Typing, Short, Key Presses 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/wrong_buzzer.mp3 | epidemic_sound:cb68563b… "Alarms, Buzzer, Wrong Answer, Incorrect, Error, Meme Redesign" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
+| sfxlib/notify_message.mp3 | epidemic_sound:fddcb5ce… "Communications, Cellphone, Smartphone, Message Tone, Notification 04" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
