@@ -64,6 +64,15 @@ B-roll rules:
   - CLIENT: speaks to the owner's pain (calls, jobs, money) and ends on one ask. The 2 comment-word reels are client reels.
 - The weekly 14 is a planned mix: 7 reach / 4 follow / 3 client (Nick, 23 Nov; a starting test, regraded on data).
   Show the split in the chat line when delivering a batch.
+- DEFAULT STRUCTURE (Nick, 30 Nov, wins over the 6/8 lines below): opener (hook), lead, question, follow-up, question,
+  follow-up, close (+ ask). Card `structure: 7`; the checker and the Doc builder know it. Each question is answered by the
+  follow-up right after it.
+- VOICE FIRST (Nick 30 Nov: batch 2 "feels AI-generated", batch 1 "much smoother"): write every line the way he really talks,
+  from his filmed takes (`rules/content-ops/spoken-vs-script.md` + the batch transcripts): full flowing sentences joined with
+  and/so/because, his bridges ("But why? Well, it's simply because...", "Now you must be wondering...", "But here is where...",
+  "And trust me,..."), "actually/simply/just", his CTA formulas. Never clipped fragments or labels ("Number one names your
+  town."), never squeeze lines to hit a word count, and never paste a reviewer's "fix line" without rewriting it in his voice.
+  Aim ~90-105 written words (he adds ~20% and speaks ~3.3 words/s).
 - Structure (Robin Tempe / Robert): 8 blocks = hook, lead (to 10 s), body 1, open loop, body 2, open loop, body 3, CTA or
   closing line. 6 blocks (short) = hook, lead, body 1, open loop, body 3, CTA or closing line. Default 6; 8 only for the
   8-vs-6 test (section 6).

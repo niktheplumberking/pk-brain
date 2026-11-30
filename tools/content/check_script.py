@@ -11,9 +11,10 @@ FORMATS = {"audit", "educational", "broll", "before_after", "contrarian", "steal
 JOBS = {"reach", "follow", "client"}
 TONES = {"happy", "serious", "dramatic", "dramatic ambience"}
 HOOK_MAX_WORDS = 9                      # about 3 s spoken
-MAX_WORDS = {6: 91, 8: 117}             # 35 s / 45 s at ~2.6 words a second
-BODIES = {6: 2, 8: 3}
-REHOOKS = {6: 1, 8: 2}
+MAX_WORDS = {6: 91, 7: 117, 8: 117}      # 35 s / 45 s at ~2.6 words a second
+# 7 = Nick's structure (30 Nov): opener, lead, question, follow-up, question, follow-up, close
+BODIES = {6: 2, 7: 2, 8: 3}
+REHOOKS = {6: 1, 7: 2, 8: 2}
 BANNED = ["did you know", "here's the thing", "let's dive in", "game-changer", "game changer", "elevate",
           "seamless", "in today's world", "utilize", "leverage", "optimize", "follow for more"]
 
@@ -58,7 +59,7 @@ def check_script(card):
         errs.append("delivery note missing")
 
     if structure not in BODIES:
-        errs.append("structure must be 6 or 8")
+        errs.append("structure must be 6, 7 or 8")
     else:
         if len(bodies) != BODIES[structure]:
             errs.append(f"structure {structure} needs {BODIES[structure]} bodies")

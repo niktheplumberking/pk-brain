@@ -60,10 +60,14 @@ def build(cards, out):
         p = d.add_paragraph(); p.add_run("SCRIPT").bold = True
         beats = [c["hook_line"], c["lock_in"]]
         bodies, rehooks = list(c["bodies"]), list(c["rehooks"])
-        for j, b in enumerate(bodies):
-            beats.append(b)
-            if j < len(rehooks) and j < len(bodies) - 1:
-                beats.append(rehooks[j])
+        if c.get("structure") == 7:  # Nick 30 Nov: question, follow-up, question, follow-up
+            for r, b in zip(rehooks, bodies):
+                beats += [r, b]
+        else:
+            for j, b in enumerate(bodies):
+                beats.append(b)
+                if j < len(rehooks) and j < len(bodies) - 1:
+                    beats.append(rehooks[j])
         beats.append(c["payoff"])
         if c.get("cta"):
             beats.append(c["cta"])
