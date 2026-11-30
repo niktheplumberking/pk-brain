@@ -64,7 +64,7 @@ export const Chip: React.FC<{ a: number; children: React.ReactNode; color?: stri
   if (t < a - 0.02) return null;
   const s = sp(t, a - 0.02, { damping: 15, stiffness: 320, mass: 0.5 });
   return (
-    <span style={{ display: "inline-block", padding: `${size * 0.22}px ${size * 0.55}px`, borderRadius: 999, background: bg, color, fontWeight: 800, fontSize: size,
+    <span style={{ display: "inline-block", padding: `${size * 0.22}px ${size * 0.55}px`, borderRadius: 999, background: bg, color, fontFamily: FONT, fontWeight: 800, fontSize: size,
       transform: `scale(${0.6 + 0.4 * s})`, opacity: Math.min(1, s * 2), marginRight: 14 }}>{children}</span>
   );
 };

@@ -142,7 +142,7 @@ const ZeroChip: React.FC = () => {
   const t = useT();
   const a = at(7) - 0.04;
   if (t < a || t >= C[0]) return null;
-  return <div style={{ position: "absolute", top: CARD.y + 24, right: 1080 - CARD.x - CARD.w + 24 }}><Chip a={a + 0.02} size={44}>0 photos</Chip></div>;
+  return <div style={{ position: "absolute", top: CARD.y - 92, right: 1080 - CARD.x - CARD.w + 10 }}>{/* above the page card: touches nothing */}<Chip a={a + 0.02} size={44}>0 photos</Chip></div>;
 };
 
 // face 9.47-12.1: the three names as empty portraits; "family business" label
@@ -178,10 +178,10 @@ const TeamCard: React.FC = () => {
 const WhoCard: React.FC<{ a: number; b: number }> = ({ a, b }) => {
   const q = useIn(a + 0.12);
   return (
-    <Card a={a} b={b} x={380} y={80} w={320} pad={22}>
-      <div style={{ position: "relative", width: 200, height: 200, margin: "0 auto", borderRadius: 999, border: "5px dashed rgba(20,20,20,.22)", display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden" }}>
-        <Person size={180} />
-        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 120, fontWeight: 900, color: PINK, fontFamily: FONT,
+    <Card a={a} b={b} x={400} y={64} w={280} pad={18}>
+      <div style={{ position: "relative", width: 160, height: 160, margin: "0 auto", borderRadius: 999, border: "4px dashed rgba(20,20,20,.22)", display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden" }}>
+        <Person size={146} />
+        <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 96, fontWeight: 900, color: PINK, fontFamily: FONT,
           transform: `scale(${0.5 + 0.5 * q})`, opacity: q }}>?</div>
       </div>
     </Card>
