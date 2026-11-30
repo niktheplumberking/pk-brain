@@ -12,6 +12,7 @@ Dropbox: `C:\Users\nicol\Dropbox\Plumber King Agency\CLAUDE EDITOR\`
 - 06 REVIEW: not used for now (Nick 24 Nov: finished reels go straight to 07 DONE).
 - 07 DONE: finished reels. Nick watches and downloads them on his phone, then posts (Nick, 24 Nov).
 - 08 POSTED: moved after posting; feeds the 48 h grading.
+- 09 VAULT: every approved final reel, kept for reposting (Nick 30 Nov; rules/content-ops/vault.md). Online-only on the PC.
 
 Names: `<Format> N - final.mp4` (pka-video-edit). Raw files keep their names; Claude records a SHA-256 hash of each raw
 file on arrival and before delivery, so a swapped or changed file is caught.

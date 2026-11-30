@@ -205,7 +205,7 @@ Files:
 - The OBS screen recording carries no sound; sync by Nick's "~0.1 s" note plus a visual check of what is on screen.
 
 ## Content vault (Nick 30 Nov)
-Every finished reel that Nick approves goes into the vault: file in Dropbox CLAUDE EDITOR\08 VAULT (online-only, no PC disk),
+Every finished reel that Nick approves goes into the vault: file in Dropbox CLAUDE EDITOR\09 VAULT (online-only, no PC disk),
 one row in rules/content-ops/vault.csv (reel, format, job, posted date, views, retention, repost dates). Rules: rules/content-ops/vault.md.
 
 ## Sound-effect library (Nick 30 Nov 17:56 UTC)
