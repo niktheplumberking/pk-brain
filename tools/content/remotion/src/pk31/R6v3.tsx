@@ -1,0 +1,204 @@
+// Batch 1 reel #6 "Steal this reply for your next one-star review." (STEAL-THIS), v3 restyle after Nick's 30 Nov review.
+// Scene plan: rules/content-ops/plans/r6v3-plan.md (block by block, ref per component). Built on pk31 (lib31 + ui31b).
+// Nick's notes: no big face at the start (opens on the review, full screen); the review reply is shown BIG and real
+// (a Google review with the owner reply, full width) so a plumber can read and copy it; no stickers, pills or tiny phones;
+// every word changes colour once (no grey -> black -> pink); the reel ends right after the last word.
+// Every time comes from the word timings (r6_words31.ts, the 30 Nov re-cut) and the footage cut list. Voice untouched.
+import React from "react";
+import { AbsoluteFill, Audio, staticFile } from "remotion";
+import { WORDS } from "./r6_words31";
+import { SFX } from "./r6_sfx";
+import { BrollStill, Cam, Captions31, FPS, FramedCam, GFONT, Kinetic, LightStage, Scene, Shot, SfxTrack, buildChunks31, chunkReport, lerp, useT } from "./lib31";
+import { Avatar, GStar, Mark, enter } from "./ui31b";
+
+const CAM = "e31/r6/cam.mp4"; // 1620x2880 source scaled to 1080x1920 (same 9:16)
+export const R6V3_SECONDS = 942 / FPS; // 31.4: last word "job." ends 31.36
+const F = (f: number) => f / FPS;
+// footage cuts (frames) of the re-cut: 77, 103, 242, 324, 496, 588, 717, 859
+const C1 = F(77), C2 = F(103), C3 = F(242), C4 = F(324), C5 = F(496), C6 = F(588), C7 = F(717), C8 = F(859), END = R6V3_SECONDS;
+const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
+const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
+const end = (w: string, from = 0) => WORDS[idx(w, from)].e;
+
+// ---- face windows: full screen only where the take is centred (face x 475-580 in the 1080 layer, face ~600 px wide at 1.0x,
+// so no zoom is needed). The opening (he leans back, face very close and left) is covered by the review scene.
+const SHOW: [number, number][] = [[C1, C2], [C3, C4], [C8, END]];
+const SHOTS: Shot[] = SHOW.map(([a, b]) => ({ a, b, z: 1.0, x: 540, y: 960 }));
+
+const CAP_Y = 1350; // per-reel y (pk31 §1)
+const SPEC = [
+  "Steal this reply", "for your next", "one-star review.",
+  "But why?",
+  "Because next customer", "will read your", "reply more carefully", "than the other", "guy will.",
+  "So next time", "just copy this", "word for word.",
+  "Start by writing", "their first name", "and a one", "line that says", "sorry this happened", "to you,", "we do not", "work this way.",
+  "Now to the", "part that most", "owners get", "completely wrong.",
+  "Just skip the", "argument in public", "and add to", "your reply:", "please call me", "directly.",
+  "Now your next", "potential customer", "can actually see", "that you're an", "owner who cares", "about their work.",
+  "One calm reply", "might win you", "the next job.",
+];
+const CHUNKS = buildChunks31(WORDS, SPEC, SHOW);
+
+const kin = (from: string, to: string, opts: Partial<React.ComponentProps<typeof Kinetic>> = {}, fromAfter = 0, toAfter = 0) =>
+  <Kinetic W={WORDS} from={idx(from, fromAfter)} to={idx(to, toAfter)} size={96} hideUnspoken {...opts}
+    style={{ position: "absolute", top: 236, left: 60, right: 60, ...(opts.style || {}) }} />;
+
+// ---- typing helper: several segments typed in sequence, one caret at the live end ----
+type Seg = { text: string; a: number; dur: number };
+const typedText = (t: number, segs: Seg[]) => segs.map((s) => s.text.slice(0, Math.max(0, Math.min(s.text.length, Math.floor(((t - s.a) / s.dur) * s.text.length + 0.001))))).join("");
+const Caret: React.FC = () => {
+  const t = useT();
+  return <span style={{ display: "inline-block", width: 4, height: "1.05em", background: "#1A73E8", marginLeft: 3, verticalAlign: "-0.15em", opacity: Math.floor(t * 4) % 2 ? 0.25 : 1 }} />;
+};
+
+// ============ the Google review with the owner reply (Maps / Business Profile layout, generic names) ============
+const REVIEW = "Showed up two hours late and charged more than the quote.";
+const ReviewCard: React.FC<{ reply: React.ReactNode; active?: boolean; starPop?: number; style?: React.CSSProperties; headMark?: number }> = ({ reply, active, starPop, style, headMark }) => {
+  const t = useT();
+  const pop = starPop === undefined ? 1 : t < starPop ? 1 : 1 + 0.35 * Math.sin(Math.min(1, (t - starPop) / 0.3) * Math.PI);
+  return (
+    <div style={{ position: "absolute", left: 50, width: 980, background: "white", borderRadius: 34, padding: "40px 46px 40px", boxSizing: "border-box", fontFamily: GFONT,
+      boxShadow: "0 40px 90px rgba(30,30,60,.18), 0 8px 20px rgba(30,30,60,.10)", ...style }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+        <Avatar size={100} letter="M" bg="#7B5EA7" />
+        <div>
+          <div style={{ fontSize: 48, fontWeight: 500, color: "#202124" }}>Mike R.</div>
+          <div style={{ fontSize: 34, color: "#70757a" }}>Local Guide · 12 reviews</div>
+        </div>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 4, marginTop: 22 }}>
+        <span style={{ display: "inline-block", transform: `scale(${pop})` }}><GStar size={58} on /></span>
+        {[0, 1, 2, 3].map((k) => <GStar key={k} size={58} on={false} />)}
+        <span style={{ fontSize: 34, color: "#70757a", marginLeft: 16 }}>2 weeks ago</span>
+      </div>
+      <div style={{ fontSize: 50, lineHeight: 1.3, color: "#202124", marginTop: 18 }}>{REVIEW}</div>
+      <div style={{ marginTop: 30, background: "#F1F3F4", borderRadius: 24, padding: "28px 34px 32px", border: `3px solid ${active ? "#1A73E8" : "transparent"}` }}>
+        <div style={{ fontSize: 38, fontWeight: 500, color: "#202124" }}>
+          {headMark !== undefined ? <Mark a={headMark}>Response from the owner</Mark> : "Response from the owner"}
+          <span style={{ fontWeight: 400, color: "#70757a" }}>  · just now</span>
+        </div>
+        <div style={{ fontSize: 60, lineHeight: 1.28, color: "#202124", marginTop: 14, minHeight: 154, whiteSpace: "pre-line" }}>{reply}</div>
+      </div>
+    </div>
+  );
+};
+const NAME = "Mike,";
+const L1 = " sorry this happened to you.";
+const L2 = " We do not work this way.";
+const L3 = "Please call me directly:\n(555) 014-2290.";
+
+// ============ A hook: the one-star review, full screen from frame 0 (Db canvas + Google review) ============
+const Hook: React.FC = () => {
+  const t = useT();
+  const tReply = at("reply") - 0.03;
+  return (
+    <LightStage a={0} b={C1} breathe={0.04}>
+      {kin("Steal", "review.", { mark: ["one-star"] })}
+      <ReviewCard style={{ top: 620 }} active={t >= tReply} starPop={at("one-star") - 0.03}
+        reply={t < tReply ? <span style={{ color: "#9AA0A6" }}>Write a reply…</span> : <Caret />} />
+    </LightStage>
+  );
+};
+
+// ============ C why: the next customer reads your reply (N21 photoreal still) ============
+const Reader: React.FC = () => {
+  const t = useT();
+  const tMore = at("more") - 0.03;
+  return (
+    <BrollStill a={C2} b={C3} src="img31/r6/homeowner.jpg" from={1.0} to={1.06} origin="60% 45%">
+      <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 42%, rgba(0,0,0,.62) 66%, rgba(0,0,0,.72) 100%)" }} />
+      {t < tMore ? kin("Because", "reply", { dark: true, gold: ["reply"], size: 92, style: { top: 1080 } }, idx("why?"), idx("why?"))
+        : kin("more", "will.", { dark: true, gold: ["carefully"], size: 92, style: { top: 1080 } })}
+    </BrollStill>
+  );
+};
+
+// ============ E the reply, written word for word as he says it (Db canvas + the review, full width) ============
+const Build: React.FC = () => {
+  const t = useT();
+  const tAnd = at("and", idx("name")) - 0.03;
+  const segs: Seg[] = [
+    { text: NAME, a: at("first") - 0.03, dur: 0.35 },
+    { text: L1, a: at("sorry") - 0.03, dur: end("you,") - at("sorry") },
+    { text: L2, a: at("we") - 0.03, dur: end("way.") - at("we") },
+  ];
+  const s = typedText(t, segs);
+  const typing = t >= segs[0].a && t < end("way.") + 0.3;
+  const nm = s.slice(0, NAME.length);
+  return (
+    <LightStage a={C4} b={C5} breathe={0.03}>
+      {t < tAnd ? kin("Start", "name", { mark: ["first", "name"] }) : kin("and", "says", {}, idx("name"))}
+      <ReviewCard style={{ top: 540, ...enter(t, C4, 50) }} active={typing}
+        reply={<>{s.length === 0 ? <span style={{ color: "#9AA0A6" }}>Write a reply…</span> : null}
+          {nm ? <Mark a={at("name") - 0.03}>{nm}</Mark> : null}{s.slice(NAME.length)}{typing ? <Caret /> : null}</>} />
+    </LightStage>
+  );
+};
+
+// ============ F the part most owners get wrong (framed shot + kinetic; "wrong" changes colour once) ============
+const Wrong: React.FC = () => (
+  <LightStage a={C5} b={C6} breathe={0.03}>
+    {kin("Now", "wrong.", { size: 88 })}
+    <FramedCam src={CAM} a={C5} b={C6} face={{ x: 540, eyes: 640 }} z={0.92} top={560} h={900} />
+  </LightStage>
+);
+
+// ============ G skip the argument, add "please call me directly" (Db canvas + the same review) ============
+const DRAFT = "That’s not what happened…";
+const Fix: React.FC = () => {
+  const t = useT();
+  const tAnd = at("and", idx("public")) - 0.03;
+  const tArg = at("argument") - 0.03, tPub = at("public") - 0.03, tPl = at("please") - 0.03;
+  const strike = lerp(t, tPub, tPub + 0.3, 0, 1);
+  const gone = lerp(t, tAnd, tAnd + 0.3, 1, 0);
+  const l3 = typedText(t, [{ text: L3, a: tPl, dur: end("directly.") - at("please") }]);
+  const typing = t >= tPl && t < end("directly.") + 0.3;
+  return (
+    <LightStage a={C6} b={C7} breathe={0.03}>
+      {t < tAnd ? kin("Just", "public", { mark: ["argument"] }) : kin("and", "reply:", { mark: ["add"] }, idx("public"))}
+      <ReviewCard style={{ top: 540, ...enter(t, C6, 50) }} active={typing}
+        reply={<>{NAME}{L1}{L2}
+          {t >= tArg && gone > 0 ? (
+            <div style={{ position: "relative", marginTop: 8, color: "#5f6368", opacity: gone, ...enter(t, tArg, 14) }}>
+              {DRAFT}
+              <div style={{ position: "absolute", left: -6, top: "50%", height: 6, borderRadius: 3, background: "#D93025", width: `${strike * 102}%`, transform: "rotate(-1deg)" }} />
+            </div>) : null}
+          {t >= tPl ? <div style={{ marginTop: 8 }}>{l3.length >= L3.length ? <Mark a={at("directly.") - 0.03}>{l3}</Mark> : l3}{typing ? <Caret /> : null}</div> : null}
+        </>} />
+    </LightStage>
+  );
+};
+
+// ============ H what the next customer sees: the whole reply, big, to copy (Db canvas + the finished review) ============
+const Seen: React.FC = () => {
+  const t = useT();
+  const tThat = at("that", idx("see")) - 0.03;
+  return (
+    <LightStage a={C7} b={C8} breathe={0.03}>
+      {t < tThat ? kin("Now", "see", { size: 88 }, idx("directly.")) : kin("that", "work.", { size: 88, mark: ["owner", "who", "cares"] }, idx("see"))}
+      <ReviewCard style={{ top: 500, ...enter(t, C7, 50) }} headMark={at("owner", idx("you're")) - 0.03}
+        reply={<>{NAME}{L1}{L2}<div style={{ marginTop: 8 }}>{L3}</div></>} />
+    </LightStage>
+  );
+};
+
+export const R6v3: React.FC = () => {
+  const t = useT();
+  const faceOn = SHOW.some(([a, b]) => t >= a && t < b);
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
+      <Scene a={0} b={C1}><Hook /></Scene>
+      <Scene a={C2} b={C3}><Reader /></Scene>
+      <Scene a={C4} b={C5}><Build /></Scene>
+      <Scene a={C5} b={C6}><Wrong /></Scene>
+      <Scene a={C6} b={C7}><Fix /></Scene>
+      <Scene a={C7} b={C8}><Seen /></Scene>
+      <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
+      <Audio src={staticFile("e31/r6/voice.wav")} />
+      <SfxTrack rows={SFX} dir="sfx31/r6" />
+    </AbsoluteFill>
+  );
+};
+
+export const R6V3_TIMELINE = { C1, C2, C3, C4, C5, C6, C7, C8, END, SHOW, CHUNKS: chunkReport(WORDS, CHUNKS) };

@@ -69,3 +69,11 @@ download again for every new video. Files in `tools/content/remotion/public/sfx3
 | sfx31/r4/swish_fast.mp3 | epidemic_sound:0777d9b6… "Fast Swipe Through Air 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
 | sfx31/r4/ringback.mp3 | epidemic_sound:4e1ad1fe… "Telephone Ringback Tone" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
 | sfx31/r4/chime.mp3 | epidemic_sound:ca606dde… "User Interface, Alert, Tonal, Soft Confirm Chime" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r6/whoosh_airy.mp3 | epidemic_sound:6c0f0a25… "Swooshes, Whoosh, Classic, Airy, Processed, Short" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #6 Steal this reply v3 (R6v3) |
+| sfx31/r6/whoosh_hit.mp3 | epidemic_sound:e1c4c3b0… "Swooshes, Whoosh, Soft Hit, Short" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #6 Steal this reply v3 (R6v3) |
+| sfx31/r6/typing.mp3 | epidemic_sound:745635b9… "Computers, Keyboard & Mouse, Keyboard, Small, Bluetooth, Typing, Short, Key Presses 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #6 Steal this reply v3 (R6v3) |
+| sfx31/r6/pen_strike.mp3 | epidemic_sound:943a0965… "Objects, Writing, Ballpoint Pen, Writing, Scribbling On Paper" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #6 Steal this reply v3 (R6v3) |
+| sfx31/r6/ui_pop.mp3 | epidemic_sound:19edc18a… "User Interface, Click, UI Buttons, Bubbly, Option" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #6 Steal this reply v3 (R6v3) |
+| sfx31/r6/chime_warm.mp3 | epidemic_sound:4b4fc6ce… "User Interface, Alert, Alert, Mallet, Synth, Warm, Soft, Positive" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #6 Steal this reply v3 (R6v3) |
+| sfx31/r6/hit_low.mp3 | epidemic_sound:e4fa7af5… "Designed, Stinger, Cinematic Hit, Impact, Thud, Low Pitch, Reverb" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #6 Steal this reply v3 (R6v3) |
+| sfx31/r6/swoosh_light.mp3 | epidemic_sound:c52cf22f… "Swooshes, Whoosh, Designed, Swoosh, Light" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #6 Steal this reply v3 (R6v3) |
