@@ -204,6 +204,10 @@ Files:
 - Never keep a take's lead-in (him walking into frame, turning to camera, silent): cut it out on the word edge (rule 1).
 - The OBS screen recording carries no sound; sync by Nick's "~0.1 s" note plus a visual check of what is on screen.
 
+## Proof and personal brand (Nick 30 Nov 18:05 UTC)
+When the reel involves Nick or his work, show REAL proof: our Figma designs, live sites (plumberkingagency.com, client previews
+we built), screen recordings, portfolio, results. Never a made-up site or avatar: any profile picture is his real IG picture.
+
 ## Content vault (Nick 30 Nov)
 Every finished reel that Nick approves goes into the vault: file in Dropbox CLAUDE EDITOR\09 VAULT (online-only, no PC disk),
 one row in rules/content-ops/vault.csv (reel, format, job, posted date, views, retention, repost dates). Rules: rules/content-ops/vault.md.

@@ -282,7 +282,13 @@ script is delivered.
 - Jev: only when needed or asked, max 5 calls per task.
 
 ## 14. Nick 30 Nov 2026 (batch 2 onward)
-- Client-progress / build-in-public reels: 1-2 per 14 at most. Never show his personal client notes or trackers on screen.
+- Client-progress / build-in-public reels: 1-2 per 14 at most. Showing his notes, work, reviews and results is WELCOME when it
+  makes sense (Nick 30 Nov 18:05 UTC: proof stacks value).
+- Every batch adds something new and proven over the last one (research-led: pain points, competitors, trends); keep improving.
+- Every reel is for plumbers (their questions, trends, pains) but circles back to us as the experts. No hard selling: the website
+  is shown only as the way to get more calls from Google and Maps.
+- When a script involves Nick or his work, the edit shows REAL proof: Figma designs, live sites, screen recordings, portfolio,
+  results. Any profile picture shown is his real IG profile picture.
 - Ideas come from REAL research each batch (competitors, trending reels in and outside the niche, keyword/pain-point research,
   proven concepts recreated our way; skill pka-content-research). Say plainly in the delivery line what research was done.
 - Filming spots he has (Bangkok): sunset lounge (not always free), billiards, gym, garden/outside, his room. Write for these.
