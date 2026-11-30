@@ -8,8 +8,11 @@ import { CHARCOAL, CanvasCut, Captions, FONT, FPS, Move, PINK, buildChunks, focu
 import { CamLayer, PhonePop, Sticker, Typed, inStyle, io } from "./compA";
 import { FIELDS, FormCard } from "./r4_form";
 
-export const R4_SECONDS = 1061 / FPS; // 35.367
-const CUTS = [68, 124, 173, 211, 263, 362, 416, 436, 593, 655, 716, 803, 917, 949].map((f) => f / FPS);
+export const R4_SECONDS = 1043 / FPS; // 34.767
+// v2 (reviewer 29 Nov): quiet stretches > 0.25 s tightened (only frames below -46 dBFS removed); C(0)..C(13) are the
+// first edit's cuts, plus one jump cut ("more work | because")
+const CUTS = [68, 124, 173, 211, 258, 354, 408, 428, 583, 645, 706, 790, 899, 931].map((f) => f / FPS);
+const ALL_CUTS = [...CUTS, 853 / FPS].sort((a, b) => a - b);
 const C = (i: number) => CUTS[i];
 const at = (w: string, from = 0) => WORDS[WORDS.findIndex((x, k) => k >= from && x.w === w)].s;
 const idx = (w: string, from = 0) => WORDS.findIndex((x, k) => k >= from && x.w === w);
@@ -22,11 +25,11 @@ const modeAt = (t: number) => { let m: Mode = "split"; for (const [a, mm] of MOD
 const CAM: Move[] = [
   { t: C(0), z: 1.6, x: 510, y: 840, d: 0 }, // "But why do I ask?"
   { t: 2.45, z: 1.45, x: 510, y: 880, d: 0.8, e: "out" }, // pull out (no graphic until "somebody" 4.22)
-  { t: C(1), z: 1.6, x: 510, y: 850, d: 0 },
-  { t: C(2), z: 1.45, x: 510, y: 880, d: 0 },
-  { t: C(3), z: 1.6, x: 510, y: 850, d: 0 },
+  { t: C(1), z: 1.6, x: 690, y: 850, d: 0 }, // phone on the right from "somebody": his face sits left of it
+  { t: C(2), z: 1.45, x: 700, y: 880, d: 0 },
+  { t: C(3), z: 1.6, x: 690, y: 850, d: 0 },
   { t: C(8), z: 1.5, x: 510, y: 870, d: 0 }, // "But here is where things get interesting": slow push
-  { t: 20.0, z: 1.8, x: 510, y: 800, d: 0.9 },
+  { t: 19.67, z: 1.8, x: 510, y: 800, d: 0.9 },
   { t: C(13), z: 1.5, x: 510, y: 870, d: 0 }, // CTA
 ];
 const faceT = (t: number) => { const v = track(CAM, t); return focusTransform(v.z, v.x, v.y, 540, 960); };
@@ -40,9 +43,9 @@ const SPEC = [
   "the *customer", "anyways, *right?", "*Fewer *boxes", "simply means", "*more *work", "because *short", "*contact *forms", "always get *filled.",
   "And if you *comment", "the word *SITE,", "I'll *check", "your *website", "and your", "*contact *form.",
 ];
-const CHUNKS = buildChunks(WORDS, SPEC, CUTS);
+const CHUNKS = buildChunks(WORDS, SPEC, ALL_CUTS);
 
-const CARD = { x: 40, y: 90, w: 1000, h: 650 };
+const CARD = { x: 70, y: 0, w: 940, h: 740 }; // flush with the top edge: no empty band above it
 const keepFields = ["name", "phone", "email", "issue"];
 const delRest = (t0: number) => Object.fromEntries(FIELDS.filter((f) => !["name", "phone", "issue", "email"].includes(f.k)).map((f, i) => [f.k, t0 + i * (2 / FPS)]));
 
@@ -55,14 +58,14 @@ const SplitForm: React.FC = () => {
     node = <FormCard w={CARD.w} h={CARD.h} scroll={[0.05, C(0) - 0.15, 1150]} />;
   } else if (t < C(8)) {
     // keep name, phone, issue; delete the rest (email stays for now: "as well" comes later)
-    node = <FormCard w={CARD.w} h={CARD.h} lit={{ name: at("name,"), phone: at("phone"), issue: at("issue") }} del={delRest(at("delete"))}
+    node = <FormCard w={CARD.w} h={CARD.h} lit={{ name: at("name,"), phone: at("phone"), issue: at("issue") }} del={delRest(at("delete"))} dimAt={{ email: at("delete") }}
       keys={[[at("one", idx("number,")) - 0.1, 1000], [at("delete") + 0.3, 0]]} />;
   } else {
     const rest = Object.fromEntries(Object.keys(delRest(0)).map((k) => [k, -10]));
-    node = <FormCard w={CARD.w} h={CARD.h} lit={{ name: -10, phone: at("call") - 0.03, issue: -10 }} del={{ ...rest, email: at("email") }} />;
+    node = <FormCard w={CARD.w} h={CARD.h} lit={{ name: -10, phone: at("call") - 0.03, issue: -10 }} del={{ ...rest, email: at("email") }} dimAt={{ email: -10 }} />;
   }
   return (
-    <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: 32, overflow: "hidden", boxShadow: "0 24px 70px rgba(0,0,0,.45)" }}>
+    <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: "0 0 32px 32px", overflow: "hidden", boxShadow: "0 24px 70px rgba(0,0,0,.45)" }}>
       {node}
     </div>
   );
@@ -91,7 +94,7 @@ const ExtraBoxes: React.FC = () => {
   const a = C(4) + 0.1;
   const n = 4;
   return (
-    <div style={{ position: "absolute", left: 120, top: 1010, width: 840 }}>
+    <div style={{ position: "absolute", left: 120, top: 1010, width: 790 }}>
       {Array.from({ length: n }).map((_, i) => {
         const on = a + 0.35 + i * 0.42;
         const s = sp(t, on, { damping: 15, stiffness: 300, mass: 0.5 });
@@ -157,12 +160,12 @@ export const R4: React.FC = () => {
       {m === "canvas" ? null : <CamLayer src="e30/r4/cam.mp4" transform={m === "split" ? SPLIT_T : faceT(t)} />}
       <SplitForm />
       {/* "somebody ... completely stressed out": the form on a phone beside his face */}
-      <PhonePop a={at("somebody") - 0.03} b={C(4)} x={700} y={300} w={330} rot={6} from="right">
+      <PhonePop a={at("somebody") - 0.03} b={C(4)} x={650} y={290} w={320} rot={6} from="right">
         <div style={{ transform: "scale(0.31)", transformOrigin: "0 0", width: 1000 }}>
           <FormCard w={1000} h={2200} scroll={[at("fill"), at("out.") , 700]} />
         </div>
       </PhonePop>
-      <Sticker a={at("stressed") - 0.03} b={C(4)} x={640} y={1010} text="stressed out" size={44} rot={-6} />
+      <Sticker a={at("stressed") - 0.03} b={C(4)} x={560} y={1005} text="stressed out" size={44} rot={-6} />
       <CanvasCut a={C(4)} b={C(5)} WORDS={WORDS} from={idx("Every")} to={idx("leave.")} keyWords={["extra", "leave"]}>
         <ExtraBoxes />
       </CanvasCut>

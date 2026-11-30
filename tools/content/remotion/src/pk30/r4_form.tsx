@@ -14,11 +14,12 @@ export const FIELDS: Field[] = [
 ];
 const ROW = 118, TALL = 168;
 
-/** lit: field -> time it lights (kept). del: field -> time it is struck (collapses 0.25 s later). scroll: [t0, t1, px]. */
+/** lit: field -> time it lights (kept). del: field -> time it is struck (collapses 0.25 s later). dimAt: field -> time it greys
+ * out (not kept, not yet deleted). scroll: [t0, t1, px]. */
 export const FormCard: React.FC<{
   w: number; h: number; lit?: Record<string, number>; del?: Record<string, number>; scroll?: [number, number, number];
-  submit?: number; title?: string; fields?: Field[]; keys?: [number, number][];
-}> = ({ w, h, lit = {}, del = {}, scroll, submit, title = "Request service", fields = FIELDS, keys }) => {
+  submit?: number; title?: string; fields?: Field[]; keys?: [number, number][]; dimAt?: Record<string, number>;
+}> = ({ w, h, lit = {}, del = {}, scroll, submit, title = "Request service", fields = FIELDS, keys, dimAt = {} }) => {
   const t = useT();
   // keys: [[t, px], ...] scroll keyframes (0.4 s eased move into each)
   const sc = keys ? keys.reduce((cur, [kt, px]) => cur + (px - cur) * interpolate(t, [kt, kt + 0.4], [0, 1], { ...clamp, easing: easeInOut }), 0)
@@ -31,12 +32,14 @@ export const FormCard: React.FC<{
         {fields.map((f) => {
           const dAt = del[f.k];
           const strike = dAt !== undefined ? interpolate(t, [dAt, dAt + 5 / FPS], [0, 1], { ...clamp, easing: easeOut }) : 0;
-          const gone = dAt !== undefined ? sp(t, dAt + 0.22, { damping: 22, stiffness: 240, mass: 0.6 }) : 0;
+          // clamp: a settled spring can read 1.0000001, which made the height negative (invalid CSS, row kept its full height)
+          const gone = dAt !== undefined ? Math.min(1, Math.max(0, sp(t, dAt + 0.22, { damping: 22, stiffness: 240, mass: 0.6 }))) : 0;
+          const dim = dimAt[f.k] !== undefined && t >= dimAt[f.k] && !(dAt !== undefined && t >= dAt) ? 1 : 0;
           const lAt = lit[f.k];
           const on = lAt !== undefined && t >= lAt ? sp(t, lAt, { damping: 16, stiffness: 300, mass: 0.5 }) : 0;
           const H = f.tall ? TALL : ROW;
           return (
-            <div key={f.k} style={{ position: "relative", height: H * (1 - gone), opacity: 1 - gone, transform: `scale(${1 - 0.06 * gone})`, overflow: "hidden" }}>
+            <div key={f.k} style={{ position: "relative", height: Math.max(0, H * (1 - gone)), opacity: (1 - gone) * (dim ? 0.3 : 1), transform: `scale(${1 - 0.06 * gone})`, overflow: "hidden" }}>
               <div style={{ fontWeight: 700, fontSize: 26, color: on > 0.5 ? PINK : "rgba(20,20,20,.55)", marginBottom: 8 }}>{f.label}</div>
               <div style={{ height: H - 58, borderRadius: 16, border: `${2 + 2 * on}px solid ${on > 0 ? PINK : "rgba(20,20,20,.14)"}`, background: "#faf8fb",
                 boxShadow: on > 0 ? `0 0 0 ${6 * on}px rgba(255,61,139,.15)` : "none" }} />
