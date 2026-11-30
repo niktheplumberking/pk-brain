@@ -28,21 +28,24 @@ const modeAt = (t: number) => { let m: Mode = "face"; for (const [a, mm] of MODE
 // on the same frame as the caption chunk that starts there (chunks start 0.04 s before their first word), so no caption crosses a punch
 const T_PUNCH = at("pay") - 0.045, T_BACK = at("per") - 0.045;
 const CAM: Move[] = [
-  { t: 0, z: 1.3, x: 450, y: 700, d: 0 }, // paper up in front of his face, then the drop
+  // hook at z 1.5 (y 645 is the lowest centre that keeps the frame filled): his hair sits ~y 400, under the hook captions
+  { t: 0, z: 1.5, x: 450, y: 645, d: 0 }, // paper up in front of his face, then the drop
   { t: T_PUNCH, z: 2.0, x: 440, y: 1170, d: 0 }, // hard punch onto the "$69" paper ("pay $69")
-  { t: T_BACK, z: 1.3, x: 430, y: 720, d: 0 }, // back to his face for "per each lead"
+  { t: T_BACK, z: 1.5, x: 430, y: 645, d: 0 }, // back to his face for "per each lead"
   { t: C(3), z: 1.35, x: 400, y: 700, d: 0 }, // "and that's even before you ever touch a wrench"
   { t: C(3) + 0.15, z: 1.6, x: 380, y: 680, d: 1.3, e: "inout" }, // slow push (no graphic during it)
   { t: C(4), z: 1.3, x: 380, y: 720, d: 0 }, // "trust me, that number is going only up" (chart top right)
   { t: C(7), z: 1.5, x: 360, y: 660, d: 0 }, // payoff: static; the sticker lands later on its own
 ];
-const faceT = (t: number) => { const v = track(CAM, t); return focusTransform(v.z, v.x, v.y, 540, 960); };
+// generic clamp: the 1080x1920 layer always covers the frame (no black strip on any side, at any zoom)
+const fillClamp = (v: number, half: number, size: number) => Math.min(size - half, Math.max(half, v));
+const faceT = (t: number) => { const v = track(CAM, t); return focusTransform(v.z, fillClamp(v.x, 540 / v.z, 1080), fillClamp(v.y, 960 / v.z, 1920), 540, 960); };
 const SPLIT_T = "translate(0px, 380px)"; // no x offset: the layer fills the frame width (no black strip)
 
 const SPEC = [
   "Did you *know", "that *plumbers", "on *average", "pay *$69", "per each *lead", "they get?",
   "And that is", "*SearchLight's", "*average", "and *not the", "*real *numbers.", "So let's actually", "do the *math.",
-  "Let's *assume", "that a *plumber", "is going to", "*close *45%", "of those *leads.",
+  "Let's *assume", "that a *plumber", "is gonna", "*close *45%", "of those *leads.",
   "So *$69", "*divided by", "*0.45%", "is actually", "*about *$155,", "and that's",
   "even *before", "you ever", "touch a *wrench.",
   "And *trust me,", "that *number", "is going", "*only *up.",
@@ -175,8 +178,9 @@ const YearBars: React.FC = () => {
   const W = 560;
   const bar = (label: React.ReactNode, on: number, frac: number, hot: boolean, labelAt = on) => { // label shows only once he says it
     const g = interpolate(t, [on, on + 9 / FPS], [0, 1], { ...clamp, easing: easeOut });
+    if (t < on) return null; // rows appear only when he says them: the card never shows empty rows
     return (
-      <div style={{ display: "flex", alignItems: "center", gap: 24, height: 104 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 24, height: 96 }}>
         <div style={{ width: 250, fontWeight: 800, fontSize: 38, opacity: t < labelAt ? 0 : 1 }}>{label}</div>
         <div style={{ height: 60, borderRadius: 16, background: hot ? PINK : "rgba(255,255,255,.35)", width: t < on ? 0 : Math.max(8, W * frac * g) }} />
       </div>
@@ -190,12 +194,12 @@ const YearBars: React.FC = () => {
         {bar("Last October", b1, 0.9, false)}
         {bar(<Mark at={tYear}>This year</Mark>, b2, 0.9 * 1.077, true, tYear)}
       </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 4, minHeight: 130 }}>
+      {t < b2 ? null : <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 4, minHeight: 130 }}>
         <span style={{ ...land(t, b2), fontWeight: 900, fontSize: 124, letterSpacing: -5, color: PINK, lineHeight: 1 }}>+7.7%</span>
         {t >= tMore ? (
           <span style={{ fontWeight: 900, fontSize: 64, transform: `translateY(${30 * (1 - arrow)}px)`, display: "inline-block" }}>more</span>
         ) : null}
-      </div>
+      </div>}
     </Panel>
   );
 };
@@ -203,25 +207,25 @@ const YearBars: React.FC = () => {
 /** Split 4 (C6-C7): track the costs per booked job, compare it to ranking higher on Google. */
 const Compare: React.FC = () => {
   const t = useT();
-  const a = C(6), b = C(7);
+  const a = at("track") - 0.03, b = C(7); // reveals on his words ("So track the costs per booked job")
   if (t < a || t >= b) return null;
-  const tTrack = a, tJob = at("booked") - 0.03, tCmp = at("compare") - 0.03, tRank = at("ranking") - 0.03, tG = at("Google,") - 0.03;
+  const tTrack = a, tCosts = at("costs") - 0.03, tPer = at("per", idx("costs")) - 0.03, tJob = at("booked") - 0.03, tCmp = at("compare") - 0.03, tRank = at("ranking") - 0.03, tG = at("Google,") - 0.03;
   const row = (on: number, children: React.ReactNode) => { const s = sp(t, on, { damping: 16, stiffness: 280, mass: 0.5 }); return t < on ? null : <div style={{ transform: `translateX(${-30 * (1 - s)}px)` }}>{children}</div>; };
   // mini results list: one result climbs from 4th to 1st at "higher"
   const climb = interpolate(t, [at("higher"), at("higher") + 0.5], [3, 0], { ...clamp, easing: easeOut });
   return (
     <Panel a={a} b={b} x={70} y={70} w={940} pad={40} hard>
-      {row(tTrack, <div style={{ fontWeight: 900, fontSize: 56 }}>Track the costs <span style={{ opacity: t >= tJob ? 1 : 0 }}>per <span style={{ color: PINK }}>booked job</span></span></div>)}
+      {row(tTrack, <div style={{ fontWeight: 900, fontSize: 56 }}>Track <span style={{ opacity: t >= tCosts ? 1 : 0 }}>the costs </span><span style={{ opacity: t >= tPer ? 1 : 0 }}>per </span><span style={{ color: PINK, opacity: t >= tJob ? 1 : 0 }}>booked job</span></div>)}
       {row(tCmp, <div style={{ ...small, marginTop: 22 }}>compare it to</div>)}
       {row(tRank, (
         <div style={{ marginTop: 8 }}>
           <div style={{ fontWeight: 900, fontSize: 52, marginBottom: 14 }}>ranking higher on <span style={{ color: t >= tG ? PINK : "white" }}>Google</span></div>
-          <div style={{ position: "relative", height: 4 * 56, background: "white", borderRadius: 20, overflow: "hidden" }}>
+          <div style={{ position: "relative", height: 4 * 48, background: "white", borderRadius: 20, overflow: "hidden" }}>
             {[0, 1, 2].map((k) => {
               const slot = k < climb ? k : k + 1;
-              return <div key={k} style={{ position: "absolute", left: 20, right: 20, top: 12 + slot * 54, height: 36, borderRadius: 10, background: "rgba(20,20,20,.08)" }} />;
+              return <div key={k} style={{ position: "absolute", left: 20, right: 20, top: 10 + slot * 46, height: 30, borderRadius: 10, background: "rgba(20,20,20,.08)" }} />;
             })}
-            <div style={{ position: "absolute", left: 14, right: 14, top: 8 + climb * 54, height: 44, borderRadius: 12, background: PINK }} />
+            <div style={{ position: "absolute", left: 14, right: 14, top: 6 + climb * 46, height: 38, borderRadius: 12, background: PINK }} />
           </div>
         </div>
       ))}
@@ -236,7 +240,8 @@ const capL = (t: number): { y: number; mode: "one" | "two" } | null => {
   // placed from measured face boxes (hair top / chin, full res) with >= 30 px clearance; never on the paper or his hands
   if (m === "split") return t < C(1) ? { y: 550, mode: "one" } // between the $69 card (ends ~y 370) and his hair (~730)
     : t < C(3) ? { y: 725, mode: "one" } // between the math card (ends ~y 580) and his hair (~880)
-    : { y: 1320, mode: "one" }; // splits 3-4: under his chin (~1235), above the paper / hands
+    // splits 3-4: between the card (ends ~y 530 / 545) and his hair (>= ~712 / 736), clear of the paper he turns at his chest
+    : t < C(6) ? { y: 622, mode: "one" } : { y: 640, mode: "one" };
   if (t < C(0)) return t >= T_PUNCH && t < T_BACK ? { y: 1480, mode: "one" } : { y: 290, mode: "one" }; // hook: above his head (hair >= ~380)
   if (t < C(5)) return { y: 520, mode: "one" }; // close face (chin ~1560-1670): above his hair (>= ~628)
   return { y: 400, mode: "one" }; // last face shot: above his hair (>= ~495), clear of the raised pen / hand

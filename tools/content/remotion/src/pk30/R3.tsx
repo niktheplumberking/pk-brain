@@ -26,10 +26,12 @@ const CAM: Move[] = [
   { t: C(2), z: 1.75, x: 470, y: 930, d: 0 },
   { t: 7.52, z: 1.92, x: 470, y: 900, d: 0.8 }, // "pretend ... going the best": slow push (no graphic moves 7.3-9.7)
   { t: J1, z: 1.8, x: 470, y: 920, d: 0 }, // jump-cut punch
-  { t: C(3), z: 1.6, x: 470, y: 960, d: 0 }, // stats: camera holds, the scoreboard carries the motion
+  { t: C(3), z: 1.6, x: 470, y: 960, d: 0 }, // stats
+  { t: C(3) + 0.2, z: 1.52, x: 470, y: 960, d: 1.2, e: "inout" }, // gentle pull-out "So far ... a little over", done ~0.7 s before the board lands
   { t: C(4), z: 1.72, x: 470, y: 940, d: 0 },
   { t: C(5), z: 1.6, x: 470, y: 960, d: 0 },
   { t: C(6), z: 1.72, x: 470, y: 940, d: 0 },
+  { t: 17.8, z: 1.62, x: 470, y: 950, d: 1.2, e: "inout" }, // gentle pull-out after the last row has landed (17.42 + settle), ends 19.0
   { t: C(7), z: 1.85, x: 470, y: 900, d: 0 }, // "But one thing"
   { t: 20.083, z: 2.02, x: 470, y: 880, d: 1.0 }, // push on "eventually worked"
   { t: C(8), z: 1.6, x: 470, y: 960, d: 0 },
@@ -108,7 +110,6 @@ const Prospects: React.FC = () => {
             <span style={{ width: 22, height: 22, borderRadius: 99, background: PINK, boxShadow: `0 0 18px ${PINK}` }} />
             <span style={{ fontWeight: 800, fontSize: 26, letterSpacing: 3, color: "rgba(255,255,255,.6)" }}>HOTTEST PROSPECT</span>
           </div>
-          <div style={{ fontWeight: 900, fontSize: 64, letterSpacing: -2, marginTop: 8 }}>#{i + 1}</div>
         </Panel>
       ))}
     </>

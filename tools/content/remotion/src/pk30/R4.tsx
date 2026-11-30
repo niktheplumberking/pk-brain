@@ -31,6 +31,7 @@ const CAM: Move[] = [
   { t: C(8), z: 1.5, x: 510, y: 870, d: 0 }, // "But here is where things get interesting": slow push
   { t: 19.733, z: 1.8, x: 510, y: 800, d: 0.9 },
   { t: C(13), z: 1.5, x: 510, y: 870, d: 0 }, // CTA
+  { t: at("I'll") + 0.52, z: 1.56, x: 510, y: 870, d: 1.3, e: "inout" }, // small push once the reply card has settled; ends ~0.5 s before the end
 ];
 const faceT = (t: number) => { const v = track(CAM, t); return focusTransform(v.z, v.x, v.y, 540, 960); };
 const SPLIT_T = "translate(0px, 330px)";
@@ -54,8 +55,9 @@ const SplitForm: React.FC = () => {
   const t = useT();
   if (modeAt(t) !== "split") return null;
   let node: React.ReactNode;
+  const h = t < C(0) ? 610 : CARD.h; // hook: he leans in (hair to ~y 654), so the card stops at 610
   if (t < C(0)) {
-    node = <FormCard w={CARD.w} h={CARD.h} scroll={[0.05, C(0) - 0.15, 1150]} />;
+    node = <FormCard w={CARD.w} h={h} scroll={[0.05, C(0) - 0.15, 1150]} />;
   } else if (t < C(8)) {
     // keep name, phone, issue; delete the rest (email stays for now: "as well" comes later)
     node = <FormCard w={CARD.w} h={CARD.h} lit={{ name: at("name,"), phone: at("phone"), issue: at("issue") }} del={delRest(at("delete"))} dimAt={{ email: at("delete") }}
@@ -65,7 +67,7 @@ const SplitForm: React.FC = () => {
     node = <FormCard w={CARD.w} h={CARD.h} lit={{ name: -10, phone: -10, issue: -10 }} ping={{ phone: at("call") - 0.03 }} del={{ ...rest, email: at("email") }} dimAt={{ email: -10 }} />;
   }
   return (
-    <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: "0 0 32px 32px", overflow: "hidden", boxShadow: "0 24px 70px rgba(0,0,0,.45)" }}>
+    <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w, height: h, borderRadius: "0 0 32px 32px", overflow: "hidden", boxShadow: "0 24px 70px rgba(0,0,0,.45)" }}>
       {node}
     </div>
   );
@@ -146,7 +148,7 @@ const CommentCTA: React.FC = () => {
       {t >= r ? (
         <div style={{ marginTop: 18, marginLeft: 140, background: "rgba(24,24,22,.9)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 26, padding: "14px 24px",
           color: "white", fontWeight: 800, fontSize: 36, transform: `translateY(${24 * (1 - rs)}px)`, opacity: Math.min(1, rs * 2) }}>
-          I'll check your website and your contact form
+          I'll check your website and<br />your contact form
         </div>
       ) : null}
     </div>
