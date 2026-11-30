@@ -101,12 +101,12 @@ const SCROLL_F = 53;
 const SiteOnPhone: React.FC = () => {
   const t = useT();
   const s = sp(t, SITE1_A, { damping: 18, stiffness: 200, mass: 0.7 });
-  const PW = 616, SB = 54 * (PW / 400); // the page sits under the status bar, as in mobile Safari
+  const PW = 650, SB = 54 * (PW / 400); // the page sits under the status bar, as in mobile Safari; review 30 Nov: shell 689 px = 64% W (>= 60% after the 3% breathe)
   return (
     <LightStage a={SITE1_A} b={C2} breathe={0.03}>
       <KineticP W={WORDS} from={idx("I", idx("and", idx("Nick")))} to={idx("plumbers", idx("for"))} size={100} mark={["plumbers"]}
         style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
-      <div style={{ position: "absolute", top: 450, left: (1080 - 640) / 2, transform: `translateY(${(1 - s) * 260}px)`, opacity: Math.min(1, s * 2) }}>
+      <div style={{ position: "absolute", top: 450, left: (1080 - PW * 1.06) / 2, transform: `translateY(${(1 - s) * 40}px)` }}>{/* review 30 Nov: the 689 px phone stays fully in frame while it settles (was a 260 px slide from below the frame) */}
         <PhoneShell w={PW}>
           <div style={{ position: "absolute", top: SB, left: 0, width: PW, height: PW * 2.1 - SB, overflow: "hidden", background: "#fff" }}>
             <Sequence from={Math.round(SITE1_A * FPS)} durationInFrames={SCROLL_F} layout="none">
@@ -210,11 +210,11 @@ const SiteBuild: React.FC = () => {
 // (public/real31/r3/paul_mobile_scroll.mp4, 56 frames = this scene).
 const WorkScene: React.FC = () => {
   const t = useT();
-  const PW = 560, SB = 54 * (PW / 400);
+  const PW = 650, SB = 54 * (PW / 400); // review 30 Nov: shell 689 px = 64% W (>= 60% after the breathe), bottom at y ~1879
   return (
     <LightStage a={C11} b={STILL_B} breathe={0.02}>
       <KineticP W={WORDS} from={idx("Show")} to={idx("first,")} size={104} mark={["work", "value"]} style={{ position: "absolute", top: 200, left: 60, right: 60 }} />
-      <div style={{ position: "absolute", top: 520, left: (1080 - PW - 24) / 2 }}>
+      <div style={{ position: "absolute", top: 475, left: (1080 - PW * 1.06) / 2 }}>
         <PhoneShell w={PW}>
           <div style={{ position: "absolute", top: SB, left: 0, width: PW, height: PW * 2.1 - SB, overflow: "hidden", background: "#fff" }}>
             <Sequence from={Math.round(C11 * FPS)} durationInFrames={56} layout="none">

@@ -232,3 +232,7 @@ van), gpt_image_2_6 3:2, 0.75 credits, upscaled to 2048x1360.
 - **Paul capture fully anonymous.** These are now blurred too: the family's faces, the worker's face, the technician in the inset
   photo, "St. Pete's family plumber,", "PLUMBING PINELLAS with Heart", both "947 Google reviews", both "Best of the Bay", "Family-owned
   since 2015" and the body text naming St. Petersburg.
+- **Round 8.**
+  - The "in less than 24 hours" block now scales linearly from 1 to 1.16 to the cut, and the glow on "24" breathes. freezedetect
+    (-60 dB, 0.6 s) finds no freeze anywhere in the master.
+  - Paul's hero photo (the teal house and garage) and the inset photo are blurred to an abstract wash (sigma 18 + 45).

@@ -169,3 +169,6 @@ Nick's #3 notes and where each is answered:
   (`real31/r3/paul_mobile_scroll.mp4`, 56 frames). The desktop hero now appears only at 24.10.
 - **"1 no-show"** is plain 150 px type, with no pill.
 - **sound-credits.md** has a row for `music_bed_end.flac`: a trimmed copy of the same Epidemic track, with no new download.
+- **Round 8 (phone width rule: at least 60% of W).** Both phones now use PW 650 (shell 689 px). Measured on the master, the shell
+  is 665-685 px wide (61.6-63.4% of W) and its bottom edge reaches y 1886 at most. The plumberkingagency.com phone settles 40 px
+  instead of sliding 260 px in from below the frame, so it stays fully in frame.

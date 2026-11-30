@@ -197,9 +197,9 @@ const Both: React.FC = () => {
       </div>
       {/* re-review 30 Nov: the "24 hours" block keeps moving to the cut (a slow linear scale), no frozen tail */}
       <div style={{ position: "absolute", top: 800, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: "white",
-        transform: `scale(${lerp(t, tLess, BOTH_E, 1, 1.07)})`, transformOrigin: "50% 40%" }}>
+        transform: `scale(${lerp(t, tLess, BOTH_E, 1, 1.16)})`, transformOrigin: "50% 40%" }}>{/* re-review 2: 1.07 still read as a freeze (0.70 s) */}
         <div style={{ fontWeight: 800, fontSize: 88, letterSpacing: -2, ...enter(t, tLess, 20) }}>in less than</div>
-        <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -12, lineHeight: 1, color: GOLD, textShadow: `0 0 ${70 * s24}px rgba(255,61,139,.6)`,
+        <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -12, lineHeight: 1, color: GOLD, textShadow: `0 0 ${70 * s24 * (1 + 0.35 * Math.sin((t - t24) * 7))}px rgba(255,61,139,.6)`, // glow breathes to the cut
           opacity: t < t24 ? 0 : Math.min(1, s24 * 2.5), transform: `scale(${(0.7 + 0.3 * s24) * lerp(t, t24 + 0.3, BOTH_E, 1, 1.08)})` }}>24</div>
         <div style={{ fontWeight: 900, fontSize: 110, letterSpacing: -4, marginTop: -16, ...enter(t, t24 + 0.12, 16) }}>hours</div>
       </div>
