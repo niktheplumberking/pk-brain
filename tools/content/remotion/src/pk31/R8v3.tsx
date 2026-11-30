@@ -21,15 +21,17 @@ const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= 
 const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
 const snap = (t: number) => Math.round(t * FPS) / FPS;
 const DOOR = snap(at("who's") - 0.03); // the door photo from "who's the one coming through their door"
+const FAM = snap(at("nice") - 0.03); // back to the site on "nice family business": the site's own "Family owned & operated"
+const REAL = snap(at("real") - 0.03), REAL_E = snap(at("that", idx("guess")) - 0.03); // "real plumbers, but I guess": the fixed page
 
 // ---- layout modes ----
-// split: site panel y 150-1150 (full width), Nick below (face ~316 px wide, eyes at y 1520, centred x 540)
+// split: site panel y 150-1250 (full width), Nick below (face ~296 px wide, eyes at y 1567, centred x 540)
 // face: full-frame Nick (the 2560x1440 take filled to 1920 high: the minimum fill, face centred x 540, static)
 // scene: door photo (N21) and the Meet Our Team fix (Db canvas)
 type Mode = "split" | "face" | "scene";
-const MODES: [number, Mode][] = [[0, "split"], [C2, "face"], [C3, "split"], [C4, "face"], [DOOR, "scene"], [C6, "split"], [C7, "scene"], [C9, "face"]];
+const MODES: [number, Mode][] = [[0, "split"], [C2, "face"], [FAM, "split"], [C4, "face"], [DOOR, "scene"], [C6, "split"], [C7, "scene"], [C9, "face"], [REAL, "scene"], [REAL_E, "face"]];
 const modeAt = (t: number) => { let m: Mode = "split"; for (const [a, mm] of MODES) if (t >= a) m = mm; return m; };
-const SHOW: [number, number][] = [[0, DOOR], [C6, C7], [C9, END]]; // captions on split and face, kinetic on scenes
+const SHOW: [number, number][] = [[0, DOOR], [C6, C7], [C9, REAL], [REAL_E, END]]; // captions on split and face, kinetic on scenes
 
 // ---- camera (source face: x 1273-1326, eyes y 545-637, face box 494 px wide) ----
 const FACE = { x: 1300, eyes: 585 };
@@ -42,32 +44,45 @@ const LandCam: React.FC<{ s: number; eyesY: number }> = ({ s, eyesY }) => {
     </div>
   );
 };
-const FULL_S = 1920 / 1440; // face shots: fill exactly, top edge at 0
-const FullFace: React.FC = () => <LandCam s={FULL_S} eyesY={FACE.eyes * FULL_S} />;
-const SPLIT_S = 0.64, SPLIT_EYES = 1520; // hair top ~1350, clear of the caption line (1194-1286)
+const FULL_S = 1920 / 1440; // face shots: fill exactly, top edge at 0 (eyes at y 780, chin ~1240, above the caption line 1304-1396)
+// the rehook gets ONE gentle eased push (1.00 -> 1.07 of the fill) on its reason word "homeowners" (who the site is for);
+// the eyes stay at the same screen height
+const PUSH = { a: at("homeowners") - 0.03, d: 0.7, z: 1.07 };
+const FullFace: React.FC = () => {
+  const t = useT();
+  const z = t >= C4 && t < DOOR ? lerp(t, PUSH.a, PUSH.a + PUSH.d, 1, PUSH.z, easeInOut) : 1;
+  return <LandCam s={FULL_S * z} eyesY={FACE.eyes * FULL_S} />;
+};
+const SPLIT_S = 0.6, SPLIT_EYES = 1567; // face ~296 px, hair top ~1410: clear of the caption line (1304-1396)
 
 // ---- site panel: page coords are the native 2560x1440 recording; browser chrome (y < 205, measured) is never shown ----
-const PANEL = { top: 150, h: 1000 };
-const K0 = 1080 / 1220; // z 1: page content x 680-1900 fills the width
-const TEAM_Z = 1.6, TEAM_X = 1030, TEAM_Y = 1087; // the Meet the Team names and bios (left column), page y 734-1440
+const PANEL = { top: 150, h: 1100 };
+const K0 = 1080 / 1220; // page content x 680-1900 = the panel width at z 1
+const PAGE_TOP = 205, PAGE_BOT = 1415; // usable page rows: browser bar above, the screen's black bottom edge below (measured)
+const ZB = 1.05, YB = 810; // base view: page y 218-1402, content x 709-1871
+const TEAM_Z = 1.6, TEAM_X = 1030, TEAM_Y = 1026; // the Meet the Team names and bios (left column), page y 638-1414
 const view = (t: number) => {
   if (t < C2) { // block A: one zoom in on the team after his scroll (1.0-1.3), held to the cut
     const p = interpolate(t, [1.6, 2.3], [0, 1], { ...clamp, easing: easeInOut });
-    return { z: 1 + (TEAM_Z - 1) * p, X: 1290 + (TEAM_X - 1290) * p, Y: 770 + (TEAM_Y - 770) * p };
+    return { z: ZB + (TEAM_Z - ZB) * p, X: 1290 + (TEAM_X - 1290) * p, Y: YB + (TEAM_Y - YB) * p };
   }
-  if (t < C4) return { z: 1, X: 1290, Y: 770 }; // block B: his real scrolls, no zoom
+  if (t < C4) return { z: ZB, X: 1290, Y: YB }; // block B: his real scrolls, no zoom
   const p = interpolate(t, [24.9, 25.5], [0, 1], { ...clamp, easing: easeInOut }); // block C: "bold names like this"
-  return { z: 1 + (TEAM_Z - 1) * p, X: 1290 + (TEAM_X - 1290) * p, Y: 770 + (TEAM_Y - 770) * p };
+  return { z: ZB + (TEAM_Z - ZB) * p, X: 1290 + (TEAM_X - 1290) * p, Y: YB + (TEAM_Y - YB) * p };
 };
-const HOLD: [number, number, number][] = [[2.7, C2, 75], [24.3, C7, 726]]; // [from, to, clean frame]
+// [from, to, frame]: frame 45 (1.5 s) is the team view with no cursor on the page (same scroll as 24.2 s)
+const HOLD: [number, number, number][] = [[1.4, C2, 45], [23.55, C7, 45]];
 type Box = [number, number, number, number];
 const HEAD: Record<string, Box> = { james: [700, 990, 1000, 1018], jr: [700, 1130, 952, 1158], austin: [700, 1269, 1105, 1297] };
 const NAME: Record<string, Box> = { james: [700, 990, 773, 1018], jr: [700, 1130, 810, 1158], austin: [700, 1269, 787, 1297] };
+const ROLE: Record<string, Box> = { james: [788, 990, 1000, 1018], jr: [824, 1130, 952, 1158], austin: [801, 1269, 1105, 1297] };
+// ONE pass per block: every mark lands on its word and stays until the block ends (nothing is cleared and re-marked)
 const MARKS: { a: number; b: number; r: Box; outline?: boolean }[] = [
   { a: at("zero") - 0.03, b: C2, r: [684, 930, 1890, 1396], outline: true }, // "zero photos": the whole Meet the Team block
-  { a: at("owners") - 0.03, b: C1, r: HEAD.james }, // "the owners"
-  { a: at("crew.") - 0.03, b: C1, r: HEAD.jr }, { a: at("crew.") + 0.05, b: C1, r: HEAD.austin }, // "or the crew"
+  { a: at("owners") - 0.03, b: C2, r: ROLE.james }, // "the owners": "Owner & Master Plumber"
+  { a: at("crew.") - 0.03, b: C2, r: ROLE.jr }, { a: at("crew.") + 0.05, b: C2, r: ROLE.austin }, // "or the crew": the two crew roles
   { a: at("James") - 0.03, b: C2, r: NAME.james }, { a: at("James", idx("James") + 1) - 0.03, b: C2, r: NAME.jr }, { a: at("Austin") - 0.03, b: C2, r: NAME.austin },
+  { a: at("family") - 0.03, b: C4, r: [976, 256, 1228, 290] }, // "family business": the site's own "Family owned & operated"
   { a: at("names") - 0.03, b: C7, r: NAME.james }, { a: at("names") + 0.05, b: C7, r: NAME.jr }, { a: at("names") + 0.13, b: C7, r: NAME.austin },
 ];
 const MarkBox: React.FC<{ r: Box; a: number; outline?: boolean; k: number }> = ({ r, a, outline, k }) => {
@@ -84,7 +99,7 @@ const Panel: React.FC = () => {
   const k = K0 * z;
   const hold = HOLD.find(([a, b]) => t >= a && t < b);
   const vid = <OffthreadVideo src={staticFile("e31/r8/scr.mp4")} muted style={{ width: 2560, height: 1440 }} />;
-  if (Y - PANEL.h / 2 / k < 205 - 0.5 || Y + PANEL.h / 2 / k > 1440.5) throw new Error(`panel view leaves the page at ${t.toFixed(2)}`);
+  if (Y - PANEL.h / 2 / k < PAGE_TOP - 0.5 || Y + PANEL.h / 2 / k > PAGE_BOT + 0.5) throw new Error(`panel view leaves the page at ${t.toFixed(2)}`);
   return (
     <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: PANEL.top + PANEL.h, background: "white", overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,.18)" }}>
       <div style={{ position: "absolute", left: 0, top: PANEL.top, width: 1080, height: PANEL.h, overflow: "hidden" }}>
@@ -97,20 +112,23 @@ const Panel: React.FC = () => {
   );
 };
 
-// ---- captions: one line of 1-3 words at ONE y for the whole reel (1240): above his hair in the split, under his chin in the face shots ----
-const CAP_Y = 1240;
+// ---- captions: one line of 1-3 words at ONE y for the whole reel (1350): above his hair in the split (hair ~1410), on his
+// chest under the chin in the face shots (chin ~1240) ----
+const CAP_Y = 1350;
 const SPEC = [
   "This plumbing company", "right here shows", "exactly zero", "photos of the", "owners or", "the crew.",
-  "We've got our", "buddy James B.,", "we've got", "James B. Jr.,", "and we've got", "Austin B.,",
+  "We've got our", "buddy James B.,", "we've got James", "B. Jr.,", "and we've got", "Austin B.,",
   "and this all", "seems like a", "nice family", "business, but there", "is not a", "single photo", "throughout the", "whole website.",
-  "Look plumbers,", "homeowners", "want to", "actually see",
+  "Look plumbers,", "homeowners want", "to actually see",
   "who's the one", "coming through", "their door", "and who's gonna", "help them", "with their", "plumbing issues.",
-  "So what you", "can actually do", "instead of", "having bold names", "like this,",
+  "So what you", "can actually do", "instead of having", "bold names", "like this,",
   "next time you're", "on a", "job site,", "take a couple", "of photos", "and use those", "under the", "Meet Our Team", "section.",
-  "I mean,", "customers usually", "call real", "plumbers,", "but I guess", "that is simply", "the point, right?",
+  "I mean, customers", "usually call", "real plumbers,", "but I guess", "that is simply", "the point, right?",
 ];
 const CHUNKS = buildChunks31(WORDS, SPEC, SHOW);
-
+// "So what you" (23.29-23.67) would flash for 0.38 s and cannot merge (4 words): it appears on the cut (23.20), 0.09 s before
+// "So", in the upcoming (white 55%) style, so it reads for 0.47 s and each word still lights on its own onset.
+{ const c = CHUNKS.find((x) => x.text === "So what you"); if (!c) throw new Error("So what you"); c.a = C6; }
 // ============ the door: who is coming through their door (N21 photoreal still) ============
 const Door: React.FC = () => {
   const t = useT();
@@ -134,7 +152,7 @@ const Fix: React.FC = () => {
   const kin = (from: string, to: string, fa: number, mark: string[] = []) =>
     <Kinetic W={WORDS} from={idx(from, fa)} to={idx(to, fa)} size={88} hideUnspoken mark={mark} style={{ position: "absolute", top: 236, left: 60, right: 60 }} />;
   const flash = interpolate(t, [tTake, tTake + 0.05, tTake + 0.35], [0, 1, 0], clamp);
-  const ph = sp(t, C7, { damping: 18, stiffness: 200, mass: 0.6 });
+  const ph = lerp(t, C7, C7 + 0.3, 0, 1); // settles 40 px upward; fully opaque on the cut frame
   const win = sp(t, tUse, { damping: 18, stiffness: 220, mass: 0.6 });
   const push = lerp(t, C7, C9, 1, 1.05);
   return (
@@ -150,13 +168,28 @@ const Fix: React.FC = () => {
         </div>
       ) : null}
       <div style={{ position: "absolute", left: PHOTO.left, top: PHOTO.top, width: PHOTO.w, height: PHOTO.h, borderRadius: t >= tUse ? 18 : 30, overflow: "hidden",
-        boxShadow: t >= tUse ? "none" : "0 40px 90px rgba(30,30,60,.22), 0 8px 20px rgba(30,30,60,.12)", opacity: Math.min(1, ph * 2), transform: `translateY(${40 * (1 - ph)}px)` }}>
+        boxShadow: t >= tUse ? "none" : "0 40px 90px rgba(30,30,60,.22), 0 8px 20px rgba(30,30,60,.12)", transform: `translateY(${40 * (1 - ph)}px)` }}>
         <Img src={staticFile("img31/r8/team.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${push})` }} />
         <AbsoluteFill style={{ background: "white", opacity: flash }} />
       </div>
     </LightStage>
   );
 };
+
+// ============ "real plumbers, but I guess": the fixed page again (Db canvas + the finished Meet Our Team page) ============
+const Real: React.FC = () => (
+  <LightStage a={REAL} b={REAL_E} breathe={0.03}>
+    <Kinetic W={WORDS} from={idx("real")} to={idx("guess")} size={88} hideUnspoken mark={["real", "plumbers"]} style={{ position: "absolute", top: 236, left: 60, right: 60 }} />
+    <div style={{ position: "absolute", left: WIN.left, top: WIN.top }}>
+      <BrowserWindow w={WIN.w} url="yourplumbing.com/about" tab="Meet Our Team | Your Plumbing Co." pageH={771}>
+        <div style={{ padding: "34px 34px 0", fontFamily: GFONT, fontSize: 62, lineHeight: "72px", fontWeight: 700, color: "#202124" }}>Meet Our Team</div>
+      </BrowserWindow>
+    </div>
+    <div style={{ position: "absolute", left: PHOTO.left, top: PHOTO.top, width: PHOTO.w, height: PHOTO.h, borderRadius: 18, overflow: "hidden" }}>
+      <Img src={staticFile("img31/r8/team.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: "scale(1.05)" }} />
+    </div>
+  </LightStage>
+);
 
 export const R8v3: React.FC = () => {
   const t = useT();
@@ -167,6 +200,7 @@ export const R8v3: React.FC = () => {
       {m === "split" ? <><LandCam s={SPLIT_S} eyesY={SPLIT_EYES} /><Panel /></> : null}
       <Scene a={DOOR} b={C6}><Door /></Scene>
       <Scene a={C7} b={C9}><Fix /></Scene>
+      <Scene a={REAL} b={REAL_E}><Real /></Scene>
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       <Audio src={staticFile("e31/r8/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx31/r8" />
@@ -174,4 +208,4 @@ export const R8v3: React.FC = () => {
   );
 };
 
-export const R8V3_TIMELINE = { C1, C2, C3, C4, C6, C7, C9, END, DOOR, SHOW, CHUNKS: chunkReport(WORDS, CHUNKS) };
+export const R8V3_TIMELINE = { C1, C2, C3, C4, C6, C7, C9, END, DOOR, FAM, REAL, REAL_E, SHOW, CHUNKS: chunkReport(WORDS, CHUNKS) };

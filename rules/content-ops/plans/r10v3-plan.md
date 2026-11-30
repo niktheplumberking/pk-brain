@@ -149,26 +149,42 @@ Main thread: **Claude Editor**.
 - **Captions:** On.
 
 ## Numbers
-**Face against shown** (face windows 0-2.07, 7.10-9.07, 13.87-17.47, 23.77-25.30, 32.98-35.63)
-- Face shots: 2.07 + 1.97 + 3.60 + 1.53 + 2.65 = **11.8 s of 35.6 s = 33%**. Shown scenes 67%.
+**Face against shown** (after the 30 Nov round-2 fixes; face windows 0-2.07, 7.10-9.07, 13.87-17.47, 34.39-35.65)
+- Face shots: 2.07 + 1.97 + 3.60 + 1.26 = **8.9 s of 35.65 s = 25%**. Shown scenes 75%. The 23.77-25.30 face shot was cut so "You · No access" can hold.
 - Pills, stickers, dark-glass cards, check badges: **0** (0%). All UI is replicas of real screens at 860-920 px.
 - PIP: none.
 - Refs used: Db, De, M8I, main_components, N21 (photo inside the page) = 5.
 
-**Captions** (lib31 round 3, sync first): 18 chunks, one line of 1-3 words, 84 px, **y 1350** (clear of his hands at chest
-height; line bottom above IG's bottom UI), only on full-screen face windows. Each chunk appears on its first word's onset
-and stays until the next chunk. `capcheck31.py`: 10 chunks miss the 0.7 s / 20 cps targets because he speaks at 22-26
-characters/s and the face windows end on a cut (worst: "check." 0.26 s before the cut to the lookup, "for you to" 0.38 s,
-"website?" 0.53 s). Sync wins (pk31 §1); logged here.
+**Captions** (lib31 round 3, sync first): one line of 1-3 words, 84 px, **y 1350**, only on full-screen face windows. Each
+chunk appears on its first word's onset and stays until the next chunk. Re-chunked 30 Nov ("thing you" / "should check.",
+"the second" / "thing for you" / "to check is"): no chunk under 0.44 s. `capcheck31.py`: 11 chunks miss the 0.7 s / 20 cps
+targets (he speaks at 22-29 characters/s and the face windows end on a cut; shortest "should check." 0.44 s and "thing for
+you" 0.44 s, both ending at a cut). Sync wins (pk31 §1); logged here.
 
-**Sound effects**: 23 events (13 Epidemic files), levelled by `sfx_level.py`, never overlapping (heads trimmed with
-`not_before`, tails with `dur`). Measured on the final mix (mix minus the aligned voice): every effect 9.3-10.2 dB under the
-voice peak around it (`audit/edit-gate/r10v3/gate_sfx_waveform.png`).
+**Sound effects**: 23 events (13 Epidemic files). Re-levelled 30 Nov on the final mix (`tools/sfxgate05.py`: mix minus the
+aligned voice; each effect's peak against the voice peak within ±0.5 s, and its RMS against the voice RMS over its played
+window): every effect 8.3-11.0 dB under, every effect's RMS under the voice RMS, fails 0
+(`audit/edit-gate/r10v3/gate_sfx_waveform.png`). ui_pop plays about 6 dB louder than its mono decode (a stereo file), so its
+volume is set from the measured mix. hit_dark (16.90) now plays 1.0 s and its tail runs under the 17.46 whoosh (combined peak
+8.3 dB under). The closing chime ends at 35.55 with a 4-frame fade (no hard cut).
 
-**Checks on the master**: no black frames, freezes or silences > 0.6 s (ffmpeg blackdetect / freezedetect / silencedetect);
+**Checks on the master**: no empty or near-black frame anywhere (scan of all 1069 frames; every scene entry checked at
+2.07, 9.07, 17.47, 25.30, 29.20 and 30.07: the next scene is opaque from its first frame, cards slide up 40-60 px instead of
+fading in); no black frames, freezes or silences > 0.6 s;
 first frame 0.07 s before the voice rise; last frame 0.05 s after "owner." ends.
 
-**Higgsfield**: 1 image (r10/hero.jpg, gpt_image_2_6 high 2k) = 2 credits.
+**Higgsfield**: 2 images = 2.75 credits. r10/hero.jpg (gpt_image_2_6 high 2k, 2 credits) was replaced 30 Nov because its man
+was the same person as "Rapid Flow Plumbing" in #9: new hero is a different man (late 50s, grey beard, glasses, beside a white
+van), gpt_image_2_6 3:2, 0.75 credits, upscaled to 2048x1360.
+
+**Round-2 review fixes (30 Nov)**
+1. "OWNER" is typed into the comment bar at 29.63 and then shown as the sent DM bubble from 30.07 to 34.39 (4.8 s on screen).
+2. Sfx re-levelled (above).
+3. Caption flashes re-chunked (above).
+4. "and if it's in their name," is now its own kinetic phase on the lookup (11.49-12.83), with the registrant "Your Agency LLC" filled in.
+5. "You · No access" holds 2.3 s (23.03-25.30).
+6. Graphics hold to the reading rule: checklist rows 3.3 / 3.2 / 2.5 s, "24" 1.8 s, "hours" 1.7 s.
+7. No entry starts empty (checks above). The payoff opens on the two tiles at 32% opacity, lit on "both".
 
 ## Departures (logged)
 1. **No captions on the CTA.** The CTA is two full-screen UI scenes (comment bar, DM) with kinetic type, so captions are off

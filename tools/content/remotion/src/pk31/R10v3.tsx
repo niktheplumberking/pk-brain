@@ -22,8 +22,11 @@ const snap = (t: number) => Math.round(t * FPS) / FPS;
 const SETUP = C0; // canvas from "If your agency holds your domain…" (the hook stays on his face)
 const ADMIN = C5; // canvas from "Ask the agency who has the admin logins"
 const C2 = F(272); // "Look up …": the lookup canvas
-const FEND = snap(at("secure") - 0.04); // face for the last line "secure your website as a plumber business owner."
-const SHOW: [number, number][] = [[0, C0], [C1, C2], [C4, C5], [C6, C7], [FEND, END]]; // face windows (captions on)
+const FEND = snap(at("as", idx("website", idx("secure"))) - 0.03); // face for "as a plumber business owner." (the DM checklist holds until then)
+const BOTH_E = snap(at("24") - 0.03 + 1.8); // "24 hours" holds 1.8 s (reading rule), into the comment line
+const SHOW: [number, number][] = [[0, C0], [C1, C2], [C4, C5], [FEND, END]]; // face windows (captions on)
+// entries never start empty: a scene's main card is fully opaque on the cut frame and only settles upward
+const slide = (t: number, a: number, dy = 40): React.CSSProperties => ({ transform: `translateY(${dy * (1 - lerp(t, a, a + 0.3, 0, 1))}px)` });
 
 // ---- camera: one static centred framing per shot, capped (opening <= 1.08x, face <= 1.30x). Source face centre x 524-549,
 // y ~710; the fill limit y >= 960/z keeps him centred horizontally (x 540) at every zoom. Pushes only on a reason word.
@@ -32,7 +35,6 @@ const SHOTS: Shot[] = [
   { a: 0, b: C0, z: 1.08, x: 540, y: zy(1.08) }, // hook (laptop lid closes in the first 0.3 s)
   { a: C1, b: C2, z: 1.2, x: 540, y: zy(1.2) }, // "Here's the first thing you should check."
   { a: C4, b: C5, z: 1.15, x: 540, y: zy(1.15), push: { at: at("much,") - 0.03, d: 0.6, z: 1.28, why: "much, much scarier" } },
-  { a: C6, b: C7, z: 1.3, x: 540, y: zy(1.3) }, // "it's not your website." (1.5 s at the cap)
   { a: FEND, b: END, z: 1.15, x: 540, y: zy(1.15), push: { at: at("business") - 0.03, d: 0.6, z: 1.25, why: "closing beat: who it is for (Nick liked the old ending push)" } },
 ];
 
@@ -41,8 +43,8 @@ const CAP_Y = 1350; // per-reel y (pk31 §1): clear of his hands at chest height
 const SPEC = [
   "Do you actually", "own your plumbing", "website?", "If your agency", "holds your domain,",
   "your website", "can go", "with them", "the moment", "you stop", "paying.",
-  "Here's the first", "thing you should", "check.", "Look up who", "your domain is", "registered to,", "and if", "it's in", "their name,", "that might", "be a problem.",
-  "But unfortunately,", "the second thing", "for you to", "check is much,", "much scarier.", "Ask the agency",
+  "Here's the first", "thing you", "should check.", "Look up who", "your domain is", "registered to,", "and if", "it's in", "their name,", "that might", "be a problem.",
+  "But unfortunately,", "the second", "thing for you", "to check is", "much, much scarier.", "Ask the agency",
   "who has the", "admin logins", "to your", "Google profile", "and to your", "website.", "Because if you", "do not", "have them,",
   "it's not", "your website.",
   "And did you", "know that you", "can get both", "in less than", "24 hours?", "Now if you", "comment the word", "OWNER,",
@@ -60,13 +62,12 @@ const kin = (from: string, to: string, opts: Partial<React.ComponentProps<typeof
 const Setup: React.FC = () => {
   const t = useT();
   const tGo = at("go") - 0.03, tYour = at("your", idx("domain,")) - 0.03 - 0.06, tMom = at("moment") - 0.03 - 0.06;
-  const win = sp(t, SETUP, { damping: 18, stiffness: 220, mass: 0.6 });
   const gone = t >= tGo;
   const glitch = gone ? lerp(t, tGo, tGo + 0.18, 1, 0) : 0;
   return (
     <LightStage a={SETUP} b={C1}>
       {t < tYour ? kin("If", "domain,", { mark: ["domain"] }) : t < tMom ? kin("your", "them", { mark: ["go"] }, idx("domain,")) : kin("the", "paying.", { mark: ["stop", "paying"] }, idx("them"))}
-      <div style={{ position: "absolute", top: 470, left: 80, transform: `translateY(${50 * (1 - win)}px)`, opacity: Math.min(1, win * 2) }}>
+      <div style={{ position: "absolute", top: 470, left: 80, ...slide(t, SETUP, 50) }}>
         <BrowserWindow w={920} url="yourplumbing.com" tab={gone ? "yourplumbing.com" : "Your Plumbing Co. | Local Plumber"} pageH={620} urlMark={at("domain,") - 0.03}>
           {gone ? <ChromeError w={920} domain="yourplumbing.com" /> : <PlumberHome w={920} h={620} photo="img31/r10/hero.jpg" name="Your Plumbing Co." headline="Fast, honest plumbing" />}
           {glitch > 0 ? <div style={{ position: "absolute", inset: 0, background: `repeating-linear-gradient(0deg, rgba(255,255,255,${0.9 * glitch}) 0 6px, rgba(0,0,0,${0.15 * glitch}) 6px 9px)`,
@@ -86,13 +87,15 @@ const Row: React.FC<{ k: string; children: React.ReactNode; style?: React.CSSPro
 );
 const Lookup: React.FC = () => {
   const t = useT();
-  const tLook = at("Look") - 0.03, tReg = at("registered") - 0.03, tTheir = at("their") - 0.03, tProb = at("problem.") - 0.03, tThat = at("that", idx("name,")) - 0.03;
-  const card = sp(t, C2, { damping: 18, stiffness: 220, mass: 0.6 });
+  const tLook = at("Look") - 0.03, tReg = at("registered") - 0.03, tTheir = at("their") - 0.03, tProb = at("problem.") - 0.03, tThat = at("that", idx("name,")) - 0.03, tAnd = at("and", idx("to,")) - 0.03;
+  const card = lerp(t, C2, C2 + 0.3, 0, 1); // opaque on the cut frame, settles upward
   return (
     <LightStage a={C2} b={C4} breathe={0.04}>
-      {t < tThat ? kin("Look", "to,", { mark: ["domain"], size: 90, style: { left: 30, right: 30 } }) : kin("that", "problem.", { mark: ["problem"] }, idx("name,"))}
+      {t < tAnd ? kin("Look", "to,", { mark: ["domain"], size: 90, style: { left: 30, right: 30 } })
+        : t < tThat ? kin("and", "name,", { mark: ["their"] }, idx("to,"), idx("to,"))
+        : kin("that", "problem.", { mark: ["problem"] }, idx("name,"))}
       <div style={{ position: "absolute", top: 610, left: 80, width: 920, background: "white", borderRadius: 34, padding: "40px 46px 26px", boxSizing: "border-box", fontFamily: GFONT,
-        boxShadow: "0 40px 90px rgba(30,30,60,.18), 0 8px 20px rgba(30,30,60,.10)", transformOrigin: "50% 0", transform: `translateY(${50 * (1 - card)}px) scale(1.1)`, opacity: Math.min(1, card * 2) }}>
+        boxShadow: "0 40px 90px rgba(30,30,60,.18), 0 8px 20px rgba(30,30,60,.10)", transformOrigin: "50% 0", transform: `translateY(${50 * (1 - card)}px) scale(1.1)` }}>
         <div style={{ fontSize: 44, fontWeight: 500, color: "#202124" }}>Domain lookup</div>
         <div style={{ display: "flex", gap: 18, marginTop: 26 }}>
           <div style={{ flex: 1, height: 96, borderRadius: 12, border: `3px solid ${t >= tLook ? "#1A73E8" : "#DADCE0"}`, display: "flex", alignItems: "center", padding: "0 26px", fontSize: 42, color: "#202124" }}>
@@ -146,13 +149,15 @@ const Globe: React.FC<{ size?: number; color?: string; bg?: string }> = ({ size 
 const Admin: React.FC = () => {
   const t = useT();
   const tG = at("Google") - 0.03, tW = at("website.", idx("Google")) - 0.03, tBec = at("Because") - 0.03, tNot = at("not", idx("do", idx("Because"))) - 0.03;
+  const tIts = at("it's", idx("them,")) - 0.03;
   return (
-    <LightStage a={ADMIN} b={C6} breathe={0.04}>
-      {t < tBec ? kin("Ask", "logins", { mark: ["admin", "logins"] }) : kin("Because", "them,", { mark: ["not"] })}
+    <LightStage a={ADMIN} b={C7} breathe={0.04}>
+      {t < tBec ? kin("Ask", "logins", { mark: ["admin", "logins"] }) : t < tIts ? kin("Because", "them,", { mark: ["not"] })
+        : kin("it's", "website.", { mark: ["not"], size: 110 }, idx("them,"), idx("them,"))}
       <AccessCard title="Google Business Profile" sub="People and access" icon={<Store />} who={["A", "Your Agency LLC", "Primary owner"]} fillAt={tG} youAt={tNot}
-        style={{ top: 520, ...enter(t, ADMIN, 60) }} />
+        style={{ top: 520, ...slide(t, ADMIN, 60) }} />
       <AccessCard title="yourplumbing.com" sub="Website admin · Users" icon={<Globe />} who={["A", "Your Agency LLC", "Administrator"]} fillAt={tW} youAt={tNot + 0.1}
-        style={{ top: 920, ...enter(t, ADMIN + 0.12, 60) }} />
+        style={{ top: 920, ...slide(t, ADMIN, 60) }} />
     </LightStage>
   );
 };
@@ -167,7 +172,7 @@ const Both: React.FC = () => {
   const s24 = sp(t, t24, { damping: 11, stiffness: 190, mass: 0.7 });
   const tile = (label: string, icon: React.ReactNode, d: number) => (
     <div style={{ width: 420, height: 290, borderRadius: 34, border: "3px solid rgba(255,194,61,.55)", background: "rgba(255,194,61,.06)", display: "flex", flexDirection: "column",
-      alignItems: "center", justifyContent: "center", gap: 18, ...enter(t, tB + d, 50), boxShadow: "0 0 50px rgba(255,170,40,.18)" }}>
+      alignItems: "center", justifyContent: "center", gap: 18, opacity: t < tB + d ? 0.32 : 1, boxShadow: t < tB + d ? "none" : "0 0 50px rgba(255,170,40,.18)" }}>
       {icon}<div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 60, color: "white", letterSpacing: -1.5 }}>{label}</div>
     </div>
   );
@@ -175,7 +180,7 @@ const Both: React.FC = () => {
     <DarkStage>
       <Kinetic W={WORDS} from={idx("And")} to={idx("both")} size={88} dark gold={["both"]} hideUnspoken weight={800}
         style={{ position: "absolute", top: 236, left: 70, right: 70 }} />
-      <div style={{ position: "absolute", top: 470, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 40, opacity: t < tB ? 0 : 1 }}>
+      <div style={{ position: "absolute", top: 470, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 40 }}>
         {tile("Domain", <Globe size={130} color={GOLD} bg="none" />, 0)}
         {tile("Admin logins", <Key size={130} />, 0.08)}
       </div>
@@ -183,7 +188,7 @@ const Both: React.FC = () => {
         <div style={{ fontWeight: 800, fontSize: 88, letterSpacing: -2, ...enter(t, tLess, 20) }}>in less than</div>
         <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -12, lineHeight: 1, color: GOLD, textShadow: `0 0 ${70 * s24}px rgba(255,170,40,.65)`,
           opacity: t < t24 ? 0 : Math.min(1, s24 * 2.5), transform: `scale(${0.7 + 0.3 * s24})` }}>24</div>
-        <div style={{ fontWeight: 900, fontSize: 110, letterSpacing: -4, marginTop: -16, opacity: t < at("hours?") - 0.03 ? 0 : 1, ...enter(t, at("hours?") - 0.03, 16) }}>hours</div>
+        <div style={{ fontWeight: 900, fontSize: 110, letterSpacing: -4, marginTop: -16, ...enter(t, t24 + 0.12, 16) }}>hours</div>
       </div>
     </DarkStage>
   );
@@ -192,11 +197,11 @@ const Both: React.FC = () => {
 // ============ S5 CTA: comment OWNER (Db canvas + IG comment bar) ============
 const Comment: React.FC = () => {
   const t = useT();
-  const bar = sp(t, C8, { damping: 18, stiffness: 220, mass: 0.6 });
+  const bar = lerp(t, BOTH_E, BOTH_E + 0.3, 0, 1);
   return (
-    <LightStage a={C8} b={C9} breathe={0.03}>
+    <LightStage a={BOTH_E} b={C9} breathe={0.03}>
       {kin("Now", "word", { mark: ["comment"], style: { top: 330 } })}
-      <div style={{ position: "absolute", top: 680, left: 45, transform: `translateY(${60 * (1 - bar)}px)`, opacity: Math.min(1, bar * 2) }}>
+      <div style={{ position: "absolute", top: 680, left: 45, transform: `translateY(${60 * (1 - bar)}px)` }}>
         <IgCommentBar w={990} text="OWNER" a={at("OWNER,") - 0.05} dur={0.3} />
       </div>
     </LightStage>
@@ -204,18 +209,22 @@ const Comment: React.FC = () => {
 };
 
 // ============ S6 CTA: the checklist arrives in the DMs (Db canvas + IG DM) ============
-const ITEMS = ["Domain in your name", "Owner of your Google profile", "Admin login to your website"];
+const ITEMS = ["Domain in your name", "Google profile owner", "Website admin login"];
 const Dm: React.FC = () => {
   const t = useT();
   const tMsg = at("I'll") - 0.02;
-  const rows = [at("checklist") - 0.03, at("everything") - 0.03, at("have", idx("everything")) - 0.03];
-  const card = sp(t, C9, { damping: 18, stiffness: 220, mass: 0.6 });
+  // rows land on "checklist" (two) and "everything" and hold to the face shot (>= 2.4 s each)
+  const rows = [at("checklist") - 0.03, at("checklist") + 0.12, at("everything") - 0.03];
+  const card = lerp(t, C9, C9 + 0.3, 0, 1);
   return (
     <LightStage a={C9} b={FEND} breathe={0.03}>
-      {kin("I'll", "checklist", { mark: ["checklist"] })}
-      <div style={{ position: "absolute", top: 520, left: 80, transform: `translateY(${50 * (1 - card)}px)`, opacity: Math.min(1, card * 2) }}>
+      {t < at("on", idx("checklist")) - 0.03 ? kin("I'll", "checklist", { mark: ["checklist"] }) : kin("on", "website", { mark: ["secure"], size: 88 }, idx("checklist"), idx("checklist"))}
+      <div style={{ position: "absolute", top: 480, left: 80, transform: `translateY(${50 * (1 - card)}px)` }}>
         <IgDmThread w={920} name="Nick" letter="N">
           <div style={{ minHeight: 560 }}>
+            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 22 }}>
+              <div style={{ padding: "18px 40px", borderRadius: 44, background: "#3797F0", color: "white", fontFamily: FONT, fontWeight: 900, fontSize: 64, letterSpacing: 1 }}>OWNER</div>
+            </div>
             <div style={{ display: "inline-block", padding: "22px 32px", borderRadius: 40, background: "#EFEFEF", fontSize: 40, color: "#000", ...enter(t, tMsg, 20) }}>Here’s your full checklist</div>
             <div style={{ marginTop: 22, borderRadius: 30, border: "2px solid #EFEFEF", padding: "28px 32px 10px", ...enter(t, tMsg + 0.12, 20) }}>
               <div style={{ fontFamily: FONT, fontSize: 46, fontWeight: 800, color: INK, letterSpacing: -1 }}>Website ownership checklist</div>
@@ -241,9 +250,9 @@ export const R10v3: React.FC = () => {
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
       <Scene a={SETUP} b={C1}><Setup /></Scene>
       <Scene a={C2} b={C4}><Lookup /></Scene>
-      <Scene a={ADMIN} b={C6}><Admin /></Scene>
-      <Scene a={C7} b={C8}><Both /></Scene>
-      <Scene a={C8} b={C9}><Comment /></Scene>
+      <Scene a={ADMIN} b={C7}><Admin /></Scene>
+      <Scene a={C7} b={BOTH_E}><Both /></Scene>
+      <Scene a={BOTH_E} b={C9}><Comment /></Scene>
       <Scene a={C9} b={FEND}><Dm /></Scene>
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       <Audio src={staticFile("e31/r10/voice.wav")} />
@@ -253,4 +262,4 @@ export const R10v3: React.FC = () => {
 };
 
 // exported for the plan/reading-time checker
-export const R10V3_TIMELINE = { C0, C1, C2, C4, C5, C6, C7, C8, C9, END, SETUP, ADMIN, FEND, SHOW, CHUNKS: chunkReport(WORDS, CHUNKS) };
+export const R10V3_TIMELINE = { C0, C1, C2, C4, C5, C6, C7, C8, C9, END, SETUP, ADMIN, FEND, BOTH_E, SHOW, CHUNKS: chunkReport(WORDS, CHUNKS) };

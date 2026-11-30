@@ -73,7 +73,7 @@ const ReviewCard: React.FC<{ reply: React.ReactNode; active?: boolean; starPop?:
       </div>
       <div style={{ fontSize: 50, lineHeight: 1.3, color: "#202124", marginTop: 18 }}>{REVIEW}</div>
       <div style={{ marginTop: 30, background: "#F1F3F4", borderRadius: 24, padding: "28px 34px 32px", border: `3px solid ${active ? "#1A73E8" : "transparent"}` }}>
-        <div style={{ fontSize: 38, fontWeight: 500, color: "#202124" }}>
+        <div style={{ fontSize: 42, fontWeight: 500, color: "#202124" }}>
           {headMark !== undefined ? <Mark a={headMark}>Response from the owner</Mark> : "Response from the owner"}
           <span style={{ fontWeight: 400, color: "#70757a" }}>  · just now</span>
         </div>
@@ -82,6 +82,8 @@ const ReviewCard: React.FC<{ reply: React.ReactNode; active?: boolean; starPop?:
     </div>
   );
 };
+// scene entries never start empty: the card is fully opaque on the cut frame and only settles 40 px upward (0.3 s)
+const slide = (t: number, a: number): React.CSSProperties => ({ transform: `translateY(${40 * (1 - lerp(t, a, a + 0.3, 0, 1))}px)` });
 const NAME = "Mike,";
 const L1 = " sorry this happened to you.";
 const L2 = " We do not work this way.";
@@ -94,7 +96,7 @@ const Hook: React.FC = () => {
   return (
     <LightStage a={0} b={C1} breathe={0.04}>
       {kin("Steal", "review.", { mark: ["one-star"] })}
-      <ReviewCard style={{ top: 620 }} active={t >= tReply} starPop={at("one-star") - 0.03}
+      <ReviewCard style={{ top: 700 }} active={t >= tReply} starPop={at("one-star") - 0.03}
         reply={t < tReply ? <span style={{ color: "#9AA0A6" }}>Write a reply…</span> : <Caret />} />
     </LightStage>
   );
@@ -128,7 +130,7 @@ const Build: React.FC = () => {
   return (
     <LightStage a={C4} b={C5} breathe={0.03}>
       {t < tAnd ? kin("Start", "name", { mark: ["first", "name"] }) : kin("and", "says", {}, idx("name"))}
-      <ReviewCard style={{ top: 540, ...enter(t, C4, 50) }} active={typing}
+      <ReviewCard style={{ top: 600, ...slide(t, C4) }} active={typing}
         reply={<>{s.length === 0 ? <span style={{ color: "#9AA0A6" }}>Write a reply…</span> : null}
           {nm ? <Mark a={at("name") - 0.03}>{nm}</Mark> : null}{s.slice(NAME.length)}{typing ? <Caret /> : null}</>} />
     </LightStage>
@@ -139,7 +141,7 @@ const Build: React.FC = () => {
 const Wrong: React.FC = () => (
   <LightStage a={C5} b={C6} breathe={0.03}>
     {kin("Now", "wrong.", { size: 88 })}
-    <FramedCam src={CAM} a={C5} b={C6} face={{ x: 540, eyes: 640 }} z={0.92} top={560} h={900} />
+    <FramedCam src={CAM} a={C5 - 0.25} b={C6} face={{ x: 540, eyes: 640 }} z={0.92} top={560} h={900} />
   </LightStage>
 );
 
@@ -156,7 +158,7 @@ const Fix: React.FC = () => {
   return (
     <LightStage a={C6} b={C7} breathe={0.03}>
       {t < tAnd ? kin("Just", "public", { mark: ["argument"] }) : kin("and", "reply:", { mark: ["add"] }, idx("public"))}
-      <ReviewCard style={{ top: 540, ...enter(t, C6, 50) }} active={typing}
+      <ReviewCard style={{ top: 600, ...slide(t, C6) }} active={typing}
         reply={<>{NAME}{L1}{L2}
           {t >= tArg && gone > 0 ? (
             <div style={{ position: "relative", marginTop: 8, color: "#5f6368", opacity: gone, ...enter(t, tArg, 14) }}>
@@ -176,7 +178,7 @@ const Seen: React.FC = () => {
   return (
     <LightStage a={C7} b={C8} breathe={0.03}>
       {t < tThat ? kin("Now", "see", { size: 88 }, idx("directly.")) : kin("that", "work.", { size: 88, mark: ["owner", "who", "cares"] }, idx("see"))}
-      <ReviewCard style={{ top: 500, ...enter(t, C7, 50) }} headMark={at("owner", idx("you're")) - 0.03}
+      <ReviewCard style={{ top: 600, ...slide(t, C7) }} headMark={at("owner", idx("you're")) - 0.03}
         reply={<>{NAME}{L1}{L2}<div style={{ marginTop: 8 }}>{L3}</div></>} />
     </LightStage>
   );

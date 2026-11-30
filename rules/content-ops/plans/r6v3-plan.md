@@ -102,9 +102,15 @@ Each block below gives the time range and words, what is shown (with its ref), t
   - main_components real-UI card: the Google review, and the framed shot.
   - N21 photoreal still: the claim.
   - De marker: "one-star", "first name", "argument", "add", "owner who cares".
-- **Sfx:** 13 events (8 files, all fresh Epidemic downloads for this reel). Each peak sits 9.2-10.1 dB under the voice on the final mix (`audit/edit-gate/r6v3/gate_sfx_waveform.png`), with no overlaps.
+- **Sfx:** 13 events (8 files, all fresh Epidemic downloads for this reel). Re-levelled 30 Nov after review: each peak sits 9.1-10.0 dB under the voice peak measured within ±0.5 s of the effect, and each effect's RMS is under the voice RMS over its window (`tools/sfxgate05.py` on the final mix: fails 0; `audit/edit-gate/r6v3/gate_sfx_waveform.png`). No overlaps.
 - **Higgsfield:** 1 image (homeowner.jpg), 2 credits.
 - **Evidence:** `audit/edit-gate/r6v3/gate_1.jpg` and `gate_2.jpg` (ref vs ours, 6 pairs). There are no black frames, freezes or silences over 0.8 s.
+
+## Review fixes (30 Nov, round 2)
+1. **No empty frames at scene entries.** The review cards in Build/Fix/Seen no longer fade in from opacity 0; they are opaque from the first frame and slide up 40 px over 0.3 s. The framed face shot starts 0.25 s before its cut, so its fade is done before it is seen. Frames 77, 103, 242, 324, 496, 497, 588, 717 and 859 checked; a scan of all 942 frames finds no low-content (empty) frame.
+2. **Kinetic text clear of the card.** The cards in Build/Fix/Seen sit at y 600 (hook card stays at 700). In the payoff (frames 790 and 856) the 3-line kinetic block ends at about y 520, about 85 px above the card.
+3. **Sfx re-levelled** (numbers above). chime_warm 31.12: 9.8 dB under (was +2.7 over). ui_pop 27.05: 9.8. hit_low 19.24: 9.1 dB, RMS -24.1 vs voice -18.3. typing 11.86: 10.0.
+4. Notes taken: the payoff header marker is now 42 px (was 38).
 
 ## Departures (logged)
 1. **Caption y 1350 sits over the mic.** He holds the mic at chest height (y about 1210-1550, moving), so no y is always clear. 1350 is the house default; the charcoal-with-white-glow words stay readable over the dark mic.
@@ -117,7 +123,7 @@ Each block below gives the time range and words, what is shown (with its ref), t
 
    Checker: `tools/content/edit/capcheck31.py`, misses 2.
 3. **The review is a replica.** "Mike R.", the review text, "That's not what happened…" and the phone number (555) 014-2290 (a fictional 555 number) are mine. No real business or person is shown.
-4. **Renders used an isolated entry.** They ran through a local entry (`.r6entry/`, not committed) because another agent's R4v3 work in progress in the shared tree breaks the shared Root bundle. R6v3 is also registered in `src/Root.tsx`.
+4. **Optional review notes not taken:** the bottom ~30% of the card scenes stays empty (the card sits at y 600 so captions-off scenes keep the kinetic text above it); "completely" stays where Kinetic places it.
 
 ## Facts to check before posting
 - The reply wording on screen is Nick's script ("sorry this happened to you, we do not work this way" and "please call me directly"). "Mike," stands in for "their first name". Nick to confirm that he is fine with the 555 phone number shown as the example.
