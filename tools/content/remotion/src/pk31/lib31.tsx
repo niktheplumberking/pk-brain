@@ -99,8 +99,15 @@ export const chunkReport = (W: Word[], chunks: Chunk[]) => chunks.map((c) => {
     lastLit: +(W[c.words[c.words.length - 1].i].s).toFixed(3) };
 });
 
-export const Captions31: React.FC<{ W: Word[]; chunks: Chunk[]; y: number; accent?: string; maxW?: number }> =
-  ({ W, chunks, y, accent, maxW = 900 }) => {
+// Optional outline look (added 30 Nov for the #7 v3 skit, additive: without `look` nothing changes). Every word gets a solid
+// outline ring (text-shadow ring, `px` wide) plus a soft drop shadow; upcoming words take `upcoming`, spoken words the
+// accent. Use it when the captions sit on a light, busy background (jeans, cream chair) where white 55% cannot be read.
+export type CapLook = { upcoming: string; stroke: string; px: number };
+const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
+  const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
+}).join(", ");
+export const Captions31: React.FC<{ W: Word[]; chunks: Chunk[]; y: number; accent?: string; maxW?: number; look?: CapLook }> =
+  ({ W, chunks, y, accent, maxW = 900, look }) => {
     const t = useT();
     const c = chunks.find((x) => t >= x.a && t < x.b);
     if (!c) return null;
@@ -113,8 +120,9 @@ export const Captions31: React.FC<{ W: Word[]; chunks: Chunk[]; y: number; accen
           const spoken = t >= W[w.i].s;
           return (
             <span key={w.i} style={{ margin: `0 ${CAP_SIZE * 0.12}px`,
-              color: spoken ? (w.key && accent ? accent : INK) : "rgba(255,255,255,.55)",
-              textShadow: spoken ? "0 0 16px rgba(255,255,255,.95), 0 0 5px rgba(255,255,255,.95)" : "0 2px 10px rgba(0,0,0,.45), 0 0 3px rgba(0,0,0,.35)" }}>{W[w.i].w}</span>
+              color: spoken ? (w.key && accent ? accent : INK) : look ? look.upcoming : "rgba(255,255,255,.55)",
+              textShadow: look ? `${ring(look.px, look.stroke)}, 0 ${look.px + 2}px 10px rgba(0,0,0,.55)`
+                : spoken ? "0 0 16px rgba(255,255,255,.95), 0 0 5px rgba(255,255,255,.95)" : "0 2px 10px rgba(0,0,0,.45), 0 0 3px rgba(0,0,0,.35)" }}>{W[w.i].w}</span>
           );
         })}
       </div>

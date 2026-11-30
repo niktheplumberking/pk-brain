@@ -25,22 +25,25 @@ const Label: React.FC<{ text: string; x: number }> = ({ text, x }) => (
 // Legs run y ~1150-1650 (knees ~1170); IG's bottom UI starts ~1420, so the line centre is 1350 (bottom ~1396).
 const CAP_Y = 1350;
 const SPEC = [
-  "Buddy, you just", "got 40,000", "impressions.", "Oh, that's", "actually cool.", "How many calls",
-  "did we get?", "Well, impressions", "are something similar", "to the call.", "How many", "did you get?",
-  "Really? Because", "I only got", "like two calls", "and both calls", "were from", "the guys",
-  "similar to you.", "Okay, okay, okay.", "I got it.", "I'm gonna buy", "you new leads,", "but it's gonna",
-  "cost you", "50 bucks.", "I don't think", "you quite match", "the quality", "you described",
-  "so I'm just", "not gonna continue", "working with you.", "And I also", "need you to", "send me back",
-  "my website", "so that I", "can have full", "control over it.", "Okay?", "Okay,",
-  "but are you", "sure about that", "because your", "Google profile", "and website", "are under",
-  "our name", "and you signed", "for a 12-month", "contract?", "And this is", "exactly, guys,",
-  "why you should", "never ever ask", "for anything else", "rather than call", "and always", "keep everything",
-  "under your full", "ownership.", "Yep,", "he is right.",
+  "Buddy, you just", "got 40,000", "impressions.", "Oh, that's", "actually cool.", "How many calls", "did we get?",
+  "Well, impressions", "are something similar", "to the call.", "How many did", "you get?", "Really? Because",
+  "I only got", "like two calls", "and both", "calls were", "from the guys", "similar to you.", "Okay, okay, okay.",
+  "I got it.", "I'm gonna buy", "you new leads,", "but it's gonna", "cost you 50", "bucks.", "I don't think",
+  "you quite match", "the quality", "you described", "so I'm just", "not gonna continue", "working with you.",
+  "And I also", "need you to", "send me back", "my website so", "that I can", "have full control", "over it.", "Okay?",
+  "Okay,", "but are you", "sure about that", "because your", "Google profile", "and website", "are under", "our name",
+  "and you've signed", "for a 12-month", "contract.", "And this is", "exactly, guys,", "why you should",
+  "never ever ask", "for anything else", "rather than call", "and always", "keep everything", "under your full",
+  "ownership.", "Yep,", "he is right.",
 ];
 const CHUNKS = buildChunks31(WORDS, SPEC, [[0, R7V3_SECONDS]]);
-// who speaks: the spoken word takes the speaker's colour (marketer = his pink tee, plumber = his jeans blue) so a sound-off
-// viewer knows who talks. Still ONE colour change per word (upcoming white -> spoken colour). Off = charcoal for both.
-export const TINT = { on: true, M: "#B0124F", P: "#0B4FA8" };
+// who speaks: the spoken word takes the speaker's colour (marketer = pink like his tee, plumber = blue like his jeans) so a
+// sound-off viewer knows who talks. Still ONE colour change per word (upcoming white -> spoken colour).
+// Fix round (review item 3): white 55% upcoming words could not be read on the light jeans / cream chair, so this reel uses
+// lib31's outline look: a solid 4 px charcoal ring + drop shadow on every word, upcoming words solid white, spoken words a
+// bright speaker colour. Contrast of each fill against its charcoal ring: white 18.1:1, pink 5.8:1, blue 7.1:1 (all >= 4.5).
+export const TINT = { on: true, M: "#FF4D88", P: "#4DA6FF" };
+export const LOOK = { upcoming: "#FFFFFF", stroke: "#161616", px: 4 };
 const byWho = (who: "M" | "P") => CHUNKS.filter((c) => WORDS[c.words[0].i].who === who)
   .map((c) => ({ ...c, words: c.words.map((w) => ({ ...w, key: TINT.on })) }));
 const CH_M = byWho("M"), CH_P = byWho("P");
@@ -50,8 +53,8 @@ export const R7v3: React.FC = () => (
     <OffthreadVideo src={staticFile("e31/r7/cam.mp4")} muted style={{ width: 1080, height: 1920 }} />
     <Label text="MARKETER" x={LABEL.m} />
     <Label text="PLUMBER" x={LABEL.p} />
-    <Captions31 W={WORDS} chunks={CH_M} y={CAP_Y} accent={TINT.M} />
-    <Captions31 W={WORDS} chunks={CH_P} y={CAP_Y} accent={TINT.P} />
+    <Captions31 W={WORDS} chunks={CH_M} y={CAP_Y} accent={TINT.M} look={LOOK} />
+    <Captions31 W={WORDS} chunks={CH_P} y={CAP_Y} accent={TINT.P} look={LOOK} />
     <Audio src={staticFile("e31/r7/voice.wav")} />
   </AbsoluteFill>
 );
