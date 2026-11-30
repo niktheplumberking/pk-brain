@@ -30,13 +30,16 @@ const SPEC = [
   "I only got", "like two calls", "and both", "calls were", "from the guys", "similar to you.", "Okay, okay, okay.",
   "I got it.", "I'm gonna buy", "you new leads,", "but it's gonna", "cost you 50", "bucks.", "I don't think",
   "you quite match", "the quality", "you described", "so I'm just", "not gonna continue", "working with you.",
-  "And I also", "need you to", "send me back", "my website so", "that I can", "have full control", "over it.", "Okay?",
+  "And I also need", "you to send me", "back my website", "so that I can", "have full control", "over it.", "Okay?",
   "Okay,", "but are you", "sure about that", "because your", "Google profile", "and website", "are under", "our name",
   "and you've signed", "for a 12-month", "contract.", "And this is", "exactly, guys,", "why you should",
   "never ever ask", "for anything else", "rather than call", "and always", "keep everything", "under your full",
   "ownership.", "Yep,", "he is right.",
 ];
-const CHUNKS = buildChunks31(WORDS, SPEC, [[0, R7V3_SECONDS]]);
+// Exception (coordinator ruling, round 2): P says "And I also need you to send me back" at ~29 chars/s, so 4-word chunks
+// replace a 0.38 s / 0.42 s flash pair ("so that I can" follows the ruling too). Logged in the plan.
+export const ALLOW4 = ["And I also need", "you to send me", "so that I can"];
+const CHUNKS = buildChunks31(WORDS, SPEC, [[0, R7V3_SECONDS]], ALLOW4);
 // who speaks: the spoken word takes the speaker's colour (marketer = pink like his tee, plumber = blue like his jeans) so a
 // sound-off viewer knows who talks. Still ONE colour change per word (upcoming white -> spoken colour).
 // Fix round (review item 3): white 55% upcoming words could not be read on the light jeans / cream chair, so this reel uses

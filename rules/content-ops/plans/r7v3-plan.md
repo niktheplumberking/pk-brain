@@ -223,54 +223,59 @@ Only L8 is long, and there it carries the hand-to-head action.
   - A faster-whisper transcript of the export has every scripted word in order (ASR spelling slips only).
 - Still to do (not part of this build): the `pka-reel-reviewer` pass and delivery to Dropbox `CLAUDE EDITOR\07 DONE`, after Nick answers the questions below.
 
-## 9. Fix round after the independent review (30 Nov)
-The review passed the labels, caption y, cuts, in/out times and no-reuse check, and failed 9 items. Fixes are below. The timeline script is now `/tmp/claude-0/edit/b1v3/r7/tools/build_tl2.py`, and the composite was rebuilt with `comp_v3.py`.
+## 9. Fix rounds after the independent reviews (30 Nov; current state after round 2)
+Review 1 passed the labels, caption y, cuts, in/out times and no-reuse check. Review 2 also passed the caption look, "you've signed", the floor-pose swaps, `flags.json` and several cuts. The timeline script is `/tmp/claude-0/edit/b1v3/r7/tools/build_tl2.py`, and the composite is rebuilt with `comp_v3.py`.
 
-- **Listener footage (items 4-7).** I searched all footage in both clips for a facing listener: head pose, plus lip movement measured with MediaPipe (inner-lip gap over face height, 15 fps), plus a transcript of the takes. Usable silent, lips-still facing footage that was still unused:
-  - plumber: 54.5-54.9, 67.5-68.63 and 16.17-17.2;
-  - marketer: 94.0-95.33 and 297.3-300.27.
+- **Listener footage.** I searched all footage in both clips: head pose, plus lip movement measured with MediaPipe (inner-lip gap over face height, 15 fps), plus a transcript of the takes. Usable silent, lips-still facing footage that was still unused:
+  - plumber: 54.5-54.97, 67.5-68.7 and 16.17-17.2;
+  - marketer: 94.5-95.23, 270.1-270.8, 55.7-56.4, 297.3-298.93 and 262.57-263.33.
 
-  Everything else that faces the other person is a spoken take, where the lips move. The plumber's clip 0-5 s is him walking in and sitting down.
-  - **Item 4** (plumber floor pose during L5): out 14.33-15.87 is now plumber raw 54.5-54.9 + 67.5-68.63 (atM, yaw -51 to -56). His L6 take then starts at raw 46.70, already turning to the marketer. No floor pose remains in L5.
-  - **Item 6** (marketer not facing the plumber):
-    - L4 11.43-13.43 is now marketer raw 94.0-95.33 (atP, yaw 44-51) + 299.6-300.27 (yaw 23-33, turning on into L5).
-    - L7 23.67-25.97 is now marketer raw 297.3-299.6 (atP, yaw 42-45). The L8 take starts at raw 310.4, where he has just turned to the plumber.
-  - **Item 7** (plumber floor pose at the end): plumber raw 16.17-17.2 (atM, silent) from 45.37, cut on "Yep".
-  - **Item 5** (opening): the marketer's first 2 frames are now a hold of his frame 2. That is 0.067 s, before any voice, and is not a reuse of a span.
-    - **The plumber's look down at 0-0.67 s stays.** The only footage left that faces the marketer was needed for items 4 and 7, and a 0.4 s piece followed by a cut back to the downward look would be worse.
-    - He turns to the marketer on "you just". This is **for Nick** next to L3/L6/L8: the fix is a pickup of the plumber already looking at the marketer, or accepting the motivated turn.
-  - New cuts (out frames): 343, 383, 430, 442, 476, 779 and 1361. The full list is in `edl.json`. The no-reuse check passes for both clips.
-- **Item 8** (L10 room-tone jump): the +16 dB gain now applies only on the words, from 10 ms before each word to 20 ms after it, with 80 ms fades. The room tone between words stays at 0 dB.
-  - 50 ms RMS in the gap between "Yep," and "he", after loudness.sh: **before -23 to -28 dB, after -36.6 dB**. Other line gaps in the reel measure -37.0 to -40.9 dB.
-  - Pre-loudness: the gap went from -40 to -43 dB down to -56/-57 dB, matching the reel's room tone of -56 to -60 dB.
-- **Item 1** (caption flashes): the chunks were re-split. Every chunk stays 1-3 words, one line and one speaker, and sync wins.
-  - "How many did / you get?"
-  - "and both / calls were / from the guys / similar to you."
-  - "cost you 50 / bucks."
-  - "my website so / that I can / have full control / over it."
-  - Remaining chunks under 0.45 s:
-    - "need you to" 0.38 and "send me back" 0.42. This is impossible to avoid: "And I also need you to send me back" is 9 words in 1.29 s, which needs at least 3 chunks of 3 words, an average of 0.43 s.
-    - "How many did" 0.44, "but it's gonna" 0.44 and "Yep," 0.42 (about 13 frames).
-  - `capcheck31`: 38 of 64 chunks miss ≥ 0.7 s or ≤ 20 cps. No chunk leaves early.
-- **Item 2**: "and you've signed" (what he says) and "contract." (a statement).
-- **Item 3** (readability):
-  - `lib31.tsx` `Captions31` gets an optional `look` prop. It is additive: without it nothing changes, and R9v3 still renders.
-  - R7v3 uses it: a 4 px charcoal (#161616) ring plus a drop shadow on every word. Upcoming words are solid white. Spoken words are bright speaker colours, marketer #FF4D88 and plumber #4DA6FF.
-  - Contrast of each fill against its ring: white 18.1:1, pink 5.8:1, blue 7.1:1. The ring against the light jeans and chair is 6.7-9.1:1.
-  - Checked on crops at 5.33, 18.83, 30.73, 43.53 and 31.5 s.
-- **Item 9**: `flags.json` was generated with make_beats.py, labels from the words, and `flag_cut.mjs none`. There is 1 flag:
-  - F1 45.37-46.30 "Yep, he is right." (after_payoff). It is kept as the scripted closing line; **Nick decides**.
-- **Render:** `out/r7v3_l.mp4`, 46.40 s, 1080x1920, 30 fps. `loudness.sh`: gain 19.27 dB, peak limit touching 3.62%, -17.36 LUFS, -1.4 dBTP, pass=yes.
+  Every other facing span is a spoken take. The plumber's clip 0-5 s is him walking in.
+  - **Plumber during L5 (floor pose):** 14.30-16.23 is plumber raw 54.5-54.97 + 67.5-68.7 + 16.17-16.43, all facing the marketer. His L6 take then starts at raw 47.07, already in profile to the marketer. That is round 2's fix of the cut at 476, where he faced front at 47.0.
+  - **Marketer during L4:** his own take ends at raw 88.9, before his look down at 88.95. Then three silent pieces where he faces the plumber, with his head level:
+    - 94.5-95.23 (11.30-12.03);
+    - 270.1-270.8 (12.03-12.73);
+    - 55.7-56.4 (12.73-13.43). His lips are still closing after a take here, with no speech.
+
+    He faces the plumber 9.33-13.43, cut three times (frames 339, 361, 382).
+  - **Marketer during L7:** 297.3-298.93 (23.67-25.30), which ends before his look down at 299.0. Then 262.57-263.33 (25.30-26.07), head up, which matches the head-up turn at the start of the L8 take (raw 310.5).
+  - **End:** the L9 piece runs to raw 229.63 (out 45.63), as his turn down starts. Then plumber 16.43-17.2, facing the marketer, to the end.
+  - **Opening:** the original frames, with no hold. The marketer turns from the laptop on "Buddy" (2 laptop frames). The plumber looks down 0-0.67 s and turns to the marketer on "you just". This is **for Nick** (Decisions 4).
+  - Cuts (out frames): 112, 155, 169, 256, 280, 339, 361, 382, 403, 429, 443, 479, 487, 574, 710, 759, 782, 1106 and 1369.
+    - Frame 429: the L4 piece now ends at raw 22.97 (yaw -54), which removes the small head shift.
+    - The no-reuse check passes for both clips, and A/V sync is 0 ms on every line.
+- **Last line (L10) gain, round 2 ruling:** one constant gain step of +2.7 dB, starting 15 ms before "Yep" (the speaker change), with a 2 ms de-click only, no ramps and no fade at the end.
+  - The level was chosen so L10's room tone stays within 3 dB of the reel's. In the final file the room-tone median is -37.6 dB for L10 and -37.7 dB for the rest, so there is no pumping and no jump.
+  - Cost: L10's voice is -30.6 dB RMS against a median of -17.0 dB for the other lines, about **13.6 dB quieter**.
+  - Round 1 (word-gated +16 dB): voice about -17 dB, gap hiss -36.6 dB, but the hiss pumped around each word.
+  - The take was spoken about 20 dB softer, so it cannot be both loud and clean without a denoise. **Flagged for Nick** (Decisions 7).
+- **Captions:**
+  - Re-split to avoid flashes: "How many did / you get?", "and both / calls were / from the guys / similar to you." and "cost you 50 / bucks.".
+  - **Exception (coordinator ruling, round 2):** 4-word chunks "And I also need" / "you to send me" / "back my website" / "so that I can". Reason: the plumber says "And I also need you to send me back" at about 29 chars/s, and the 3-word cap forced a 0.38 s / 0.42 s flash pair. `buildChunks31` takes an optional `allow4` list (additive); R7v3 passes `ALLOW4`.
+  - Chunks still under 0.45 s:
+    - "you to send me" 0.44;
+    - "How many did" 0.44;
+    - "but it's gonna" 0.44;
+    - "Yep," 0.42.
+  - `capcheck31` (run with the 4-word allowance): 37 of 64 chunks miss ≥ 0.7 s or ≤ 20 cps. No chunk leaves early.
+  - "and you've signed" (what he says) and "contract." (a statement).
+  - Readability: `Captions31` has an optional `look` prop (additive). R7v3 uses a 4 px charcoal (#161616) ring plus a drop shadow on every word. Upcoming words are white; spoken words are marketer #FF4D88 and plumber #4DA6FF.
+    - Contrast of each fill against its ring: 18.1, 5.8 and 7.1 to 1.
+    - The ring against the jeans and chair: 6.7-9.1 to 1.
+  - The 2-frame caption fade stays (house default).
+- **Mind reader:** `flags.json` (make_beats.py, labels from the words, `flag_cut.mjs none`). There is 1 flag: F1, 45.37-46.30, "Yep, he is right." (after_payoff). It is kept; **Nick decides**.
+- **Render:** `out/r7v3_l.mp4`, 46.40 s, 1080x1920, 30 fps. `loudness.sh`: gain 19.17 dB, peak limit touching 3.49%, -17.36 LUFS, -1.4 dBTP, pass=yes.
 - **Self-review:**
-  - 2 fps contact sheet: every listener faces the speaker except the 3 logged moments (L3, L6, L8) and the plumber's opening 0.67 s.
-  - Seam strip at f395-480: the marketer's hand is never cut.
+  - Frames at every new cut: every listener faces the speaker except L3/L6/L8 and the opening (Decisions 1-4).
   - A transcript of the export has every word.
-  - Review note left as is: the pause before "Yep" stays 0.53 s. It is the marketer's continuous take into his thumb-point, and trimming it would need a jump cut on his half.
+  - R9v3 still renders.
+  - The pause before "Yep" stays 0.53 s: it is the marketer's continuous take, and trimming it would put a jump cut on his half.
 
 ## Decisions for Nick
 1. L3: is the plumber's deadpan look to the camera OK? The alternative is 3-4 jump cuts of him looking at the marketer.
 2. L6: is it OK that the marketer types for about 3 s, then whips round on "not gonna continue working with you"? The alternative is 4 atP pieces with visible jumps.
 3. L8: is the head-in-hand "oh no" reaction OK for the 9 s contract line? The only full fix is a pickup shot of the plumber listening.
-4. Opening 0-0.67 s: the plumber looks down at his hands, then turns to the marketer on "you just". No unused footage of him facing the marketer was left. Is the motivated turn OK, or should there be a pickup shot?
+4. Opening 0-0.67 s: the plumber looks down at his hands, then turns to the marketer on "you just"; the marketer is on the laptop for 2 frames. No unused footage of the plumber facing the marketer was left. Is the motivated turn OK, or should there be a pickup shot?
 5. Mind-reader flag F1: keep "Yep, he is right." (the scripted closing line after the payoff) or cut it?
 6. No sound effects (clashes with skill rule 17): is this OK as a skit exception?
+7. Last line "Yep, he is right." plays about 13.6 dB quieter than the rest. The take was spoken softly, and a louder gain raises its hiss above the reel's room tone (round 2 ruling: one gain step, +2.7 dB). Keep it quiet, allow a denoise plus more gain, or re-record the line?

@@ -66,7 +66,9 @@ export const Cam: React.FC<{ src: string; shots: Shot[] }> = ({ src, shots }) =>
 // (speech faster than the rule) so the plan can log it.
 export type Chunk = { a: number; b: number; words: { i: number; key: boolean }[]; text: string };
 export const CAP_MIN = 0.7, CAP_CPS = 20, CAP_SIZE = 84;
-export const buildChunks31 = (W: Word[], spec: string[], show: [number, number][]): Chunk[] => {
+// `allow4` (optional, additive): chunk texts that may hold 4 words, only where the 3-word cap cannot avoid a flash
+// (logged per reel in its plan). Without it the 3-word cap is unchanged.
+export const buildChunks31 = (W: Word[], spec: string[], show: [number, number][], allow4: string[] = []): Chunk[] => {
   let i = 0;
   const raw = spec.map((line) => {
     const words = line.split(" ").filter(Boolean).map((tok) => {
@@ -74,7 +76,7 @@ export const buildChunks31 = (W: Word[], spec: string[], show: [number, number][
       if (!W[i] || W[i].w !== clean) throw new Error(`caption spec mismatch at "${clean}" vs "${W[i]?.w}" (#${i})`);
       return { i: i++, key };
     });
-    if (words.length > 3) throw new Error(`caption chunk "${line}" has more than 3 words`);
+    if (words.length > (allow4.includes(line) ? 4 : 3)) throw new Error(`caption chunk "${line}" has more than 3 words`);
     return { a: 0, b: 0, words, text: words.map((w) => W[w.i].w).join(" ") };
   });
   if (i !== W.length) throw new Error(`caption spec covers ${i} of ${W.length} words`);
