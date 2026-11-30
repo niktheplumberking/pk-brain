@@ -200,3 +200,10 @@ Files:
 - Graphic windows and caption positions use the SAME time window (incl. fade in/out), or captions sit on the graphic.
 - Never keep a take's lead-in (him walking into frame, turning to camera, silent): cut it out on the word edge (rule 1).
 - The OBS screen recording carries no sound; sync by Nick's "~0.1 s" note plus a visual check of what is on screen.
+
+## AI-generated footage (Higgsfield), Nick 30 Nov 2026
+- Allowed to fix footage that can't be edited into sense (e.g. Skit 7: both roles filmed apart, no eye contact). Nick's words:
+  "use the realistic tools and it doesn't look like AI".
+- Start every clip from a still of HIS real footage (same room, clothes, light) and keep HIS recorded voice as the final audio;
+  never an AI voice unless he picks it. Check each clip frame by frame (faces, hands, laptop, lip-sync, warping, plastic skin);
+  any clip that looks AI is regenerated or dropped. Runs over 30 credits need his OK (memory accounts-and-services).
