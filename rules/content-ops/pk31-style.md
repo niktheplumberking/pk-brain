@@ -115,7 +115,8 @@ This guide is the house style after Nick's 30 Nov review and the independent rev
 - Animated lists never slide one row over another: the others step down together while the mover fades out and back in.
 - Use distinct names for distinct roles (the ad buyer is not the organic winner).
 
-**Colour:** one accent family per reel (gold `#FFC23D` / marker `#FFD43B`). White, charcoal and that accent only.
+**Colour (Nick 30 Nov 16:56 UTC, replaces gold):** the accent is Plumber King hot pink `#FF3D8B` wherever it fits (highlighted
+word, marker, key number, underline). Only WHITE text on pink, never charcoal on pink. White, charcoal and pink only.
 
 ## 5. Sound effects
 - **One effect per event:**

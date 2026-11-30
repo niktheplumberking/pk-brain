@@ -127,7 +127,10 @@ against facts and editing knowledge, then fix.
    stacked, from Epidemic Sound via Higgsfield (search_sound_effects / download_sound_effect, one download per track per video);
    each effect's peak 8-12 dB under the voice peak around it (voice within ±0.5 s; measured per channel, L and R separately, on the FINAL master after loudness.sh: no channel closer than 8 dB to the voice, and the louder channel not more than 12 dB under (a panned effect may be quieter on its other side); stereo files render ~+3 dB per side; check with tools/content/edit/sfx_check31.py); never louder than the word it lands on. Edit style comes from the format's refs in Dropbox 03 INSPIRATION; with no refs, say so before editing.
 9. Look: no colour grade (Nick 29 Nov, rule 4).
-10. Sound: the voice is never processed (rule 3). Music under the voice, effects on the cut. Last audio step:
+10. Sound: the voice is never processed (rule 3). Music (Nick 30 Nov): only when it fits the reel's vibe, royalty-free with a
+    licence that allows commercial use (logged in sound-credits.md), BARELY hearable (about 25-30 dB under the voice; you
+    should only just notice it). Trending IG songs are copyrighted: never burned into the file; Nick adds them in the IG app
+    when posting. Effects on the cut. Last audio step:
     `tools/content/edit/loudness.sh <in> <out>` (rule 3); it must print `pass=yes` (true peak <= -1 dBTP, >= -17.6 LUFS).
 11. Export: 1080x1920, 30 fps, H.264 + AAC, `<Format> N - final.mp4`.
 12. Check before done: `pka-reel-reviewer` agent reviews (size/fps, LUFS, captions vs words, captions clear of face
@@ -200,6 +203,9 @@ Files:
 - Graphic windows and caption positions use the SAME time window (incl. fade in/out), or captions sit on the graphic.
 - Never keep a take's lead-in (him walking into frame, turning to camera, silent): cut it out on the word edge (rule 1).
 - The OBS screen recording carries no sound; sync by Nick's "~0.1 s" note plus a visual check of what is on screen.
+
+## Brand colour (Nick 30 Nov)
+Highlights, markers and key numbers use Plumber King hot pink #FF3D8B wherever it fits (white text on pink only). Spec: rules/content-ops/pk31-style.md.
 
 ## AI-generated footage (Higgsfield), Nick 30 Nov 2026
 - Allowed to fix footage that can't be edited into sense (e.g. Skit 7: both roles filmed apart, no eye contact). Nick's words:

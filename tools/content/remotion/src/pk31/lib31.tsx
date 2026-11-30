@@ -22,8 +22,8 @@ export const GFONT = "Roboto, Arial, sans-serif";
 export const INK = "#111111";
 export const CANVAS = "#F6F3F7"; // Db light canvas (measured)
 export const DARK = "#0A0806"; // M8I background (measured)
-export const GOLD = "#FFC23D"; // one accent family per reel: gold/yellow (M8I gold, De/N21 yellow)
-export const MARKER = "#FFD43B"; // highlighter yellow (De "edit your videos" marker)
+export const GOLD = "#FF3D8B"; // accent = PK hot pink (Nick 30 Nov; name kept for old code)
+export const MARKER = "#FF3D8B"; // marker = PK hot pink, white text on it (Nick 30 Nov)
 export const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 export const easeOut = Easing.bezier(0.16, 1, 0.3, 1);
 export const easeInOut = Easing.bezier(0.65, 0, 0.35, 1);
