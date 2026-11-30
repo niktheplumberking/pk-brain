@@ -11,9 +11,12 @@ import { CHARCOAL, Captions, FPS, Move, PINK, buildChunks, clamp, focusTransform
 import { Card, Chip, KeyIcon, LineStrike, Phone, useIn } from "./compB";
 
 export const R7_SECONDS = 1305 / FPS; // 43.5 (pauses over 0.25 s tightened)
-// real cuts only. Pauses tightened inside one take leave 1-2 frame skips (out 307, 521, 786, 811, 1203): not cuts.
+// speaker/footage cuts. Pauses tightened inside one take leave 1-2 frame skips (out 307, 521, 786, 811, 1203): each gets a
+// hard camera punch (PU) so it reads as a jump cut; captions split at cuts and punches alike.
 const CUTF = [74, 152, 252, 392, 435, 506, 601, 677, 801, 945, 983, 1038, 1179, 1270];
 const C = CUTF.map((f) => f / FPS);
+const PU = [307, 521, 786, 811, 1203].map((f) => f / FPS);
+const SPLITS = [...C, ...PU].sort((x, y) => x - y);
 const at = (i: number) => WORDS[i].s;
 const GREY = "rgba(20,20,20,.45)";
 // speaker per segment (segments start at 0 and at each cut)
@@ -26,18 +29,22 @@ const CAM: Move[] = [
   { t: C[0], z: 1.25, x: PX, y: ZY, d: 0 },
   { t: C[1], z: 1.25, x: MX, y: ZY, d: 0 },
   { t: C[2], z: 1.22, x: PX, y: ZY, d: 0 },
+  { t: PU[0], z: 1.36, x: PX, y: ZY, d: 0 }, // jump cut punch (CallsCard enters after it)
   { t: C[3], z: 1.0, x: 540, y: 960, d: 0 }, // "Okay, okay, okay, I got it." wide
   { t: C[4], z: 1.3, x: MX, y: ZY, d: 0 },
-  { t: C[5], z: 1.2, x: PX, y: ZY, d: 0 },
+  { t: C[5], z: 1.18, x: PX, y: ZY, d: 0 },
+  { t: PU[1], z: 1.32, x: PX, y: ZY, d: 0 }, // jump cut punch
   { t: C[6], z: 1.32, x: PX, y: ZY, d: 0 },
   { t: C[7], z: 1.08, x: 600, y: 940, d: 0 },
-  { t: C[8], z: 1.2, x: MX, y: ZY, d: 0 },
-  { t: C[8] + 0.35, z: 1.28, x: MX, y: ZY, d: 1.3 }, // "Okay, but are you sure about that?" after the label pop (lands 28.85, contract card at 29.75)
-  { t: C[9], z: 1.36, x: MX, y: ZY, d: 0 },
-  { t: C[10], z: 1.24, x: MX, y: ZY, d: 0 },
+  { t: PU[2], z: 1.24, x: PX, y: ZY, d: 0 }, // jump cut punch
+  { t: C[8], z: 1.16, x: MX, y: ZY, d: 0 },
+  { t: PU[3], z: 1.32, x: MX, y: ZY, d: 0 }, // jump cut punch after "Okay," (silence)
+  { t: C[9], z: 1.18, x: MX, y: ZY, d: 0 },
+  { t: C[10], z: 1.3, x: MX, y: ZY, d: 0 },
   { t: C[11], z: 1.12, x: 620, y: 930, d: 0 }, // plumber to camera
   { t: at(134) - 0.05, z: 1.26, x: PX, y: ZY, d: 0 }, // punch on "guys" (lesson card follows at "never")
   { t: C[12], z: 1.0, x: 540, y: 960, d: 0 }, // wide: the marketer points while he finishes
+  { t: PU[4], z: 1.1, x: 560, y: 940, d: 0 }, // jump cut punch (KEEP row enters after it)
   { t: C[13], z: 1.0, x: 540, y: 960, d: 0 },
   { t: C[13] + 0.35, z: 1.08, x: 480, y: 930, d: 0.9 }, // "Yep, he is right." after the label pop
 ];
@@ -46,20 +53,20 @@ const SPEC = [
   "*Buddy, you just got", "*40,000 *impressions.",
   "Oh, that's actually *cool.", "How many *calls", "did we *get?",
   "*Well, *impressions are", "something *similar", "to the *call.", "How many did *you *get?",
-  "*Really?", "Because I only got", "like *two *calls,", "and *both *calls were", "from the *guys", "*similar to *you.",
+  "*Really?", "Because I only got like", "*two *calls,", "and *both *calls were", "from the *guys", "*similar to *you.",
   "*Okay, *okay, *okay,", "I *got *it.",
   "I'm gonna *buy you", "*new *leads,", "but it's gonna *cost you", "*50 *bucks.",
-  "I *don't *think you", "quite *match the *quality", "you *described,",
+  "I *don't", "*think you", "quite *match the *quality", "you *described,",
   "so I'm *just *not", "gonna *continue", "*working with you.",
   "And I *also need you", "to *send me *back", "my *website", "so that I can have", "*full *control over it,", "*okay?",
   "*Okay,", "but are you *sure", "about *that?", "Because your", "*Google *profile",
   "and *website", "are *under *our *name,", "and you've *signed", "for a *12-month", "*contract.",
   "And this is *exactly,", "*guys,", "why you should", "*never *ever *ask", "for *anything *else", "rather than *call,",
-  "and *always *keep", "*everything", "under your", "*full *ownership.",
+  "and *always", "*keep *everything", "under your", "*full *ownership.",
   "*Yep, he is *right.",
 ];
-const CHUNKS = buildChunks(WORDS, SPEC, C);
-CHUNKS.forEach((c) => { const cut = C.find((x) => x > c.a && x <= WORDS[c.words[0].i].s); if (cut !== undefined) c.a = cut; });
+const CHUNKS = buildChunks(WORDS, SPEC, SPLITS);
+CHUNKS.forEach((c) => { const cut = SPLITS.find((x) => x > c.a && x <= WORDS[c.words[0].i].s); if (cut !== undefined) c.a = cut; });
 
 const Cam: React.FC = () => {
   const t = useT();
@@ -123,7 +130,7 @@ const ReportCard: React.FC = () => {
 
 // "I only got like two calls, and both calls were from the guys similar to you."
 const CallsCard: React.FC = () => {
-  const a = at(35) - 0.05, b = C[3];
+  const a = at(35) + 0.05, b = C[3]; // after the PU[0] punch
   const t = useT();
   const tagT = at(43) - 0.04;
   const rows = [useIn(at(38) - 0.04), useIn(at(39) - 0.04)];
@@ -259,7 +266,7 @@ const LessonCard: React.FC = () => {
   const t = useT();
   const elseT = at(142) - 0.04, els = useIn(elseT);
   const callT = at(146) - 0.04, call = useIn(callT);
-  const ownT = at(149) - 0.04, own = useIn(ownT);
+  const ownT = at(150) - 0.04, own = useIn(ownT); // after the PU[4] punch
   return (
     <Card a={a} b={b} x={110} y={90} w={860} pad={26} dark>
       <div style={{ display: "flex", alignItems: "center", gap: 20, minHeight: 70 }}>
