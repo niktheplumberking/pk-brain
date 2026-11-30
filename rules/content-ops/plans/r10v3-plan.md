@@ -207,3 +207,19 @@ van), gpt_image_2_6 3:2, 0.75 credits, upscaled to 2048x1360.
 - Pink accent: marked words and the marked URL / "Your Agency LLC" turn white on the pink marker; the dark payoff scene glows pink (DarkStageP, realsites31.tsx), tiles pink; checklist numbers are white on pink.
 - Sound (per-channel check on the final master, sfx_check31.py): hit_dark +3.7 dB and cut to 0.45 s (was 13.7 dB under and ran into the admin whoosh); boom_low on "24" replaced by its mono right channel (boom_low_r.wav: the stereo file was 3.6 dB lopsided, so no gain could put both sides inside 8-12 dB), now 10 dB under on both sides; chime_soft +0.5 dB. 22 effects, 0 fails.
 - The "24" now breathes 1.00 -> 1.05 over its 2 s hold (was a 1.47 s frozen stretch at 27.7-29.2 by freezedetect).
+
+## Round 6 (independent review 30 Nov, "Edu 10 - v3" failed)
+- **No text touches a pink box.** A kinetic headline with a marker now has 1.24 line spacing (lib31 `MARK_LINE`; each word box
+  keeps 1.06, so the band stays on the glyphs). While a wipe runs, the unwiped dark text starts 0.12 em right of the marker
+  front (lib31 `MarkWipe`). Proof: a pixel scan of the final master (`contact.py`: pink marker boxes of at least 1500 px, dilated 3 px,
+  counting any pixel with max channel < 80 in that ring, on every light-canvas frame) finds 0 frames with contact.
+- **CTA order.** The comment-bar scene starts on "Now if you". The typed OWNER holds readable until the DM card appears on "I'll".
+  This also ends the 27.73-29.20 freeze.
+- **Holds.** "This site can't be reached", "Your Agency LLC" and the headlines hold longer, and no line ends on a hanging "to".
+- **Captions.** "you should check." is merged (0.64 s). "thing for you" (0.44 s) and "as a plumber" (0.52 s) are at the
+  speech-speed floor: with 3 words and 18 characters at most, no split gives a longer shortest chunk.
+- **Paul capture anonymised.** The tab reads "Your Plumbing". Logo, name, phones, licence, van, yard signs and the names caption
+  are blurred (sigma 9) in `real31/r10/paul_desk_970_anon.jpg`. This reel has no hook about a real client.
+- **Proof of our real work.** It is shown elsewhere. The DM card carries Nick's real profile, and the 1 s branded Paul capture
+  before the end was skipped because it crowds the ending (DM card, checklist, payoff in the last 8 s). Plumbing by Paul stays the
+  proof in R3 (Build in public 3), where it is shown unblurred as our own build.

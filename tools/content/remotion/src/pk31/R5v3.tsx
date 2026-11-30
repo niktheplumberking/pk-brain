@@ -46,6 +46,9 @@ const SHOTS: Shot[] = [
 
 // ---- captions: ONE line, 1-3 words, ONE y (1350), only on face shots ----
 const CAP_Y = 1350;
+// review 30 Nov: on the hook clip (0-3.40 s) the captions sat on the laptop. Measured on the clip: his face PIP covers x 690-1050,
+// y 30-510 (top right); the laptop / note pad never rise above y 810. y 640 (line 594-686) clears both; from C0 back to 1350.
+const HOOK_CAP_Y = 640;
 const SPEC = [
   "Plumbers, if", "you're still paying", "for Google", "Ads, I have", "terrible news", "to tell you.",
   "Now you must", "be wondering,", "why did I", "say this? Well,", "it's simply because",
@@ -56,6 +59,7 @@ const SPEC = [
   "Only pay for", "the leads", "and not for", "the lessons.",
 ];
 const CHUNKS = buildChunks31(WORDS, SPEC, SHOW);
+const HOOK_CHUNKS = CHUNKS.filter((c) => c.a < C0), REST_CHUNKS = CHUNKS.filter((c) => c.a >= C0);
 
 // ---- the one story's cast (generic names, no real brands) ----
 const QUERY = "how to fix a leaking faucet";
@@ -70,15 +74,15 @@ const TERMS: TermRow[] = [
 ];
 
 // ============ S1 "some of your clicks will never call you, but you still have to pay for them." (Db counters) ============
-const Stat: React.FC<{ label: string; value: string; on: number; t: number; mark?: boolean }> = ({ label, value, on, t, mark }) => {
+// review 30 Nov: the "You pay" marker is the shared MarkWipe (one left-to-right wipe, white text only on the pink), not its own span
+const Stat: React.FC<{ label: string; value: string; on: number; t: number; mark?: number }> = ({ label, value, on, t, mark }) => {
   const s = sp(t, on, { damping: 15, stiffness: 240, mass: 0.6 });
   return (
     <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", padding: "0 70px", height: 250, opacity: t < on ? 0 : Math.min(1, s * 2),
       transform: `translateY(${30 * (1 - s)}px)` }}>
       <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 92, color: "#6E6A73", letterSpacing: -2.5 }}>{label}</div>
-      <div style={{ position: "relative", fontFamily: FONT, fontWeight: 900, fontSize: 210, color: INK, letterSpacing: -9, fontVariantNumeric: "tabular-nums" }}>
-        {mark ? <span style={{ position: "absolute", left: -16, right: -16, top: "30%", bottom: "6%", background: MARKER, borderRadius: 18, transform: "rotate(-1.5deg)" }} /> : null}
-        <span style={{ position: "relative", color: mark ? "#FFFFFF" : INK }}>{value}</span>
+      <div style={{ position: "relative", fontFamily: FONT, fontWeight: 900, fontSize: 210, color: INK, letterSpacing: -9, fontVariantNumeric: "tabular-nums", lineHeight: 1.3 }}>{/* 1.3: the band (MARK_TOP below the box top) then clears the top of the "$" */}
+        {mark !== undefined ? <MarkWipe m={mark} base={INK} under={1} pad={16}>{value}</MarkWipe> : value}
       </div>
     </div>
   );
@@ -96,7 +100,7 @@ const ClicksScene: React.FC = () => {
         <div style={{ height: 3, background: "#E3DEE6", margin: "0 70px" }} />
         <Stat label="Calls" value="0" on={tCall} t={t} />
         <div style={{ height: 3, background: "#E3DEE6", margin: "0 70px" }} />
-        <Stat label="You pay" value={`$${cost.toLocaleString("en-US")}`} on={tCall} t={t} mark={t >= tPay} />
+        <Stat label="You pay" value={`$${cost.toLocaleString("en-US")}`} on={tCall} t={t} mark={t < tPay ? 0 : lerp(t, tPay, tPay + 5 / FPS, 0, 1)} />
       </div>
     </LightStage>
   );
@@ -144,14 +148,14 @@ const ResultsScene: React.FC = () => {
       </div>
       <Tap x={540} y={440 + 520} t={t} at={tTap} />
       {t >= tBoom ? (
-        <div style={{ position: "absolute", top: 640, left: 110, width: 860, borderRadius: 44, background: "#fff", padding: "46px 50px", boxSizing: "border-box",
-          boxShadow: "0 50px 120px rgba(20,20,50,.28)", display: "flex", alignItems: "center", gap: 40, opacity: Math.min(1, boom * 2), transform: `scale(${0.8 + 0.2 * boom})` }}>
+        // review 30 Nov: the sub-lines were 38 px; cut to 4 words, every line >= 80 px, opaque from its first frame
+        <div style={{ position: "absolute", top: 600, left: 110, width: 860, borderRadius: 44, background: "#fff", padding: "50px 40px 56px", boxSizing: "border-box",
+          boxShadow: "0 50px 120px rgba(20,20,50,.28)", display: "flex", flexDirection: "column", alignItems: "center", gap: 26, transform: `scale(${0.8 + 0.2 * boom})` }}>
           <div style={{ width: 170, height: 170, borderRadius: "50%", background: GOLD, display: "flex", alignItems: "center", justifyContent: "center", flex: "none",
             fontFamily: FONT, fontWeight: 900, fontSize: 120, color: "#FFFFFF", boxShadow: "0 0 50px rgba(255,61,139,.5)" }}>$</div>
-          <div style={{ fontFamily: "Roboto, Arial, sans-serif" }}>
-            <div style={{ fontSize: 60, fontWeight: 700, color: "#202124" }}>Click charged</div>
-            <div style={{ fontSize: 38, color: "#5F6368", marginTop: 8 }}>to Ridgeway Plumbing</div>
-            <div style={{ fontSize: 38, color: "#5F6368" }}>for "{QUERY}"</div>
+          <div style={{ fontFamily: "Roboto, Arial, sans-serif", textAlign: "center", lineHeight: 1.1 }}>
+            <div style={{ fontSize: 92, fontWeight: 700, color: "#202124", letterSpacing: -1 }}>Click charged</div>
+            <div style={{ fontSize: 80, fontWeight: 500, color: "#5F6368", marginTop: 10 }}>for a DIY search</div>
           </div>
         </div>
       ) : null}
@@ -216,8 +220,9 @@ const StopScene: React.FC = () => {
   const tStop = at("stop") - 0.03;
   return (
     <LightStage a={C6} b={C7} breathe={0.02}>
-      <Kinetic W={WORDS} from={idx("your", idx("jobs,"))} to={idx("shown")} size={100} mark={["stop"]} style={{ position: "absolute", top: 180, left: 60, right: 60 }} />
-      <div style={{ position: "absolute", top: 440, left: 50 }}>
+      {/* review 30 Nov: 27.80-28.47 froze on "for these guys"; the line now carries those words as he says them */}
+      <Kinetic W={WORDS} from={idx("your", idx("jobs,"))} to={idx("guys.")} size={88} mark={["stop"]} style={{ position: "absolute", top: 150, left: 50, right: 50 }} />
+      <div style={{ position: "absolute", top: 520, left: 50 }}>
         <GoogleResults w={980} h={900} query={QUERY} ad={AD} adGone={lerp(t, tStop, tStop + 0.45, 0, 1, easeInOut)} results={ORGANIC} />
       </div>
     </LightStage>
@@ -236,7 +241,8 @@ export const R5v3: React.FC = () => {
       <Scene a={REPORT_A} b={C5}><ReportScene /></Scene>
       <Scene a={NEG_A} b={C6}><NegScene /></Scene>
       <Scene a={C6} b={C7}><StopScene /></Scene>
-      <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
+      <Captions31 W={WORDS} chunks={HOOK_CHUNKS} y={HOOK_CAP_Y} />
+      <Captions31 W={WORDS} chunks={REST_CHUNKS} y={CAP_Y} />
       {/* voice: untouched except the APPROVED light EQ on the hook clip 0-3.40 s (Nick, 30 Nov 07:26 UTC), see the r5 plan */}
       <Audio src={staticFile("e31/r5/voice_hookeq_j.wav")} />
       <SfxTrack rows={SFX} dir="sfx31/r5" />

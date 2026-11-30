@@ -6,7 +6,7 @@
 // pink glow instead of gold), IgDmThreadP (DM header with Nick's real IG profile picture).
 import React from "react";
 import { AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { DARK, FONT, FPS, GFONT, GOLD, Grain, INK, MARKER, MarkWipe, Word, clamp, easeOut, lerp, useT } from "./lib31";
+import { DARK, FONT, FPS, GFONT, GOLD, Grain, INK, MARKER, MarkWipe, MARK_LINE, Word, clamp, easeOut, lerp, useT } from "./lib31";
 
 const PINK_GLOW = "rgba(255,61,139,.55)";
 
@@ -17,20 +17,22 @@ export const KineticP: React.FC<{ W: Word[]; from: number; to: number; size: num
     const t = useT();
     const ws = W.slice(from, to + 1).map((w, k) => ({ ...w, k }));
     return (
-      <div style={{ fontFamily: FONT, fontWeight: weight, fontSize: size, lineHeight: 1.06, letterSpacing: -size * 0.035, textAlign: "center", ...style }}>
+      // a headline with a marker gets wider line spacing (review 30 Nov: a descender of the line above touched the pink box below);
+      // each word box keeps line-height 1.06 so the marker band stays on the glyphs (MARK_TOP / MARK_BOTTOM)
+      <div style={{ fontFamily: FONT, fontWeight: weight, fontSize: size, lineHeight: mark.length ? MARK_LINE : 1.06, letterSpacing: -size * 0.035, textAlign: "center", ...style }}>
         {ws.map((w) => {
           const clean = w.w.replace(/[.,?!]/g, "");
           const on = t >= w.s - 0.03;
           const g = lerp(t, w.s - 0.03, w.s + 0.07, 0, 1);
           const isMark = mark.includes(clean), isGold = gold.includes(clean);
           const base = dark ? (isGold ? GOLD : "#FFFFFF") : INK;
-          const box: React.CSSProperties = { position: "relative", display: "inline-block", margin: `0 ${size * 0.11}px`, transform: `translateY(${8 * (1 - g)}px)` };
+          const box: React.CSSProperties = { position: "relative", display: "inline-block", lineHeight: 1.06, margin: `0 ${size * 0.11}px`, transform: `translateY(${8 * (1 - g)}px)` };
           if (isMark && !dark) {
             // one change per word (independent review 30 Nov): unspoken -> white on pink in ONE wipe; white only ever on the marker
             const m = t < w.s - 0.03 ? 0 : lerp(t, w.s - 0.03, w.s - 0.03 + 5 / FPS, 0, 1);
             return <span key={w.k} style={box}><MarkWipe m={m} base={base} under={hideUnspoken ? 0 : faint}>{w.w}</MarkWipe></span>;
           }
-          if (hideUnspoken && !on) return <span key={w.k} style={{ display: "inline-block", margin: `0 ${size * 0.11}px`, opacity: 0 }}>{w.w}</span>;
+          if (hideUnspoken && !on) return <span key={w.k} style={{ display: "inline-block", lineHeight: 1.06, margin: `0 ${size * 0.11}px`, opacity: 0 }}>{w.w}</span>;
           return (
             <span key={w.k} style={box}>
               <span style={{ position: "relative", color: base, opacity: on ? 1 : faint,

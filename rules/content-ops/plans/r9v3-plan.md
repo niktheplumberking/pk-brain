@@ -154,3 +154,24 @@ Each block below gives the time range and words, what is shown (with its ref), t
 - "$69 per lead in October" and "+7.7% this year" are not verified. I found SearchLight (Feb 2026) at about $57 per lead with a 44.5% book rate, and Data-Driven Trades at $69.26 (May 2026).
 - The stat is Google Local Services Ads, not Angi.
 - The screen shows 44.5% while he says "0.45%" (and "45%"). Nick to confirm.
+
+## Round 6 (independent review 30 Nov, "Money math 9 - v4" failed)
+- **Hard cut into the toolbox still.** The 18.9 s flash dip is removed.
+- **No blank or half-transparent first frames.** Every element is fully opaque from its first frame and lands by scale or
+  position only (`land`, $69, the 20-lead grid, the polaroid with no entry animation, the ads card, +7.7%, $155). The framed shots
+  use `FramedCam solid` (lib31, opt-in). The equation opens on "$69" at the hard cut.
+- **Hook face centred.** His face sits at x 430-466 of the 1080 layer. At 1.08x the fill limit left it at ~472, so the hook is
+  now 1.17x with x 462 (the face lands at x 503-545). This is above the 1.08 opening rule and inside the 1.30 face-shot cap; the
+  reviewer allowed the extra zoom. Logged as a departure.
+- **Equation** reads "$69 ÷ ~45% ≈ $155".
+- **Hook captions.** The chunks are "Did you know" / "that plumbers" / "on average pay" / "$69 per each" / "lead they get?"; every
+  chunk is at least 0.64 s except "Did you know" (0.42 s, which would need 4 words).
+- **Holds.**
+  - "Your Plumbing Co." is #1 for 1.3 s: the climb starts on "get".
+  - "not the real numbers." holds through the pause and "So": the turn shot starts on "let's", 0.75 s after "numbers.".
+  - "vs ranking on Google" lands with the results card on "compare" and holds 3.0 s.
+- **Pause tightened.** The "math. | Let's" pause drops from 0.29 s to 0.23 s: 2 silent frames (265-266, -52 dB) are cut from
+  cam.mp4 and voice.wav, with a 2 ms crossfade. Every later word, cut and sound moves 0.067 s earlier. The reel is now 1103 frames.
+- **Payoff framed shot** is 1.25x (was 1.4x), so his face sits ~67 px left of the frame centre, at the video edge.
+- **"SearchLight's average"** is now 84 px at y 496 (it was 72 px at y 430, inside the top 25% band).
+- **Sound.** The turn thump is cut to 0.5 s so it no longer overlaps the next whoosh.

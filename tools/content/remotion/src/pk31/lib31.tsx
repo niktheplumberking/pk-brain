@@ -134,9 +134,10 @@ export const Captions31: React.FC<{ W: Word[]; chunks: Chunk[]; y: number; accen
 // ---------------------------------------------------------------- framed shot (main_components phone card + Db canvas)
 /** THE fix for an off-centre take: his video inside a big rounded frame (>= 86% W) on the light canvas. The video is
  *  cropped inside the frame so his face is centred (eyes on the frame's upper third) without a camera zoom past the cap.
- *  Static crop (no face tracking). Throws if the crop would show past the video edge. */
+ *  Static crop (no face tracking). Throws if the crop would show past the video edge.
+ *  `solid` (opt-in, review 30 Nov): the frame is fully opaque on its first frame (only the 0.96 -> 1 settle remains). */
 export const FramedCam: React.FC<{ src: string; a: number; b: number; face: { x: number; eyes: number }; z: number;
-  top?: number; w?: number; h?: number; breathe?: number }> = ({ src, a, b, face, z, top = 500, w = 930, h = 940, breathe = 0.03 }) => {
+  top?: number; w?: number; h?: number; breathe?: number; solid?: boolean }> = ({ src, a, b, face, z, top = 500, w = 930, h = 940, breathe = 0.03, solid }) => {
   const t = useT();
   let tx = w / 2 - face.x * z;
   const ty = h / 3 - face.eyes * z;
@@ -147,7 +148,7 @@ export const FramedCam: React.FC<{ src: string; a: number; b: number; face: { x:
   return (
     <div style={{ position: "absolute", left: (1080 - w) / 2, top, width: w, height: h, borderRadius: 48, overflow: "hidden",
       boxShadow: "0 40px 90px rgba(30,30,60,.22), 0 8px 20px rgba(30,30,60,.12)", background: "#ddd",
-      transform: `scale(${s * (0.96 + 0.04 * enter)})`, opacity: Math.min(1, enter * 3) }}>
+      transform: `scale(${s * (0.96 + 0.04 * enter)})`, opacity: solid ? 1 : Math.min(1, enter * 3) }}>
       <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(${tx}px, ${ty}px) scale(${z})` }}>
         <OffthreadVideo src={staticFile(src)} muted style={{ width: 1080, height: 1920 }} />
       </div>
@@ -164,14 +165,16 @@ export const Kinetic: React.FC<{ W: Word[]; from: number; to: number; size: numb
     const t = useT();
     const ws = W.slice(from, to + 1).map((w, k) => ({ ...w, k }));
     return (
-      <div style={{ fontFamily: FONT, fontWeight: weight, fontSize: size, lineHeight: 1.06, letterSpacing: -size * 0.035, textAlign: "center", ...style }}>
+      // a headline with a marker gets wider line spacing (review 30 Nov: a descender of the line above touched the pink box below);
+      // each word box keeps line-height 1.06 so the marker band stays on the glyphs (MARK_TOP / MARK_BOTTOM)
+      <div style={{ fontFamily: FONT, fontWeight: weight, fontSize: size, lineHeight: mark.length ? MARK_LINE : 1.06, letterSpacing: -size * 0.035, textAlign: "center", ...style }}>
         {ws.map((w) => {
           const clean = w.w.replace(/[.,?!]/g, "");
           const on = t >= w.s - 0.03;
           const g = lerp(t, w.s - 0.03, w.s + 0.07, 0, 1);
           const isMark = mark.includes(clean), isGold = gold.includes(clean);
           const base = dark ? (isGold ? GOLD : "#FFFFFF") : INK;
-          const box: React.CSSProperties = { position: "relative", display: "inline-block", margin: `0 ${size * 0.11}px`, transform: `translateY(${8 * (1 - g)}px)` };
+          const box: React.CSSProperties = { position: "relative", display: "inline-block", lineHeight: 1.06, margin: `0 ${size * 0.11}px`, transform: `translateY(${8 * (1 - g)}px)` };
           if (isMark) {
             // one change per word (independent review 30 Nov: the old `m > 0.5` switch left white letters past the marker edge on
             // the light canvas for 1-2 frames): the word goes straight from its unspoken state to white-on-pink, revealed by the
@@ -179,7 +182,7 @@ export const Kinetic: React.FC<{ W: Word[]; from: number; to: number; size: numb
             const m = t < w.s - 0.03 ? 0 : lerp(t, w.s - 0.03, w.s - 0.03 + 5 / FPS, 0, 1);
             return <span key={w.k} style={box}><MarkWipe m={m} base={base} under={hideUnspoken ? 0 : faint}>{w.w}</MarkWipe></span>;
           }
-          if (hideUnspoken && !on) return <span key={w.k} style={{ display: "inline-block", margin: `0 ${size * 0.11}px`, opacity: 0 }}>{w.w}</span>;
+          if (hideUnspoken && !on) return <span key={w.k} style={{ display: "inline-block", lineHeight: 1.06, margin: `0 ${size * 0.11}px`, opacity: 0 }}>{w.w}</span>;
           return (
             <span key={w.k} style={box}>
               <span style={{ position: "relative", color: base, opacity: on ? 1 : faint,
@@ -200,7 +203,10 @@ export const MarkWipe: React.FC<{ m: number; base?: string; under?: number; chil
     const px = pad !== undefined ? `${pad}px` : "0.08em";
     return (
       <span style={{ position: "relative", display: "inline-block", whiteSpace: "nowrap" }}>
-        <span style={{ position: "relative", color: base, opacity: under, clipPath: `inset(-0.4em -0.2em -0.4em ${m * 100}%)` }}>{children}</span>
+        {/* while the wipe runs, the unwiped text starts 0.12 em right of the marker front (front = -pad + m * (width + 2 pad)),
+            so dark letters never touch the pink (R10 review 30 Nov, pixel scan) */}
+        <span style={{ position: "relative", color: base, opacity: under,
+          clipPath: m > 0 && m < 1 ? `inset(-0.4em -0.2em -0.4em calc(${m * 100}% + ${2 * m - 1} * ${px} + 0.12em))` : `inset(-0.4em -0.2em -0.4em ${m * 100}%)` }}>{children}</span>
         {m > 0 ? (
           <span style={{ position: "absolute", left: `calc(-1 * ${px})`, right: `calc(-1 * ${px})`, top: "-0.4em", bottom: "-0.4em", clipPath: `inset(0 ${(1 - m) * 100}% 0 0)` }}>
             <span style={{ position: "absolute", left: 0, right: 0, top: `${0.4 + MARK_TOP}em`, bottom: `${0.4 + MARK_BOTTOM}em`, background: MARKER,
@@ -213,6 +219,8 @@ export const MarkWipe: React.FC<{ m: number; base?: string; under?: number; chil
   };
 /** marker band edges in em from the line box top / bottom (Urbanist 800 ink, checked on frame strips 30 Nov) */
 export const MARK_TOP = 0.1, MARK_BOTTOM = -0.18;
+/** line spacing of a kinetic headline that has a marker: >= 0.1 em clear between a pink box and the line above or below it */
+export const MARK_LINE = 1.24;
 
 // ---------------------------------------------------------------- scene stages
 /** Scene window helper: renders children only inside [a, b). Entry is a hard cut (refs: no cross-fades). */

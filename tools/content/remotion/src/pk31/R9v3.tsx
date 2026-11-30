@@ -7,44 +7,50 @@ import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { WORDS } from "./r9_words31";
 import { SFX } from "./r9_sfx";
 import {
-  BrollStill, Cam, Captions31, DarkStage, FramedCam, FONT, FPS, FlashDip, GFONT, GOLD, HAND, INK, Kinetic, LightStage, LsaCard,
+  BrollStill, Cam, Captions31, DarkStage, FramedCam, FONT, FPS, GFONT, GOLD, HAND, INK, Kinetic, LightStage, LsaCard,
   MARKER, PersonIcon, Polaroid, Scene, Shot, SfxTrack, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, sp, useT,
 } from "./lib31";
 import { interpolate } from "remotion";
 
 const CAM = "e31/r9/cam.mp4";
-export const R9V3_SECONDS = 1105 / FPS; // 36.833, the 30 Nov re-cut
+export const R9V3_SECONDS = 1103 / FPS; // 36.767: the 30 Nov re-cut minus 2 silent frames (265-266) in the "math. | Let's" pause (review 30 Nov)
 // footage cuts of the current master (frames): shots of the cut timeline
 const F = (f: number) => f / FPS;
-const C0 = F(131), C1 = F(267), C2 = F(378), C4 = F(637), C5 = F(709), C6 = F(859), C7 = F(1024), END = R9V3_SECONDS;
+// (every cut after frame 265 is 2 frames earlier than in the 30 Nov re-cut: the pause before "Let's" was 0.29 s, now 0.23 s)
+const C0 = F(131), C1 = F(265), C2 = F(376), C4 = F(635), C5 = F(707), C6 = F(857), C7 = F(1022), END = R9V3_SECONDS;
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
 const snap = (t: number) => Math.round(t * FPS) / FPS;
 
 // ---- scene boundaries (all on frame edges) ----
-const LEAD_END = snap(WORDS[idx("numbers.")].e); // light canvas covers "And that is SearchLight's average and not the real numbers."
+// light canvas covers "And that is SearchLight's average and not the real numbers. So": it holds through the pause and "So"
+// (review 30 Nov: "not the real numbers." longer), the turn shot starts on "let's"
+const LEAD_END = snap(at("let's") - 0.03);
 const C3 = snap(at("and", idx("$155,")) - 0.04); // b-roll on "and that's even before you ever touch a wrench"
 const S77 = snap(at("7.7%") - 0.03); // hard cut to the 7.7% moment one frame before he says it
 // compare canvas from "So track the costs…": also covers the footage cut at C6 and the paper flip at 28.63-29.3
 const CMP = snap(at("So", idx("year.")) - 0.03);
 const SHOW: [number, number][] = [[0, C0]]; // full-screen face only in the hook (captions on); turn, claim and payoff are framed shots
 
-// ---- camera: the hook is the only full-screen face shot (cap 1.08x; fill needs x >= 540/z, so face x 471) ----
+// ---- camera: the hook is the only full-screen face shot. Review 30 Nov: face centred at x 540 +-40. His face sits at x 430-466
+// (mean 437) of the 1080 layer (Haar, every 6 f of 0-131); at the 1.08 opening cap the fill limit (x >= 540/z) leaves it at ~472.
+// 1.17 (inside the 1.30 face-shot cap; the reviewer allowed more zoom) with the crop on the left fill edge puts it at 503-545.
 const SHOTS: Shot[] = [
-  { a: 0, b: C0, z: 1.08, x: 500, y: 1031 }, // hook: paper as high as the fill allows
+  { a: 0, b: C0, z: 1.17, x: 462, y: 1050 }, // hook: face centred, paper bottom ~1300 (clears the captions at 1350)
 ];
 // ---- framed shots (the fix for off-centre takes): static crop inside a 930x940 rounded frame, eyes on the upper third.
 // Face x / eyes y measured with a Haar face + eye detector on the re-cut (w9/an). z is the scale inside the frame.
 const FRAMED = {
   turn: { face: { x: 422, eyes: 555 }, z: 1.12 }, // face centred
   claim: { face: { x: 380, eyes: 778 }, z: 1.24 }, // face centred
-  payoff: { face: { x: 318, eyes: 556 }, z: 1.4 }, // video edge reached: face 20 px left of frame centre (1.46 would centre it but enlarge the face)
+  payoff: { face: { x: 318, eyes: 556 }, z: 1.25 }, // review 30 Nov: <= 1.25x. Video edge reached: face ~67 px left of frame centre
 };
 
 // ---- captions: ONE line of 1-3 words at ONE fixed y, only on full-screen face shots (sync wins: see lib31) ----
 const CAP_Y = 1350; // 70.3% H: clears the hook paper (bottom edge ~1295) and stays above IG's bottom UI (line bottom ~1396)
 const SPEC = [
-  "Did you know", "that plumbers", "on average", "pay $69", "per each lead", "they get?",
+  // hook (review 30 Nov): 1 line, <= 3 words, >= 0.6 s where speech allows ("Did you know" is 0.42 s: 4 words would be needed)
+  "Did you know", "that plumbers", "on average pay", "$69 per each", "lead they get?",
   "And that is", "SearchLight's average", "and not the", "real numbers.",
   "So let's actually", "do the math.",
   "Let's assume", "that a plumber", "is gonna", "close 45%", "of those leads.",
@@ -57,9 +63,10 @@ const SPEC = [
 const CHUNKS = buildChunks31(WORDS, SPEC, SHOW);
 
 // ---- helpers ----
+// review 30 Nov: no half-transparent first frames. An element is fully opaque from its first frame and lands by scale/position only.
 const land = (t: number, w: number, cfg = { damping: 14, stiffness: 260, mass: 0.6 }): React.CSSProperties => {
   const s = sp(t, w, cfg);
-  return { opacity: t < w ? 0 : Math.min(1, s * 2.5), transform: `translateY(${30 * (1 - s)}px) scale(${0.86 + 0.14 * s})`, display: "inline-block" };
+  return { opacity: t < w ? 0 : 1, transform: `translateY(${30 * (1 - s)}px) scale(${0.86 + 0.14 * s})`, display: "inline-block" };
 };
 // PIP focus (Nick's face in the 1080 layer) for the polaroid, which stays for the whole calculation (grid + equation,
 // C1..C3; Nick 30 Nov: "keep my facecam better centred in the portrait and keep it throughout the whole calculation effect").
@@ -71,7 +78,8 @@ const land = (t: number, w: number, cfg = { damping: 14, stiffness: 260, mass: 0
 // to 331 by 13.35 s). x 295 sits midway between where his face lands after the cut (259) and where it settles (331), so the
 // face is never more than ~11 px off-centre in the 170 px window. Every x is also clamped to the frame-fill limit.
 const PIP_Z = 0.3, PIP_H = 200, PIP_W = 170;
-const PIP_T = [8.93, 9.13, 9.33, 9.53, 9.73, 9.93, 10.13, 10.33, 10.5, 12.5667, F(378)];
+// (times on the current cut: the face track was measured before the 2-frame trim at frame 265, so every time is minus 2 f)
+const PIP_T = [8.93, 9.13, 9.33, 9.53, 9.73, 9.93, 10.13, 10.33, 10.5, 12.5667, F(378)].map((x) => x - 2 / FPS);
 const PIP_X = [373, 371, 358, 358, 359, 349, 341, 343, 356, 356, 295];
 const PIP_Y = [543, 561, 602, 646, 681, 723, 759, 776, 776, 776, 790];
 // the 1080x1920 layer at scale z must cover the w x h window: x in [w/2/z, 1080 - w/2/z], y in [h/2/z, 1920 - h/2/z]
@@ -88,17 +96,18 @@ const LeadCanvas: React.FC = () => {
   const s69 = sp(t, C0, { damping: 16, stiffness: 240, mass: 0.6 });
   return (
     <LightStage a={C0} b={LEAD_END}>
-      <div style={{ position: "absolute", top: 430, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 72, color: "#8B8790", letterSpacing: -1.5,
+      {/* review 30 Nov: label >= 80 px and below the top 25% band (y 480) */}
+      <div style={{ position: "absolute", top: 496, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 84, color: "#8B8790", letterSpacing: -1.8,
         opacity: t < at("SearchLight's") - 0.03 ? 0 : 1 }}>
         <span style={land(t, at("SearchLight's") - 0.03)}>SearchLight's average</span>
       </div>
-      <div style={{ position: "absolute", top: 540, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK,
-        transform: `translateY(${40 * (1 - s69)}px)`, opacity: Math.min(1, s69 * 2) }}>
+      <div style={{ position: "absolute", top: 616, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK,
+        transform: `translateY(${40 * (1 - s69)}px) scale(${0.92 + 0.08 * s69})` }}>
         <div style={{ fontWeight: 900, fontSize: 420, letterSpacing: -21, lineHeight: 0.95 }}>$69</div>
         <div style={{ fontWeight: 800, fontSize: 96, letterSpacing: -2, marginTop: 6 }}>per lead</div>
       </div>
       <Kinetic W={WORDS} from={idx("not")} to={idx("numbers.")} size={120} mark={["real", "numbers"]} hideUnspoken
-        style={{ position: "absolute", top: 1190, left: 70, right: 70 }} />
+        style={{ position: "absolute", top: 1230, left: 70, right: 70 }} />
     </LightStage>
   );
 };
@@ -110,12 +119,13 @@ const DarkMath: React.FC = () => {
   const a = C1;
   const tClose = at("close"), t45 = at("45%");
   const tSo = at("So", idx("leads.")) - 0.03; // hard cut to phase B
-  const t69 = at("$69", idx("So", idx("leads."))) - 0.03, tDiv = at("divided") - 0.03, tQ = at("0.45%") - 0.03;
+  const tDiv = at("divided") - 0.03, tQ = at("0.45%") - 0.03;
   const tIs = at("is", idx("0.45%")) - 0.03, tAb = at("about") - 0.03, t155 = at("$155,") - 0.03;
   const line = lerp(t, tIs, tIs + 0.35, 0, 1);
   const g155 = sp(t, t155, { damping: 12, stiffness: 200, mass: 0.7 });
   // the polaroid stays through both phases (same element and props, so the hard cut to phase B does not re-animate it)
-  const pip = <Polaroid src={CAM} x={64} y={1228} w={PIP_W} h={PIP_H} rot={-4} focus={pipFocus} enter={a + 0.25} />;
+  // no entry animation (review 30 Nov: no blank first frames): the polaroid is there from the cut
+  const pip = <Polaroid src={CAM} x={64} y={1228} w={PIP_W} h={PIP_H} rot={-4} focus={pipFocus} />;
   if (t < tSo) {
     return (
       <DarkStage>
@@ -126,7 +136,7 @@ const DarkMath: React.FC = () => {
               const bi = ORDER.indexOf(i);
               const lit = bi >= 0 ? sp(t, tClose + bi * 0.05, { damping: 12, stiffness: 300, mass: 0.5 }) : 0;
               return (
-                <div key={i} style={{ opacity: Math.min(1, s * 2) * (bi < 0 && t > tClose ? 0.45 : 1),
+                <div key={i} style={{ opacity: bi < 0 && t > tClose ? 0.45 : 1, // all 20 present on the first frame (review 30 Nov), they pop in scale
                   transform: `scale(${(0.6 + 0.4 * s) * (1 + 0.12 * Math.sin(Math.min(1, lit) * Math.PI))})` }}>
                   <PersonIcon size={132} color={lit > 0.5 ? GOLD : "rgba(255,61,139,.5)"} fill={lit > 0.5 ? GOLD : "none"} glow={lit > 0.5 ? 18 : 0} stroke={2.6} />
                 </div>
@@ -146,9 +156,10 @@ const DarkMath: React.FC = () => {
     <DarkStage>
       <div style={{ position: "absolute", top: 600, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: "white" }}>
         <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", gap: 30, fontWeight: 900, fontSize: 160, letterSpacing: -7, lineHeight: 1 }}>
-          <span style={land(t, t69)}>$69</span>
+          {/* "$69" is on screen from the hard cut (review 30 Nov: the equation opened on the polaroid alone); "~45%" (review) */}
+          <span style={land(t, tSo)}>$69</span>
           <span style={{ ...land(t, tDiv), color: GOLD, fontSize: 130 }}>÷</span>
-          <span style={land(t, tQ)}>44.5%</span>
+          <span style={land(t, tQ)}>~45%</span>
         </div>
         <div style={{ margin: "40px auto 0", height: 8, borderRadius: 4, background: GOLD, boxShadow: "0 0 24px rgba(255,61,139,.7)", width: 860 * line }} />
         <div style={{ marginTop: 30, display: "flex", justifyContent: "center", alignItems: "center", gap: 34 }}>
@@ -181,11 +192,11 @@ const Broll: React.FC = () => {
 // ============ S4 "these ads": light canvas with the Google Local Services ad unit (real-UI replica) ============
 const AdsCanvas: React.FC = () => {
   const t = useT();
-  const card = sp(t, C5 + 0.1, { damping: 18, stiffness: 220, mass: 0.6 });
+  const card = sp(t, C5, { damping: 18, stiffness: 220, mass: 0.6 }); // from the cut, opaque (review 30 Nov)
   return (
     <LightStage a={C5} b={S77}>
       <Kinetic W={WORDS} from={idx("Plumbers")} to={idx("ads")} size={100} mark={["ads"]} style={{ position: "absolute", top: 200, left: 60, right: 60 }} />
-      <div style={{ position: "absolute", top: 470, left: 110, transform: `translateY(${50 * (1 - card)}px)`, opacity: Math.min(1, card * 2) }}>
+      <div style={{ position: "absolute", top: 470, left: 110, transform: `translateY(${50 * (1 - card)}px)` }}>
         <LsaCard w={860} photo="img31/r9/plumber.jpg" name="Rapid Flow Plumbing" badge={false} stars={false} />
       </div>
       <Kinetic W={WORDS} from={idx("last")} to={idx("October")} size={110} hideUnspoken style={{ position: "absolute", top: 1240, left: 60, right: 60 }} />
@@ -196,16 +207,15 @@ const AdsCanvas: React.FC = () => {
 // ============ S5 the 7.7% moment: dark gold, one giant number + his words (M8I + De number punch) ============
 const SevenSeven: React.FC = () => {
   const t = useT();
-  const t77 = at("7.7%") - 0.02;
-  const s = sp(t, t77, { damping: 11, stiffness: 190, mass: 0.7 });
+  const s = sp(t, S77, { damping: 11, stiffness: 190, mass: 0.7 }); // lands from the cut, opaque on its first frame (review 30 Nov)
   return (
     <DarkStage>
       <div style={{ position: "absolute", top: 560, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 380, letterSpacing: -20, lineHeight: 1,
-        color: GOLD, textShadow: `0 0 ${80 * s}px rgba(255,61,139,.65)`, opacity: Math.min(1, s * 2.5), transform: `scale(${0.7 + 0.3 * s})` }}>
+        color: GOLD, textShadow: `0 0 ${80 * s}px rgba(255,61,139,.65)`, transform: `scale(${0.7 + 0.3 * s})` }}>
         +7.7%
       </div>
       <div style={{ position: "absolute", top: 945, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 100, letterSpacing: -3,
-        color: "white", opacity: Math.min(1, s * 2.5) }}>per lead</div>
+        color: "white" }}>per lead</div>
       <Kinetic W={WORDS} from={idx("more")} to={idx("year.")} size={120} dark gold={["this", "year"]} weight={900} faint={0.2}
         style={{ position: "absolute", top: 1090, left: 60, right: 60 }} />
     </DarkStage>
@@ -222,28 +232,30 @@ const Compare: React.FC = () => {
   const t = useT();
   const s155 = sp(t, CMP, { damping: 16, stiffness: 240, mass: 0.6 });
   const tPer = at("per", idx("track")) - 0.03;
-  const tCard = at("compare") - 0.03, tHi = at("higher") - 0.03;
+  // review 30 Nov: "Your Plumbing Co." at #1 for >= 1.2 s, so the climb starts on "get (from ranking higher)", and
+  // "vs ranking on Google" lands with the card on "compare" (it held 1.2 s from "ranking")
+  const tCard = at("compare") - 0.03, tHi = at("get", idx("compare")) - 0.03;
   const card = sp(t, tCard, { damping: 18, stiffness: 240, mass: 0.6 });
   // climb without overlap: the others step down one row together while the winner fades out of row 3,
   // then the winner fades in at row 1 (no row ever slides across another)
   const down = lerp(t, tHi, tHi + 0.3, 0, 1, easeInOut);
   const out = lerp(t, tHi, tHi + 0.1, 1, 0);
-  const inn = lerp(t, tHi + 0.25, tHi + 0.45, 0, 1);
+  const inn = lerp(t, tHi + 0.25, tHi + 0.4, 0, 1);
   const ROW = 132;
   const GOLD_DARK = "#E0206F"; // darker PK pink for text on the light canvas (Nick 30 Nov accent)
   return (
     <LightStage a={CMP} b={C7} breathe={0.04}>
       <div style={{ position: "absolute", top: 210, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK }}>
-        <div style={{ fontWeight: 900, fontSize: 260, letterSpacing: -13, lineHeight: 0.95, opacity: Math.min(1, s155 * 2), transform: `translateY(${30 * (1 - s155)}px)` }}>$155</div>
+        <div style={{ fontWeight: 900, fontSize: 260, letterSpacing: -13, lineHeight: 0.95, transform: `translateY(${30 * (1 - s155)}px) scale(${0.92 + 0.08 * s155})` }}>$155</div>
         <div style={{ fontWeight: 800, fontSize: 84, letterSpacing: -2, marginTop: 4, lineHeight: 1.1, opacity: t < tPer ? 0 : 1 }}>
           <span style={land(t, tPer)}>per booked job</span><br /><span style={{ ...land(t, tPer + 0.25), color: "#8B8790" }}>from ads</span>
         </div>
         <div style={{ marginTop: 34, fontWeight: 800, fontSize: 80, letterSpacing: -2, lineHeight: 1.1 }}>
-          <span style={land(t, at("ranking") - 0.03)}><span style={{ color: GOLD_DARK }}>vs</span> ranking on Google</span>
+          <span style={land(t, tCard)}><span style={{ color: GOLD_DARK }}>vs</span> ranking on Google</span>
         </div>
       </div>
       <div style={{ position: "absolute", top: 890, left: 140, width: 800, background: "white", borderRadius: 34, boxShadow: "0 30px 70px rgba(30,30,60,.14)",
-        overflow: "hidden", fontFamily: GFONT, transform: `translateY(${50 * (1 - card)}px)`, opacity: t < tCard ? 0 : Math.min(1, card * 2) }}>
+        overflow: "hidden", fontFamily: GFONT, transform: `translateY(${50 * (1 - card)}px)`, opacity: t < tCard ? 0 : 1 }}>
         <div style={{ margin: 30, height: 92, borderRadius: 46, background: "#F1F3F4", display: "flex", alignItems: "center", gap: 22, padding: "0 34px", fontSize: 44, color: "#202124" }}>
           <svg width={40} height={40} viewBox="0 0 24 24"><circle cx={10} cy={10} r={6.5} fill="none" stroke="#5f6368" strokeWidth={2.4} /><path d="M15 15l5 5" stroke="#5f6368" strokeWidth={2.4} strokeLinecap="round" /></svg>
           plumber near me
@@ -271,7 +283,7 @@ const Compare: React.FC = () => {
 const Framed: React.FC<{ a: number; b: number; k: keyof typeof FRAMED; from: number; to: number; size: number; mark: string[] }> = ({ a, b, k, from, to, size, mark }) => (
   <LightStage a={a} b={b} breathe={0.015}>
     <Kinetic W={WORDS} from={from} to={to} size={size} mark={mark} faint={0.14} style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
-    <FramedCam src={CAM} a={a} b={b} face={FRAMED[k].face} z={FRAMED[k].z} top={510} />
+    <FramedCam src={CAM} a={a} b={b} face={FRAMED[k].face} z={FRAMED[k].z} top={510} solid />
   </LightStage>
 );
 
@@ -285,7 +297,7 @@ export const R9v3: React.FC = () => {
       <Scene a={C0} b={LEAD_END}><LeadCanvas /></Scene>
       <Scene a={LEAD_END} b={C1}><Framed a={LEAD_END} b={C1} k="turn" from={idx("So")} to={idx("math.")} size={100} mark={["math"]} /></Scene>
       <Scene a={C1} b={C3}><DarkMath /></Scene>
-      <Scene a={C3} b={C4}><Broll /><FlashDip at={C3} /></Scene>
+      <Scene a={C3} b={C4}><Broll /></Scene>{/* hard cut into the still (review 30 Nov: no flash dip) */}
       <Scene a={C4} b={C5}><Framed a={C4} b={C5} k="claim" from={idx("And", idx("wrench."))} to={idx("up.")} size={88} mark={["only", "up"]} /></Scene>
       <Scene a={C5} b={S77}><AdsCanvas /></Scene>
       <Scene a={S77} b={CMP}><SevenSeven /></Scene>

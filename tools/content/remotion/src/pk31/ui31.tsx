@@ -247,7 +247,7 @@ export const IgRestrict: React.FC<{ w: number }> = ({ w }) => {
 /** IG profile top as a big centred card (shown at reel scale, not phone scale): avatar with the story ring, handle,
  *  name + bio, the blue Follow button and grey Message button. `press` 0..1 (finger down), `done` 0..1 (Follow ->
  *  Following: grey button, chevron). Avatar = live video crop of the speaker. */
-export const IgProfile: React.FC<{ w: number; handle: string; name: string; bio: string; avatar: { src: string; x: number; y: number; z: number }; press: number; done: number }> =
+export const IgProfile: React.FC<{ w: number; handle: string; name: string; bio: string; avatar: { src: string; x: number; y: number; z: number } | { img: string }; press: number; done: number }> =
   ({ w, handle, name, bio, avatar, press, done }) => {
     const k = w / 1000; const A = 330 * k;
     const following = done >= 0.5;
@@ -259,16 +259,21 @@ export const IgProfile: React.FC<{ w: number; handle: string; name: string; bio:
           background: "conic-gradient(from 210deg, #FEDA75, #FA7E1E, #D62976, #962FBF, #4F5BD5, #FEDA75)" }}>
           <div style={{ width: "100%", height: "100%", borderRadius: "50%", background: "#fff", padding: 7 * k, boxSizing: "border-box" }}>
             <div style={{ width: "100%", height: "100%", borderRadius: "50%", overflow: "hidden", position: "relative", background: "#ddd" }}>
-              <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0",
-                transform: `translate(${A / 2 - avatar.x * avatar.z}px, ${A / 2 - avatar.y * avatar.z}px) scale(${avatar.z})` }}>
-                <OffthreadVideo src={staticFile(avatar.src)} muted style={{ width: 1080, height: 1920 }} />
-              </div>
+              {"img" in avatar ? (
+                // a real profile picture (Nick 30 Nov: any profile picture is his real IG one)
+                <Img src={staticFile(avatar.img)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              ) : (
+                <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0",
+                  transform: `translate(${A / 2 - avatar.x * avatar.z}px, ${A / 2 - avatar.y * avatar.z}px) scale(${avatar.z})` }}>
+                  <OffthreadVideo src={staticFile(avatar.src)} muted style={{ width: 1080, height: 1920 }} />
+                </div>
+              )}
             </div>
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 * k, fontSize: 66 * k, fontWeight: 700, letterSpacing: -0.6, marginTop: 36 * k }}>{handle}</div>
         <div style={{ fontSize: 48 * k, fontWeight: 600, marginTop: 14 * k }}>{name}</div>
-        <div style={{ fontSize: 46 * k, color: "#3a3a3a", marginTop: 6 * k }}>{bio}</div>
+        {bio ? <div style={{ fontSize: 46 * k, color: "#3a3a3a", marginTop: 6 * k }}>{bio}</div> : null}
         <div style={{ display: "flex", gap: 20 * k, marginTop: 50 * k, width: "100%" }}>
           <div style={{ flex: 1.4, height: 150 * k, borderRadius: 30 * k, background: following ? "#EFEFEF" : IG_BLUE, color: following ? "#000" : "#fff",
             fontSize: 60 * k, fontWeight: 700, display: "flex", alignItems: "center", justifyContent: "center", gap: 14 * k, transform: `scale(${bs})` }}>

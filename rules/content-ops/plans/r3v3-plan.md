@@ -147,3 +147,18 @@ Nick's #3 notes and where each is answered:
 - "600+ cold calls", "four meetings, one no-show" and "both hottest prospects came after the free site" are Nick's own numbers.
 - The calendar dates (16-20 Nov 2026) and times are illustrative.
 - nick.bennettx's profile card (name "Nick", bio "Websites for plumbers", avatar from this video) is a mock-up; Nick to confirm the bio line.
+
+## Round 6 (independent review 30 Nov, "Build in public 3 - v3" failed)
+- **Follow card** shows Nick's real IG avatar (`real31/r10/nick_ig_avatar.jpg`) with the same handle and name as R10 (nick.bennettx,
+  "Nick"; there is no bio line). The tap lands on the Follow button.
+- **Honest visuals only.**
+  - The fake call log becomes "600+" with "cold calls".
+  - The fake calendar becomes "4 meetings" with a "1 no-show" pill. Every fact is from his words.
+  - The AI owner photo becomes our real Plumbing by Paul build in a browser, under "Show the work and value first,".
+  - The 28.80 flash dip is now a hard cut.
+- **Music** has no fade-out. The bed (`music_bed_end.flac`) stops at 39.042 s on a zero crossing at its quietest point after the
+  last word, with a 3 ms de-click.
+- **Browser at 24.10** shows the Paul hero from its first frame (no window fade).
+- **Instagram:** one "Try Again Later" card, opaque from its first frame.
+- **Captions.** The short chunks are merged as far as the rule allows. "I'm not gonna" (0.44 s), "to y'all." (0.41 s) and "will
+  come" / "right after." cannot get a longer shortest chunk with any valid split (3 words and 18 characters at most).

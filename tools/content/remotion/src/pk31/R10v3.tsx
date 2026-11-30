@@ -24,8 +24,13 @@ const SETUP = C0; // canvas from "If your agency holds your domain…" (the hook
 const ADMIN = C5; // canvas from "Ask the agency who has the admin logins"
 const C2 = F(272); // "Look up …": the lookup canvas
 const FEND = snap(at("secure") - 0.03); // closing face shot from "secure your website as a plumber business owner." (restored to ~32.98, the ending Nick liked)
-const BOTH_E = snap(at("24") - 0.03 + 1.8); // "24 hours" holds 1.8 s (reading rule), into the comment line
-const SHOW: [number, number][] = [[0, C0], [C1, C2], [C4, C5], [FEND, END]]; // face windows (captions on)
+// review 30 Nov (reading time): the error page holds into "Here's the" (2.4 s) and "Your Agency LLC" into "But unfortunately," (2.8 s)
+const SETUP_E = snap(at("first") - 0.03);
+const LOOK_E = snap(at("the", idx("unfortunately,")) - 0.03);
+// review 30 Nov: the comment bar starts on "Now if you" (no frozen tail on "24 hours") and the typed OWNER holds until "I'll"
+const BOTH_E = snap(at("Now") - 0.03);
+const DM_A = snap(at("I'll") - 0.03);
+const SHOW: [number, number][] = [[0, C0], [SETUP_E, C2], [LOOK_E, C5], [FEND, END]]; // face windows (captions on)
 // entries never start empty: a scene's main card is fully opaque on the cut frame and only settles upward
 const slide = (t: number, a: number, dy = 40): React.CSSProperties => ({ transform: `translateY(${dy * (1 - lerp(t, a, a + 0.3, 0, 1))}px)` });
 
@@ -34,8 +39,8 @@ const slide = (t: number, a: number, dy = 40): React.CSSProperties => ({ transfo
 const zy = (z: number) => Math.ceil((960 / z) * 10) / 10; // highest framing the fill allows (face as high as possible)
 const SHOTS: Shot[] = [
   { a: 0, b: C0, z: 1.08, x: 540, y: zy(1.08) }, // hook (laptop lid closes in the first 0.3 s)
-  { a: C1, b: C2, z: 1.2, x: 540, y: zy(1.2) }, // "Here's the first thing you should check."
-  { a: C4, b: C5, z: 1.15, x: 540, y: zy(1.15), push: { at: at("much,") - 0.03, d: 0.6, z: 1.28, why: "much, much scarier" } },
+  { a: SETUP_E, b: C2, z: 1.2, x: 540, y: zy(1.2) }, // "Here's the first thing you should check."
+  { a: LOOK_E, b: C5, z: 1.15, x: 540, y: zy(1.15), push: { at: at("much,") - 0.03, d: 0.6, z: 1.28, why: "much, much scarier" } },
   { a: FEND, b: END, z: 1.15, x: 540, y: zy(1.15), push: { at: at("business") - 0.03, d: 0.6, z: 1.25, why: "closing beat: who it is for (Nick liked the old ending push)" } },
 ];
 
@@ -44,13 +49,13 @@ const CAP_Y = 1350; // per-reel y (pk31 §1): clear of his hands at chest height
 const SPEC = [
   "Do you actually", "own your plumbing", "website?", "If your agency", "holds your domain,",
   "your website", "can go", "with them", "the moment", "you stop", "paying.",
-  "Here's the first", "thing you", "should check.", "Look up who", "your domain is", "registered to,", "and if", "it's in", "their name,", "that might", "be a problem.",
-  "But unfortunately,", "the second", "thing for you", "to check is", "much, much scarier.", "Ask the agency",
+  "Here's the", "first thing", "you should check.", "Look up who", "your domain is", "registered to,", "and if", "it's in", "their name,", "that might", "be a problem.",
+  "But unfortunately,", "the second", "thing for you", "to check is", "much, much", "scarier.", "Ask the agency",
   "who has the", "admin logins", "to your", "Google profile", "and to your", "website.", "Because if you", "do not", "have them,",
   "it's not", "your website.",
   "And did you", "know that you", "can get both", "in less than", "24 hours?", "Now if you", "comment the word", "OWNER,",
   "I'll send you", "the full", "checklist on", "everything you", "have to", "do to",
-  "secure your website", "as a plumber", "business owner.",
+  "secure your", "website", "as a plumber", "business owner.",
 ];
 const CHUNKS = buildChunks31(WORDS, SPEC, SHOW);
 
@@ -68,11 +73,13 @@ const Setup: React.FC = () => {
   const gone = t >= tGo;
   const glitch = gone ? lerp(t, tGo, tGo + 0.18, 1, 0) : 0;
   return (
-    <LightStage a={SETUP} b={C1}>
+    <LightStage a={SETUP} b={SETUP_E}>
       {t < tYour ? kin("If", "domain,", { mark: ["domain"] }) : t < tMom ? kin("your", "them", { mark: ["go"] }, idx("domain,")) : kin("the", "paying.", { mark: ["stop", "paying"] }, idx("them"))}
       <div style={{ position: "absolute", top: 470, left: 80, ...slide(t, SETUP, 50) }}>
-        <BrowserWindowP w={920} url="yourplumbing.com" tab={gone ? "yourplumbing.com" : "Plumber in St. Petersburg, FL · Plumbing By Paul"} pageH={620} urlMark={at("domain,") - 0.03}>
-          {gone ? <ChromeError w={920} domain="yourplumbing.com" /> : <SiteShot src="real31/r10/paul_desk_970.jpg" w={920} />}
+        <BrowserWindowP w={920} url="yourplumbing.com" tab={gone ? "yourplumbing.com" : "Your Plumbing"} pageH={620} urlMark={at("domain,") - 0.03}>
+          {/* review 30 Nov: the capture is anonymous here (logo, name, phones, licence blurred; tab "Your Plumbing") so the
+              "can't be reached" moment never reads as our client's site going down */}
+          {gone ? <ChromeError w={920} domain="yourplumbing.com" /> : <SiteShot src="real31/r10/paul_desk_970_anon.jpg" w={920} />}
           {glitch > 0 ? <div style={{ position: "absolute", inset: 0, background: `repeating-linear-gradient(0deg, rgba(255,255,255,${0.9 * glitch}) 0 6px, rgba(0,0,0,${0.15 * glitch}) 6px 9px)`,
             transform: `translateX(${Math.round(18 * glitch * (Math.floor(t * 60) % 2 ? 1 : -1))}px)` }} /> : null}
         </BrowserWindowP>
@@ -93,7 +100,7 @@ const Lookup: React.FC = () => {
   const tLook = at("Look") - 0.03, tReg = at("registered") - 0.03, tTheir = at("their") - 0.03, tProb = at("problem.") - 0.03, tThat = at("that", idx("name,")) - 0.03, tAnd = at("and", idx("to,")) - 0.03;
   const card = lerp(t, C2, C2 + 0.3, 0, 1); // opaque on the cut frame, settles upward
   return (
-    <LightStage a={C2} b={C4} breathe={0.04}>
+    <LightStage a={C2} b={LOOK_E} breathe={0.04}>
       {t < tAnd ? kin("Look", "to,", { mark: ["domain"], size: 90, style: { left: 30, right: 30 } })
         : t < tThat ? kin("and", "name,", { mark: ["their"] }, idx("to,"), idx("to,"))
         : kin("that", "problem.", { mark: ["problem"] }, idx("name,"))}
@@ -202,10 +209,10 @@ const Comment: React.FC = () => {
   const t = useT();
   const bar = lerp(t, BOTH_E, BOTH_E + 0.3, 0, 1);
   return (
-    <LightStage a={BOTH_E} b={C9} breathe={0.03}>
+    <LightStage a={BOTH_E} b={DM_A} breathe={0.03}>
       {kin("Now", "word", { mark: ["comment"], style: { top: 330 } })}
       <div style={{ position: "absolute", top: 680, left: 45, transform: `translateY(${60 * (1 - bar)}px)` }}>
-        <IgCommentBar w={990} text="OWNER" a={at("OWNER,") - 0.05} dur={0.3} />
+        <IgCommentBar w={990} text="OWNER" a={at("word") - 0.03} dur={0.35} />
       </div>
     </LightStage>
   );
@@ -219,10 +226,10 @@ const Dm: React.FC = () => {
   // rows land from "send you" so each holds to the face shot (33.0) for the reading rule: 2.5 / 2.3 / 2.1 s
   const r0 = at("you", idx("send")) - 0.03;
   const rows = [r0, r0 + 0.21, r0 + 0.41];
-  const card = lerp(t, C9, C9 + 0.3, 0, 1);
+  const card = lerp(t, DM_A, DM_A + 0.3, 0, 1);
   return (
-    <LightStage a={C9} b={FEND} breathe={0.03}>
-      {t < at("on", idx("checklist")) - 0.03 ? kin("I'll", "checklist", { mark: ["checklist"] }) : kin("on", "to", { mark: ["everything"], size: 88 }, idx("checklist"), idx("do", idx("checklist")))}
+    <LightStage a={DM_A} b={FEND} breathe={0.03}>
+      {t < at("on", idx("checklist")) - 0.03 ? kin("I'll", "checklist", { mark: ["checklist"] }) : kin("on", "do", { mark: ["everything"], size: 88 }, idx("checklist"), idx("checklist"))}
       <div style={{ position: "absolute", top: 480, left: 80, transform: `translateY(${50 * (1 - card)}px)` }}>
         <IgDmThreadP w={920} name="Nick" avatar="real31/r10/nick_ig_avatar.jpg">
           <div style={{ minHeight: 560 }}>
@@ -252,12 +259,12 @@ export const R10v3: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
-      <Scene a={SETUP} b={C1}><Setup /></Scene>
-      <Scene a={C2} b={C4}><Lookup /></Scene>
+      <Scene a={SETUP} b={SETUP_E}><Setup /></Scene>
+      <Scene a={C2} b={LOOK_E}><Lookup /></Scene>
       <Scene a={ADMIN} b={C7}><Admin /></Scene>
       <Scene a={C7} b={BOTH_E}><Both /></Scene>
-      <Scene a={BOTH_E} b={C9}><Comment /></Scene>
-      <Scene a={C9} b={FEND}><Dm /></Scene>
+      <Scene a={BOTH_E} b={DM_A}><Comment /></Scene>
+      <Scene a={DM_A} b={FEND}><Dm /></Scene>
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       <Audio src={staticFile("e31/r10/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx31/r10" />
@@ -266,4 +273,4 @@ export const R10v3: React.FC = () => {
 };
 
 // exported for the plan/reading-time checker
-export const R10V3_TIMELINE = { C0, C1, C2, C4, C5, C6, C7, C8, C9, END, SETUP, ADMIN, FEND, BOTH_E, SHOW, CHUNKS: chunkReport(WORDS, CHUNKS) };
+export const R10V3_TIMELINE = { SETUP_E, LOOK_E, DM_A, C0, C1, C2, C4, C5, C6, C7, C8, C9, END, SETUP, ADMIN, FEND, BOTH_E, SHOW, CHUNKS: chunkReport(WORDS, CHUNKS) };

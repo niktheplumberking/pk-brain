@@ -123,21 +123,20 @@ export const SFX = [
   "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 25.89s, voice peak (+-0.5 s) -16.8 dBFS"
  },
  {
-  "file": "sparkle_success.mp3",
-  "at": 26.9,
+  "file": "pop_text.mp3",
+  "at": 26.967,
   "from": 0.0,
-  "vol": 0.1342,
-  "dur": 1.4,
-  "why": "'stop': the ad slot collapses (fixed state)",
-  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 27.15s, voice peak (+-0.5 s) -21.4 dBFS"
+  "vol": 0.0417,
+  "why": "'stop': the ad slot collapses (review 30 Nov: no tonal sound near the end)",
+  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 27.00s, voice peak (+-0.5 s) -21.4 dBFS"
  },
  {
-  "file": "ding_key.mp3",
+  "file": "thump_text.mp3",
   "at": 30.5,
   "from": 0.0,
-  "vol": 0.0266,
+  "vol": 0.0242,
   "dur": 0.28,
-  "why": "payoff 'lessons' (key takeaway; ends at the reel end)",
+  "why": "payoff 'lessons' (review 30 Nov: a thump, not the ding; ends at the reel end)",
   "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 30.53s, voice peak (+-0.5 s) -23.2 dBFS"
  }
 ] as const;

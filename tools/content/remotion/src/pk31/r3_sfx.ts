@@ -22,7 +22,7 @@ export const SFX = [
   "from": 0.0,
   "vol": 0.1761,
   "dur": 1.1,
-  "why": "cut to the call log",
+  "why": "cut to the 600+ canvas",
   "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 11.69s, voice peak (+-0.5 s) -14.5 dBFS"
  },
  {
@@ -35,12 +35,12 @@ export const SFX = [
   "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 12.17s, voice peak (+-0.5 s) -13.8 dBFS"
  },
  {
-  "file": "notify_message.mp3",
-  "at": 13.667,
+  "file": "thump_text.mp3",
+  "at": 13.7,
   "from": 0.0,
-  "vol": 0.1094,
-  "dur": 0.75,
-  "why": "4 meetings arrive in the calendar (bookings)",
+  "vol": 0.0648,
+  "dur": 0.8,
+  "why": "'4' lands (four meetings)",
   "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 13.73s, voice peak (+-0.5 s) -14.6 dBFS"
  },
  {
@@ -62,14 +62,6 @@ export const SFX = [
   "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 17.45s, voice peak (+-0.5 s) -10.9 dBFS"
  },
  {
-  "file": "pop_text.mp3",
-  "at": 18.6,
-  "from": 0.0,
-  "vol": 0.0938,
-  "why": "second dialog: 'couple of times'",
-  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 18.64s, voice peak (+-0.5 s) -14.3 dBFS"
- },
- {
   "file": "whoosh_transition.mp3",
   "at": 23.433,
   "from": 0.0,
@@ -79,20 +71,11 @@ export const SFX = [
   "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 24.19s, voice peak (+-0.5 s) -12.3 dBFS"
  },
  {
-  "file": "sparkle_success.mp3",
-  "at": 24.9,
-  "from": 0.033,
-  "vol": 0.369,
-  "dur": 1.4,
-  "why": "the site builds on 'build' (after state)",
-  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 25.12s, voice peak (+-0.5 s) -12.6 dBFS"
- },
- {
   "file": "whoosh_transition.mp3",
   "at": 28.067,
   "from": 0.0,
   "vol": 0.2549,
-  "why": "flash dip into the owner still",
+  "why": "hard cut to our real work (Plumbing by Paul) on 'Show'",
   "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 28.83s, voice peak (+-0.5 s) -11.3 dBFS"
  },
  {

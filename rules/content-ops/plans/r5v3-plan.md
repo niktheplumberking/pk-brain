@@ -112,3 +112,16 @@ Nick's #5 notes and where each is answered:
 ## Facts to check before posting
 - The Clicks / Calls / You pay numbers (37 clicks, 0 calls, $1,184) and the clicks per search term (14, 9, 11, 6, 8, 5) are **illustrative**, not data. Nick to confirm he is fine with example numbers, or give real ones.
 - "Search terms report" is the real name of the Google Ads page; negative keywords "DIY", "how to" and "jobs" are his advice.
+
+## Round 6 (independent review 30 Nov, "Edu 5 - v3" failed)
+- **"You pay $1,184" marker** now uses the shared MarkWipe. The number's line box is 1.3, so the band clears the top of the "$".
+  Proof: a scan of frames 262-300 (y 1000-1500) counts white pixels (min RGB 251 or more) that the pink does not enclose in their
+  row or column, ignoring encoder ringing within 3 px of dark ink. It finds no white text off the marker: only isolated 1-3 px of
+  noise, which is also there before the marker appears.
+- **Hook captions (0-3.40 s)** sit at y 640, clear of the face PIP (x 690-1050, y 30-510) and the laptop and pad (never above
+  y 810). From the first cut they return to 1350.
+- **"Click charged" card.** It is cut to 4 words, every line at least 80 px: "Click charged" 92 px, "for a DIY search" 80 px. It is
+  opaque from its first frame.
+- **27.80-28.47 freeze.** The kinetic line now carries "...shown for these guys." as he says it.
+- **No tonal sounds near the end.** sparkle_success at 26.9 becomes pop_text on "stop", and ding_key at 30.5 becomes thump_text on
+  "lessons" (a fresh library download, with its credit row). No quiet sound was added on the cuts back to his face (not required).

@@ -6,7 +6,7 @@ export const SFX = [
   "from": 0.0,
   "vol": 0.224,
   "why": "cut to the browser canvas (your website / domain)",
-  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 2.06s, voice peak (+-0.5 s) -8.0 dBFS | master per-channel re-level: worse side 5.6 -> 10 dB under, vol 0.3718 -> 0.224"
+  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 2.06s, voice peak (+-0.5 s) -8.0 dBFS | master per-channel re-level (30 Nov render 1): worse side 5.6 -> 10 dB under, vol 0.3718 -> 0.224"
  },
  {
   "file": "wrong_buzzer.mp3",
@@ -33,7 +33,7 @@ export const SFX = [
   "vol": 0.0953,
   "dur": 0.55,
   "why": "yourplumbing.com typed on 'Look up'",
-  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 9.79s, voice peak (+-0.5 s) -9.4 dBFS | master per-channel re-level: worse side 8.5 -> 10 dB under, vol 0.1133 -> 0.0953"
+  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 9.79s, voice peak (+-0.5 s) -9.4 dBFS | master per-channel re-level (30 Nov render 1): 8.5 -> 10 dB under, vol 0.1133 -> 0.0953"
  },
  {
   "file": "pop_text.mp3",
@@ -103,30 +103,29 @@ export const SFX = [
  },
  {
   "file": "whoosh_transition.mp3",
-  "at": 28.433,
+  "at": 27.8,
   "from": 0.0,
-  "vol": 0.1349,
-  "dur": 1.12,
-  "why": "cut to the comment bar",
-  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 29.19s, voice peak (+-0.5 s) -16.8 dBFS"
+  "vol": 0.1155,
+  "why": "cut to the comment bar on 'Now'",
+  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 28.56s, voice peak (+-0.5 s) -18.2 dBFS"
  },
  {
   "file": "typing_keys.mp3",
-  "at": 29.633,
+  "at": 29.3,
   "from": 0.0,
-  "vol": 0.0912,
+  "vol": 0.0911,
   "dur": 0.4,
-  "why": "OWNER typed",
-  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 30.02s, voice peak (+-0.5 s) -14.2 dBFS | master per-channel re-level: worse side 12.9 -> 10 dB under, vol 0.0653 -> 0.0912"
+  "why": "OWNER typed on 'the word'",
+  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 29.69s, voice peak (+-0.5 s) -14.8 dBFS | master per-channel re-level: worse side 13.5 -> 10 dB under, vol 0.0609 -> 0.0911"
  },
  {
   "file": "notify_message.mp3",
-  "at": 30.233,
+  "at": 30.2,
   "from": 0.0,
   "vol": 0.115,
   "dur": 0.45,
-  "why": "DM arrives on 'I'll send you'",
-  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 30.29s, voice peak (+-0.5 s) -14.2 dBFS"
+  "why": "DM card arrives on 'I'll send you'",
+  "note": "library sound (sfx-library.md, Nick 30 Nov); effect peak 30.26s, voice peak (+-0.5 s) -14.2 dBFS"
  },
  {
   "file": "ding_key.mp3",
