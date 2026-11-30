@@ -76,6 +76,10 @@ const LeadCanvas: React.FC = () => {
   const s69 = sp(t, C0, { damping: 16, stiffness: 240, mass: 0.6 });
   return (
     <LightStage a={C0} b={LEAD_END}>
+      <div style={{ position: "absolute", top: 430, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 72, color: "#8B8790", letterSpacing: -1.5,
+        opacity: t < at("SearchLight's") - 0.03 ? 0 : 1 }}>
+        <span style={land(t, at("SearchLight's") - 0.03)}>SearchLight's average</span>
+      </div>
       <div style={{ position: "absolute", top: 540, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK,
         transform: `translateY(${40 * (1 - s69)}px)`, opacity: Math.min(1, s69 * 2) }}>
         <div style={{ fontWeight: 900, fontSize: 420, letterSpacing: -21, lineHeight: 0.95 }}>$69</div>
@@ -116,7 +120,7 @@ const DarkMath: React.FC = () => {
             })}
           </div>
           <div style={{ marginTop: 40, display: "flex", alignItems: "baseline", gap: 28, fontFamily: HAND, color: GOLD, textShadow: "0 0 40px rgba(255,170,40,.6)" }}>
-            <span style={{ ...land(t, t45 - 0.03), fontSize: 250, fontWeight: 700, lineHeight: 0.9 }}>45%</span>
+            <span style={{ ...land(t, t45 - 0.03), fontSize: 250, fontWeight: 700, lineHeight: 0.9 }}>~45%</span>
             <span style={{ ...land(t, t45 + 0.12), fontSize: 90, fontWeight: 700, color: "rgba(255,255,255,.85)" }}>closed</span>
           </div>
         </div>
@@ -185,8 +189,10 @@ const SevenSeven: React.FC = () => {
         color: GOLD, textShadow: `0 0 ${80 * s}px rgba(255,170,40,.65)`, opacity: Math.min(1, s * 2.5), transform: `scale(${0.7 + 0.3 * s})` }}>
         +7.7%
       </div>
+      <div style={{ position: "absolute", top: 945, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 100, letterSpacing: -3,
+        color: "white", opacity: Math.min(1, s * 2.5) }}>per lead</div>
       <Kinetic W={WORDS} from={idx("more")} to={idx("year.")} size={120} dark gold={["this", "year"]} weight={900} faint={0.2}
-        style={{ position: "absolute", top: 1010, left: 60, right: 60 }} />
+        style={{ position: "absolute", top: 1090, left: 60, right: 60 }} />
     </DarkStage>
   );
 };
@@ -209,13 +215,19 @@ const Compare: React.FC = () => {
   const out = lerp(t, tHi, tHi + 0.1, 1, 0);
   const inn = lerp(t, tHi + 0.25, tHi + 0.45, 0, 1);
   const ROW = 132;
+  const GOLD_DARK = "#C98A00";
   return (
     <LightStage a={CMP} b={C7} breathe={0.04}>
-      <div style={{ position: "absolute", top: 250, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK }}>
-        <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -15, lineHeight: 0.95, opacity: Math.min(1, s155 * 2), transform: `translateY(${30 * (1 - s155)}px)` }}>$155</div>
-        <div style={{ fontWeight: 800, fontSize: 88, letterSpacing: -2, marginTop: 4, opacity: t < tPer ? 0 : 1 }}><span style={land(t, tPer)}>per booked job</span></div>
+      <div style={{ position: "absolute", top: 210, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK }}>
+        <div style={{ fontWeight: 900, fontSize: 260, letterSpacing: -13, lineHeight: 0.95, opacity: Math.min(1, s155 * 2), transform: `translateY(${30 * (1 - s155)}px)` }}>$155</div>
+        <div style={{ fontWeight: 800, fontSize: 84, letterSpacing: -2, marginTop: 4, lineHeight: 1.1, opacity: t < tPer ? 0 : 1 }}>
+          <span style={land(t, tPer)}>per booked job</span><br /><span style={{ ...land(t, tPer + 0.25), color: "#8B8790" }}>from ads</span>
+        </div>
+        <div style={{ marginTop: 34, fontWeight: 800, fontSize: 80, letterSpacing: -2, lineHeight: 1.1 }}>
+          <span style={{ ...land(t, tCard), color: GOLD_DARK }}>vs</span>{" "}<span style={land(t, at("ranking") - 0.03)}>ranking</span>{" "}<span style={land(t, at("Google,") - 0.03)}>on Google</span>
+        </div>
       </div>
-      <div style={{ position: "absolute", top: 800, left: 80, width: 920, background: "white", borderRadius: 34, boxShadow: "0 30px 70px rgba(30,30,60,.14)",
+      <div style={{ position: "absolute", top: 890, left: 80, width: 920, background: "white", borderRadius: 34, boxShadow: "0 30px 70px rgba(30,30,60,.14)",
         overflow: "hidden", fontFamily: GFONT, transform: `translateY(${50 * (1 - card)}px)`, opacity: t < tCard ? 0 : Math.min(1, card * 2) }}>
         <div style={{ margin: 30, height: 92, borderRadius: 46, background: "#F1F3F4", display: "flex", alignItems: "center", gap: 22, padding: "0 34px", fontSize: 44, color: "#202124" }}>
           <svg width={40} height={40} viewBox="0 0 24 24"><circle cx={10} cy={10} r={6.5} fill="none" stroke="#5f6368" strokeWidth={2.4} /><path d="M15 15l5 5" stroke="#5f6368" strokeWidth={2.4} strokeLinecap="round" /></svg>

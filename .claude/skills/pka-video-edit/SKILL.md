@@ -26,6 +26,8 @@ Quality bar: above average, never "cheap, basic, free-tool" looking. No rushing:
    -1.2 dBTP; only if that leaves it under -17 LUFS (one loud spike blocks the gain), gain to -17 plus a light peak catch
    (alimiter 5 ms/80 ms) that may touch at most 4% of 10 ms windows, else it fails. Shown to Nick 29 Nov on Audit 1 v2 /
    Contrarian 2 v2 (3.3% / 2.6% touched); pending his OK by ear.
+   Exception (Nick 30 Nov 07:26 UTC, #5): when the hook is a different recording whose tone clashes with the rest, a light EQ
+   on that hook only, to match the rest, is allowed; the rest of the voice stays untouched.
 4. COLOUR: no grade by default. A tiny grade only if tested side by side and clearly better; otherwise none.
 5. CAPTIONS: animated word by word, big and clearly visible, guiding the eye: a smooth bouncy-but-calm motion between words,
    and the word being spoken changes colour as he says it (karaoke highlight). Never small, static, low-budget captions at the bottom.
