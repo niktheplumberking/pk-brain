@@ -244,11 +244,11 @@ Review 1 passed the labels, caption y, cuts, in/out times and no-reuse check. Re
   - Cuts (out frames): 112, 155, 169, 256, 280, 339, 361, 382, 403, 429, 443, 479, 487, 574, 710, 759, 782, 1106 and 1369.
     - Frame 429: the L4 piece now ends at raw 22.97 (yaw -54), which removes the small head shift.
     - The no-reuse check passes for both clips, and A/V sync is 0 ms on every line.
-- **Last line (L10) gain, round 2 ruling:** one constant gain step of +2.7 dB, starting 15 ms before "Yep" (the speaker change), with a 2 ms de-click only, no ramps and no fade at the end.
-  - The level was chosen so L10's room tone stays within 3 dB of the reel's. In the final file the room-tone median is -37.6 dB for L10 and -37.7 dB for the rest, so there is no pumping and no jump.
-  - Cost: L10's voice is -30.6 dB RMS against a median of -17.0 dB for the other lines, about **13.6 dB quieter**.
-  - Round 1 (word-gated +16 dB): voice about -17 dB, gap hiss -36.6 dB, but the hiss pumped around each word.
-  - The take was spoken about 20 dB softer, so it cannot be both loud and clean without a denoise. **Flagged for Nick** (Decisions 7).
+- **Last line (L10) gain, round 3 compromise (replaces the round 2 room-tone match, which left the line 13.6 dB too quiet):**
+  - One constant +11.4 dB step, starting 15 ms before "Yep" (the speaker change at 45.37), with a 2 ms de-click only, no ramps and no fade at the end.
+  - Final file: L10 voice -21.8 dB RMS against a median of -16.9 dB for the other lines (4.9 dB under).
+  - Room tone: L10 -26.0 dB median after the step, against -37.5 dB for the rest of the reel and -37.7 dB just before the step. That is **+11.5 dB of hiss on the last 1.0 s**: constant, with no pumping.
+  - **For Nick** (Decisions 7).
 - **Captions:**
   - Re-split to avoid flashes: "How many did / you get?", "and both / calls were / from the guys / similar to you." and "cost you 50 / bucks.".
   - **Exception (coordinator ruling, round 2):** 4-word chunks "And I also need" / "you to send me" / "back my website" / "so that I can". Reason: the plumber says "And I also need you to send me back" at about 29 chars/s, and the 3-word cap forced a 0.38 s / 0.42 s flash pair. `buildChunks31` takes an optional `allow4` list (additive); R7v3 passes `ALLOW4`.
@@ -264,7 +264,7 @@ Review 1 passed the labels, caption y, cuts, in/out times and no-reuse check. Re
     - The ring against the jeans and chair: 6.7-9.1 to 1.
   - The 2-frame caption fade stays (house default).
 - **Mind reader:** `flags.json` (make_beats.py, labels from the words, `flag_cut.mjs none`). There is 1 flag: F1, 45.37-46.30, "Yep, he is right." (after_payoff). It is kept; **Nick decides**.
-- **Render:** `out/r7v3_l.mp4`, 46.40 s, 1080x1920, 30 fps. `loudness.sh`: gain 19.17 dB, peak limit touching 3.49%, -17.36 LUFS, -1.4 dBTP, pass=yes.
+- **Render:** `out/r7v3_l.mp4`, 46.40 s, 1080x1920, 30 fps. `loudness.sh`: gain 19.32 dB, peak limit touching 3.69%, -17.37 LUFS, -1.44 dBTP, pass=yes.
 - **Self-review:**
   - Frames at every new cut: every listener faces the speaker except L3/L6/L8 and the opening (Decisions 1-4).
   - A transcript of the export has every word.
@@ -278,4 +278,4 @@ Review 1 passed the labels, caption y, cuts, in/out times and no-reuse check. Re
 4. Opening 0-0.67 s: the plumber looks down at his hands, then turns to the marketer on "you just"; the marketer is on the laptop for 2 frames. No unused footage of the plumber facing the marketer was left. Is the motivated turn OK, or should there be a pickup shot?
 5. Mind-reader flag F1: keep "Yep, he is right." (the scripted closing line after the payoff) or cut it?
 6. No sound effects (clashes with skill rule 17): is this OK as a skit exception?
-7. Last line "Yep, he is right." plays about 13.6 dB quieter than the rest. The take was spoken softly, and a louder gain raises its hiss above the reel's room tone (round 2 ruling: one gain step, +2.7 dB). Keep it quiet, allow a denoise plus more gain, or re-record the line?
+7. Last line "Yep, he is right." was spoken about 20 dB softer. It now has one +11.4 dB gain step: the voice is 4.9 dB under the other lines, and the room hiss is 11.5 dB above the rest for the final 1.0 s. Keep this compromise, cut F1 (the line), allow a denoise plus more gain, or re-record the line?
