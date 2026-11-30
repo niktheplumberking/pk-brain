@@ -75,7 +75,7 @@ export const buildChunks = (WORDS: Word[], spec: string[], cuts: number[] = []):
     c.a = cutBefore ?? first.s - 0.04;
     const next = chunks[k + 1] ? WORDS[chunks[k + 1].words[0].i].s - 0.04 : last.e + 0.5;
     c.b = Math.min(next, last.e + 0.45);
-    const cut = cuts.find((x) => x > last.e - 0.02 && x < c.b);
+    const cut = cuts.find((x) => x > last.s && x < c.b); // incl. a cut inside the last word's aligned tail
     if (cut !== undefined) c.b = cut;
   });
   return chunks;
