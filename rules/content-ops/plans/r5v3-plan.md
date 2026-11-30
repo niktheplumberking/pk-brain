@@ -85,17 +85,26 @@ Nick's #5 notes and where each is answered:
 - **Camera:** 1.20x, x 540. **Captions:** on. **Sfx:** chime 30.47 on "lessons".
 
 ## Numbers
-- **Face on screen:** 7.9 s of his full-screen selfie takes plus the 3.4 s hook clip (his face in its corner) = 11.3 s of 31.0 s = **36%**; without the hook clip it is 25%. Target 25-50%.
+- **Face on screen:** 7.9 s of his full-screen selfie takes plus the 3.4 s hook clip (his face in its corner) = 11.1 s of 30.8 s = **36%**; without the hook clip it is 25%. Target 25-50%.
 - **Dark-glass pills, cards and stickers:** **0** (target ≤ 10%). The old search pill is gone.
 - **Refs used:** Db (counters, light canvas, real UI cards), N21 (photoreal still), main_components (real UI shown big), De (kinetic marker). 4 refs.
-- **Sound effects:** 19, fresh Epidemic Sound downloads via Higgsfield (`public/sfx31/r5/`, credits in `sound-credits.md`). Each peak sits 10 dB under the voice peak within ±1 s (12 dB for the 2nd and 3rd exclusions), checked by simulating the sfx track from `r5_sfx.ts`. No overlaps.
-- **Captions:** 49 chunks, 1-3 words, y 1350, sync-first. `capcheck31.py` reports 18 reading-target misses, all where he speaks at 23-34 characters per second (the hook, "Now you must be wondering", "But there is a page on Google Ads", and the payoff). No chunk leaves before its last word.
+- **Sound effects:** 19, fresh Epidemic Sound downloads via Higgsfield (`public/sfx31/r5/`, credits in `sound-credits.md`). Each peak sits 10 dB under the voice peak within ±0.5 s and each effect's RMS is under the voice's (`sfx_check31.py`: 19 effects, 0 fails), checked by simulating the sfx track from `r5_sfx.ts`. No overlaps.
+- **Captions:** 47 chunks, 1-3 words, y 1350, sync-first. `capcheck31.py` reports 17 reading-target misses, all where he speaks at 23-34 characters per second (the hook, "Now you must be wondering", "But there is a page on Google Ads", and the payoff). No chunk leaves before its last word.
 - **Higgsfield:** 1 image (diy.jpg), 2 credits.
+
+## Review fixes (30 Nov)
+- **Sound-effect rule (review 30 Nov, all three reels):** each effect is now measured against the voice within ±0.5 s of where it lands (not ±1 s): peak 8-12 dB under the voice peak there, and the effect's RMS under the voice's RMS there. Levelled with `tools/content/edit/sfx_level.py ... 0.5`, checked with `tools/content/edit/sfx_check31.py`.
+- **3.40 join:** output frames 102-106 (the handheld swing at the room change, 0.17 s) are cut from the camera and the voice: `public/e31/r5/cam_j.mp4` and `voice_hookeq_j.wav` (4 ms fade-in at the join). The reel is now **30.80 s** (924 frames); every time after 3.40 in this plan is 0.17 s earlier in the render. `r5_words31.ts` is shifted to match.
+- **"You pay" counter:** the row lands on "but" (8.09), the count ends on "pay" (9.05), and **$1,184** holds **1.58 s** with its marker; the counters canvas runs on to 10.63, then the DIY still.
+- **Kaching:** now 10 dB under the voice within ±0.5 s (was 0-3 dB); the marker at 20.19 (was 20.31) is 10 dB under too.
+- **Short caption chunks:** the hook is regrouped ("Plumbers, if" / "you're still paying" / "for Google" / "Ads, I have" / "terrible news" / "to tell you." ... "say this? Well," / "it's simply because"). Shortest left: "But there is" 0.38 s and "Now you must" 0.40 s; they cannot be regrouped further within 3 words.
+- **Search terms card:** its rows are on screen from its first frame (17.40).
+
 
 ## Departures (logged)
 1. The hook EQ (approved exception, above).
 2. The hook is the clip as filmed at 1.0x; its own face PIP stays.
-3. 18 caption chunks miss the reading targets; sync wins.
+3. 17 caption chunks miss the reading targets; sync wins.
 4. Google results, the ad and the Search terms report are replicas with generic names (Ridgeway Plumbing, Home Repair Guide, DIY Fix Videos).
 
 ## Facts to check before posting

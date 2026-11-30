@@ -12,7 +12,8 @@ import {
   BrollStill, CANVAS, Cam, Captions31, FONT, FPS, FlashDip, GOLD, HAND, INK, Kinetic, LightStage, Scene, Shot, SfxTrack,
   buildChunks31, chunkReport, easeInOut, lerp, sp, useT,
 } from "./lib31";
-import { CallScreen, ContactForm, Field, IgComments, PhoneShell, Tap } from "./ui31";
+import { CallBig, ContactForm, Field, IgComments, PhoneShell, Tap } from "./ui31";
+import { MARKER } from "./lib31";
 
 const CAM = "e31/r4/cam.mp4";
 export const R4V3_SECONDS = 1080 / FPS; // 36.0, the 30 Nov re-cut (last word "form." ends 35.94)
@@ -27,7 +28,8 @@ const snap = (t: number) => Math.round(t * FPS) / FPS;
 const FORM_A = at("contact"); // = end of "website" (no gap): the scene cuts in on frame 22
 const SINK_A = snap(at("somebody") - 0.03); // N21 still: "somebody with water under the sink"
 const PHONE_A = snap(at("has") - 0.03); // face + the form on a phone beside his head (the old 6-11 s spirit)
-const PUNCH = snap(at("completely") - 0.03); // ONE hard punch-in cut on "completely" (why: the stress peak)
+const FORMCUT = snap(at("form", idx("that")) - 0.03); // punch-in cut 1 on "form" (why: the thing he points at)
+const PUNCH = snap(at("completely") - 0.03); // punch-in cut 2 on "completely" (why: the stress peak)
 const CALL_A = snap(at("call") - 0.03); // "call the customer anyways, right?" -> iOS call screen
 const SHORT_A = snap(at("because", idx("work")) - 0.03); // "because short contact forms always get filled."
 // face windows (captions on)
@@ -38,13 +40,14 @@ const SHOW: [number, number][] = [[0, FORM_A], [C0, SINK_A], [PHONE_A, C1], [C2,
 // purpose so the phone has room (logged departure). ----
 const SHOTS: Shot[] = [
   { a: 0, b: FORM_A, z: 1.08, x: 500, y: 960 },
-  { a: C0, b: SINK_A, z: 1.2, x: 510, y: 959 },
-  { a: PHONE_A, b: PUNCH, z: 1.15, x: 610, y: 969 },
+  { a: C0, b: SINK_A, z: 1.2, x: 510, y: 959, push: { at: snap(at("Well,") - 0.1), d: 0.5, z: 1.26, why: "'Well, you see': the answer starts" } },
+  { a: PHONE_A, b: FORMCUT, z: 1.15, x: 610, y: 969 },
+  { a: FORMCUT, b: PUNCH, z: 1.22, x: 637, y: 955 },
   { a: PUNCH, b: C1, z: 1.3, x: 664, y: 941 },
   { a: C2, b: C3, z: 1.22, x: 521, y: 900 },
   { a: C4, b: C5, z: 1.2, x: 499, y: 961, push: { at: snap(at("interesting.") - 0.25), d: 0.5, z: 1.28, why: "'where things get interesting': the twist" } },
   { a: C6, b: CALL_A, z: 1.22, x: 515, y: 965 },
-  { a: C7, b: SHORT_A, z: 1.2, x: 518, y: 986 },
+  { a: C7, b: SHORT_A, z: 1.2, x: 518, y: 986, push: { at: snap(at("more", idx("means")) - 0.1), d: 0.5, z: 1.26, why: "'more work': the payoff of fewer boxes" } },
 ];
 
 // ---- captions: ONE line of 1-3 words at ONE fixed y (1350), only on full-screen face shots ----
@@ -53,7 +56,7 @@ const SPEC = [
   "Does your website", "contact form", "have too many", "boxes?",
   "But why", "do I ask?", "Well, you see,",
   "somebody with", "water under", "the sink",
-  "has to fill", "that form out", "and they are", "completely", "stressed out.",
+  "has to fill", "that form", "out and they", "are completely", "stressed out.",
   "Every extra box", "is one more", "reason for them", "to leave.",
   "So you gotta", "keep these only.",
   "Their name,", "their phone", "number,", "and one box", "that says what", "the issue is,", "and just delete", "everything else.",
@@ -97,7 +100,7 @@ const LongFormPhone: React.FC = () => {
       <Kinetic W={WORDS} from={idx("contact")} to={idx("boxes?")} size={100} mark={["boxes"]} style={{ position: "absolute", top: 150, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 440, left: (1080 - 701) / 2, transform: `translateY(${(1 - s) * 500}px)` }}>
         <PhoneShell w={660}>
-          <div style={{ paddingTop: 92 }}>
+          <div style={{ position: "absolute", top: 90, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
             <ContactForm w={660} title="Request service" fields={LONG} rowH={150} fs={1.35} scroll={scroll} />
           </div>
         </PhoneShell>
@@ -121,23 +124,23 @@ const PhoneBeside: React.FC = () => {
   const t = useT();
   const s = sp(t, PHONE_A, { damping: 17, stiffness: 190, mass: 0.7 });
   const scroll = lerp(t, at("fill"), C1, 0, 760, easeInOut);
-  const tS = at("stressed") - 0.03;
+  const tS = PHONE_A + 0.4; // the note lands with the phone and holds to the cut (review: >= 1.8 s)
   const draw = lerp(t, tS, tS + 0.45, 0, 1);
   const hand = sp(t, tS, { damping: 14, stiffness: 240, mass: 0.6 });
   return (
     <>
-      <div style={{ position: "absolute", top: 300, left: 640, transform: `translateX(${(1 - s) * 520}px) rotate(${4 * s}deg)` }}>
-        <PhoneShell w={380}>
-          <div style={{ paddingTop: 54 }}>
-            <ContactForm w={380} title="Request service" fields={LONG} rowH={230} fs={2.0} scroll={scroll} />
+      <div style={{ position: "absolute", top: 300, left: 612, transform: `translateX(${(1 - s) * 520}px) rotate(${2 * s}deg)` }}>
+        <PhoneShell w={300}>
+          <div style={{ position: "absolute", top: 42, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
+            <ContactForm w={300} title="Request service" fields={LONG} rowH={270} fs={2.4} scroll={scroll} />
           </div>
         </PhoneShell>
       </div>
       {t >= tS ? (
-        <div style={{ position: "absolute", top: 1150, left: 560, width: 500, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 104, color: GOLD,
-          lineHeight: 1, textShadow: "0 3px 14px rgba(0,0,0,.55)", opacity: Math.min(1, hand * 2), transform: `rotate(-5deg) scale(${0.85 + 0.15 * hand})` }}>
+        <div style={{ position: "absolute", top: 1010, left: 596, width: 330, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 96, color: GOLD,
+          lineHeight: 1, textShadow: "0 3px 14px rgba(0,0,0,.55)", opacity: Math.min(1, hand * 2), transform: `rotate(-4deg) scale(${0.85 + 0.15 * hand})` }}>
           14 boxes!
-          <svg width={440} height={40} viewBox="0 0 440 40" style={{ display: "block", margin: "2px auto 0", overflow: "visible" }}>
+          <svg width={300} height={40} viewBox="0 0 440 40" style={{ display: "block", margin: "2px auto 0", overflow: "visible" }}>
             <path d="M8 26 C 120 6, 260 34, 432 12" fill="none" stroke={GOLD} strokeWidth={9} strokeLinecap="round" pathLength={1}
               strokeDasharray={1} strokeDashoffset={1 - draw} style={{ filter: "drop-shadow(0 3px 8px rgba(0,0,0,.5))" }} />
           </svg>
@@ -157,7 +160,7 @@ const ExtraBoxes: React.FC = () => {
     <LightStage a={C1} b={C2} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("Every")} to={idx("leave.")} size={96} mark={["leave"]} style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
       {EXTRA.map((label, i) => {
-        const on = t0 + i * step;
+        const on = i === 0 ? C1 : t0 + i * step;
         const s = sp(t, on, { damping: 14, stiffness: 280, mass: 0.5 });
         const fly = lerp(t, tL + i * 0.035, tL + i * 0.035 + 0.38, 0, 1, easeInOut);
         if (t < on) return null;
@@ -178,7 +181,8 @@ const ExtraBoxes: React.FC = () => {
 const Trim: React.FC = () => {
   const t = useT();
   const s = sp(t, C3, { damping: 18, stiffness: 220, mass: 0.6 });
-  const kAt = [at("name,") - 0.03, at("phone", idx("their", idx("name,"))) - 0.03, at("issue") - 0.03];
+  const kAt = [at("name,") - 0.03, at("phone", idx("their", idx("name,"))) - 0.03, at("box", idx("one", idx("number,"))) - 0.03];
+  const tIssue = at("issue") - 0.03;
   const keepIdx = [0, 1, 7];
   const tD = at("delete") - 0.03;
   const head = (w: string, tt: number) => {
@@ -188,12 +192,12 @@ const Trim: React.FC = () => {
   return (
     <LightStage a={C3} b={C4} breathe={0.02}>
       <div style={{ position: "absolute", top: 170, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 104, color: INK, letterSpacing: -3.5 }}>
-        {head("name", kAt[0])}<span style={{ color: "#B9B4BE" }}> · </span>{head("phone", kAt[1])}<span style={{ color: "#B9B4BE" }}> · </span>{head("issue", kAt[2])}
+        {head("name", kAt[0])}<span style={{ color: "#B9B4BE" }}> · </span>{head("phone", kAt[1])}<span style={{ color: "#B9B4BE" }}> · </span>{head("issue", tIssue)}
       </div>
       <Card x={90} y={390} w={900} s={s}>
         <ContactForm w={900} title="Request service" fields={TRIM} rowH={132} fs={1.15}
           keep={(i) => { const k = keepIdx.indexOf(i); return k < 0 ? 0 : sp(t, kAt[k], { damping: 12, stiffness: 260, mass: 0.5 }); }}
-          gone={(i) => ([3, 4, 5, 6].includes(i) ? lerp(t, tD + (i - 3) * 0.09, tD + (i - 3) * 0.09 + 0.32, 0, 1, easeInOut) : 0)} />
+          gone={(i) => ([3, 4, 5, 6].includes(i) ? lerp(t, tD, tD + 0.34, 0, 1, easeInOut) : 0)} />
       </Card>
     </LightStage>
   );
@@ -222,8 +226,8 @@ const CallScene: React.FC = () => {
   return (
     <LightStage a={CALL_A} b={C7} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("call")} to={idx("right?")} size={100} mark={["call"]} style={{ position: "absolute", top: 160, left: 60, right: 60 }} />
-      <div style={{ position: "absolute", top: 470, left: (1080 - 551) / 2, transform: `translateY(${(1 - s) * 600}px)` }}>
-        <PhoneShell w={520} dark><CallScreen w={520} name="Sarah Miller" status="calling mobile…" initials="SM" /></PhoneShell>
+      <div style={{ position: "absolute", top: 420, left: (1080 - 721) / 2, transform: `translateY(${(1 - s) * 600}px)` }}>
+        <PhoneShell w={680} dark><CallBig w={680} name="Sarah Miller" status="calling mobile…" initials="SM" t={t} a={CALL_A} /></PhoneShell>
       </div>
     </LightStage>
   );
@@ -263,10 +267,16 @@ const CtaScene: React.FC = () => {
   const sendX = CTA_X + CTA_W - 40 * k - 18 * k - 42 * k, sendY = CTA_Y + CTA_H - 44 * k - 55 * k;
   return (
     <LightStage a={C9} b={END} breathe={0.02}>
-      <Kinetic W={WORDS} from={idx("comment")} to={idx("SITE,")} size={104} mark={["SITE"]} style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
+      <Kinetic W={WORDS} from={idx("comment")} to={idx("word")} size={104} style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
+      <div style={{ position: "absolute", top: 190 + 112, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 104, letterSpacing: -3.6, color: INK }}>
+        <span style={{ position: "relative", display: "inline-block", opacity: t < tSite + 0.02 ? 0.16 : 1 }}>
+          <span style={{ position: "absolute", left: -10, top: 20, bottom: 2, width: `calc(${lerp(t, tSite + 0.05, tSite + 0.22, 0, 1) * 100}% + ${20 * lerp(t, tSite + 0.05, tSite + 0.22, 0, 1)}px)`, background: MARKER, borderRadius: 10, transform: "rotate(-1.5deg)" }} />
+          <span style={{ position: "relative" }}>SITE</span>
+        </span>
+      </div>
       <div style={{ position: "absolute", left: CTA_X, top: CTA_Y, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 140}px)` }}>
         <IgComments w={CTA_W} h={CTA_H} creator="nick.bennettx" word="SITE" typed={typed} sendPress={press} posted={posted} replied={replied}
-          reply="I'll check your website and your contact form." avatar={{ src: CAM, x: 516, y: 700, z: 0.38 }} />
+          reply="I'll check your site + form." avatar={{ src: CAM, x: 516, y: 700, z: 0.38 }} />
       </div>
       <Tap x={sendX} y={sendY} t={t} at={tSend} />
     </LightStage>

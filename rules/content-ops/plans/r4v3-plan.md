@@ -88,17 +88,30 @@ Nick's #4 notes and where each is answered:
 - **Face on screen:** 13.1 s of 36.0 s = **36%** (target 25-50%).
 - **Dark-glass pills, cards and stickers:** **0** (target ≤ 10%). The old "stressed out" sticker, the "+1 reason to leave" pills and the dark reply card are gone.
 - **Refs used:** main_components (phone card), De (object beside the face, kinetic marker), N21 (photoreal still), Db (light canvas, real UI cards), M8I (Caveat hand note). 5 refs.
-- **Sound effects:** 23, Epidemic Sound via Higgsfield (`public/sfx31/r4/`, credits in `sound-credits.md`). Each peak sits 10 dB under the voice peak within ±1 s (10.9 dB for the chime), checked by simulating the sfx track from `r4_sfx.ts`. No overlaps. `ringback_1.mp3` is the first ring of the ringback file.
-- **Captions:** 47 chunks, 1-3 words, y 1350, sync-first. `capcheck31.py` reports 12 reading-target misses, all from his speech speed: "Does your website" (0.60 s, 28 cps), "But why" (0.40 s), "do I ask?" (0.66 s), "has to fill" (0.48 s), "and they are" (0.38 s), "completely" (0.62 s), "stressed out." (0.57 s), "So you gotta" (0.68 s), "But here is" (0.50 s), "where things" (0.48 s), "because you're gonna" (21 cps, merged to fix two misses), "simply means" (0.64 s).
+- **Sound effects:** 23, Epidemic Sound via Higgsfield (`public/sfx31/r4/`, credits in `sound-credits.md`). Each peak sits 10 dB under the voice peak within ±0.5 s and each effect's RMS is under the voice's (`sfx_check31.py`: 23 effects, 0 fails), checked by simulating the sfx track from `r4_sfx.ts`. No overlaps. `ringback_1.mp3` is the first ring of the ringback file.
+- **Captions:** 49 chunks, 1-3 words, y 1350, sync-first. `capcheck31.py` reports 11 reading-target misses, all from his speech speed: "Does your website" (0.60 s, 28 cps), "But why" (0.40 s), "do I ask?" (0.66 s), "has to fill" (0.48 s), "that form" (0.50 s), "stressed out." (0.57 s), "So you gotta" (0.68 s), "But here is" (0.50 s), "where things" (0.48 s), "because you're gonna" (21 cps, merged to fix two misses), "simply means" (0.64 s).
 - **Higgsfield:** 1 image (sink.jpg), 2 credits.
+
+## Review fixes (30 Nov)
+- **Sound-effect rule (review 30 Nov, all three reels):** each effect is now measured against the voice within ±0.5 s of where it lands (not ±1 s): peak 8-12 dB under the voice peak there, and the effect's RMS under the voice's RMS there. Levelled with `tools/content/edit/sfx_level.py ... 0.5`, checked with `tools/content/edit/sfx_check31.py`.
+- **Status bar:** the form scrolls inside a clipped area under the iOS status bar (hook phone and the phone beside his head).
+- **"14 boxes!" note:** lands with the phone (6.63) and holds to the cut (9.27): **2.6 s**. Second punch-in cut on "form" (6.87, 1.15x to 1.22x), then "completely" (8.03, 1.30x).
+- **Phone and note inside x ≤ 940:** phone 300 px wide at left 612 (right edge about 925 with the frame); the note is at left 596, 330 px wide.
+- **Call screen:** a simplified big call screen in a 680 px phone (63% of the width): name 84 px, status 44 px, avatar 250 px.
+- **CTA reply:** lands on "I'll" (34.07) and can only hold 1.93 s before the voice and reel end (36.0 s), so it is shortened to "I'll check your site + form." (flag).
+- **"and they are" flash:** regrouped as "that form" / "out and they" / "are completely".
+- **8-box form 15.62-18.04:** the issue box gets its yellow ring on "one box" (16.89); the header word "issue" lands on "issue" (18.17).
+- **Row collapse ~19.45:** the four rows collapse together over 0.34 s, and their labels fade out in the first 40% of it, so no label sits over the next row.
+- **SITE highlight:** the marker covers "SITE" only (no comma). The boxes canvas opens with its first box on screen (no ghost-text-only frames).
+
 
 ## Departures (logged)
 1. 6.23-9.27: he sits left of centre (face x about 425, then 340 after the punch) on purpose, so the phone beside his head has room. This is the composition Nick liked in the old 6-11 s.
-2. One hard punch-in cut on "completely" (1.15x to 1.30x, inside the cap) and one push on "interesting"; every other face shot is static.
-3. 12 caption chunks miss the reading targets (list above); sync wins.
+2. Two punch-in cuts, on "form" (6.87, 1.15x to 1.22x) and "completely" (8.03, to 1.30x, inside the cap), plus pushes on "Well, you see", "interesting" and "more work".
+3. 11 caption chunks miss the reading targets (list above); sync wins.
 4. The form, the call screen and the comments sheet are replicas with generic names (Sarah Miller, 555 number).
 
 ## Facts to check before posting
 - "Short contact forms always get filled" and the advice itself are Nick's claims; no study is quoted on screen.
-- The comment reply text ("I'll check your website and your contact form.") is his spoken promise; make sure it is a promise he will keep for every SITE comment.
+- The comment reply on screen is shortened to "I'll check your site + form." (it can only hold 1.9 s before the reel ends; flag). It is his spoken promise; make sure it is a promise he will keep for every SITE comment.
 - The CTA word is SITE: match it in the post description.

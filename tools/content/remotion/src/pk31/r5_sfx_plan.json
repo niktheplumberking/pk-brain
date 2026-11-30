@@ -1,119 +1,117 @@
 [
  {
-  "t": 6.33,
+  "t": 6.18,
   "file": "whoosh_airy.mp3",
-  "not_before": 6.03,
+  "not_before": 5.88,
   "dur": 0.55,
   "why": "cut to the clicks / calls / you pay canvas"
  },
  {
-  "t": 7.37,
+  "t": 7.2,
   "file": "marker.mp3",
   "dur": 0.4,
   "why": "highlighter on 'never' (Calls 0)"
  },
  {
-  "t": 9.25,
+  "t": 9.08,
   "file": "kaching.mp3",
-  "dur": 0.5,
-  "why": "'pay': the cost counter starts"
+  "dur": 0.6,
+  "why": "'pay': the cost lands"
  },
  {
-  "t": 9.8,
+  "t": 10.63,
   "file": "whoosh_airy.mp3",
-  "not_before": 9.5,
+  "not_before": 10.33,
   "dur": 0.55,
   "why": "flash dip into the DIY still"
  },
  {
-  "t": 11.6,
+  "t": 11.4,
   "file": "typing.mp3",
-  "not_before": 11.07,
+  "not_before": 10.9,
   "dur": 1.2,
-  "why": "he types the query (the object's own sound)"
+  "why": "he types the query"
  },
  {
-  "t": 12.76,
+  "t": 12.6,
   "file": "swipe.mp3",
-  "not_before": 12.4,
-  "why": "cut to the same search, with your ad on top"
+  "not_before": 12.24,
+  "why": "cut to the same search, your ad on top"
  },
  {
-  "t": 13.37,
+  "t": 13.23,
   "file": "tap_glassy.mp3",
   "why": "his tap on your ad"
  },
  {
-  "t": 13.99,
+  "t": 13.82,
   "file": "boom.mp3",
   "dur": 0.7,
   "why": "'boom!': the click is charged"
  },
  {
-  "t": 14.97,
+  "t": 14.8,
   "file": "kaching.mp3",
   "dur": 0.7,
   "why": "'paid for that lead'"
  },
  {
-  "t": 17.58,
+  "t": 17.4,
   "file": "swipe.mp3",
-  "not_before": 17.2,
+  "not_before": 17.02,
   "why": "the search terms report enters"
  },
  {
-  "t": 19.13,
+  "t": 18.96,
   "file": "pop_glass.mp3",
-  "not_before": 19.06,
+  "not_before": 18.89,
   "why": "'typed': the faucet row lights up"
  },
  {
-  "t": 20.36,
+  "t": 20.19,
   "file": "marker.mp3",
   "dur": 0.4,
   "why": "highlighter on 'Search terms'"
  },
  {
-  "t": 22.33,
+  "t": 22.17,
   "file": "whoosh_airy.mp3",
-  "not_before": 22.03,
+  "not_before": 21.87,
   "dur": 0.55,
   "why": "cut to the negative keywords"
  },
  {
-  "t": 23.5,
+  "t": 23.33,
   "file": "error_short.mp3",
   "dur": 0.45,
   "why": "DIY row excluded"
  },
  {
-  "t": 24.53,
+  "t": 24.36,
   "file": "error_short.mp3",
   "dur": 0.45,
-  "under": 12,
   "why": "how to rows excluded"
  },
  {
-  "t": 25.51,
+  "t": 25.34,
   "file": "error_short.mp3",
   "dur": 0.4,
-  "under": 12,
   "why": "jobs row excluded"
  },
  {
-  "t": 26.06,
+  "t": 25.9,
   "file": "swipe.mp3",
-  "not_before": 25.93,
+  "not_before": 25.76,
   "why": "cut to the same search again"
  },
  {
-  "t": 27.1,
+  "t": 26.93,
   "file": "pop_glass.mp3",
-  "not_before": 27.02,
+  "not_before": 26.85,
   "why": "'stop': the ad slot collapses"
  },
  {
-  "t": 30.47,
+  "t": 30.3,
   "file": "chime.mp3",
   "dur": 0.7,
   "why": "payoff word 'lessons'"

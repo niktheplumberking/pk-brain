@@ -333,7 +333,7 @@ export const ContactForm: React.FC<{ w: number; title: string; fields: Field[]; 
             const h = (f.kind === "area" ? rowH * 1.45 : rowH) * k * (1 - g);
             const shown = f.value ? f.value.slice(0, Math.floor(typed(i))) : "";
             return (
-              <div key={i} style={{ height: h, overflow: "hidden", opacity: 1 - g }}>
+              <div key={i} style={{ height: h, overflow: "hidden", opacity: Math.max(0, 1 - 2.5 * g) }}>
                 <div style={{ fontSize: 28 * kf, fontWeight: 600, color: st > 0.05 ? "#D93025" : "#33404f", marginBottom: 10 * k, marginTop: 6 * k, lineHeight: 1.15 }}>{f.label}</div>
                 <div style={{ position: "relative", height: (f.kind === "area" ? rowH * 1.45 - 34 * fs - 30 : rowH - 34 * fs - 30) * k, borderRadius: 16 * k,
                   border: `${2 + 3 * Math.max(kp, st)}px solid ${st > 0.05 ? "#D93025" : kp > 0.05 ? MARK : "#CED4DD"}`,
@@ -548,3 +548,23 @@ export const SearchTermsReport: React.FC<{ w: number; rows: TermRow[]; show?: (i
       </div>
     );
   };
+
+// ---------------------------------------------------------------- iOS outgoing call, simplified and big (review 30 Nov: all text >= 28 px at reel scale)
+export const CallBig: React.FC<{ w: number; name: string; status: string; initials: string; t: number; a: number }> = ({ w, name, status, initials, t, a }) => {
+  const k = w / 680;
+  const pulse = 1 + 0.06 * Math.max(0, Math.sin((t - a) * Math.PI * 1.6));
+  return (
+    <div style={{ width: w, height: "100%", background: "linear-gradient(180deg, #3a4a5c 0%, #1d2530 60%, #11161d 100%)", fontFamily: UI, color: "#fff", position: "relative" }}>
+      <div style={{ position: "absolute", top: 210 * k, left: 0, right: 0, textAlign: "center" }}>
+        <div style={{ width: 250 * k, height: 250 * k, borderRadius: "50%", margin: "0 auto", background: "linear-gradient(180deg,#a5adb8,#7d8693)", display: "flex", alignItems: "center",
+          justifyContent: "center", fontSize: 104 * k, fontWeight: 600, transform: `scale(${pulse})`, boxShadow: `0 0 0 ${18 * k * (pulse - 1) / 0.06}px rgba(255,255,255,.08)` }}>{initials}</div>
+        <div style={{ fontSize: 84 * k, fontWeight: 500, marginTop: 54 * k, letterSpacing: -1 }}>{name}</div>
+        <div style={{ fontSize: 44 * k, color: "rgba(255,255,255,.75)", marginTop: 14 * k }}>{status}</div>
+      </div>
+      <div style={{ position: "absolute", bottom: 190 * k, left: "50%", marginLeft: -100 * k, width: 200 * k, height: 200 * k, borderRadius: "50%", background: "#EB4E3D",
+        display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <svg width={96 * k} height={96 * k} viewBox="0 0 24 24" style={{ transform: "rotate(135deg)" }}><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill="#fff" /></svg>
+      </div>
+    </div>
+  );
+};

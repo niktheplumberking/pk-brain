@@ -14,10 +14,10 @@ import {
 } from "./lib31";
 import { GResult, GoogleResults, SearchTermsReport, Tap, TermRow } from "./ui31";
 
-const CAM = "e31/r5/cam.mp4";
-export const R5V3_SECONDS = 929 / FPS; // 30.967, the 30 Nov re-cut
+const CAM = "e31/r5/cam_j.mp4"; // the re-cut minus output frames 102-106 (handheld swing at the 3.40 room change; review 30 Nov)
+export const R5V3_SECONDS = 924 / FPS; // 30.80: the 30 Nov re-cut minus 5 frames at the 3.40 join
 const F = (f: number) => f / FPS;
-const [C0, C1, C2, C3, C4, C5, C6, C7] = [102, 294, 411, 478, 586, 641, 781, 859].map(F);
+const [C0, C1, C2, C3, C4, C5, C6, C7] = [102, 289, 406, 473, 581, 636, 776, 854].map(F);
 const END = R5V3_SECONDS;
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
@@ -26,8 +26,9 @@ const snap = (t: number) => Math.round(t * FPS) / FPS;
 const cutAt = (w: string, from = 0) => { const k = idx(w, from); return Math.max(snap(WORDS[k].s - 0.03), WORDS[k - 1].e); };
 
 // ---- scene boundaries ----
-const CLICKS_A = cutAt("some"); // "some of your clicks will never call you, but you still have to pay for them."
-// C1 (9.80): the phone swing at the start of "Someone..." (output frames 294-301) is fully covered by the DIY still, so no freeze is needed.
+const CLICKS_A = cutAt("some");
+const CLICKS_B = snap(at("pay") - 0.03 + 1.6); // the final $ holds >= 1.5 s (review): the canvas runs on into "Someone searching" // "some of your clicks will never call you, but you still have to pay for them."
+// C1: the phone swing at the start of "Someone..." is covered by the counters canvas and the DIY still, so no freeze is needed.
 const RESULTS_A = cutAt("clicks", idx("faucet")); // "clicks on your ad, and boom! You've just paid for that lead."
 const REPORT_A = cutAt("that", idx("Ads", idx("page"))); // "that actually shows you what they typed. It is the search terms report."
 const NEG_A = cutAt("negative"); // "negative keywords: DIY, how to, and jobs,"
@@ -37,17 +38,17 @@ const SHOW: [number, number][] = [[0, CLICKS_A], [C3, REPORT_A], [C5, NEG_A], [C
 // Selfie takes: face x 472-540, y 869-925, w 344-512 (Haar, 1080 space); z 1.2 puts his eyes near the upper third. ----
 const SHOTS: Shot[] = [
   { a: 0, b: C0, z: 1.0, x: 540, y: 960 },
-  { a: C0, b: CLICKS_A, z: 1.2, x: 472, y: 1120 },
+  { a: C0, b: CLICKS_A, z: 1.2, x: 472, y: 1120, push: { at: snap(at("say") - 0.1), d: 0.6, z: 1.26, why: "'why did I say this?': the question" } },
   { a: C3, b: REPORT_A, z: 1.2, x: 540, y: 1120 },
   { a: C5, b: NEG_A, z: 1.2, x: 537, y: 1120 },
-  { a: C7, b: END, z: 1.2, x: 540, y: 1120 },
+  { a: C7, b: END, z: 1.2, x: 540, y: 1120, push: { at: snap(at("not", idx("and", idx("leads"))) - 0.1), d: 0.6, z: 1.27, why: "'not for the lessons': the payoff" } },
 ];
 
 // ---- captions: ONE line, 1-3 words, ONE y (1350), only on face shots ----
 const CAP_Y = 1350;
 const SPEC = [
-  "Plumbers,", "if you're still", "paying for", "Google Ads,", "I have terrible", "news to", "tell you.",
-  "Now you must", "be wondering,", "why did I", "say this?", "Well, it's simply", "because",
+  "Plumbers, if", "you're still paying", "for Google", "Ads, I have", "terrible news", "to tell you.",
+  "Now you must", "be wondering,", "why did I", "say this? Well,", "it's simply because",
   "some of your", "clicks will never", "call you,", "but you still", "have to pay", "for them.",
   "Someone searching", "on Google", "how to fix", "a leaking faucet", "clicks on your", "ad, and boom!", "You've just", "paid for", "that lead.",
   "But there is", "a page on", "Google Ads", "that actually", "shows you what", "they typed.", "It is the", "search terms report.",
@@ -84,18 +85,18 @@ const Stat: React.FC<{ label: string; value: string; on: number; t: number; mark
 };
 const ClicksScene: React.FC = () => {
   const t = useT();
-  const tC = at("clicks") - 0.03, tCall = at("call") - 0.03, tPay = at("pay") - 0.03;
-  const clicks = Math.round(lerp(t, tC, C1, 0, 37, (x) => x));
-  const cost = Math.round(lerp(t, tPay, C1, 0, 1184, easeInOut));
+  const tC = at("clicks") - 0.03, tCall = at("call") - 0.03, tBut = at("but") - 0.03, tPay = at("pay") - 0.03;
+  const clicks = Math.round(lerp(t, tC, tPay, 0, 37, (x) => x));
+  const cost = Math.round(lerp(t, tBut, tPay, 0, 1184, easeInOut)); // the row lands on "but", the count ends on "pay", then holds
   return (
-    <LightStage a={CLICKS_A} b={C1} breathe={0.03}>
+    <LightStage a={CLICKS_A} b={CLICKS_B} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("some")} to={idx("them.")} size={84} mark={["never", "pay"]} style={{ position: "absolute", top: 170, left: 50, right: 50 }} />
       <div style={{ position: "absolute", top: 640, left: 0, right: 0 }}>
         <Stat label="Clicks" value={String(clicks)} on={tC} t={t} />
         <div style={{ height: 3, background: "#E3DEE6", margin: "0 70px" }} />
         <Stat label="Calls" value="0" on={tCall} t={t} />
         <div style={{ height: 3, background: "#E3DEE6", margin: "0 70px" }} />
-        <Stat label="You pay" value={`$${cost.toLocaleString("en-US")}`} on={tPay} t={t} mark />
+        <Stat label="You pay" value={`$${cost.toLocaleString("en-US")}`} on={tBut} t={t} mark={t >= tPay} />
       </div>
     </LightStage>
   );
@@ -108,7 +109,7 @@ const SearchStill: React.FC = () => {
   const typed = lerp(t, tq - 0.05, tqE, 0, QUERY.length + 1, (x) => x);
   const s = sp(t, at("searching") - 0.03, { damping: 18, stiffness: 220, mass: 0.6 });
   return (
-    <BrollStill a={C1} b={RESULTS_A} src="img31/r5/diy.jpg" from={1.0} to={1.06} origin="45% 30%">
+    <BrollStill a={CLICKS_B} b={RESULTS_A} src="img31/r5/diy.jpg" from={1.0} to={1.06} origin="45% 30%">
       <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(0,0,0,.8) 0%, rgba(0,0,0,.5) 36%, rgba(0,0,0,0) 56%)" }} />
       <Kinetic W={WORDS} from={idx("Someone")} to={idx("Google", idx("on"))} size={96} dark gold={["searching"]} faint={0.25}
         style={{ position: "absolute", top: 860, left: 60, right: 60 }} />
@@ -162,7 +163,7 @@ const ResultsScene: React.FC = () => {
 const ReportScene: React.FC = () => {
   const t = useT();
   const s = sp(t, REPORT_A, { damping: 18, stiffness: 220, mass: 0.6 });
-  const tT = at("shows") - 0.03, tTyped = at("typed.") - 0.03, tS = at("search", idx("the", idx("is"))) - 0.03;
+  const tTyped = at("typed.") - 0.03, tS = at("search", idx("the", idx("is"))) - 0.03;
   return (
     <LightStage a={REPORT_A} b={C5} breathe={0.02}>
       {t < tS - 0.6 ? (
@@ -172,7 +173,6 @@ const ReportScene: React.FC = () => {
       )}
       <div style={{ position: "absolute", top: 470, left: 50, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 50}px)` }}>
         <SearchTermsReport w={980} rows={TERMS} titleMark={lerp(t, tS, tS + 0.3, 0, 1)}
-          show={(i) => sp(t, tT + i * 0.1, { damping: 16, stiffness: 260, mass: 0.5 })}
           hi={(i) => (i === 0 ? lerp(t, tTyped, tTyped + 0.2, 0, 1) : 0)} />
       </div>
     </LightStage>
@@ -230,15 +230,15 @@ export const R5v3: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: CANVAS }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
-      <Scene a={CLICKS_A} b={C1}><ClicksScene /></Scene>
-      <Scene a={C1} b={RESULTS_A}><SearchStill /><FlashDip at={C1} /></Scene>
+      <Scene a={CLICKS_A} b={CLICKS_B}><ClicksScene /></Scene>
+      <Scene a={CLICKS_B} b={RESULTS_A}><SearchStill /><FlashDip at={CLICKS_B} /></Scene>
       <Scene a={RESULTS_A} b={C3}><ResultsScene /></Scene>
       <Scene a={REPORT_A} b={C5}><ReportScene /></Scene>
       <Scene a={NEG_A} b={C6}><NegScene /></Scene>
       <Scene a={C6} b={C7}><StopScene /></Scene>
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       {/* voice: untouched except the APPROVED light EQ on the hook clip 0-3.40 s (Nick, 30 Nov 07:26 UTC), see the r5 plan */}
-      <Audio src={staticFile("e31/r5/voice_hookeq.wav")} />
+      <Audio src={staticFile("e31/r5/voice_hookeq_j.wav")} />
       <SfxTrack rows={SFX} dir="sfx31/r5" />
     </AbsoluteFill>
   );

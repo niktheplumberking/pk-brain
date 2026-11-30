@@ -31,19 +31,20 @@ const CAL_A = snap(at("four") - 0.03); // "four meetings, one was no show,"
 const IG_A = C6; // "I got restricted by Instagram couple of times." (scene starts on the footage cut)
 const SITE2_A = snap(at("after", idx("in")) - 0.03); // "after I offered to build their website completely free of charge."
 const STILL_B = snap(at("and", idx("first,")) - 0.03); // still: "Show the work and value first,"
+const FOLLOW_A = snap(at("hit") - 0.03); // the IG card enters on "hit" so the "?" can hold >= 1.5 s (review 30 Nov)
 // face windows (captions on); neighbouring face shots across a footage cut share one caption window
-const SHOW: [number, number][] = [[0, C0], [GOAL_B, SITE1_A], [C2, CALLS_A], [C5, C6], [C7, SITE2_A], [C10, C11], [STILL_B, C12]];
+const SHOW: [number, number][] = [[0, C0], [GOAL_B, SITE1_A], [C2, CALLS_A], [C7, SITE2_A], [C10, C11], [STILL_B, C12]];
 
 // ---- camera: static framing per shot inside the caps (opening <= 1.08x, face <= 1.30x); face measured per segment
 // (Haar, 5 fps): x 452-495 except the walk-in. Nick is centred (x 540) on every shot except the hook walk-in. ----
 const SHOTS: Shot[] = [
   { a: 0, b: C0, z: 1.08, x: 500, y: 1031 }, // walk-in, five fingers up on "Five"; fill limit x >= 500 (face 292-530 while walking)
   { a: GOAL_B, b: SITE1_A, z: 1.22, x: 495, y: 985 },
-  { a: C2, b: C3, z: 1.3, x: 490, y: 968 },
-  { a: C3, b: CALLS_A, z: 1.15, x: 470, y: 1085 },
+  { a: C2, b: C3, z: 1.18, x: 490, y: 968, push: { at: snap(at("going", idx("it's")) - 0.1), d: 0.6, z: 1.25, why: "'going the best': the honest admission" } },
+  { a: C3, b: CALLS_A, z: 1.15, x: 470, y: 1085, push: { at: snap(at("little") - 0.1), d: 0.5, z: 1.21, why: "'a little over': the number is coming" } },
   { a: C5, b: C6, z: 1.25, x: 462, y: 1146 },
   { a: C7, b: C8, z: 1.18, x: 458, y: 1106, push: { at: snap(at("eventually") - 0.1), d: 0.8, z: 1.28, why: "the turn: 'one thing eventually worked'" } },
-  { a: C8, b: SITE2_A, z: 1.2, x: 470, y: 1045 },
+  { a: C8, b: SITE2_A, z: 1.2, x: 470, y: 1045, push: { at: snap(at("hottest") - 0.1), d: 0.5, z: 1.27, why: "'hottest prospects': the result" } },
   { a: C10, b: C11, z: 1.3, x: 477, y: 979 },
   { a: STILL_B, b: C12, z: 1.22, x: 485, y: 1005 },
 ];
@@ -57,7 +58,7 @@ const SPEC = [
   "I build websites", "for plumbers and",
   "I'm not gonna", "pretend like it's", "going the best.", "So far, I've", "managed to do", "a little over",
   "600 cold calls,", "I've managed to", "book four meetings,", "one was no", "show,",
-  "and to", "make things worse",
+  "and to make", "things worse",
   "I got restricted", "by Instagram", "couple of times.",
   "But one thing", "eventually", "worked for me.", "Both of my", "hottest prospects", "actually came in",
   "after I offered", "to build their", "website completely", "free of charge.",
@@ -153,11 +154,12 @@ const EVENTS = [
 ];
 const CalScene: React.FC = () => {
   const t = useT();
-  const tM = at("four") - 0.03, tNo = at("no", idx("was")) - 0.03;
+  const tM = at("four") - 0.03, tNo = at("no", idx("was")) - 0.03, tAnd = at("and", idx("show,")) - 0.03;
   const card = sp(t, CAL_A, { damping: 18, stiffness: 220, mass: 0.6 });
   return (
-    <LightStage a={CAL_A} b={C5} breathe={0.03}>
-      <div style={{ position: "absolute", top: 200, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK, fontWeight: 900 }}>
+    <LightStage a={CAL_A} b={C6} breathe={0.03}>
+      {t >= tAnd ? <Kinetic W={WORDS} from={idx("and", idx("show,"))} to={idx("worse")} size={104} mark={["worse"]} style={{ position: "absolute", top: 210, left: 60, right: 60 }} /> : null}
+      <div style={{ position: "absolute", top: 200, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK, fontWeight: 900, opacity: t >= tAnd ? 0 : 1 }}>
         <span style={{ ...land(t, tM), fontSize: 210, letterSpacing: -10, lineHeight: 1 }}>4</span>
         <span style={{ ...land(t, at("meetings,") - 0.03), fontSize: 110, letterSpacing: -3, marginLeft: 26 }}>meetings</span>
       </div>
@@ -184,7 +186,7 @@ const IgScene: React.FC = () => {
         <IgRestrict w={800} />
       </div>
       {t >= tC ? (
-        <div style={{ position: "absolute", top: 700, left: 140, opacity: Math.min(1, d2 * 2), transform: `translate(${26 * d2}px, ${10}px) rotate(${2.5 * d2}deg) scale(${0.88 + 0.12 * d2})` }}>
+        <div style={{ position: "absolute", top: 762, left: 140, opacity: Math.min(1, d2 * 2), transform: `translate(${26 * d2}px, 0px) rotate(${2 * d2}deg) scale(${0.88 + 0.12 * d2})` }}>
           <IgRestrict w={800} />
         </div>
       ) : null}
@@ -224,16 +226,16 @@ const Still: React.FC = () => (
 // ============ S8 the goal again (Db): "? / 5" - how many plumbers by the end of this year (slot reel spins, lands on ?) ============
 const GoalAgain: React.FC = () => {
   const t = useT();
-  const tHow = at("how") - 0.03, tAble = at("able") - 0.03, tYear = at("year,") - 0.03, tBy = at("by", idx("help")) - 0.03;
+  const tHow = at("how") - 0.03, tAble = at("able") - 0.03, tBy = at("by", idx("help")) - 0.03, tLand = tBy;
   const s = sp(t, C12, { damping: 16, stiffness: 230, mass: 0.6 });
-  const land2 = sp(t, tYear, { damping: 9, stiffness: 260, mass: 0.6 });
+  const land2 = sp(t, tLand, { damping: 9, stiffness: 260, mass: 0.6 });
   return (
-    <LightStage a={C12} b={C13} breathe={0.05}>
+    <LightStage a={C12} b={FOLLOW_A} breathe={0.05}>
       <Kinetic W={WORDS} from={idx("how")} to={idx("plumbers", idx("how"))} size={104} hideUnspoken style={{ position: "absolute", top: 270, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 520, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "flex-end", fontFamily: FONT,
         fontWeight: 900, letterSpacing: -16, lineHeight: 1, opacity: Math.min(1, s * 2), transform: `translateY(${40 * (1 - s)}px)` }}>
-        <div style={{ transform: `scale(${1 + 0.1 * Math.sin(Math.min(1, land2) * Math.PI)})`, background: t >= tYear ? MARKER : "transparent", borderRadius: 28, padding: "0 26px" }}>
-          <SlotGlyph t={t} start={tAble} stop={tYear} size={380} final="?" color={INK} />
+        <div style={{ transform: `scale(${1 + 0.1 * Math.sin(Math.min(1, land2) * Math.PI)})`, background: t >= tLand ? MARKER : "transparent", borderRadius: 28, padding: "0 26px" }}>
+          <SlotGlyph t={t} start={tAble} stop={tLand} size={380} final="?" color={INK} seq={["?", "1", "2", "3", "4", "5"]} />
         </div>
         <div style={{ fontSize: 300, color: "#B9B4BE", margin: "0 18px 30px" }}>/</div>
         <div style={{ fontSize: 380, color: INK }}>5</div>
@@ -253,12 +255,12 @@ const FollowScene: React.FC = () => {
   const tF = at("follow") - 0.03; // the tap lands on "follow"
   const press = lerp(t, tF - 0.12, tF, 0, 1) * (t < tF + 0.1 ? 1 : lerp(t, tF + 0.1, tF + 0.2, 1, 0));
   const done = sp(t, tF + 0.04, { damping: 11, stiffness: 320, mass: 0.5 });
-  const s = sp(t, C13, { damping: 18, stiffness: 220, mass: 0.6 });
+  const s = sp(t, FOLLOW_A, { damping: 18, stiffness: 220, mass: 0.6 });
   const k = PROF_W / 1000;
   const btnY = PROF_TOP + 797 * k; // card padding + ring + handle + name + bio + gap + half the button (IgProfile layout)
   const btnX = PROF_X + 56 * k + ((PROF_W - 132 * k) * (1.4 / 2.4)) / 2;
   return (
-    <LightStage a={C13} b={END} breathe={0.02}>
+    <LightStage a={FOLLOW_A} b={END} breathe={0.02}>
       <Kinetic W={WORDS} from={idx("hit")} to={idx("button")} size={100} mark={["follow"]} style={{ position: "absolute", top: 250, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: PROF_TOP, left: PROF_X, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 60}px)` }}>
         <IgProfile w={PROF_W} handle="nick.bennettx" name="Nick" bio="Websites for plumbers" avatar={{ src: CAM, x: 482, y: 780, z: 1.05 }} press={press} done={done} />
@@ -277,12 +279,12 @@ export const R3v3: React.FC = () => {
       <Scene a={C0} b={GOAL_B}><GoalCanvas /></Scene>
       <Scene a={SITE1_A} b={C2}><SiteOnPhone /></Scene>
       <Scene a={CALLS_A} b={CAL_A}><CallsScene /></Scene>
-      <Scene a={CAL_A} b={C5}><CalScene /></Scene>
+      <Scene a={CAL_A} b={C6}><CalScene /></Scene>
       <Scene a={IG_A} b={C7}><IgScene /></Scene>
       <Scene a={SITE2_A} b={C10}><SiteBuild /></Scene>
       <Scene a={C11} b={STILL_B}><Still /><FlashDip at={C11} /></Scene>
-      <Scene a={C12} b={C13}><GoalAgain /></Scene>
-      <Scene a={C13} b={END}><FollowScene /></Scene>
+      <Scene a={C12} b={FOLLOW_A}><GoalAgain /></Scene>
+      <Scene a={FOLLOW_A} b={END}><FollowScene /></Scene>
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       <Audio src={staticFile("e31/r3/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx31/r3" />

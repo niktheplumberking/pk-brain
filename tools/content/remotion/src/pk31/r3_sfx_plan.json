@@ -93,23 +93,23 @@
  {
   "t": 35.45,
   "file": "counter.mp3",
-  "dur": 1.35,
+  "dur": 0.55,
   "not_before": 35.4,
   "why": "slot reel spins"
  },
  {
-  "t": 36.83,
+  "t": 36.03,
   "file": "thud.mp3",
   "dur": 0.25,
   "under": 12,
-  "why": "? lands on 'year'"
+  "why": "? lands on 'by'"
  },
  {
-  "t": 37.12,
+  "t": 37.64,
   "file": "whoosh_airy.mp3",
   "dur": 0.55,
-  "not_before": 37.1,
-  "why": "cut to the Instagram profile"
+  "not_before": 37.34,
+  "why": "the IG profile enters on 'hit'"
  },
  {
   "t": 37.99,

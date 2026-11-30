@@ -25,10 +25,10 @@
   "why": "the phone with the form slides in beside his head"
  },
  {
-  "t": 8.7,
+  "t": 6.66,
   "file": "marker.mp3",
-  "dur": 0.34,
-  "why": "'stressed out' is hand-drawn in gold"
+  "dur": 0.5,
+  "why": "the gold '14 boxes!' note draws on as the phone lands"
  },
  {
   "t": 9.3,
@@ -61,10 +61,10 @@
   "why": "keep ring on phone"
  },
  {
-  "t": 18.2,
+  "t": 16.92,
   "file": "marker.mp3",
   "dur": 0.5,
-  "why": "keep ring on the issue box"
+  "why": "keep ring on the issue box ('one box')"
  },
  {
   "t": 19.4,
@@ -112,13 +112,13 @@
  {
   "t": 32.2,
   "file": "chime.mp3",
-  "dur": 0.5,
+  "dur": 0.68,
   "why": "'filled': Request sent"
  },
  {
   "t": 32.72,
   "file": "swipe.mp3",
-  "not_before": 32.3,
+  "not_before": 32.48,
   "why": "the IG comments sheet slides up"
  },
  {

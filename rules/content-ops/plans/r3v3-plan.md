@@ -84,7 +84,7 @@ Nick's #3 notes and where each is answered:
 
 ### 32.53-37.10 · ? / 5 (Db light canvas)
 - **Words:** "Now if you're interested to see how many plumbers I'm actually able to help by the end of this year,"
-- **Shown:** "0 / 5" at 380 px and "plumber clients" from the first frame; "how many plumbers" kinetic; the slot digit spins from "able" and lands on a gold-marked "?" on "year,"; "by the end of this year," at 92 px.
+- **Shown:** "? / 5" at 380 px (no "0" anywhere: the script never says 0) and "plumber clients" from the first frame; "how many plumbers" kinetic; the slot digit spins from "able" and lands on a gold-marked "?" on "by" (36.00) and holds 1.6 s to the IG card on "hit" (37.60); "by the end of this year," at 92 px.
 - **Hold:** 4.6 s. **Sfx:** swipe 32.53, counter 35.45 (spin), thud 36.83 (? lands, 12 dB under). **Camera:** off. **Captions:** off.
 
 ### 37.10-39.07 · FOLLOW (PsF white IG profile)
@@ -93,13 +93,13 @@ Nick's #3 notes and where each is answered:
 - **Hold:** 2.0 s. **Sfx:** whoosh_airy 37.12, tap_glassy 37.99, pop_glass 38.12. **Camera:** off. **Captions:** off.
 
 ## Numbers
-- **Face on screen:** 17.1 s of 39.07 s = **44%** (target 25-50%).
+- **Face on screen:** 15.8 s of 39.07 s = **41%** (target 25-50%); the calendar now covers 15.70-17.07, where the face was.
 - **Dark-glass pills, cards and stickers:** **0** (target ≤ 10%). Every graphic is a number, a real UI replica, a still or kinetic type.
 - **Refs used:** Db (light canvas, counters, UI cards), main_components (phone card), N21 (photoreal still), PsF (white IG profile), De (kinetic marker). 5 refs.
 - **Polaroid:** not used.
-- **Sound effects:** 20. Each peak sits 10 dB under the voice peak within ±1 s (12 dB for the second dialog and the "?" thud), checked by simulating the sfx track from `r3_sfx.ts`. No two effects overlap.
+- **Sound effects:** 20. Each peak sits 10 dB under the voice peak within ±0.5 s (12 dB for the second dialog and the "?" thud) and each effect's RMS is under the voice's (`sfx_check31.py`: 20 effects, 0 fails), checked by simulating the sfx track from `r3_sfx.ts`. No two effects overlap.
   - Fixed in self-review: the two swipes and the browser whoosh had their peaks cut off by `dur` (they sat 15-22 dB under and early); the dial sound played its ringing 2 s early. Now `not_before` trims their heads, and `dial_beeps.mp3` is the first 1.8 s of the dial file.
-- **Captions:** 53 chunks, 1-3 words, y 1350, sync-first. `capcheck31.py` reports 13 reading-target misses, all from his speech speed (no chunk leaves before its last word):
+- **Captions:** 53 chunks, 1-3 words, y 1350, sync-first. `capcheck31.py` reports 12 reading-target misses, all from his speech speed (no chunk leaves before its last word):
 
   | Chunk | Miss |
   |---|---|
@@ -107,7 +107,6 @@ Nick's #3 notes and where each is answered:
   | "hi, my name" | 0.66 s |
   | "I'm not gonna" | 0.44 s |
   | "managed to do" | 0.52 s |
-  | "and to" | 0.24 s |
   | "eventually" | 0.52 s |
   | "Both of my" | 0.50 s |
   | "So I guess" | 0.48 s |
@@ -119,11 +118,20 @@ Nick's #3 notes and where each is answered:
 
 - **Higgsfield:** 2 images (hero.jpg for the site, owner.jpg for the still), 4 credits.
 
+## Review fixes (30 Nov)
+- **Sound-effect rule (review 30 Nov, all three reels):** each effect is now measured against the voice within ±0.5 s of where it lands (not ±1 s): peak 8-12 dB under the voice peak there, and the effect's RMS under the voice's RMS there. Levelled with `tools/content/edit/sfx_level.py ... 0.5`, checked with `tools/content/edit/sfx_check31.py`.
+- **"? / 5" payoff:** the slot digit runs ? 1 2 3 4 5 and lands on "?" on "by" (36.00); the "?" holds **1.6 s** until the IG card enters on "hit" (37.60). No "0" anywhere (flag: the script has no number, so the goal is shown as a question).
+- **No-show:** the calendar holds from "no" (15.02) through "and to make things worse" to the IG cut (17.07): **2.05 s**. On "and" (15.70) the header becomes the kinetic line "and to make things **worse**".
+- **Back IG dialog:** the front card now sits at top 762, so the back card shows its full "Try Again Later" title and none of its body text.
+- **Static face 7.07-9.47:** 1.18x (was 1.30x), with a 0.6 s push to 1.25x on "going the best" (8.44). Longest static face is now about 1.4 s. Also pushes on "a little over" (10.85, to 1.21x) and "hottest prospects" (22.24, to 1.27x).
+- **"and to" flash:** regrouped as "and to make" / "things worse"; both now sit on the calendar canvas, where the header says them.
+
+
 ## Departures (logged)
 1. The hook walk-in sits left of centre: he walks from x 292 to 530 and the 1.08x opening cap allows x ≥ 500 only.
 2. The IG profile card has no posts / followers / following row, so no follower numbers are invented.
 3. Face windows on both sides of a footage cut (7.07-11.63, 19.60-24.10) share one caption window.
-4. 13 caption chunks miss the reading targets (table above); sync wins.
+4. 12 caption chunks miss the reading targets (table above); sync wins.
 5. The site, the call log names and the calendar are replicas with generic names and 555 numbers.
 
 ## Facts to check before posting
