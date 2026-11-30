@@ -125,7 +125,7 @@ against facts and editing knowledge, then fix.
    `remotion-best-practices` (its PK-OVERRIDES.md wins).
    Sound effects (Nick 30 Nov, rule 17, replaces the 24 Nov cap): on every real graphic/scene entry or transition, never
    stacked, from Epidemic Sound via Higgsfield (search_sound_effects / download_sound_effect, one download per track per video);
-   each effect's peak 8-12 dB under the voice peak around it; never louder than the word it lands on. Edit style comes from the format's refs in Dropbox 03 INSPIRATION; with no refs, say so before editing.
+   each effect's peak 8-12 dB under the voice peak around it (voice within ±0.5 s; measured per channel, L and R separately, on the FINAL master after loudness.sh; stereo files render ~+3 dB per side; check with tools/content/edit/sfx_check31.py); never louder than the word it lands on. Edit style comes from the format's refs in Dropbox 03 INSPIRATION; with no refs, say so before editing.
 9. Look: no colour grade (Nick 29 Nov, rule 4).
 10. Sound: the voice is never processed (rule 3). Music under the voice, effects on the cut. Last audio step:
     `tools/content/edit/loudness.sh <in> <out>` (rule 3); it must print `pass=yes` (true peak <= -1 dBTP, >= -17.6 LUFS).
