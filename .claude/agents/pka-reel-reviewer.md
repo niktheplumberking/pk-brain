@@ -18,8 +18,24 @@ Check, with evidence (command output or a frame you looked at):
    the face, the work on screen, or Instagram's right-side buttons / bottom caption zone.
 4. From the first second something on screen backs up the spoken hook (graphic, photo, screen, video); no bold hook sentence.
 5. Nothing from another client or a wrong brand appears.
-6. Sound credits: every effect/music used is in rules/content-ops/sound-credits.md with a CC0 or own licence.
+6. Sound credits: every effect/music used is in rules/content-ops/sound-credits.md (CC0, own, or Epidemic Sound via Higgsfield).
 7. flags.json (mind reader) exists in the work folder.
-8a. Sound effects: count them (max 1 per 5 s of reel) and check each sits under the voice (Nick 24 Nov: too loud = FAIL).
+8a. Sound effects (Nick 30 Nov): a reel with NO sfx FAILS. Every real graphic/scene entry or transition has one, never stacked;
+   each effect's peak sits 8-12 dB under the voice peak around it (too loud = FAIL, inaudible = FAIL).
 8. No black frames, frozen frames or audio gaps over 0.6 s (ffmpeg blackdetect, freezedetect, silencedetect).
+9. Nick's 30 Nov rules (pka-video-edit 13-24), each with evidence:
+   a. Shapes (dark-glass pills/cards/stickers/badges) <= 10% of visual moments; list every one with its time. Nothing small in the
+      top 0-25% band; shown things are full frame or >= 60% of the width; no wireframe placeholders; nothing like the patterns
+      Nick circled (search pill over head, "HOTTEST PROSPECT" pills, "SO FAR" list box, "copy word for word" sticker, typed
+      "SITE" card, grey browser wireframe with "FREE" pill). No component from the deleted ref snap_AQNt0.
+   b. Understandable: per script block, say from frames only what the screen is explaining; FAIL any block where the visual
+      confuses or repeats/returns without reason.
+   c. Reading time: every on-screen text/graphic holds >= 1.5 s + 0.3 s per extra word/number and the whole spoken idea;
+      captions <= 17 characters/s and >= 0.83 s per chunk.
+   d. Captions: ONE fixed y position for the whole reel (measure every chunk); no colour flicker (a word changes colour once).
+   e. Camera: face centred (x 540 +/- 40) in face shots unless a component needs the space; no face-follow (centre must not
+      drift within a shot); no long tight zoom (> 2 s above 1.25x); no iris/vignette; opening scale <= 1.08x; every eased zoom
+      lands on a reason word.
+   f. In/out: first frame <= 0.1 s before the first voice rise; last frame <= 0.15 s after the last word decays; no visible
+      stop or settle-in.
 Reply: PASS, or the defects with timestamps and how you saw them.
