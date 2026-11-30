@@ -169,6 +169,8 @@ const Wrong: React.FC = () => (
   </LightStage>
 );
 
+// final pass 30 Nov: the "please call me directly" marker is gone: the line is only complete at frame 715 and the scene
+// cuts at 717, so the pink showed for 2 frames and vanished again in the next scene (a double colour change).
 // ============ G skip the argument, add "please call me directly" (Db canvas + the same review) ============
 const DRAFT = "That’s not what happened…";
 const Fix: React.FC = () => {
@@ -189,7 +191,7 @@ const Fix: React.FC = () => {
               {DRAFT}
               <div style={{ position: "absolute", left: -6, top: "50%", height: 6, borderRadius: 3, background: "#D93025", width: `${strike * 102}%`, transform: "rotate(-1deg)" }} />
             </div>) : null}
-          {t >= tPl ? <div style={{ marginTop: 8 }}>{l3.length >= L3.length ? <Mark a={at("directly.") - 0.03}>{l3}</Mark> : l3}{typing ? <Caret /> : null}</div> : null}
+          {t >= tPl ? <div style={{ marginTop: 8 }}>{l3}{typing ? <Caret /> : null}</div> : null}
         </>} />
     </LightStage>
   );

@@ -123,6 +123,32 @@ used to audition and time sounds. A reel uses a FRESH download of the same ID sa
 | sfxlib/wrong_buzzer.mp3 | epidemic_sound:cb68563b… "Alarms, Buzzer, Wrong Answer, Incorrect, Error, Meme Redesign" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
 | sfxlib/notify_message.mp3 | epidemic_sound:fddcb5ce… "Communications, Cellphone, Smartphone, Message Tone, Notification 04" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | library master (no reel) |
 
+Final pass 30 Nov 2026 (library sounds only, `sfx-library.md`): a FRESH download of each library ID per reel, same trim as the library
+master (the trimmed file is byte-identical to `sfxlib/`). These replace the reel's earlier sfx files, which are no longer used.
+
+| File | Source (Epidemic Sound id prefix, title) | Licence | Author | Downloaded | Used in |
+|---|---|---|---|---|---|
+| sfx31/r4/whoosh_transition.mp3 | epidemic_sound:36d506f7… "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Educational 4 - v3 (R4v3), final pass |
+| sfx31/r4/pop_text.mp3 | epidemic_sound:b359f164… "Water, Bubbles, Bubble, Single Pop 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Educational 4 - v3 (R4v3), final pass |
+| sfx31/r4/swoosh_quick.mp3 | epidemic_sound:93505bfe… "Swooshes, Swish, Short, Bright, Fast, Flyby" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Educational 4 - v3 (R4v3), final pass |
+| sfx31/r4/thump_text.mp3 | epidemic_sound:8b884170… "Designed, Boom, Bass, Boom, Low, Thump" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Educational 4 - v3 (R4v3), final pass |
+| sfx31/r4/click_ui.mp3 | epidemic_sound:081238b1… "User Interface, Click, Button, Generic UI Click x2" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Educational 4 - v3 (R4v3), final pass |
+| sfx31/r4/typing_keys.mp3 | epidemic_sound:0a6c168c… "Computers, Keyboard & Mouse, Keyboard, Small, Bluetooth, Typing, Short, Key Presses 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Educational 4 - v3 (R4v3), final pass |
+| sfx31/r4/sparkle_success.mp3 | epidemic_sound:caaa5d4f… "Magic, Shimmer, Spell, Cast, Buff, Power Up, Twinkle, Glimmer, Positive 07" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Educational 4 - v3 (R4v3), final pass |
+| sfx31/r4/notify_message.mp3 | epidemic_sound:fddcb5ce… "Communications, Cellphone, Smartphone, Message Tone, Notification 04" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Educational 4 - v3 (R4v3), final pass |
+| sfx31/r6/pop_text.mp3 | epidemic_sound:b359f164… "Water, Bubbles, Bubble, Single Pop 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Steal this 6 - v3 (R6v3), final pass |
+| sfx31/r6/whoosh_transition.mp3 | epidemic_sound:36d506f7… "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Steal this 6 - v3 (R6v3), final pass |
+| sfx31/r6/typing_keys.mp3 | epidemic_sound:0a6c168c… "Computers, Keyboard & Mouse, Keyboard, Small, Bluetooth, Typing, Short, Key Presses 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Steal this 6 - v3 (R6v3), final pass |
+| sfx31/r6/thump_text.mp3 | epidemic_sound:8b884170… "Designed, Boom, Bass, Boom, Low, Thump" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Steal this 6 - v3 (R6v3), final pass |
+| sfx31/r6/wrong_buzzer.mp3 | epidemic_sound:cb68563b… "Alarms, Buzzer, Wrong Answer, Incorrect, Error, Meme Redesign" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Steal this 6 - v3 (R6v3), final pass |
+| sfx31/r6/ding_key.mp3 | epidemic_sound:dbfce0fc… "Bells, Handbell, Small, Reception Desk Bell, Single Ring" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Steal this 6 - v3 (R6v3), final pass |
+| sfx31/r6/sparkle_success.mp3 | epidemic_sound:caaa5d4f… "Magic, Shimmer, Spell, Cast, Buff, Power Up, Twinkle, Glimmer, Positive 07" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Steal this 6 - v3 (R6v3), final pass |
+| sfx31/r8/boom_reveal.mp3 | epidemic_sound:2f0a40ab… "Designed, Boom, Cinematic, Deep, Boom, Impact" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Audit 8 - v3 (R8v3), final pass |
+| sfx31/r8/whoosh_transition.mp3 | epidemic_sound:36d506f7… "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Audit 8 - v3 (R8v3), final pass |
+| sfx31/r8/camera_shutter.mp3 | epidemic_sound:a0d92bb8… "Communications, Camera, Camera, Click, Take Photo" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Audit 8 - v3 (R8v3), final pass |
+| sfx31/r8/pop_text.mp3 | epidemic_sound:b359f164… "Water, Bubbles, Bubble, Single Pop 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Audit 8 - v3 (R8v3), final pass |
+| sfx31/r8/sparkle_success.mp3 | epidemic_sound:caaa5d4f… "Magic, Shimmer, Spell, Cast, Buff, Power Up, Twinkle, Glimmer, Positive 07" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | Audit 8 - v3 (R8v3), final pass |
+
 Library pass 30 Nov 2026 (sfx-library.md): fresh download of each library ID per reel, trimmed as the library row says.
 
 | File | Source (Epidemic Sound id prefix, title) | Licence | Author | Downloaded | Used in |

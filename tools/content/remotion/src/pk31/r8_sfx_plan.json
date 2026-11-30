@@ -1,7 +1,8 @@
 [
- {"t": 2.67, "file": "es_low_boom.mp3", "dur": 1.2, "why": "'zero photos': THE point, the team block gets its pink outline (soft low hit)"},
- {"t": 18.57, "file": "es_whoosh_soft.mp3", "dur": 0.6, "not_before": 18.2, "why": "cut to the door photo"},
- {"t": 26.17, "file": "es_whoosh_soft.mp3", "dur": 0.6, "not_before": 25.8, "why": "cut to the job-site photo"},
- {"t": 27.75, "file": "es_shutter.mp3", "dur": 0.35, "why": "'take a couple of photos': shutter with the white flash"},
- {"t": 29.11, "file": "es_ui_pop.mp3", "dur": 0.3, "why": "'use': the Meet Our Team page assembles around the photo"}
+ {"t": 2.77, "file": "boom_reveal.mp3", "dur": 0.7, "why": "boom_reveal (the one boom): 'zero photos', the Meet the Team block gets its pink outline (extra dB: the master limiter takes ~3 dB off the voice peaks here)", "under": 11.8},
+ {"t": 18.567, "file": "whoosh_transition.mp3", "dur": 1.2, "why": "whoosh_transition: full-screen cut to the door photo"},
+ {"t": 26.167, "file": "whoosh_transition.mp3", "dur": 1.2, "why": "whoosh_transition: full-screen cut to the job-site photo"},
+ {"t": 27.82, "file": "camera_shutter.mp3", "dur": 0.6, "why": "camera_shutter: 'take a couple of photos', with the white flash (extra dB: the master limiter takes ~4 dB off the voice peaks here)", "under": 14.0},
+ {"t": 29.14, "file": "pop_text.mp3", "why": "pop_text: 'use': the Meet Our Team page pops in around the photo"},
+ {"t": 31.89, "file": "sparkle_success.mp3", "dur": 1.4, "why": "sparkle_success: the fixed page (the after state) takes the site's place"}
 ]

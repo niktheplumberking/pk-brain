@@ -1,0 +1,3 @@
+Epidemic Sound effects downloaded through Higgsfield on 30 Nov 2026 for reel Educational 4 - v3 ONLY.
+One download covers one track in one video: never reuse these files in another reel. Rows: rules/content-ops/sound-credits.md.
+Final pass (30 Nov, sfx-library.md only): the reel now uses ONLY whoosh_transition.mp3, pop_text.mp3, swoosh_quick.mp3, thump_text.mp3, click_ui.mp3, typing_keys.mp3, sparkle_success.mp3, notify_message.mp3 (fresh downloads of the library IDs for this reel); every other file here is no longer in the reel. Levels: src/pk31/r4_sfx.ts, checked per channel on the final master with tools/content/edit/sfx_check31.py --master.

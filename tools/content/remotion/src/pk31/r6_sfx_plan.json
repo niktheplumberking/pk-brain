@@ -1,0 +1,13 @@
+[
+ {"t": 1.65, "file": "pop_text.mp3", "why": "pop_text: the one filled star pops on 'one-star'"},
+ {"t": 3.433, "file": "whoosh_transition.mp3", "dur": 1.2, "why": "whoosh_transition: full-screen cut to the customer reading her phone"},
+ {"t": 10.80, "file": "whoosh_transition.mp3", "dur": 1.0, "why": "whoosh_transition: full-screen cut to the review canvas"},
+ {"t": 12.20, "file": "typing_keys.mp3", "dur": 0.55, "why": "typing_keys: 'Mike,' is typed on 'first name'"},
+ {"t": 14.24, "file": "typing_keys.mp3", "why": "typing_keys: 'sorry this happened to you.' is typed", "sustain": true},
+ {"t": 15.54, "file": "typing_keys.mp3", "why": "typing_keys: 'We do not work this way.' is typed", "sustain": true},
+ {"t": 16.56, "file": "thump_text.mp3", "dur": 0.8, "under": 13.6, "why": "thump_text (extra dB: the master limiter takes ~3.5 dB off the voice peaks here): the framed shot lands ('the part most owners get wrong')"},
+ {"t": 20.22, "file": "wrong_buzzer.mp3", "dur": 0.75, "why": "wrong_buzzer: right after 'wrong.' ends (19.52; on the word it masked it in the transcript), the clear mistake"},
+ {"t": 23.13, "file": "typing_keys.mp3", "why": "typing_keys: 'Please call me directly' is typed", "sustain": true},
+ {"t": 27.04, "file": "ding_key.mp3", "dur": 1.0, "why": "ding_key: the key takeaway, 'Response from the owner' gets the marker on 'owner who cares'"},
+ {"t": 30.75, "file": "sparkle_success.mp3", "dur": 1.1, "why": "sparkle_success: 'win you the next job' (the win, last beat)"}
+]

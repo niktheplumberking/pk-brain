@@ -18,7 +18,7 @@ import {
   buildChunks31, chunkReport, easeInOut, lerp, shotTransform, sp, useT,
 } from "./lib31";
 import { KineticW as Kinetic, MarkW } from "./pink31";
-import { CallBig, ContactForm, EnvSfx, Field, IgComments, PhoneShell, Tap } from "./ui31";
+import { CallBig, ContactForm, Field, IgComments, PhoneShell, Tap } from "./ui31";
 const RING: [string, string] = ["#FF3D8B", "rgba(255,61,139,.30)"]; // keep ring in PK pink (was yellow)
 
 const CAM = "e31/r4/cam.mp4";
@@ -195,7 +195,7 @@ const ExtraBoxes: React.FC = () => {
           <div key={i} style={{ position: "absolute", left: 110, top: 470 + i * 140, width: 860, height: 118, borderRadius: 22, background: "#fff",
             border: "3px solid #CED4DD", boxShadow: "0 14px 34px rgba(20,20,50,.10)", display: "flex", alignItems: "center", paddingLeft: 36, boxSizing: "border-box",
             fontFamily: "Roboto, Arial, sans-serif", fontSize: 44, color: "#6b7480", opacity: Math.min(1, s * 2) * (1 - fly),
-            transform: `translate(${fly * 1100}px, ${(1 - s) * 40 - fly * 120}px) rotate(${fly * (i % 2 ? 14 : -10)}deg) scale(${0.9 + 0.1 * s})` }}>
+            transform: `translate(${fly * 1100}px, ${(1 - s) * 40 + fly * 60}px) rotate(${fly * (i % 2 ? 14 : -10)}deg) scale(${0.9 + 0.1 * s})` }}>
             {label}
           </div>
         );
@@ -296,9 +296,8 @@ const CtaScene: React.FC = () => {
     <LightStage a={C9} b={END} breathe={0.02}>
       <Kinetic W={WORDS} from={idx("comment")} to={idx("word")} size={104} style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 190 + 112, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 104, letterSpacing: -3.6, color: INK }}>
-        <span style={{ position: "relative", display: "inline-block", opacity: t < tSite ? 0.16 : 1 }}>
-          <MarkW a={tSite} pad={10}>SITE</MarkW>
-        </span>
+        {/* faint until the wipe, then white on pink: one change (the old wrapper went faint -> charcoal -> white) */}
+        <MarkW a={tSite} pad={10} faint={0.16}>SITE</MarkW>
       </div>
       <div style={{ position: "absolute", left: CTA_X, top: CTA_Y, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 140}px)` }}>
         <IgComments w={CTA_W} h={CTA_H} creator="nick.bennettx" word="SITE" typed={typed} sendPress={press} posted={posted} replied={replied}
@@ -326,8 +325,7 @@ export const R4v3: React.FC = () => {
       <Scene a={C9} b={END}><CtaScene /></Scene>
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       <Audio src={staticFile("e31/r4/voice.wav")} />
-      <SfxTrack rows={SFX.filter((r) => !("env" in r))} dir="sfx31/r4" />
-      <EnvSfx rows={SFX.filter((r) => "env" in r)} dir="sfx31/r4" />
+      <SfxTrack rows={SFX} dir="sfx31/r4" />{/* final pass: library sounds only, no gain-envelope rows (EnvSfx had none left) */}
     </AbsoluteFill>
   );
 };
