@@ -55,7 +55,7 @@ const CHUNKS = buildChunks(WORDS, SPEC, ALL_CUTS);
 const CANVAS_W: [number, number] = [at("after") - 0.04, C(9)];
 
 /** Five goal slots (the 5-client goal). Lands in 4 f; slots pop 2 f apart. */
-const GoalSlots: React.FC<{ a: number; b: number; y: number; label: string; sub?: string; subAt?: number; litAt?: number }> = ({ a, b, y, label, sub, subAt = 1e9, litAt = 1e9 }) => {
+const GoalSlots: React.FC<{ a: number; b: number; y: number; label: string; subs?: [number, string][] }> = ({ a, b, y, label, subs = [] }) => {
   const t = useT();
   const v = io(t, a, b);
   if (!v) return null;
@@ -65,15 +65,15 @@ const GoalSlots: React.FC<{ a: number; b: number; y: number; label: string; sub?
       <div style={{ display: "flex", gap: 18, padding: "20px 26px", borderRadius: 30, background: "rgba(24,24,22,.86)", border: "1px solid rgba(255,255,255,.12)", boxShadow: "0 24px 60px rgba(0,0,0,.35)" }}>
         {[0, 1, 2, 3, 4].map((i) => {
           const s = sp(t, a + 0.05 + i * (2 / FPS), { damping: 14, stiffness: 320, mass: 0.5 });
-          const lit = t >= litAt + i * (2 / FPS);
           return (
-            <div key={i} style={{ width: 120, height: 120, borderRadius: 24, border: `5px solid ${PINK}`, background: lit ? PINK : "transparent", display: "flex", alignItems: "center", justifyContent: "center",
-              transform: `scale(${0.6 + 0.4 * s})`, opacity: Math.min(1, s * 2), color: lit ? "white" : "rgba(255,255,255,.85)", fontWeight: 900, fontSize: 58 }}>{i + 1}</div>
+            <div key={i} style={{ width: 120, height: 120, borderRadius: 24, border: `5px solid ${PINK}`, display: "flex", alignItems: "center", justifyContent: "center",
+              transform: `scale(${0.6 + 0.4 * s})`, opacity: Math.min(1, s * 2), color: "rgba(255,255,255,.85)", fontWeight: 900, fontSize: 58 }}>{i + 1}</div>
           );
         })}
       </div>
-      {sub && t >= subAt ? <div style={{ marginTop: 16, fontWeight: 800, fontSize: 38, color: "white", textShadow: "0 2px 10px rgba(0,0,0,.5)",
-        transform: `translateY(${-14 * (1 - sp(t, subAt, { damping: 18, stiffness: 300, mass: 0.5 }))}px)` }}>{sub}</div> : null}
+      {/* his words under the slots, each as he says it (no slot is filled: he gives no number) */}
+      {subs.filter(([at0]) => t >= at0).slice(-1).map(([at0, txt]) => <div key={txt} style={{ marginTop: 16, fontWeight: 800, fontSize: 38, color: "white", textShadow: "0 2px 10px rgba(0,0,0,.5)",
+        transform: `translateY(${-14 * (1 - sp(t, at0, { damping: 18, stiffness: 300, mass: 0.5 }))}px)` }}>{txt}</div>)}
     </div>
   );
 };
@@ -82,15 +82,15 @@ const GoalSlots: React.FC<{ a: number; b: number; y: number; label: string; sub?
 const Scoreboard: React.FC = () => {
   const t = useT();
   const r1 = at("600"), r2 = at("four"), r3 = at("no"), r4 = at("restricted");
-  const a = at("over") - 0.04, b = C(7); // lands just before "600" (no empty board)
+  const a = r1 - 0.03, b = C(7); // panel and first row land together on "600"; later rows appear only when said (no empty rows)
   const act = t >= r4 ? 4 : t >= r3 ? 3 : t >= r2 ? 2 : 1;
   return (
     <Panel a={a} b={b} x={90} y={96} w={900} pad={30} hard>
       <div style={{ fontWeight: 800, fontSize: 30, letterSpacing: 6, color: "rgba(255,255,255,.55)", marginBottom: 6 }}>SO FAR</div>
-      <ListRow on={r1} active={act === 1} left="Cold calls" right="600+" size={50} />
-      <ListRow on={r2} active={act === 2} left="Meetings booked" right="4" size={50} />
-      <ListRow on={r3} active={act === 3} left="No-shows" right="1" size={50} />
-      <ListRow on={r4} active={act === 4} left="Restricted by Instagram" size={50} />
+      <ListRow on={a} active={act === 1} left="Cold calls" right="600+" size={50} />
+      {t >= r2 ? <ListRow on={r2} active={act === 2} left="Meetings booked" right="4" size={50} /> : null}
+      {t >= r3 ? <ListRow on={r3} active={act === 3} left="No-shows" right="1" size={50} /> : null}
+      {t >= r4 ? <ListRow on={r4} active={act === 4} left="Restricted by Instagram" size={50} /> : null}
     </Panel>
   );
 };
@@ -150,7 +150,7 @@ const Payoff: React.FC = () => {
   return (
     <Panel a={a} b={b} x={90} y={110} w={900} pad={30} hard>
       <ListRow on={a + 0.04} active={t < tr} left={<><span style={{ color: PINK }}>1 </span>Show the work and value first</>} size={46} />
-      <ListRow on={tr} active={t >= tr} left={<><span style={{ color: PINK }}>2 </span>The trust will come right after</>} size={46} />
+      {t < tr ? null : <ListRow on={tr} active={t >= tr} left={<><span style={{ color: PINK }}>2 </span>The trust will come right after</>} size={46} />}
     </Panel>
   );
 };
@@ -190,7 +190,7 @@ export const R3: React.FC = () => {
       <BehindText a={at("Five") - 0.02} b={C(0)} top={250} lines={[{ text: "5", at: at("Five") - 0.02, color: PINK, size: 660 }]} />
       {t < C(0) ? <CamLayer src="e30/r3/person.webm" transform={tr} transparent /> : null}
       <GoalSlots a={C(0) + 3 / FPS} b={at("hi,") - 0.03} y={130} label="MY GOAL" />
-      <LowerThird a={at("hi,") - 0.03} b={C(2)} x={730} y={520} small="hi, my name is" big="Nick" />
+      <LowerThird a={at("hi,") - 0.03} b={C(2)} x={90} y={520} small="hi, my name is" big="Nick" />
       <Sticker a={at("websites") - 0.03} b={C(2)} x={730} y={735} text="websites" size={40} />
       <Sticker a={at("plumbers") - 0.03} b={C(2)} x={700} y={815} text="for plumbers" size={40} bg="white" color={CHARCOAL} rot={4} />
       <Scoreboard />
@@ -200,9 +200,11 @@ export const R3: React.FC = () => {
         <Sticker a={at("free") - 0.02} b={CANVAS_W[1]} x={700} y={1505} text="FREE" size={56} rot={-7} />
       </CanvasCut>
       <Payoff />
-      <GoalSlots a={at("plumbers", idx("many")) - 0.04} b={C(12)} y={130} label="HOW MANY PLUMBERS" litAt={at("help")} sub="by the end of this year" subAt={at("end") - 0.03} />
+      <GoalSlots a={at("plumbers", idx("many")) - 0.04} b={C(12)} y={130} label="HOW MANY PLUMBERS" subs={[[at("able") - 0.03, "I'm actually able to help"], [at("end") - 0.03, "by the end of this year"]]} />
       <FollowBtn />
-      <Captions WORDS={WORDS} chunks={CHUNKS} layout={(tt) => (tt >= CANVAS_W[0] && tt < CANVAS_W[1] ? null : tt >= C(12) ? { y: 330, mode: "two" } : { y: 1330, mode: "two" })} />
+      <Captions WORDS={WORDS} chunks={CHUNKS} layout={(tt) => (tt >= CANVAS_W[0] && tt < CANVAS_W[1] ? null
+        // measured face boxes: chin <= ~1245 except the "But one thing eventually" zoom (C7-C8, chin to ~1413); hair >= ~440 in the CTA
+        : tt >= C(12) ? { y: 300, mode: "one" } : tt >= C(7) && tt < C(8) ? { y: 1530, mode: "one" } : { y: 1390, mode: "two" })} />
       <Audio src={staticFile("e30/r3/voice.wav")} />
       {inCanvas ? null : null}
     </AbsoluteFill>

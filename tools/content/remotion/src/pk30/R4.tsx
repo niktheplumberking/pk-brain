@@ -8,11 +8,11 @@ import { CHARCOAL, CanvasCut, Captions, FONT, FPS, Move, PINK, buildChunks, focu
 import { CamLayer, PhonePop, Sticker, Typed, inStyle, io } from "./compA";
 import { FIELDS, FormCard } from "./r4_form";
 
-export const R4_SECONDS = 1043 / FPS; // 34.767
+export const R4_SECONDS = 1045 / FPS; // 34.833
 // v2 (reviewer 29 Nov): quiet stretches > 0.25 s tightened (only frames below -46 dBFS removed); C(0)..C(13) are the
 // first edit's cuts, plus one jump cut ("more work | because")
-const CUTS = [68, 124, 173, 211, 258, 354, 408, 428, 583, 645, 706, 790, 899, 931].map((f) => f / FPS);
-const ALL_CUTS = [...CUTS, 853 / FPS].sort((a, b) => a - b);
+const CUTS = [68, 124, 173, 211, 258, 354, 408, 428, 585, 647, 708, 792, 901, 933].map((f) => f / FPS);
+const ALL_CUTS = [...CUTS, 855 / FPS].sort((a, b) => a - b);
 const C = (i: number) => CUTS[i];
 const at = (w: string, from = 0) => WORDS[WORDS.findIndex((x, k) => k >= from && x.w === w)].s;
 const idx = (w: string, from = 0) => WORDS.findIndex((x, k) => k >= from && x.w === w);
@@ -29,7 +29,7 @@ const CAM: Move[] = [
   { t: C(2), z: 1.45, x: 700, y: 880, d: 0 },
   { t: C(3), z: 1.6, x: 690, y: 850, d: 0 },
   { t: C(8), z: 1.5, x: 510, y: 870, d: 0 }, // "But here is where things get interesting": slow push
-  { t: 19.67, z: 1.8, x: 510, y: 800, d: 0.9 },
+  { t: 19.733, z: 1.8, x: 510, y: 800, d: 0.9 },
   { t: C(13), z: 1.5, x: 510, y: 870, d: 0 }, // CTA
 ];
 const faceT = (t: number) => { const v = track(CAM, t); return focusTransform(v.z, v.x, v.y, 540, 960); };
@@ -62,7 +62,7 @@ const SplitForm: React.FC = () => {
       keys={[[at("one", idx("number,")) - 0.1, 1000], [at("delete") + 0.3, 0]]} />;
   } else {
     const rest = Object.fromEntries(Object.keys(delRest(0)).map((k) => [k, -10]));
-    node = <FormCard w={CARD.w} h={CARD.h} lit={{ name: -10, phone: at("call") - 0.03, issue: -10 }} del={{ ...rest, email: at("email") }} dimAt={{ email: -10 }} />;
+    node = <FormCard w={CARD.w} h={CARD.h} lit={{ name: -10, phone: -10, issue: -10 }} ping={{ phone: at("call") - 0.03 }} del={{ ...rest, email: at("email") }} dimAt={{ email: -10 }} />;
   }
   return (
     <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: "0 0 32px 32px", overflow: "hidden", boxShadow: "0 24px 70px rgba(0,0,0,.45)" }}>
@@ -121,9 +121,10 @@ const ShortForm: React.FC = () => {
   const s = sp(t, a, { damping: 18, stiffness: 220, mass: 0.6 });
   const short = FIELDS.filter((f) => ["name", "phone", "issue"].includes(f.k));
   return (
-    <div style={{ position: "absolute", left: 130, top: 1070, width: 820, height: 520, borderRadius: 36, overflow: "hidden",
-      boxShadow: "0 30px 80px rgba(20,20,40,.22), 0 6px 16px rgba(20,20,40,.12)", transform: `translateY(${40 * (1 - s)}px)`, opacity: Math.min(1, s * 2) }}>
-      <FormCard w={820} h={520} fields={short} lit={{ name: at("short") - 0.2, phone: at("contact", idx("short")), issue: at("forms", idx("short")) }} submit={at("filled.") - 0.1} />
+    // whole short form incl. the Send button, drawn 820x640 and scaled 0.85 (697x544): x 191-888, y 1075-1619
+    <div style={{ position: "absolute", left: 191, top: 1075, width: 820, height: 640, borderRadius: 42, overflow: "hidden", transformOrigin: "0 0",
+      boxShadow: "0 30px 80px rgba(20,20,40,.22), 0 6px 16px rgba(20,20,40,.12)", transform: `translateY(${40 * (1 - s)}px) scale(0.85)`, opacity: Math.min(1, s * 2) }}>
+      <FormCard w={820} h={640} fields={short} lit={{ name: at("short") - 0.2, phone: at("contact", idx("short")), issue: at("forms", idx("short")) }} submit={at("filled.") - 0.3} />
     </div>
   );
 };
@@ -137,15 +138,15 @@ const CommentCTA: React.FC = () => {
   const r = at("I'll");
   const rs = sp(t, r, { damping: 16, stiffness: 260, mass: 0.6 });
   return (
-    <div style={{ position: "absolute", left: 90, top: 70, width: 900, fontFamily: FONT, ...inStyle(v.s, v.out, -30) }}>
+    <div style={{ position: "absolute", left: 90, top: 26, width: 900, fontFamily: FONT, ...inStyle(v.s, v.out, -30) }}>{/* ends ~y 270: >= 70 px above his hair */}
       <div style={{ display: "flex", alignItems: "center", gap: 18, background: "white", borderRadius: 30, padding: "22px 30px", boxShadow: "0 20px 50px rgba(0,0,0,.3)" }}>
         <div style={{ width: 64, height: 64, borderRadius: 99, background: "#d9d3dd" }} />
         <div style={{ fontWeight: 900, fontSize: 56, color: CHARCOAL, letterSpacing: 1 }}><Typed at={at("SITE,") - 0.05} text="SITE" cps={18} /></div>
       </div>
       {t >= r ? (
-        <div style={{ marginTop: 18, marginLeft: 140, background: "rgba(24,24,22,.9)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 26, padding: "20px 28px",
-          color: "white", fontWeight: 800, fontSize: 40, transform: `translateY(${24 * (1 - rs)}px)`, opacity: Math.min(1, rs * 2) }}>
-          I'll check your site <span style={{ color: PINK }}>+</span> form
+        <div style={{ marginTop: 18, marginLeft: 140, background: "rgba(24,24,22,.9)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 26, padding: "14px 24px",
+          color: "white", fontWeight: 800, fontSize: 36, transform: `translateY(${24 * (1 - rs)}px)`, opacity: Math.min(1, rs * 2) }}>
+          I'll check your website and your contact form
         </div>
       ) : null}
     </div>
@@ -162,7 +163,7 @@ export const R4: React.FC = () => {
       {/* "somebody ... completely stressed out": the form on a phone beside his face */}
       <PhonePop a={at("somebody") - 0.03} b={C(4)} x={650} y={290} w={320} rot={6} from="right">
         <div style={{ transform: "scale(0.31)", transformOrigin: "0 0", width: 1000 }}>
-          <FormCard w={1000} h={2200} scroll={[at("fill"), at("out.") , 700]} />
+          <FormCard w={1000} h={2200} scroll={[at("fill"), C(3) - 2 / FPS, 700]} />
         </div>
       </PhonePop>
       <Sticker a={at("stressed") - 0.03} b={C(4)} x={560} y={1005} text="stressed out" size={44} rot={-6} />

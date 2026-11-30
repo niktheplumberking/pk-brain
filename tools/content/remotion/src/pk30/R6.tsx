@@ -21,7 +21,8 @@ const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
 
 type Mode = "split" | "face" | "canvas";
 const T_SPLIT1 = at("reply") - 0.03; // hook: the 1-star review lands as he says "reply"
-const MODES: [number, Mode][] = [[0, "face"], [T_SPLIT1, "split"], [C(0), "face"], [C(1), "split"], [C(2), "face"], [C(3), "split"], [C(4), "canvas"], [C(5), "split"], [C(6), "face"]];
+// v2 round 3: the payoff (C6-C7) is a split too, so the phone sits above his head instead of beside his face
+const MODES: [number, Mode][] = [[0, "face"], [T_SPLIT1, "split"], [C(0), "face"], [C(1), "split"], [C(2), "face"], [C(3), "split"], [C(4), "canvas"], [C(5), "split"], [C(7), "face"]];
 const modeAt = (t: number) => { let m: Mode = "face"; for (const [a, mm] of MODES) if (t >= a) m = mm; return m; };
 
 // face camera (1080x1920 layer): face centre about (541, 745); he starts very close and leans back in the hook
@@ -29,12 +30,12 @@ const CAM: Move[] = [
   { t: 0, z: 1.0, x: 540, y: 900, d: 0 },
   { t: C(0), z: 1.18, x: 541, y: 780, d: 0 }, // "But why?" punch
   { t: C(2), z: 1.1, x: 541, y: 800, d: 0 }, // "So next time just copy this word for word" (static; the sticker lands on "copy")
-  { t: C(6), z: 1.3, x: 660, y: 820, d: 0 }, // payoff: face to the left, the phone on the right
   { t: C(7), z: 1.12, x: 541, y: 800, d: 0 }, // "One calm reply ..." (static; sticker on "calm")
   { t: at("win") - 0.02, z: 1.26, x: 541, y: 770, d: 0 }, // hard punch on "might win you the next job" 
 ];
 const faceT = (t: number) => { const v = track(CAM, t); return focusTransform(v.z, v.x, v.y, 540, 960); };
-const SPLIT_T = "translate(0px, 380px)";
+// measured (haar, full res): with 280 px his hair top stays >= ~565 and the chin <= ~1530 in every split take
+const SPLIT_T = "translate(0px, 280px)";
 
 const SPEC = [
   "*Steal this *reply", "for your next", "*one-star *review.", "But *why?",
@@ -67,10 +68,10 @@ const Said: React.FC<{ from: number; to: number; cap?: boolean }> = ({ from, to,
   );
 };
 
-const CARD_X = 70, CARD_Y = 60, CARD_W = 752, CARD_K = 1.25; // card drawn at 752 px and scaled 1.25 (= 940 px)
+const CARD_X = 70, CARD_Y = 30, CARD_W = 940, CARD_K = 1; // card drawn at 940 px, unscaled: tallest stage ends about y 520, above his hair
 const replyBars = (
   <div style={{ display: "grid", gap: 10, paddingTop: 4 }}>
-    {["96%", "90%", "55%"].map((x, i) => <div key={i} style={{ width: x, height: 16, borderRadius: 8, background: "rgba(20,20,20,.14)" }} />)}
+    {["96%", "60%"].map((x, i) => <div key={i} style={{ width: x, height: 16, borderRadius: 8, background: "rgba(20,20,20,.14)" }} />)}
   </div>
 );
 const firstLine = (t: number) => (
@@ -84,7 +85,7 @@ const firstLine = (t: number) => (
 /** The review card in split mode: one card that changes with the line (land, reply glow, writing, strike, rewrite). */
 const SplitCard: React.FC = () => {
   const t = useT();
-  if (modeAt(t) !== "split") return null;
+  if (modeAt(t) !== "split" || t >= C(6)) return null;
   let a: number, node: React.ReactNode;
   if (t < C(0)) {
     a = T_SPLIT1;
@@ -94,7 +95,8 @@ const SplitCard: React.FC = () => {
     a = C(1);
     const glow = interpolate(t, [at("reply", idx("read")) - 0.03, at("reply", idx("read")) + 0.2], [0, 1], clamp);
     const tag = at("customer", idx("Because")) - 0.03;
-    node = <ReviewCard w={CARD_W} reply={replyBars} replyGlow={glow} replyTag={t >= tag ? <span style={{ padding: "4px 14px", borderRadius: 10, background: PINK, color: "white", fontWeight: 900, fontSize: 26 }}>next customer</span> : null} />;
+    const dimBody = interpolate(t, [at("other") - 0.03, at("other") + 0.2], [0, 1], clamp); // "than the other guy": the review fades back
+    node = <ReviewCard w={CARD_W} compact reply={replyBars} replyGlow={glow} bodyDim={dimBody} replyTag={t >= tag ? <span style={{ padding: "4px 14px", borderRadius: 10, background: PINK, color: "white", fontWeight: 900, fontSize: 26 }}>next customer</span> : null} />;
   } else if (t < C(4)) {
     a = C(3);
     node = <ReviewCard w={CARD_W} compact reply={<div style={{ minHeight: 90 }}>{firstLine(t)}</div>} replyGlow={1} />;
@@ -125,19 +127,21 @@ export const R6: React.FC = () => {
         <ArgumentPeek />
       </CanvasCut>
       {/* payoff: the finished reply, on a phone, as the next customer sees it */}
-      <PhonePop a={C(6)} b={C(7)} x={660} y={240} w={320} rot={5} from="right">
-        <div style={{ transform: "scale(0.33)", transformOrigin: "0 0", width: 940, padding: "70px 0 0", display: "grid", gap: 40, background: "#efeaf1", minHeight: 2200 }}>
+      <PhonePop a={C(6)} b={C(7)} x={720} y={16} w={250} rot={4} from="right">
+        <div style={{ transform: "scale(0.247)", transformOrigin: "0 0", width: 940, padding: "70px 0 0", display: "grid", gap: 40, background: "#efeaf1", minHeight: 2200 }}>
           <ReviewCard w={940} replyGlow={t >= at("actually") - 0.03 ? 1 : 0} reply={<><NameChip />, Sorry this happened to you. We do not work this way. <span style={{ color: PINK }}>Please call me directly.</span></>} />
           <div style={{ opacity: 0.45 }}><ReviewCard w={940} stars={5} /></div>
           <div style={{ opacity: 0.45 }}><ReviewCard w={940} stars={5} /></div>
         </div>
       </PhonePop>
-      <Sticker a={at("cares") - 0.03} b={C(7)} x={640} y={922} text="an owner who cares" size={32} rot={-4} />
+      <Sticker a={at("cares") - 0.03} b={C(7)} x={80} y={250} text="an owner who cares" size={36} rot={-4} />
       <Sticker a={at("calm") - 0.03} b={R6_SECONDS + 1} x={560} y={80} text="one calm reply" size={48} rot={-5} />
       <Captions WORDS={WORDS} chunks={CHUNKS} layout={(tt) => {
         const mm = modeAt(tt);
         if (mm === "canvas") return null;
-        return mm === "split" ? { y: 1510, mode: "two" } : { y: 1330, mode: "two" };
+        // measured at full res: his chin reaches ~1340-1460 in every shot (splits and face, incl. the "win" punch),
+        // so captions are always one line under it (top 1528, bottom ~1628)
+        return { y: 1578, mode: "one" };
       }} />
       <Audio src={staticFile("e30/r6/voice.wav")} />
     </AbsoluteFill>
@@ -151,8 +155,8 @@ function ArgumentPeek() {
   if (t < a) return null;
   const s = sp(t, a, { damping: 16, stiffness: 240, mass: 0.6 });
   return (
-    <div style={{ position: "absolute", left: 120, top: 1020, ...inStyle(s, 0, 40) }}>
-      <ReviewCard w={840} argument={1} />
+    <div style={{ position: "absolute", left: 130, top: 1020, ...inStyle(s, 0, 40) }}>
+      <ReviewCard w={720} argument={1} />
     </div>
   );
 }

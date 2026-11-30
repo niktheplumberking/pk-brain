@@ -36,7 +36,7 @@ const CAM: Move[] = [
   { t: C(7), z: 1.5, x: 360, y: 660, d: 0 }, // payoff: static; the sticker lands later on its own
 ];
 const faceT = (t: number) => { const v = track(CAM, t); return focusTransform(v.z, v.x, v.y, 540, 960); };
-const SPLIT_T = "translate(60px, 380px)";
+const SPLIT_T = "translate(0px, 380px)"; // no x offset: the layer fills the frame width (no black strip)
 
 const SPEC = [
   "Did you *know", "that *plumbers", "on *average", "pay *$69", "per each *lead", "they get?",
@@ -92,7 +92,7 @@ const StatCard: React.FC = () => {
 const LeadGrid: React.FC = () => {
   const t = useT();
   const a = C(1) + 0.15, closeAt = at("close") - 0.05, pct = at("45%") - 0.03;
-  const cols = 5, n = 20, booked = 9, cell = 150, gap = 22;
+  const cols = 5, n = 20, booked = 9, cell = 140, gap = 20; // grid x 150-930 (+shadow) under y 1000
   return (
     <div style={{ position: "absolute", left: (1080 - (cols * cell + (cols - 1) * gap)) / 2, top: 1010, fontFamily: FONT }}>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, ${cell}px)`, gap }}>
@@ -136,7 +136,7 @@ const MathCard: React.FC = () => {
       <div style={{ height: 6, borderRadius: 3, background: "rgba(255,255,255,.18)", margin: "26px 0 20px", width: interpolate(t, [tAb, tAb + 6 / FPS], [0, 852], { ...clamp, easing: easeOut }) }} />
       <div style={{ display: "flex", alignItems: "baseline", gap: 22, fontWeight: 900, minHeight: 170 }}>
         <span style={{ ...land(t, tAb), fontSize: 64, color: "rgba(255,255,255,.75)" }}>about</span>
-        <span style={{ ...land(t, t155), fontSize: 180, letterSpacing: -8, color: PINK, lineHeight: 1 }}>$155</span>
+        <span style={{ ...land(t, Math.max(t155, JUMP + 2 / FPS)), fontSize: 180, letterSpacing: -8, color: PINK, lineHeight: 1 }}>$155</span>
       </div>
     </Panel>
   );
@@ -172,11 +172,11 @@ const YearBars: React.FC = () => {
   if (t < a || t >= b) return null;
   const b1 = at("October") - 0.03, b2 = at("7.7%") - 0.03, tMore = at("more") - 0.03, tYear = at("this") - 0.03;
   const W = 560;
-  const bar = (label: React.ReactNode, on: number, frac: number, hot: boolean) => {
+  const bar = (label: React.ReactNode, on: number, frac: number, hot: boolean, labelAt = on) => { // label shows only once he says it
     const g = interpolate(t, [on, on + 9 / FPS], [0, 1], { ...clamp, easing: easeOut });
     return (
       <div style={{ display: "flex", alignItems: "center", gap: 24, height: 104 }}>
-        <div style={{ width: 250, fontWeight: 800, fontSize: 38, opacity: t < on ? 0.3 : 1 }}>{label}</div>
+        <div style={{ width: 250, fontWeight: 800, fontSize: 38, opacity: t < labelAt ? 0 : 1 }}>{label}</div>
         <div style={{ height: 60, borderRadius: 16, background: hot ? PINK : "rgba(255,255,255,.35)", width: t < on ? 0 : Math.max(8, W * frac * g) }} />
       </div>
     );
@@ -187,7 +187,7 @@ const YearBars: React.FC = () => {
       <div style={small}>Plumbers who ran these ads</div>
       <div style={{ marginTop: 12 }}>
         {bar("Last October", b1, 0.9, false)}
-        {bar(t >= tYear ? <Mark at={tYear}>This year</Mark> : "This year", b2, 0.9 * 1.077, true)}
+        {bar(<Mark at={tYear}>This year</Mark>, b2, 0.9 * 1.077, true, tYear)}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 20, marginTop: 4, minHeight: 130 }}>
         <span style={{ ...land(t, b2), fontWeight: 900, fontSize: 124, letterSpacing: -5, color: PINK, lineHeight: 1 }}>+7.7%</span>
@@ -232,9 +232,13 @@ const Compare: React.FC = () => {
 const capL = (t: number): { y: number; mode: "one" | "two" } | null => {
   const m = modeAt(t);
   if (m === "canvas") return null;
-  if (m === "split") return { y: 1275, mode: "one" }; // under his beard, above the paper at his chest
-  if (t < C(0)) return t >= T_PUNCH && t < T_BACK ? { y: 1480, mode: "one" } : { y: 1160, mode: "one" };
-  return { y: 1330, mode: "two" };
+  // placed from measured face boxes (hair top / chin, full res) with >= 30 px clearance; never on the paper or his hands
+  if (m === "split") return t < C(1) ? { y: 550, mode: "one" } // between the $69 card (ends ~y 370) and his hair (~730)
+    : t < C(3) ? { y: 725, mode: "one" } // between the math card (ends ~y 580) and his hair (~880)
+    : { y: 1320, mode: "one" }; // splits 3-4: under his chin (~1235), above the paper / hands
+  if (t < C(0)) return t >= T_PUNCH && t < T_BACK ? { y: 1480, mode: "one" } : { y: 290, mode: "one" }; // hook: above his head (hair >= ~380)
+  if (t < C(5)) return { y: 520, mode: "one" }; // close face (chin ~1560-1670): above his hair (>= ~628)
+  return { y: 400, mode: "one" }; // last face shot: above his hair (>= ~495), clear of the raised pen / hand
 };
 
 export const R9: React.FC = () => {
@@ -244,7 +248,7 @@ export const R9: React.FC = () => {
     <AbsoluteFill style={{ background: "#141414" }}>
       {m === "canvas" ? null : <CamLayer src="e30/r9/cam.mp4" transform={m === "split" ? SPLIT_T : faceT(t)} />}
       {/* hook: "per each lead" tag above his head, after the camera is back on his face */}
-      <Sticker a={at("lead") - 0.03} b={C(0)} x={720} y={225} text="per lead" size={50} rot={-5} />
+      <Sticker a={at("lead") - 0.03} b={C(0)} x={570} y={105} text="per each lead" size={46} rot={-5} />
       <StatCard />
       <CanvasCut a={C(1)} b={C(2)} WORDS={WORDS} from={idx("Let's")} to={idx("leads.")} keyWords={["45%", "close"]}>
         <LeadGrid />

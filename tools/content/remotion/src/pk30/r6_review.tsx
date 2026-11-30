@@ -7,10 +7,11 @@ const bar = (w: string | number, h = 18, o = 0.1): React.CSSProperties => ({ wid
 
 /** stars: how many of 5 are filled (animate 0 -> 1). reply: node or null. strike: 0..1 line across the (argument) body. */
 export const ReviewCard: React.FC<{
-  w: number; stars?: number; reply?: React.ReactNode; replyGlow?: number; argument?: number; argStrike?: number; compact?: boolean; replyTag?: React.ReactNode;
-}> = ({ w, stars = 1, reply, replyGlow = 0, argument = 0, argStrike = 0, compact, replyTag }) => (
+  w: number; stars?: number; reply?: React.ReactNode; replyGlow?: number; argument?: number; argStrike?: number; compact?: boolean; replyTag?: React.ReactNode; bodyDim?: number;
+}> = ({ w, stars = 1, reply, replyGlow = 0, argument = 0, argStrike = 0, compact, replyTag, bodyDim = 0 }) => (
   <div style={{ width: w, boxSizing: "border-box", padding: 34, borderRadius: 34, background: "white", fontFamily: FONT, color: CHARCOAL,
     boxShadow: "0 30px 80px rgba(0,0,0,.35), 0 6px 16px rgba(0,0,0,.15)" }}>
+    <div style={{ opacity: 1 - 0.65 * bodyDim }}>
     <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
       <div style={{ width: 70, height: 70, borderRadius: 99, background: "#cfc8d4" }} />
       <div style={{ flex: 1 }}>
@@ -23,6 +24,7 @@ export const ReviewCard: React.FC<{
     </div>
     <div style={{ marginTop: 20, display: "grid", gap: 12 }}>
       <div style={bar("96%")} />{compact ? null : <><div style={bar("88%")} /><div style={bar("62%")} /></>}
+    </div>
     </div>
     {argument > 0 ? (
       // the public argument most owners post: long grey reply, struck through

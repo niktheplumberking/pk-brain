@@ -18,8 +18,8 @@ const ROW = 118, TALL = 168;
  * out (not kept, not yet deleted). scroll: [t0, t1, px]. */
 export const FormCard: React.FC<{
   w: number; h: number; lit?: Record<string, number>; del?: Record<string, number>; scroll?: [number, number, number];
-  submit?: number; title?: string; fields?: Field[]; keys?: [number, number][]; dimAt?: Record<string, number>;
-}> = ({ w, h, lit = {}, del = {}, scroll, submit, title = "Request service", fields = FIELDS, keys, dimAt = {} }) => {
+  submit?: number; title?: string; fields?: Field[]; keys?: [number, number][]; dimAt?: Record<string, number>; ping?: Record<string, number>;
+}> = ({ w, h, lit = {}, del = {}, scroll, submit, title = "Request service", fields = FIELDS, keys, dimAt = {}, ping = {} }) => {
   const t = useT();
   // keys: [[t, px], ...] scroll keyframes (0.4 s eased move into each)
   const sc = keys ? keys.reduce((cur, [kt, px]) => cur + (px - cur) * interpolate(t, [kt, kt + 0.4], [0, 1], { ...clamp, easing: easeInOut }), 0)
@@ -38,11 +38,13 @@ export const FormCard: React.FC<{
           const lAt = lit[f.k];
           const on = lAt !== undefined && t >= lAt ? sp(t, lAt, { damping: 16, stiffness: 300, mass: 0.5 }) : 0;
           const H = f.tall ? TALL : ROW;
+          const pAt = ping[f.k]; // one pink ring pulse out of a kept field
+          const pg = pAt !== undefined && t >= pAt && t < pAt + 0.6 ? (t - pAt) / 0.6 : -1;
           return (
             <div key={f.k} style={{ position: "relative", height: Math.max(0, H * (1 - gone)), opacity: (1 - gone) * (dim ? 0.3 : 1), transform: `scale(${1 - 0.06 * gone})`, overflow: "hidden" }}>
               <div style={{ fontWeight: 700, fontSize: 26, color: on > 0.5 ? PINK : "rgba(20,20,20,.55)", marginBottom: 8 }}>{f.label}</div>
               <div style={{ height: H - 58, borderRadius: 16, border: `${2 + 2 * on}px solid ${on > 0 ? PINK : "rgba(20,20,20,.14)"}`, background: "#faf8fb",
-                boxShadow: on > 0 ? `0 0 0 ${6 * on}px rgba(255,61,139,.15)` : "none" }} />
+                boxShadow: [on > 0 ? `0 0 0 ${6 * on}px rgba(255,61,139,.15)` : "", pg >= 0 ? `0 0 0 ${8 + 22 * pg}px rgba(255,61,139,${0.45 * (1 - pg)})` : ""].filter(Boolean).join(", ") || "none" }} />
               {strike > 0 ? <div style={{ position: "absolute", left: -6, top: 22 + (H - 58) / 2, height: 10, width: `calc(${strike * 100}% + 12px)`, background: PINK, borderRadius: 5 }} /> : null}
             </div>
           );
