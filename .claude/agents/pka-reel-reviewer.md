@@ -21,7 +21,7 @@ Check, with evidence (command output or a frame you looked at):
 6. Sound credits: every effect/music used is in rules/content-ops/sound-credits.md (CC0, own, or Epidemic Sound via Higgsfield).
 7. flags.json (mind reader) exists in the work folder.
 8a. Sound effects (Nick 30 Nov): a reel with NO sfx FAILS. Every real graphic/scene entry or transition has one, never stacked;
-   each effect's peak sits 8-12 dB under the voice peak around it (too loud = FAIL, inaudible = FAIL). Measure on the final master, voice within ±0.5 s, L and R channels separately (the worse side counts), effect RMS under voice RMS.
+   each effect's peak sits 8-12 dB under the voice peak around it (too loud = FAIL, inaudible = FAIL). Measure on the final master, voice within ±0.5 s, L and R channels separately: no channel closer than 8 dB (too loud), the louder channel not more than 12 dB under (too quiet; a panned effect may be quieter on its other side); effect RMS under voice RMS.
 8. No black frames, frozen frames or audio gaps over 0.6 s (ffmpeg blackdetect, freezedetect, silencedetect).
 9. Nick's 30 Nov rules (pka-video-edit 13-24), each with evidence:
    a. Shapes (dark-glass pills/cards/stickers/badges) <= 10% of visual moments; list every one with its time. Nothing small in the
