@@ -224,10 +224,10 @@ const Compare: React.FC = () => {
           <span style={land(t, tPer)}>per booked job</span><br /><span style={{ ...land(t, tPer + 0.25), color: "#8B8790" }}>from ads</span>
         </div>
         <div style={{ marginTop: 34, fontWeight: 800, fontSize: 80, letterSpacing: -2, lineHeight: 1.1 }}>
-          <span style={{ ...land(t, tCard), color: GOLD_DARK }}>vs</span>{" "}<span style={land(t, at("ranking") - 0.03)}>ranking</span>{" "}<span style={land(t, at("Google,") - 0.03)}>on Google</span>
+          <span style={land(t, at("ranking") - 0.03)}><span style={{ color: GOLD_DARK }}>vs</span> ranking on Google</span>
         </div>
       </div>
-      <div style={{ position: "absolute", top: 890, left: 80, width: 920, background: "white", borderRadius: 34, boxShadow: "0 30px 70px rgba(30,30,60,.14)",
+      <div style={{ position: "absolute", top: 890, left: 140, width: 800, background: "white", borderRadius: 34, boxShadow: "0 30px 70px rgba(30,30,60,.14)",
         overflow: "hidden", fontFamily: GFONT, transform: `translateY(${50 * (1 - card)}px)`, opacity: t < tCard ? 0 : Math.min(1, card * 2) }}>
         <div style={{ margin: 30, height: 92, borderRadius: 46, background: "#F1F3F4", display: "flex", alignItems: "center", gap: 22, padding: "0 34px", fontSize: 44, color: "#202124" }}>
           <svg width={40} height={40} viewBox="0 0 24 24"><circle cx={10} cy={10} r={6.5} fill="none" stroke="#5f6368" strokeWidth={2.4} /><path d="M15 15l5 5" stroke="#5f6368" strokeWidth={2.4} strokeLinecap="round" /></svg>
