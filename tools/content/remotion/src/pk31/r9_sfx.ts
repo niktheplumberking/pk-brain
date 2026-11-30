@@ -9,19 +9,12 @@ export const SFX = [
   "note": "event 0.22s voice peak -7.3 dBFS, sfx peak -> -17.3 dBFS (-15.1 dB)"
  },
  {
-  "file": "soft_hit.mp3",
-  "at": 1.55,
-  "from": 0.0,
-  "vol": 0.2215,
-  "why": "hard punch onto the $69 paper",
-  "note": "event 2.10s voice peak -9.8 dBFS, sfx peak -> -19.8 dBFS (-13.1 dB)"
- },
- {
   "file": "whoosh_airy.mp3",
   "at": 3.617,
   "from": 0.0,
   "vol": 0.2363,
-  "why": "cut to light canvas",
+  "dur": 1.2,
+  "why": "cut to the light canvas ($69 per lead)",
   "note": "event 4.37s voice peak -8.9 dBFS, sfx peak -> -18.9 dBFS (-12.5 dB)"
  },
  {
@@ -37,7 +30,8 @@ export const SFX = [
   "at": 8.02,
   "from": 0.0,
   "vol": 0.3195,
-  "why": "cut to dark explainer",
+  "dur": 1.2,
+  "why": "cut to the dark explainer",
   "note": "event 8.90s voice peak -11.7 dBFS, sfx peak -> -21.7 dBFS (-9.9 dB)"
  },
  {
@@ -45,15 +39,24 @@ export const SFX = [
   "at": 10.264,
   "from": 0.0,
   "vol": 0.2439,
-  "why": "9 of 20 leads light up",
+  "why": "9 of 20 leads turn gold",
   "note": "event 10.85s voice peak -13.2 dBFS, sfx peak -> -23.2 dBFS (-12.3 dB)"
+ },
+ {
+  "file": "whoosh_airy.mp3",
+  "at": 12.128,
+  "from": 0.0,
+  "vol": 0.1288,
+  "dur": 1.0,
+  "why": "hard cut from the grid to the equation",
+  "note": "event 12.88s voice peak -14.2 dBFS, sfx peak -> -24.2 dBFS (-17.8 dB)"
  },
  {
   "file": "ui_pop.mp3",
   "at": 14.028,
   "from": 0.0,
   "vol": 0.1377,
-  "why": "0.45 lands in the equation",
+  "why": "0.445 lands in the equation",
   "note": "event 14.62s voice peak -18.1 dBFS, sfx peak -> -28.1 dBFS (-17.2 dB)"
  },
  {
@@ -61,6 +64,7 @@ export const SFX = [
   "at": 17.105,
   "from": 0.0,
   "vol": 0.0553,
+  "dur": 1.5,
   "why": "$155 lands",
   "note": "event 17.27s voice peak -18.8 dBFS, sfx peak -> -28.8 dBFS (-25.1 dB)"
  },
@@ -69,21 +73,23 @@ export const SFX = [
   "at": 18.183,
   "from": 0.0,
   "vol": 0.0558,
+  "dur": 1.2,
   "why": "white flash dip into the toolbox still",
   "note": "event 18.93s voice peak -21.5 dBFS, sfx peak -> -31.5 dBFS (-25.1 dB)"
  },
  {
   "file": "wrench_down.mp3",
-  "at": 20.474,
+  "at": 20.524,
   "from": 0.0,
   "vol": 0.1121,
+  "dur": 1.0,
   "why": "'touch a wrench'",
-  "note": "event 20.73s voice peak -9.3 dBFS, sfx peak -> -19.3 dBFS (-19.0 dB)"
+  "note": "event 20.78s voice peak -9.3 dBFS, sfx peak -> -19.3 dBFS (-19.0 dB)"
  },
  {
   "file": "riser_short.mp3",
-  "at": 19.513,
-  "from": 0.0,
+  "at": 21.784,
+  "from": 2.271,
   "vol": 0.316,
   "why": "'only up' rises into the ads canvas",
   "note": "event 23.63s voice peak -6.6 dBFS, sfx peak -> -16.6 dBFS (-10.0 dB)"
@@ -93,23 +99,33 @@ export const SFX = [
   "at": 26.092,
   "from": 0.0,
   "vol": 0.0548,
+  "dur": 2.2,
   "why": "+7.7% lands",
   "note": "event 26.22s voice peak -13.4 dBFS, sfx peak -> -23.4 dBFS (-25.2 dB)"
  },
  {
-  "file": "whoosh_airy.mp3",
-  "at": 29.983,
+  "file": "soft_hit.mp3",
+  "at": 28.247,
   "from": 0.0,
-  "vol": 0.1885,
-  "why": "cut to compare canvas",
-  "note": "event 30.73s voice peak -10.9 dBFS, sfx peak -> -20.9 dBFS (-14.5 dB)"
+  "vol": 0.3502,
+  "dur": 1.2,
+  "why": "$155 per booked job lands on the compare canvas",
+  "note": "event 28.80s voice peak -5.8 dBFS, sfx peak -> -15.8 dBFS (-9.1 dB)"
+ },
+ {
+  "file": "ui_swipe.mp3",
+  "at": 29.284,
+  "from": 0.0,
+  "vol": 0.1904,
+  "why": "Google results card slides in on 'compare'",
+  "note": "event 31.04s voice peak -10.9 dBFS, sfx peak -> -20.9 dBFS (-14.4 dB)"
  },
  {
   "file": "ui_pop.mp3",
   "at": 32.695,
   "from": 0.0,
   "vol": 0.2693,
-  "why": "result climbs to #1",
+  "why": "Your Plumbing Co. takes #1 on 'higher'",
   "note": "event 33.28s voice peak -12.3 dBFS, sfx peak -> -22.3 dBFS (-11.4 dB)"
  },
  {

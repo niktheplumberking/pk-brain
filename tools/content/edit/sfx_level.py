@@ -2,7 +2,8 @@
 """sfx_level.py <voice.wav> <sfx_dir> <plan.json> <out.ts>
 Sets each sound effect's gain so its PEAK sits `under` dB (default 10, rule 8-12) below the voice PEAK in the
 +-1 s around the moment it lands (pka-video-edit rule 17 / plan Revision 1 item 6). Gain only, no processing.
-plan.json: [{"t": event_s, "file": "x.mp3", "under": 10}] ; the effect is placed so its own peak lands on t.
+plan.json: [{"t": event_s, "file": "x.mp3", "under": 10, "not_before": s, "dur": s}] ; the effect is placed so its own peak
+lands on t. not_before trims the head so it cannot overlap an earlier effect; dur cuts the tail (SfxTrack fades the last 4 frames).
 Writes a TS array: {file, from (s, may be > 0 trim into the file), at (s), vol (linear)}."""
 import json, subprocess, sys, numpy as np
 def load(p, sr=48000):
@@ -19,7 +20,9 @@ for p in json.load(open(plan)):
     gain_db = (vpk-under) - spk
     start = t - s_at; trim = 0.0
     if start < 0: trim, start = -start, 0.0
-    rows.append({"file": p['file'], "at": round(start, 3), "from": round(trim, 3), "vol": round(float(10**(gain_db/20)), 4), "why": p.get("why", ""),
+    nb = p.get('not_before')
+    if nb is not None and start < nb: trim, start = trim + (nb - start), nb
+    rows.append({"file": p['file'], "at": round(start, 3), "from": round(trim, 3), "vol": round(float(10**(gain_db/20)), 4), **({"dur": p["dur"]} if "dur" in p else {}), "why": p.get("why", ""),
                  "note": f"event {t:.2f}s voice peak {vpk:.1f} dBFS, sfx peak -> {vpk-under:.1f} dBFS ({gain_db:+.1f} dB)"})
     print(rows[-1]["file"], rows[-1]["note"])
 with open(out, "w") as f:

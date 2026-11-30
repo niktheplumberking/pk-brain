@@ -32,3 +32,4 @@ download again for every new video. Files in `tools/content/remotion/public/sfx3
 | sfx31/r9/wrench_down.mp3 | epidemic_sound:583649b7… "Tools, Hand, Wrench, Metal, Set Down On Surface" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #9 Money math v3 (R9v3) |
 | sfx31/r9/riser_short.mp3 | epidemic_sound:7ab8bf54… "Designed, Riser, Transition, Fast, Short, Clean 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #9 Money math v3 (R9v3) |
 | sfx31/r9/chime_soft.mp3 | epidemic_sound:ca606dde… "User Interface, Alert, Tonal, Soft Confirm Chime" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #9 Money math v3 (R9v3) |
+| sfx31/r9/ui_swipe.mp3 | epidemic_sound:6e879a49… "User Interface, Motion, Short Swish, Swipe, Open, Close, Variations 04" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #9 Money math v3 (R9v3) |

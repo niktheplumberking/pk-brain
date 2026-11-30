@@ -1,20 +1,12 @@
-# #9 Money math: v3 scene plan (R9v3, 30 Nov 2026)
+# #9 Money math: v3 scene plan (R9v3, round 2 after the independent review, 30 Nov 2026)
 
 Main thread: **Claude Editor**.
 - Code: `tools/content/remotion/src/pk31/R9v3.tsx` (library `pk31/lib31.tsx`).
-- Footage: the other agent's 30 Nov re-cut. Source in `/tmp/claude-0/edit/b1v3/r9/`, copied to `public/e31/r9/`, gitignored; 36.833 s.
-- Cuts (frames) are 131, 267, 378, 637, 709, 859 and 1024. Every other time comes from the word timings (`pk31/r9_words31.ts`), so the next re-cut only needs a new words file and a new cut list.
+- House style for the other reels: `rules/content-ops/pk31-style.md`.
+- Footage: the 30 Nov re-cut (`/tmp/claude-0/edit/b1v3/r9/`, copied to `public/e31/r9/`, gitignored), 36.833 s, cuts at frames 131, 267, 378, 637, 709, 859 and 1024.
+- Every other time comes from `pk31/r9_words31.ts`.
+- Mind-reader: `flags.json` re-run on the new words (beats labelled; 0 flags), in `/tmp/claude-0/edit/b1v3/r9/`. The old-cut file is kept beside it as `flags_old_cut.json`.
 - Master: `tools/content/remotion/out/r9v3_l.mp4` (loudness.sh pass=yes, -17.1 LUFS / -1.48 dBTP, 1080x1920, 30 fps, bt709).
-- Research and ref rules: `rules/content-ops/edit-refs-v3.md`.
-
-Nick's #9 notes and how each is met:
-- **Keep him centred.** Every face shot is reframed so the face sits at x 505 ± 40. The footage has him at x 317-436, which forces zoom 1.15-1.6 (see the departures).
-- **Give 7.7% a strong readable moment.** A full-screen dark scene:
-  - "+7.7%" is 380 px and lands on the word with a deep boom.
-  - It holds 2.43 s.
-  - True-scale bars show last October against this year.
-- **No 0.5 s "This year" flash.** There are no flashes. Every element holds at least 1.5 s.
-- **Keep the caption placement he liked.** Captions sit at one fixed y = 1240 (64.6% H), and only on face shots.
 
 ## Blocks
 
@@ -22,158 +14,153 @@ Each block below gives the time range and words, what is shown (with its ref), w
 
 ### 0.00-4.37 · HOOK
 - **Words:** "Did you know that plumbers on average pay $69 per each lead they get?"
-- **Shown:**
-  - Face with the real "$69" paper (prop).
-  - On "$69" the camera punches hard into the paper, 1.9x for 1.0 s (N21 numeral moment), then cuts back.
-- **Why it explains:** The script says "I zoom in on the number". The number IS the hook.
-- **Hold:** The punch holds 1.0 s, then he holds the paper.
-- **Sfx:** paper_slide at 0.22 (the paper drops from his face), soft_hit at 2.10 (the punch).
-- **Camera:** Centring at 1.15 (y 1084, the fill limit, which keeps the paper above the band); a punch at 1.9.
-- **Captions:** On, one flat line (the paper sits right above the band); hidden during the punch.
+- **Shown:** His face with the real "$69" paper. The full-screen $69 follows at 4.37, so there is no punch-in.
+- **Why:** The prop is the hook.
+- **Hold:** 4.4 s.
+- **Sfx:** paper_slide at 0.22.
+- **Camera:** 1.08x (cap), face x 471.
+- **Captions:** On, 6 chunks.
 
-### 4.37-7.37 · LEAD
+### 4.37-7.33 · LEAD
 - **Words:** "And that is SearchLight's average and not the real numbers."
 - **Shown:** A Db light canvas:
-  - a "SearchLight's average" label;
-  - "$69 per lead" at 420 px;
-  - his words build kinetically, with a marker on "real numbers";
-  - a source line: "Google Local Services Ads, plumbing".
-- **Why it explains:** It names the source and puts a doubt on the number before the math.
+  - "SearchLight's average" at 80 px;
+  - "$69" at 420 px with "per lead";
+  - "and not the real numbers." at 112 px, with a marker on "real numbers".
+- **Why:** It names the source and casts doubt before the math.
 - **Hold:** 3.0 s.
-- **Sfx:** whoosh_airy at 4.37 (the cut), marker_line at 6.71.
+- **Sfx:** whoosh_airy at 4.37, marker_line at 6.71.
 - **Camera:** Off his face.
-- **Captions:** Off (the kinetic text is the caption).
+- **Captions:** Off.
 
-### 7.37-8.90 · TURN
+### 7.33-8.90 · TURN
 - **Words:** "So let's actually do the math."
 - **Shown:** His face.
-- **Why it explains:** A human beat before the explainer.
-- **Hold:** 1.5 s.
+- **Why:** A human beat.
+- **Hold:** 1.6 s.
 - **Sfx:** None.
-- **Camera:** 1.2 static, centred.
+- **Camera:** 1.2x, face x 505.
 - **Captions:** On.
 
-### 8.90-18.93 · BODY 1, the math
-- **Words:** "Let's assume … close 45% of those leads. So $69 divided by 0.45% is actually about $155"
-- **Shown:** An M8I dark-gold explainer:
-  - Phase A: his words as a kinetic heading; 20 lead icons; 9 light up gold with a check on "close"; "45% closed" in Caveat at 250 px.
-  - Phase B: the grid shrinks to the top; "$69 ÷ 0.45" builds word by word at 200 px; a gold rule; "about"; "$155" in gold at 330 px; "per booked job".
-  - A polaroid PIP of Nick (M8I source card).
-- **Why it explains:** A viewer SEES 9 of 20 leads booked, then sees the division happen as he says it.
-- **Hold:** The grid holds 4.5 s; the equation builds over 4 s; $155 holds 1.7 s.
-- **Sfx:** whoosh_medium at 8.90, ui_pop at 10.85 (the leads light), ui_pop at 14.62 (0.45 lands), thud_bright at 17.27 ($155).
-- **Camera:** Off (the PIP stays live).
+### 8.90-12.85 · BODY 1a
+- **Words:** "Let's assume that a plumber is gonna close 45% of those leads."
+- **Shown:** An M8I dark scene:
+  - 20 lead icons at 132 px;
+  - 9 turn gold on "close" (no check badges);
+  - "45% closed" in Caveat at 250 px;
+  - a polaroid PIP of Nick at x 64, y 1228, w 170.
+- **Why:** You SEE 9 of 20 booked.
+- **Hold:** 3.9 s.
+- **Sfx:** whoosh_medium at 8.90, ui_pop at 10.85.
+- **Camera:** Off (the PIP is the only PIP in the reel, 3.7 s).
+- **Captions:** Off.
+
+### 12.85-18.93 · BODY 1b
+- **Words:** "So $69 divided by 0.45% is actually about $155,"
+- **Shown:** A hard cut (no shrinking grid) to the equation:
+  - "$69 ÷ 0.445" at 160 px, built word by word;
+  - a gold rule;
+  - "≈ $155" with $155 at 330 px gold;
+  - "per booked job" in Caveat at 96 px.
+- **Why:** The division happens as he says it.
+- **Hold:** 6.1 s (the build, then $155 for 1.7 s).
+- **Sfx:** whoosh_airy at 12.88, ui_pop at 14.62, thud_bright at 17.27.
+- **Camera:** Off.
 - **Captions:** Off.
 
 ### 18.93-21.23 · BODY 2
 - **Words:** "and that's even before you ever touch a wrench."
-- **Shown:** An N21 photoreal still: a closed red toolbox under a work light (Higgsfield), a Ken Burns push from 1.0 to 1.08, "$155" in gold, and kinetic text with gold on "touch a wrench". It enters through a white flash dip (Db).
-- **Why it explains:** It makes "before any work is done" concrete.
+- **Shown:** An N21 photoreal toolbox still, with "$155" and kinetic text at 82 px.
+- **Why:** It makes "before any work" concrete.
 - **Hold:** 2.3 s.
-- **Sfx:** whoosh_airy at 18.93, wrench_down at 20.73.
+- **Sfx:** whoosh_airy at 18.93; wrench_down at 20.78 (cut at 1.0 s).
 - **Camera:** Off.
 - **Captions:** Off.
 
 ### 21.23-23.63 · BODY 3
 - **Words:** "And trust me, that number is going only up."
-- **Shown:** His face (seated).
-- **Why it explains:** A personal claim, so his face carries it.
+- **Shown:** His face.
+- **Why:** A personal claim.
 - **Hold:** 2.4 s.
-- **Sfx:** riser_short, peaking at 23.63 into the next scene.
-- **Camera:** 1.35, pushing to 1.45 over 0.5 s on "only" (reason: going ONLY UP).
-- **Captions:** On ("only up" is the key line).
+- **Sfx:** riser_short. It starts at 21.78, after the wrench ends, and peaks at 23.63.
+- **Camera:** 1.3x (cap), face x 462, no push.
+- **Captions:** On.
 
 ### 23.63-26.20 · BODY 4
 - **Words:** "Plumbers who ran these ads last October"
-- **Shown:** A Db light canvas:
-  - kinetic text with a marker on "ads";
-  - a "Google Local Services Ads" label;
-  - a replica of the Google LSA ad unit, 860 px wide (photo, Google Guaranteed-style badge, stars, "Sponsored", business lines, phone icon), with layout measured from Google's LSA page;
-  - "last October".
-- **Why it explains:** It shows exactly which "ads" he means.
+- **Shown:** A light canvas:
+  - kinetic text at 100 px with a marker on "ads";
+  - a replica of a Google Local Services ad, 860 px, for "Rapid Flow Plumbing", with only stars and "Sponsored" (no verified seal, no detail lines);
+  - "last October" at 110 px.
+- **Why:** It shows which ads he means.
 - **Hold:** 2.6 s.
 - **Sfx:** (the riser lands).
 - **Camera:** Off.
 - **Captions:** Off.
 
-### 26.20-28.63 · BODY 5, the stat
+### 26.20-28.77 · BODY 5
 - **Words:** "paid 7.7% more this year."
-- **Shown:** An M8I dark scene:
-  - "Plumbers who ran these ads paid";
-  - **"+7.7%" at 380 px gold with a glow** (De number punch);
-  - kinetic "more this year";
-  - bars: Last October against This year at true scale (×1.077), with "+7.7% per lead" in Caveat;
-  - the PIP.
-- **Why it explains:** It is the stat Nick asked to be strong, and the bars show how big 7.7% really is.
-- **Hold:** 2.43 s.
-- **Sfx:** boom_deep at 26.22.
+- **Shown:** A dark scene:
+  - **"+7.7%" at 380 px gold** with a glow;
+  - "more this year." at 120 px.
+  - No labels, no bars, no PIP.
+- **Why:** The stat Nick wanted strong, with nothing competing with it.
+- **Hold:** 2.57 s.
+- **Sfx:** boom_deep at 26.22 (cut at 2.2 s).
+- **Camera:** Off. This also covers the footage cut at 28.63 and the paper flip.
+- **Captions:** Off.
+
+### 28.77-34.13 · COMPARE
+- **Words:** "So track the costs per booked job, and then compare it to the costs that you get from ranking higher on Google,"
+- **Shown:** A light canvas:
+  - "$155" at 300 px is on screen from the first frame, and "per booked job" at 88 px lands on "per";
+  - a Google results card ("plumber near me", 3 results) slides in on "compare";
+  - on "higher", the other two step down together and **"Your Plumbing Co."** fades from 3rd into 1st, so no row crosses another.
+- **Why:** It shows ads cost against ranking higher. The ad buyer (Rapid Flow) is not the organic winner.
+- **Hold:** The $155 holds 5.4 s; the card holds 3.1 s.
+- **Sfx:** soft_hit at 28.80 ($155 lands), ui_swipe at 31.04 (the card), ui_pop at 33.28 (#1).
 - **Camera:** Off.
 - **Captions:** Off.
 
-### 28.63-30.73 · LOOP / ACTION
-- **Words:** "So track the costs per booked job,"
-- **Shown:** His face (standing).
-- **Why it explains:** It is the action step.
-- **Hold:** 2.1 s.
-- **Sfx:** None.
-- **Camera:** 1.6 static (the only way to centre this take).
-- **Captions:** On.
-
-### 30.73-34.13 · COMPARE
-- **Words:** "and then compare it to the costs that you get from ranking higher on Google,"
-- **Shown:** A Db light canvas:
-  - kinetic text with a marker on "ranking higher";
-  - a "$155 per booked job from ads" tile;
-  - a Google results card ("plumber near me", 4 organic results) arrives on "costs";
-  - on "higher", "Your Plumbing Co." climbs from 4th to 1st while the others step down.
-- **Why it explains:** It shows what "ranking higher" means as a list, against the $155.
-- **Hold:** The tile holds 3.1 s; the list holds 2.4 s, with the climb taking 0.55 s.
-- **Sfx:** whoosh_airy at 30.73, ui_pop at 33.28 (the climb).
-- **Camera:** Off.
-- **Captions:** Off.
-
-### 34.13-36.83 · CTA / PAYOFF
+### 34.13-36.83 · PAYOFF
 - **Words:** "where every lead is completely organic."
 - **Shown:** His face.
-- **Why it explains:** The payoff line.
+- **Why:** The payoff.
 - **Hold:** 2.7 s.
-- **Sfx:** chime_soft at 36.27 ("organic").
-- **Camera:** 1.6, pushing to 1.7 over 0.7 s on "completely" (reason: the payoff).
+- **Sfx:** chime_soft at 36.27.
+- **Camera:** 1.3x (cap), face x 413, no push.
 - **Captions:** On.
 
 ## Numbers
 
 **Face against shown**
-- Face shots: 13.1 s of 36.8 s, which is 36%. That includes the 1.0 s punch onto the paper, so his actual face is about 33%.
-- Shown scenes: 64%.
-- Dark-glass pills or stickers: **0**.
+- Face shots: 4.37 + 1.57 + 2.4 + 2.7 = 11.0 s of 36.8 s, which is **30%**.
+- Shown scenes: 70%.
+- Pills, stickers and check badges: 0.
+- PIP: 3.7 s in total.
 
-**Caption chunks (Netflix and BBC limits)**
-- Every chunk is ≥ 0.66 s and ≤ 20 cps, except:
-  - "Did you know that plumbers" at 24.5 cps over 1.06 s. It is the opening line, timed word by word to his speech, and there is no room for a second line above the paper.
-  - The last word, "organic.", at 0.61 s, because the video ends there.
+**Captions** (`tools/content/edit/capcheck31.py`, `fails 0`)
+- 14 chunks, all one line of 1-3 words at 84 px, y 1240.
+- Each holds 0.70-1.21 s at ≤ 20.0 cps.
+- To meet the 0.7 s minimum in the fast hook, three chunks show 0.28-0.34 s after their first word ("that plumbers", "on average", "pay $69").
 
 **Sound effects**
-- 15 events.
-- Each peak is 9.5-11.0 dB under the voice peak within ±1 s, checked on the final mix (mix minus aligned voice). Evidence: `audit/edit-gate/r9v3/gate_sfx_waveform.png`.
+- 16 events.
+- Each peak sits 9.7-10.4 dB under the voice peak within ±1 s, checked on the final mix.
+- No two effects overlap except a 0.04 s fade tail.
+- Evidence: `audit/edit-gate/r9v3/gate_sfx_waveform.png`.
 
-## Departures from the refs and rules (logged)
+## Departures (logged)
 
-1. **The face share is 36%.** That is inside the 25-50% target, but the face shots run tight:
-   - The seated shots are 1.35-1.45x.
-   - The late standing shots are 1.6x, which is 1.07x of the 1620 px source, so there is no softness.
-   - This breaks the "more than 2 s at more than 1.25x" rule. Nick's "centre me" wins, and centring needs z ≥ 540/face-x.
-2. **The opening scale is 1.15, not ≤ 1.08,** for the same reason.
-3. **The LSA card is a replica, not a screenshot.** Google search returned a reCAPTCHA to Playwright, and the card on Google's LSA page is an animation, not page elements. The layout, sizes and colours were measured from a Playwright capture of the LSA page.
-4. **Captions appear only on face shots.** Scenes carry his words as kinetic type, following Mayer: keywords next to the picture.
-5. **The hook caption is a single small line** while the paper sits right above the band.
-6. **The results are made-up example businesses** ("Your Plumbing Co.", "Rapid Flow Plumbing", …), with no real company named.
+1. **Off-centre face shots.** The caps (1.08x opening, 1.30x face) cannot centre the batch-1 framing, so his face sits at x 471 / 505 / 462 / 413 instead of 540. This was accepted (reviewer + Nick: the face must not be too big).
+2. **Hook caption over the paper.** At 1.08x the paper cannot be raised further. From 0.1 to about 1.6 s the hook caption sits over the bottom edge of the "$69" digits, until he lifts the paper. Both stay readable.
+3. **The ad card is a replica.** Google search was CAPTCHA-blocked, and the LSA page card is an animation, not page elements. The layout comes from a Playwright capture. Business names are generic.
+4. **Captions appear only on face shots.** The scenes carry his words as kinetic type.
 
 ## Facts to check before posting (not verified)
 
-- **"$69 per lead in October" and "+7.7% this year": NOT verified online.** What I found instead:
+- **"$69 per lead in October" and "+7.7% this year" are NOT verified online.** Found instead:
   - SearchLight (Feb 2026): about $57 per lead, 44.5% book rate.
   - Data-Driven Trades: $69.26 (May 2026).
-  - Nick should confirm the source for both numbers. If they are wrong, only the words file and the scene text change.
-- The stat is **Google Local Services Ads**, not Angi. Nick's review called it Angi; the script and the screen say Google LSA.
-- He says "45%" and then "0.45%". The screen shows "÷ 0.45", which is correct. $69 / 0.45 = $153.33, but he says "about $155". The script's $69 / 0.445 = $155.06 matches the 44.5% book rate. The screen follows his words.
+- The stat is Google Local Services Ads (not Angi).
+- **The screen shows "$69 ÷ 0.445 ≈ $155"** (the script's 44.5%; $69 / 0.445 = $155.06). He *says* "45%" and "0.45%", so the screen and his voice differ slightly. **Nick to confirm.** The grid still says 45%.

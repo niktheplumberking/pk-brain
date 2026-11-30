@@ -94,7 +94,7 @@ Rule for ours:
 1. **Face share 25-50%.** The rest is a full-screen picture of the point (Db light canvas, M8I dark gold, or an N21 photoreal still), or a large object on his chest (De, main, PsF).
 2. **Pills, cards and stickers in the dark-glass style: at most 10% of moments.** Prefer real UI replicas, photographs, diagrams and numbers.
 3. **Every shown element lands on its word** (word onset - 0.03 s), **is ≥ 45% W, and holds ≥ 1.5 s** (the key stat ≥ 2 s).
-4. **Captions sit at one fixed y and appear only on face shots.** Each word changes colour once, from 32% to 100% opacity at its onset. A yellow marker swipes behind the active word (this fixes the grey, black, pink flicker Nick flagged in #6). Chunks are ≥ 0.66 s and ≤ 20 cps.
-5. **A zoom happens only on a reason word, and the reason is logged in code** (`push.why`). A punch-in happens only when the script points at something (the "$69" paper).
+4. **Captions follow the pk31 spec** (`pk31-style.md` §1, after the 30 Nov review): one line, 1-3 words, one fixed y, one font size. Each word changes once, from 55% to 100% opacity. There is no marker box and no blur. Each chunk holds ≥ 0.7 s at ≤ 20 cps. Captions appear only on face shots.
+5. **Camera caps: the opening ≤ 1.08x and face shots ≤ 1.30x. No punch-ins.** A push stays inside the cap and needs a reason word, logged in code (`push.why`).
 6. **A sound goes on every event, 10 dB under the voice.** No silent transitions.
 7. **One accent family per reel** (gold/yellow). No pink.
