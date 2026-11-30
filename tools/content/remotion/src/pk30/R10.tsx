@@ -92,7 +92,7 @@ const DomainCard: React.FC = () => {
       </div>
       <div style={{ position: "relative", marginTop: 14, height: 96 }}>
         {gone ? <div style={{ position: "absolute", inset: 0, borderRadius: 26, border: "4px dashed #C9CCD1", opacity: go, display: "flex", alignItems: "center", padding: "0 26px",
-          fontSize: 44, fontWeight: 800, color: "rgba(20,20,20,.3)" }}>gone with them</div> : null}
+          fontSize: 44, fontWeight: 800, color: "rgba(20,20,20,.3)" }}>go with them</div> : null}
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: 18, padding: "0 26px", borderRadius: 26, background: "#F1F3F4",
           transform: `translateX(${gone ? 980 * go : 0}px)`, opacity: gone ? 1 - go * 0.6 : 1 }}>
           <span style={{ fontSize: 50, fontWeight: 900 }}>yourplumbing.com</span>
@@ -226,10 +226,10 @@ const BothCard: React.FC = () => {
 
 // "Now if you comment the word OWNER"
 const CommentCard: React.FC = () => {
-  const a = at(107) - 0.05, b = at(112);
+  const a = at(107) - 0.05, b = C[12]; // ends hard on the cut (no exit just after it)
   const t = useT();
   const typeT = at(110) - 0.08;
-  const sent = t >= typeT + 0.4;
+  const sent = t >= typeT + 0.24; // Post turns pink 6 frames before the cut, card steady until its exit
   return (
     <Card a={a} b={b} x={110} y={150} w={860} pad={24}>
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
@@ -237,7 +237,7 @@ const CommentCard: React.FC = () => {
           <Person size={70} color="rgba(20,20,20,.3)" />
         </div>
         <div style={{ flex: 1, padding: "16px 26px", borderRadius: 999, border: "2px solid #DFE1E5", fontSize: 46, fontWeight: 900, minHeight: 56 }}>
-          {t < typeT ? <span style={{ color: "rgba(20,20,20,.35)", fontWeight: 700 }}>Add a comment...</span> : <Typed text="OWNER" a={typeT} dur={0.3} />}
+          {t < typeT ? <span style={{ color: "rgba(20,20,20,.35)", fontWeight: 700 }}>Add a comment...</span> : <Typed text="OWNER" a={typeT} dur={0.22} />}
         </div>
         <span style={{ fontSize: 40, fontWeight: 900, color: sent ? PINK : "rgba(20,20,20,.25)" }}>Post</span>
       </div>
