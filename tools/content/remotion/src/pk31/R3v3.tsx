@@ -5,14 +5,15 @@
 // Nick's #3 notes: captions never move (ONE y), the old stickers / "SO FAR" box / "HOTTEST PROSPECT" pills / grey
 // wireframe "FREE" browser are replaced by things SHOWN big, a real Follow -> Following click with sfx, calm camera.
 import React from "react";
-import { AbsoluteFill, Audio, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, interpolate, staticFile } from "remotion";
 import { WORDS } from "./r3_words31";
 import { SFX } from "./r3_sfx";
 import {
-  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, FlashDip, GOLD, INK, Kinetic, LightStage, MARKER, Scene, Shot, SfxTrack,
+  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, FlashDip, GOLD, INK, LightStage, MARKER, clamp, Scene, Shot, SfxTrack,
   buildChunks31, chunkReport, easeInOut, lerp, sp, useT,
 } from "./lib31";
-import { BrowserShell, CalendarWeek, CallLog, CallRow, IgProfile, IgRestrict, PhoneShell, PlumberSite, SlotGlyph, Tap, Brand } from "./ui31";
+import { BrowserShell, CalendarWeek, CallLog, CallRow, IgProfile, IgRestrict, PhoneShell, SlotGlyph, Tap } from "./ui31";
+import { KineticP } from "./realsites31";
 
 const CAM = "e31/r3/cam.mp4";
 export const R3V3_SECONDS = 1172 / FPS; // 39.067, the 30 Nov re-cut
@@ -75,10 +76,6 @@ const land = (t: number, w: number, cfg = { damping: 14, stiffness: 260, mass: 0
   return { opacity: t < w ? 0 : Math.min(1, s * 2.5), transform: `translateY(${30 * (1 - s)}px) scale(${0.86 + 0.14 * s})`, display: "inline-block" };
 };
 
-const BRAND: Brand = {
-  name: "Northline Plumbing", short: "Northline", city: "Austin, TX", phone: "(512) 555-0148", navy: "#0B2545", accent: "#E8590C",
-  photo: "img31/r3/hero.jpg", headline: "Fast, honest plumbing. Booked today.", sub: "Licensed local plumbers for leaks, drains and water heaters. Upfront pricing.",
-};
 
 // ============ S1 the goal (Db light canvas): "5 plumber clients by December" + "that was my goal." ============
 const GoalCanvas: React.FC = () => {
@@ -86,7 +83,7 @@ const GoalCanvas: React.FC = () => {
   const s5 = sp(t, C0, { damping: 15, stiffness: 230, mass: 0.6 });
   return (
     <LightStage a={C0} b={GOAL_B}>
-      <Kinetic W={WORDS} from={idx("that")} to={idx("goal.")} size={108} mark={["goal"]} style={{ position: "absolute", top: 300, left: 60, right: 60 }} />
+      <KineticP W={WORDS} from={idx("that")} to={idx("goal.")} size={108} mark={["goal"]} style={{ position: "absolute", top: 300, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 470, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK,
         opacity: Math.min(1, s5 * 2), transform: `translateY(${40 * (1 - s5)}px)` }}>
         <div style={{ fontWeight: 900, fontSize: 470, letterSpacing: -20, lineHeight: 0.95 }}>5</div>
@@ -97,17 +94,26 @@ const GoalCanvas: React.FC = () => {
   );
 };
 
-// ============ S2 "I build websites for plumbers" (main_components phone card on the Db canvas): a real plumber site ============
+// ============ S2 "I build websites for plumbers" (main_components phone card on the Db canvas): OUR real site ============
+// Nick 30 Nov evening: real sites on screens. Playwright scroll capture of plumberkingagency.com at 390 px (iPhone, 2x):
+// 15 frames at the top, then an eased 290 px scroll over 38 frames (public/real31/r3/pka_mobile_scroll.mp4, 53 frames).
+const SCROLL_F = 53;
 const SiteOnPhone: React.FC = () => {
   const t = useT();
   const s = sp(t, SITE1_A, { damping: 18, stiffness: 200, mass: 0.7 });
-  const scroll = lerp(t, SITE1_A + 0.5, C2, 0, 260, easeInOut);
+  const PW = 616, SB = 54 * (PW / 400); // the page sits under the status bar, as in mobile Safari
   return (
     <LightStage a={SITE1_A} b={C2} breathe={0.03}>
-      <Kinetic W={WORDS} from={idx("I", idx("and", idx("Nick")))} to={idx("plumbers", idx("for"))} size={100} mark={["plumbers"]}
+      <KineticP W={WORDS} from={idx("I", idx("and", idx("Nick")))} to={idx("plumbers", idx("for"))} size={100} mark={["plumbers"]}
         style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 450, left: (1080 - 640) / 2, transform: `translateY(${(1 - s) * 260}px)`, opacity: Math.min(1, s * 2) }}>
-        <PhoneShell w={616}><PlumberSite w={616} b={BRAND} mobile scroll={scroll} /></PhoneShell>
+        <PhoneShell w={PW}>
+          <div style={{ position: "absolute", top: SB, left: 0, width: PW, height: PW * 2.1 - SB, overflow: "hidden", background: "#fff" }}>
+            <Sequence from={Math.round(SITE1_A * FPS)} durationInFrames={SCROLL_F} layout="none">
+              <OffthreadVideo src={staticFile("real31/r3/pka_mobile_scroll.mp4")} muted style={{ width: PW, height: PW * (1638 / 780), display: "block" }} />
+            </Sequence>
+          </div>
+        </PhoneShell>
       </div>
     </LightStage>
   );
@@ -136,7 +142,7 @@ const CallsScene: React.FC = () => {
         <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -14, lineHeight: 0.95, fontVariantNumeric: "tabular-nums" }}>
           {n}<span style={{ display: "inline-block", opacity: plus ? 1 : 0, transform: `scale(${0.6 + 0.4 * pop})`, color: INK }}>+</span>
         </div>
-        <Kinetic W={WORDS} from={idx("cold")} to={idx("calls,")} size={100} mark={["cold"]} style={{ marginTop: 6 }} />
+        <KineticP W={WORDS} from={idx("cold")} to={idx("calls,")} size={100} mark={["cold"]} style={{ marginTop: 6 }} />
       </div>
       <div style={{ position: "absolute", top: 650, left: (1080 - 664) / 2, transform: `translateY(${(1 - rise) * 700}px)` }}>
         <PhoneShell w={640}><CallLog w={640} rows={ROWS} scroll={scroll} /></PhoneShell>
@@ -158,7 +164,7 @@ const CalScene: React.FC = () => {
   const card = sp(t, CAL_A, { damping: 18, stiffness: 220, mass: 0.6 });
   return (
     <LightStage a={CAL_A} b={C6} breathe={0.03}>
-      {t >= tAnd ? <Kinetic W={WORDS} from={idx("and", idx("show,"))} to={idx("worse")} size={104} mark={["worse"]} style={{ position: "absolute", top: 210, left: 60, right: 60 }} /> : null}
+      {t >= tAnd ? <KineticP W={WORDS} from={idx("and", idx("show,"))} to={idx("worse")} size={104} mark={["worse"]} style={{ position: "absolute", top: 210, left: 60, right: 60 }} /> : null}
       <div style={{ position: "absolute", top: 200, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK, fontWeight: 900, opacity: t >= tAnd ? 0 : 1 }}>
         <span style={{ ...land(t, tM), fontSize: 210, letterSpacing: -10, lineHeight: 1 }}>4</span>
         <span style={{ ...land(t, at("meetings,") - 0.03), fontSize: 110, letterSpacing: -3, marginLeft: 26 }}>meetings</span>
@@ -180,7 +186,7 @@ const IgScene: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       <AbsoluteFill style={{ background: "radial-gradient(90% 50% at 50% 55%, #1c1c1f 0%, #000 70%)" }} />
-      <Kinetic W={WORDS} from={idx("I", idx("worse"))} to={idx("times.")} size={96} dark gold={["restricted", "couple"]} faint={0.22}
+      <KineticP W={WORDS} from={idx("I", idx("worse"))} to={idx("times.")} size={96} dark gold={["restricted", "couple"]} faint={0.22}
         style={{ position: "absolute", top: 200, left: 70, right: 70 }} />
       <div style={{ position: "absolute", top: 620, left: 140, opacity: Math.min(1, d1 * 2), transform: `scale(${0.88 + 0.12 * d1})` }}>
         <IgRestrict w={800} />
@@ -195,20 +201,34 @@ const IgScene: React.FC = () => {
 };
 
 // ============ S6 "after I offered to build their website completely free of charge." (browser, the site builds itself) ============
+// Nick 30 Nov evening: OUR real work. Playwright capture of the Plumbing by Paul preview we built (1440 x 913, desktop):
+// the page assembles in four real pieces on "build" (nav, headline, hero photo, buttons), same timing as before.
+const PAUL = "real31/r3/paul_desk_913.jpg";
+const BANDS: [number, number, number, number][] = [[0, 0, 1440, 128], [0, 128, 700, 432], [700, 128, 740, 742], [0, 560, 700, 353]]; // x, y, w, h (capture px)
 const SiteBuild: React.FC = () => {
   const t = useT();
   const tB = at("build", idx("to", idx("offered"))) - 0.03;
   const win = sp(t, SITE2_A, { damping: 18, stiffness: 220, mass: 0.6 });
+  const BW = 980, k = BW / 1440;
   return (
     <LightStage a={SITE2_A} b={C10} breathe={0.03}>
-      <Kinetic W={WORDS} from={idx("after", idx("in"))} to={idx("website", idx("their"))} size={88} mark={["build"]}
+      <KineticP W={WORDS} from={idx("after", idx("in"))} to={idx("website", idx("their"))} size={88} mark={["build"]}
         style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 430, left: 50, opacity: Math.min(1, win * 2), transform: `translateY(${(1 - win) * 50}px)` }}>
-        <BrowserShell w={980} h={690} url="northlineplumbing.com">
-          <PlumberSite w={980} b={BRAND} reveal={(i) => (i === 0 ? 1 : sp(t, tB + i * 0.13, { damping: 16, stiffness: 220, mass: 0.6 }))} />
+        <BrowserShell w={BW} h={690} url="plumbing-by-paul.vercel.app">
+          <AbsoluteFill style={{ background: "#F3F8FB" }} />
+          {BANDS.map(([x, y, w, h], i) => {
+            const r = i === 0 ? 1 : sp(t, tB + i * 0.13, { damping: 16, stiffness: 220, mass: 0.6 });
+            return (
+              <div key={i} style={{ position: "absolute", left: x * k, top: y * k, width: w * k, height: h * k, overflow: "hidden",
+                opacity: Math.min(1, r * 2), transform: `translateY(${28 * (1 - r)}px)` }}>
+                <Img src={staticFile(PAUL)} style={{ position: "absolute", left: -x * k, top: -y * k, width: BW, height: 913 * k }} />
+              </div>
+            );
+          })}
         </BrowserShell>
       </div>
-      <Kinetic W={WORDS} from={idx("completely")} to={idx("charge.")} size={100} mark={["free"]} hideUnspoken
+      <KineticP W={WORDS} from={idx("completely")} to={idx("charge.")} size={100} mark={["free"]} hideUnspoken
         style={{ position: "absolute", top: 1170, left: 60, right: 60 }} />
     </LightStage>
   );
@@ -218,7 +238,7 @@ const SiteBuild: React.FC = () => {
 const Still: React.FC = () => (
   <BrollStill a={C11} b={STILL_B} src="img31/r3/owner.jpg" from={1.0} to={1.07} origin="60% 40%">
     <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.25) 34%, rgba(0,0,0,0) 50%)" }} />
-    <Kinetic W={WORDS} from={idx("Show")} to={idx("first,")} size={104} dark gold={["work", "value"]} faint={0.25}
+    <KineticP W={WORDS} from={idx("Show")} to={idx("first,")} size={104} dark gold={["work", "value"]} faint={0.25}
       style={{ position: "absolute", top: 230, left: 70, right: 70 }} />
   </BrollStill>
 );
@@ -231,18 +251,18 @@ const GoalAgain: React.FC = () => {
   const land2 = sp(t, tLand, { damping: 9, stiffness: 260, mass: 0.6 });
   return (
     <LightStage a={C12} b={FOLLOW_A} breathe={0.05}>
-      <Kinetic W={WORDS} from={idx("how")} to={idx("plumbers", idx("how"))} size={104} hideUnspoken style={{ position: "absolute", top: 270, left: 60, right: 60 }} />
+      <KineticP W={WORDS} from={idx("how")} to={idx("plumbers", idx("how"))} size={104} hideUnspoken style={{ position: "absolute", top: 270, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 520, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "flex-end", fontFamily: FONT,
         fontWeight: 900, letterSpacing: -16, lineHeight: 1, opacity: Math.min(1, s * 2), transform: `translateY(${40 * (1 - s)}px)` }}>
         <div style={{ transform: `scale(${1 + 0.1 * Math.sin(Math.min(1, land2) * Math.PI)})`, background: t >= tLand ? MARKER : "transparent", borderRadius: 28, padding: "0 26px" }}>
-          <SlotGlyph t={t} start={tSpin} stop={tLand} size={380} final="?" color={INK} seq={["?", "1", "2", "3", "4", "5"]} />
+          <SlotGlyph t={t} start={tSpin} stop={tLand} size={380} final="?" color={t >= tLand ? "#FFFFFF" : INK} seq={["?", "1", "2", "3", "4", "5"]} />
         </div>
         <div style={{ fontSize: 300, color: "#B9B4BE", margin: "0 18px 30px" }}>/</div>
         <div style={{ fontSize: 380, color: INK }}>5</div>
       </div>
       <div style={{ position: "absolute", top: 960, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 92, color: INK, letterSpacing: -2.5,
         opacity: Math.min(1, s * 2) }}>plumber clients</div>
-      <Kinetic W={WORDS} from={idx("by", idx("help"))} to={idx("year,")} size={92} hideUnspoken mark={["year"]}
+      <KineticP W={WORDS} from={idx("by", idx("help"))} to={idx("year,")} size={92} hideUnspoken mark={["year"]}
         style={{ position: "absolute", top: 1110, left: 60, right: 60, opacity: t < tBy ? 0 : 1 }} />
     </LightStage>
   );
@@ -261,7 +281,7 @@ const FollowScene: React.FC = () => {
   const btnX = PROF_X + 56 * k + ((PROF_W - 132 * k) * (1.4 / 2.4)) / 2;
   return (
     <LightStage a={FOLLOW_A} b={END} breathe={0.02}>
-      <Kinetic W={WORDS} from={idx("hit")} to={idx("button")} size={100} mark={["follow"]} style={{ position: "absolute", top: 250, left: 60, right: 60 }} />
+      <KineticP W={WORDS} from={idx("hit")} to={idx("button")} size={100} mark={["follow"]} style={{ position: "absolute", top: 250, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: PROF_TOP, left: PROF_X, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 60}px)` }}>
         <IgProfile w={PROF_W} handle="nick.bennettx" name="Nick" bio="Websites for plumbers" avatar={{ src: CAM, x: 482, y: 780, z: 1.05 }} press={press} done={done} />
       </div>
@@ -269,6 +289,11 @@ const FollowScene: React.FC = () => {
     </LightStage>
   );
 };
+
+// Music (Nick 30 Nov evening: "trending IG music for storytelling"): trending IG songs are copyrighted, so Nick adds one in
+// the IG app when posting. Burned in here only a barely hearable royalty-free bed (Epidemic Sound "Musical, Loop, Synth
+// Sequence, Soft, Mellow", via Higgsfield, logged in sound-credits.md), ~27 dB under the voice, last 8 frames faded.
+const MUSIC_VOL = 0.0157;
 
 export const R3v3: React.FC = () => {
   const t = useT();
@@ -288,6 +313,7 @@ export const R3v3: React.FC = () => {
       <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
       <Audio src={staticFile("e31/r3/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx31/r3" />
+      <Audio src={staticFile("sfx31/r3/music_bed.mp3")} volume={(f) => MUSIC_VOL * interpolate(f, [Math.round(END * FPS) - 9, Math.round(END * FPS) - 1], [1, 0], clamp)} />
     </AbsoluteFill>
   );
 };

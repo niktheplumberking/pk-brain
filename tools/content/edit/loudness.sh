@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # loudness.sh <in> <out.mp4> : Nick 29 Nov: never process the voice (no denoise/EQ/compressor); "at most a minimal touch so
 # it's clearly heard on phones". Step 1: ONE linear gain toward -14 LUFS, capped so true peak stays <= -1.2 dBTP.
-# Step 2 (only if step 1 ends below -17 LUFS because a few loud syllables cap the gain): gain to -17 LUFS (else -17.3,
+# Step 2 (only if step 1 ends below -17 LUFS because a few loud syllables cap the gain): gain to -17 LUFS (else -17.3, -17.4,
 # then -17.5, the first that stays within 4%) plus a peak
 # limiter that may touch at most 4% of the reel (10 ms windows above the -1.5 dBFS ceiling, counted BEFORE limiting).
 # More than 4% would be audible processing: then stay with step 1 and report it. Video stream copied untouched.
@@ -13,8 +13,8 @@ read -r I TP <<<"$(python3 -c "import json,sys;d=json.loads(sys.argv[1]);print(d
 gain=$(python3 -c "print(round(min(-14-$I,-1.2-$TP),2))")
 af="volume=${gain}dB"; mode="gain-only"
 if python3 -c "import sys;sys.exit(0 if $I+$gain < -17 else 1)"; then
-  # target -17 LUFS; if that would touch > 4%, try -17.3 then -17.5 (still inside the -17.6 pass line)
-  for tgt in -17 -17.3 -17.5; do
+  # target -17 LUFS; if that would touch > 4%, try -17.3, -17.4 then -17.5 (-17.4 added 30 Nov: #3 v3 measured -17.62 after the limiter at -17.5) (still inside the -17.6 pass line)
+  for tgt in -17 -17.3 -17.4 -17.5; do
     g2=$(python3 -c "print(round($tgt-$I,2))")
     share=$(ffmpeg -v error -i "$in" -vn -f f32le -ac 1 - | python3 -c "
 import sys,numpy as np

@@ -75,8 +75,8 @@ export const SFX = [
   "file": "hit_dark.mp3",
   "at": 16.9,
   "from": 0.0,
-  "vol": 0.0382,
-  "dur": 1.0,
+  "vol": 0.0585,
+  "dur": 0.45,
   "why": "'much, much scarier'",
   "note": "peak 16.99s: voice peak (+-0.5 s) -12.5 dBFS, sfx peak -25.4 (12.9 dB under); RMS -36.5 vs voice -36.2 | 30 Nov final-mix correction: dur 1.0 so peak 10 dB under and RMS under voice over the played window | LR: final-master worst channel was 4.6 dB under; vol reset for 10 dB"
  },
@@ -134,10 +134,10 @@ export const SFX = [
   "note": "peak 26.64s: voice peak (+-0.5 s) -16.0 dBFS, sfx peak -26.0 (10.0 dB under); RMS -44.3 vs voice -31.9 | 30 Nov final-mix correction: ui_pop plays ~6 dB louder than its mono decode (stereo), vol set from the measured mix | LR: final-master worst channel was 8.5 dB under; vol reset for 10 dB"
  },
  {
-  "file": "boom_low.mp3",
+  "file": "boom_low_r.wav",
   "at": 26.94,
   "from": 0.0,
-  "vol": 0.0637,
+  "vol": 0.0758,
   "dur": 0.3,
   "why": "'24' lands",
   "note": "peak 27.44s: voice peak (+-0.5 s) -19.0 dBFS, sfx peak -29.0 (10.0 dB under); RMS -37.9 vs voice -37.0 | 30 Nov final-mix correction: dur 0.3 so peak 10 dB under and RMS under voice over the played window | LR: final-master worst channel was 8.2 dB under; vol reset for 10 dB"
@@ -189,7 +189,7 @@ export const SFX = [
   "file": "chime_soft.mp3",
   "at": 34.91,
   "from": 0.0,
-  "vol": 0.0787,
+  "vol": 0.0834,
   "why": "payoff word 'owner.' (ends with a 4-frame fade at 35.55, before the reel end)",
   "note": "peak 35.34s: voice peak (+-0.5 s) -21.5 dBFS, sfx peak -31.5 (10.0 dB under); RMS -45.0 vs voice -38.2 | LR: final-master worst channel was 3.5 dB under; vol reset for 10 dB",
   "dur": 0.64

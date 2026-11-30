@@ -135,10 +135,15 @@ Nick's #3 notes and where each is answered:
 2. The IG profile card has no posts / followers / following row, so no follower numbers are invented.
 3. Face windows on both sides of a footage cut (7.07-11.63, 19.60-24.10) share one caption window.
 4. 12 caption chunks miss the reading targets (table above); sync wins.
-5. The site, the call log names and the calendar are replicas with generic names and 555 numbers.
+5. The call log names and the calendar are replicas with generic names and 555 numbers.
+
+## Round 5 (Nick 30 Nov evening: "trending IG music for storytelling" + "our own real sites on screens")
+- S2 phone: real Playwright scroll capture of plumberkingagency.com at 390 px, 2x (public/real31/r3/pka_mobile_scroll.mp4: 15 frames at the top, eased 290 px scroll over 38 frames); the floating mascot chat button hidden for the capture.
+- S6 browser: real capture of the Plumbing by Paul preview we built (plumbing-by-paul.vercel.app, 1440 x 913), assembling in four real pieces on "build" (same timings and sfx as before). Northline (fictional) removed. United Plumbing is not used (consent).
+- Music: trending IG songs are copyrighted, so not burned in (Nick adds one in the IG app). A barely hearable royalty-free bed: Epidemic "Synth Sequence, Soft, Mellow" at ~27 dB under the voice (sound-credits.md).
+- Pink accent: marked kinetic words turn white on the pink marker (KineticP in realsites31.tsx); the "?" on the pink block is white.
 
 ## Facts to check before posting
 - "600+ cold calls", "four meetings, one no-show" and "both hottest prospects came after the free site" are Nick's own numbers.
 - The calendar dates (16-20 Nov 2026) and times are illustrative.
 - nick.bennettx's profile card (name "Nick", bio "Websites for plumbers", avatar from this video) is a mock-up; Nick to confirm the bio line.
-- Northline Plumbing (Austin, TX, (512) 555-0148) is fictional.

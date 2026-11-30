@@ -6,8 +6,9 @@ import React from "react";
 import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { WORDS } from "./r10_words31";
 import { SFX } from "./r10_sfx";
-import { Cam, Captions31, DarkStage, FONT, FPS, GFONT, GOLD, INK, Kinetic, LightStage, Scene, Shot, SfxTrack, buildChunks31, chunkReport, lerp, sp, useT } from "./lib31";
-import { BrowserWindow, ChromeError, IgCommentBar, IgDmThread, Mark, PlumberHome, Typed, enter } from "./ui31b";
+import { Cam, Captions31, FONT, FPS, GFONT, GOLD, INK, LightStage, Scene, Shot, SfxTrack, buildChunks31, chunkReport, easeInOut, lerp, sp, useT } from "./lib31";
+import { ChromeError, IgCommentBar, Typed, enter } from "./ui31b";
+import { BrowserWindowP, DarkStageP, IgDmThreadP, KineticP, MarkW, SiteShot } from "./realsites31";
 
 const CAM = "e31/r10/cam.mp4";
 export const R10V3_SECONDS = 1069 / FPS; // 35.633, the 30 Nov re-cut
@@ -54,11 +55,13 @@ const SPEC = [
 const CHUNKS = buildChunks31(WORDS, SPEC, SHOW);
 
 const KIN_TOP = 236; // kinetic line block on canvases (below the IG top band)
-const kin = (from: string, to: string, opts: Partial<React.ComponentProps<typeof Kinetic>> = {}, fromAfter = 0, toAfter = 0) =>
-  <Kinetic W={WORDS} from={idx(from, fromAfter)} to={idx(to, toAfter)} size={96} hideUnspoken {...opts}
+const kin = (from: string, to: string, opts: Partial<React.ComponentProps<typeof KineticP>> = {}, fromAfter = 0, toAfter = 0) =>
+  <KineticP W={WORDS} from={idx(from, fromAfter)} to={idx(to, toAfter)} size={96} hideUnspoken {...opts}
     style={{ position: "absolute", top: KIN_TOP, left: 60, right: 60, ...(opts.style || {}) }} />;
 
 // ============ S1 setup: the site at its domain, then gone (Db canvas + Chrome window) ============
+// Nick 30 Nov evening: show a site WE built. Real Playwright capture of the Plumbing by Paul preview (1440 x 970). The URL bar
+// keeps the viewer's hypothetical "yourplumbing.com" so the "can't be reached" moment never shows a real business going down.
 const Setup: React.FC = () => {
   const t = useT();
   const tGo = at("go") - 0.03, tYour = at("your", idx("domain,")) - 0.03 - 0.06, tMom = at("moment") - 0.03 - 0.06;
@@ -68,11 +71,11 @@ const Setup: React.FC = () => {
     <LightStage a={SETUP} b={C1}>
       {t < tYour ? kin("If", "domain,", { mark: ["domain"] }) : t < tMom ? kin("your", "them", { mark: ["go"] }, idx("domain,")) : kin("the", "paying.", { mark: ["stop", "paying"] }, idx("them"))}
       <div style={{ position: "absolute", top: 470, left: 80, ...slide(t, SETUP, 50) }}>
-        <BrowserWindow w={920} url="yourplumbing.com" tab={gone ? "yourplumbing.com" : "Your Plumbing Co. | Local Plumber"} pageH={620} urlMark={at("domain,") - 0.03}>
-          {gone ? <ChromeError w={920} domain="yourplumbing.com" /> : <PlumberHome w={920} h={620} photo="img31/r10/hero.jpg" name="Your Plumbing Co." headline="Fast, honest plumbing" />}
+        <BrowserWindowP w={920} url="yourplumbing.com" tab={gone ? "yourplumbing.com" : "Plumber in St. Petersburg, FL · Plumbing By Paul"} pageH={620} urlMark={at("domain,") - 0.03}>
+          {gone ? <ChromeError w={920} domain="yourplumbing.com" /> : <SiteShot src="real31/r10/paul_desk_970.jpg" w={920} />}
           {glitch > 0 ? <div style={{ position: "absolute", inset: 0, background: `repeating-linear-gradient(0deg, rgba(255,255,255,${0.9 * glitch}) 0 6px, rgba(0,0,0,${0.15 * glitch}) 6px 9px)`,
             transform: `translateX(${Math.round(18 * glitch * (Math.floor(t * 60) % 2 ? 1 : -1))}px)` }} /> : null}
-        </BrowserWindow>
+        </BrowserWindowP>
       </div>
     </LightStage>
   );
@@ -108,7 +111,7 @@ const Lookup: React.FC = () => {
           <Row k="Name">YOURPLUMBING.COM</Row>
           <Row k="Registrant">
             {t < tTheir ? <span style={{ color: "#BDC1C6" }}>…</span> :
-              <span style={{ ...enter(t, tTheir, 14), display: "inline-block", fontSize: 46, fontWeight: 700 }}><Mark a={tProb}>Your Agency LLC</Mark></span>}
+              <span style={{ ...enter(t, tTheir, 14), display: "inline-block", fontSize: 46, fontWeight: 700 }}><MarkW a={tProb}>Your Agency LLC</MarkW></span>}
           </Row>
         </div>
       </div>
@@ -171,14 +174,14 @@ const Both: React.FC = () => {
   const tB = at("both") - 0.03, t24 = at("24") - 0.03, tLess = at("less") - 0.03;
   const s24 = sp(t, t24, { damping: 11, stiffness: 190, mass: 0.7 });
   const tile = (label: string, icon: React.ReactNode, d: number) => (
-    <div style={{ width: 420, height: 290, borderRadius: 34, border: "3px solid rgba(255,194,61,.55)", background: "rgba(255,194,61,.06)", display: "flex", flexDirection: "column",
-      alignItems: "center", justifyContent: "center", gap: 18, opacity: t < tB + d ? 0.32 : 1, boxShadow: t < tB + d ? "none" : "0 0 50px rgba(255,170,40,.18)" }}>
+    <div style={{ width: 420, height: 290, borderRadius: 34, border: "3px solid rgba(255,61,139,.6)", background: "rgba(255,61,139,.07)", display: "flex", flexDirection: "column",
+      alignItems: "center", justifyContent: "center", gap: 18, opacity: t < tB + d ? 0.32 : 1, boxShadow: t < tB + d ? "none" : "0 0 50px rgba(255,61,139,.22)" }}>
       {icon}<div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 60, color: "white", letterSpacing: -1.5 }}>{label}</div>
     </div>
   );
   return (
-    <DarkStage>
-      <Kinetic W={WORDS} from={idx("And")} to={idx("both")} size={88} dark gold={["both"]} hideUnspoken weight={800}
+    <DarkStageP>
+      <KineticP W={WORDS} from={idx("And")} to={idx("both")} size={88} dark gold={["both"]} hideUnspoken weight={800}
         style={{ position: "absolute", top: 236, left: 70, right: 70 }} />
       <div style={{ position: "absolute", top: 470, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 40 }}>
         {tile("Domain", <Globe size={130} color={GOLD} bg="none" />, 0)}
@@ -186,11 +189,11 @@ const Both: React.FC = () => {
       </div>
       <div style={{ position: "absolute", top: 800, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: "white" }}>
         <div style={{ fontWeight: 800, fontSize: 88, letterSpacing: -2, ...enter(t, tLess, 20) }}>in less than</div>
-        <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -12, lineHeight: 1, color: GOLD, textShadow: `0 0 ${70 * s24}px rgba(255,170,40,.65)`,
-          opacity: t < t24 ? 0 : Math.min(1, s24 * 2.5), transform: `scale(${0.7 + 0.3 * s24})` }}>24</div>
+        <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -12, lineHeight: 1, color: GOLD, textShadow: `0 0 ${70 * s24}px rgba(255,61,139,.6)`,
+          opacity: t < t24 ? 0 : Math.min(1, s24 * 2.5), transform: `scale(${(0.7 + 0.3 * s24) * lerp(t, t24 + 0.6, BOTH_E, 1, 1.05, easeInOut)})` }}>24</div>
         <div style={{ fontWeight: 900, fontSize: 110, letterSpacing: -4, marginTop: -16, ...enter(t, t24 + 0.12, 16) }}>hours</div>
       </div>
-    </DarkStage>
+    </DarkStageP>
   );
 };
 
@@ -221,7 +224,7 @@ const Dm: React.FC = () => {
     <LightStage a={C9} b={FEND} breathe={0.03}>
       {t < at("on", idx("checklist")) - 0.03 ? kin("I'll", "checklist", { mark: ["checklist"] }) : kin("on", "to", { mark: ["everything"], size: 88 }, idx("checklist"), idx("do", idx("checklist")))}
       <div style={{ position: "absolute", top: 480, left: 80, transform: `translateY(${50 * (1 - card)}px)` }}>
-        <IgDmThread w={920} name="Nick" letter="N">
+        <IgDmThreadP w={920} name="Nick" avatar="real31/r10/nick_ig_avatar.jpg">
           <div style={{ minHeight: 560 }}>
             <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 22 }}>
               <div style={{ padding: "18px 40px", borderRadius: 44, background: "#3797F0", color: "white", fontFamily: FONT, fontWeight: 900, fontSize: 64, letterSpacing: 1 }}>OWNER</div>
@@ -231,13 +234,13 @@ const Dm: React.FC = () => {
               <div style={{ fontFamily: FONT, fontSize: 46, fontWeight: 800, color: INK, letterSpacing: -1 }}>Website ownership checklist</div>
               {ITEMS.map((it, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 22, padding: "20px 0", borderTop: i ? "2px solid #F2F2F2" : "none", marginTop: i ? 0 : 14, ...enter(t, rows[i], 18) }}>
-                  <span style={{ width: 62, height: 62, borderRadius: 99, background: GOLD, color: INK, fontFamily: FONT, fontWeight: 900, fontSize: 36, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>{i + 1}</span>
+                  <span style={{ width: 62, height: 62, borderRadius: 99, background: GOLD, color: "#FFFFFF", fontFamily: FONT, fontWeight: 900, fontSize: 36, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>{i + 1}</span>
                   <span style={{ fontFamily: FONT, fontSize: 42, fontWeight: 700, color: INK, letterSpacing: -0.6 }}>{it}</span>
                 </div>
               ))}
             </div>
           </div>
-        </IgDmThread>
+        </IgDmThreadP>
       </div>
     </LightStage>
   );

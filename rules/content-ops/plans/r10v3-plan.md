@@ -200,3 +200,10 @@ van), gpt_image_2_6 3:2, 0.75 credits, upscaled to 2048x1360.
   transfer can take up to 5 days; changing the registrant contact or getting admin access inside the same registrar is
   usually same-day. **Nick to confirm the claim.**
 - The checklist he sends must exist before posting (CTA "comment OWNER").
+
+## Round 5 (Nick 30 Nov evening: real IG profile picture instead of the "N"; our own site instead of the made-up one)
+- DM card (end): Nick's real Instagram profile picture (public og:image of instagram.com/nick.bennettx, 150 x 150, fetched without login; public/real31/r10/nick_ig_avatar.jpg) replaces the "N" letter avatar (IgDmThreadP in realsites31.tsx).
+- Setup browser: the made-up "Your Plumbing Co." page is replaced by a real Playwright capture of the Plumbing by Paul preview we built (plumbing-by-paul.vercel.app, 1440 x 970). The URL bar keeps the viewer's hypothetical "yourplumbing.com", so the "This site can't be reached" moment never shows a real business's domain going down. This is the only site in the reel; nothing else showed a site near the end.
+- Pink accent: marked words and the marked URL / "Your Agency LLC" turn white on the pink marker; the dark payoff scene glows pink (DarkStageP, realsites31.tsx), tiles pink; checklist numbers are white on pink.
+- Sound (per-channel check on the final master, sfx_check31.py): hit_dark +3.7 dB and cut to 0.45 s (was 13.7 dB under and ran into the admin whoosh); boom_low on "24" replaced by its mono right channel (boom_low_r.wav: the stereo file was 3.6 dB lopsided, so no gain could put both sides inside 8-12 dB), now 10 dB under on both sides; chime_soft +0.5 dB. 22 effects, 0 fails.
+- The "24" now breathes 1.00 -> 1.05 over its 2 s hold (was a 1.47 s frozen stretch at 27.7-29.2 by freezedetect).
