@@ -177,8 +177,8 @@ export const Kinetic: React.FC<{ W: Word[]; from: number; to: number; size: numb
             <span key={w.k} style={{ position: "relative", display: "inline-block", margin: `0 ${size * 0.11}px`, transform: `translateY(${8 * (1 - g)}px)` }}>
               {isMark ? <span style={{ position: "absolute", left: -size * 0.08, top: size * 0.18, bottom: size * 0.02, width: `calc(${m * 100}% + ${size * 0.16 * m}px)`,
                 background: MARKER, borderRadius: size * 0.1, transform: "rotate(-1.5deg)" }} /> : null}
-              <span style={{ position: "relative", color: base, opacity: on ? 1 : faint,
-                textShadow: dark && isGold && on ? "0 0 28px rgba(255,180,40,.55)" : undefined }}>{w.w}</span>
+              <span style={{ position: "relative", color: m > 0.5 ? "#FFFFFF" : base, opacity: on ? 1 : faint, // white on the pink marker (Nick 30 Nov)
+                textShadow: dark && isGold && on ? "0 0 28px rgba(255,61,139,.55)" : undefined }}>{w.w}</span>
             </span>
           );
         })}
@@ -202,13 +202,13 @@ export const LightStage: React.FC<{ a: number; b: number; children: React.ReactN
     </AbsoluteFill>
   );
 };
-/** M8I dark explainer: near-black with a warm gold glow rising from the bottom edge, fine film grain (boils at 8 fps). */
+/** M8I dark explainer: near-black with a PK pink glow rising from the bottom edge, fine film grain (boils at 8 fps). */
 export const DarkStage: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
   const seed = Math.floor(f / 4);
   return (
     <AbsoluteFill style={{ background: DARK }}>
-      <AbsoluteFill style={{ background: "radial-gradient(120% 38% at 50% 104%, rgba(255,170,40,.42) 0%, rgba(255,140,20,.16) 38%, rgba(10,8,6,0) 70%)" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(120% 38% at 50% 104%, rgba(255,61,139,.34) 0%, rgba(200,30,100,.14) 38%, rgba(10,8,6,0) 70%)" }} />
       <Grain seed={seed} opacity={0.07} />
       {children}
     </AbsoluteFill>
@@ -268,7 +268,7 @@ export const Polaroid: React.FC<{ src: string; x: number; y: number; w: number; 
 
 // ---------------------------------------------------------------- icons (SVG, no emoji)
 export const PersonIcon: React.FC<{ size: number; color: string; fill?: string; glow?: number; stroke?: number }> = ({ size, color, fill = "none", glow = 0, stroke = 3 }) => (
-  <svg width={size} height={size} viewBox="0 0 48 48" style={{ overflow: "visible", filter: glow ? `drop-shadow(0 0 ${glow}px rgba(255,180,40,.85))` : undefined }}>
+  <svg width={size} height={size} viewBox="0 0 48 48" style={{ overflow: "visible", filter: glow ? `drop-shadow(0 0 ${glow}px rgba(255,61,139,.85))` : undefined }}>
     <circle cx={24} cy={24} r={22} fill={fill} stroke={color} strokeWidth={stroke} />
     <circle cx={24} cy={19} r={6.5} fill="none" stroke={fill === "none" ? color : DARK} strokeWidth={stroke} />
     <path d="M12.5 37c2.3-6 6.6-9 11.5-9s9.2 3 11.5 9" fill="none" stroke={fill === "none" ? color : DARK} strokeWidth={stroke} strokeLinecap="round" />

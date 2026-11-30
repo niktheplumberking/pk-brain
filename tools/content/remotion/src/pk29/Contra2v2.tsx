@@ -6,7 +6,8 @@ import { AbsoluteFill, Audio, OffthreadVideo, interpolate, staticFile } from "re
 import { WORDS } from "./c2_words";
 import { CHARCOAL, CanvasCut, Captions, FONT, FPS, Glass, Move, PINK, Pin, StarRow, Strike, buildChunks, clamp, easeOut, focusTransform, sp, track, useT } from "./lib29";
 
-export const C2V2_SECONDS = 964 / FPS; // 32.133
+// 30 Nov fix render (Contrarian 2 v3 delivery) used lib29 as of c190a93 (the look of the approved master); later lib29 caption commits change the caption fit slightly.
+export const C2V2_SECONDS = 950 / FPS; // 31.667: ends 0.13 s after "job." decays (31.53; mouth closed 31.57); was 964 (0.6 s silent stare, caption gone for the last 4 frames) - Nick 30 Nov "slightly better cut at the end"
 const CANVAS: [number, number] = [25.4333, 28.25]; // covers him straightening up at the start of the last take
 
 const CAM: Move[] = [

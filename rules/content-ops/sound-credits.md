@@ -22,7 +22,7 @@ download again for every new video. Files in `tools/content/remotion/public/sfx3
 | File | Source (Epidemic Sound id prefix, title) | Licence | Author | Downloaded | Used in |
 |---|---|---|---|---|---|
 | sfx31/r9/paper_slide.mp3 | epidemic_sound:91b5b50b… "Paper, Friction, Sheet, Large, Laminated, Movement, Slide 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #9 Money math v3 (R9v3) |
-| sfx31/r9/soft_hit.mp3 | epidemic_sound:e6ba185b… "Designed, Stinger, Soft Hit, Short" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #9 Money math v3 (R9v3) |
+| sfx31/r9/soft_hit.mp3 | epidemic_sound:e6ba185b… "Designed, Stinger, Soft Hit, Short" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #9 Money math v3 (R9v3); replaced by whoosh_airy.mp3 at the compare cut in Money math 9 v4 (30 Nov fix round) |
 | sfx31/r9/whoosh_airy.mp3 | epidemic_sound:89724499… "Swooshes, Whoosh, Airy, Clean, Short, Light, Crisp" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #9 Money math v3 (R9v3) |
 | sfx31/r9/whoosh_medium.mp3 | epidemic_sound:36d506f7… "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #9 Money math v3 (R9v3) |
 | sfx31/r9/marker_line.mp3 | epidemic_sound:86c26fdb… "Marker Pen, Draw Line On Cardboard Sheet 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #9 Money math v3 (R9v3) |
@@ -82,12 +82,13 @@ download again for every new video. Files in `tools/content/remotion/public/sfx3
 | sfx31/r5/swipe.mp3 | epidemic_sound:6e879a49… "User Interface, Motion, Short Swish, Swipe, Open, Close, Variations 04" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
 | sfx31/r5/pop_glass.mp3 | epidemic_sound:9da883ac… "User Interface, Click, Pops, Glass, UI, Pops" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
 | sfx31/r5/marker.mp3 | epidemic_sound:6795270a… "Marker Pen, Draw Line On Cardboard Sheet 03" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
-| sfx31/r5/chime.mp3 | epidemic_sound:ca606dde… "User Interface, Alert, Tonal, Soft Confirm Chime" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r5/chime.mp3 | epidemic_sound:ca606dde… "User Interface, Alert, Tonal, Soft Confirm Chime" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3); removed in the 30 Nov fix (Nick: "mouth violin") |
 | sfx31/r5/error_short.mp3 | epidemic_sound:1f675370… "User Interface, Alert, Notification, Error, Cancel, Short, Negative" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
 | sfx31/r5/tap_glassy.mp3 | epidemic_sound:45c94b43… "User Interface, Click, UI Buttons, Glassy, Touch" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
 | sfx31/r5/typing.mp3 | epidemic_sound:5222d212… "Smartphone, Type, Sentence, Words, Clicks" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
 | sfx31/r5/kaching.mp3 | epidemic_sound:6caad476… "Cash Register, Kaching, Money" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
 | sfx31/r5/boom.mp3 | epidemic_sound:2f0a40ab… "Designed, Boom, Cinematic, Deep, Boom, Impact" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r5/soft_hit.mp3 | epidemic_sound:e6ba185b… "Designed, Stinger, Soft Hit, Short" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Edu 5 v3 fix (R5v3): payoff hit on "lessons", replaces chime.mp3 (Nick: "mouth violin") |
 | sfx31/r8/door_knock.mp3 | epidemic_sound:975e3dfe… "Doors, Knock, Wood, Two Knocks, Very Short" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
 | sfx31/r8/shutter.mp3 | epidemic_sound:d8dd8d3d… "Communications, Camera, Digital SLR, Sony Alpha, Take Photo, Shutter Click Only" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |
 | sfx31/r8/marker.mp3 | epidemic_sound:bc31f107… "Objects, Writing, Marker On Carton Stroke 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #8 Zero photos audit v3 (R8v3) |

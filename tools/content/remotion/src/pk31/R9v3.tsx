@@ -61,14 +61,21 @@ const land = (t: number, w: number, cfg = { damping: 14, stiffness: 260, mass: 0
   const s = sp(t, w, cfg);
   return { opacity: t < w ? 0 : Math.min(1, s * 2.5), transform: `translateY(${30 * (1 - s)}px) scale(${0.86 + 0.14 * s})`, display: "inline-block" };
 };
-// PIP focus (Nick's face in the 1080 layer) for the one polaroid moment (grid phase, ~3.8 s)
+// PIP focus (Nick's face in the 1080 layer) for the polaroid, which stays for the whole calculation (grid + equation,
+// C1..C3; Nick 30 Nov: "keep my facecam better centred in the portrait and keep it throughout the whole calculation effect").
+// The HEAD is centred in the frame (face-box centre minus 30 px for the hair), not the eyes on the upper third (that cut the
+// hair and sat the face high). Face centre measured with a Haar detector on e31/r9/cam.mp4 every 2-6 frames (fix3/r9/face.py).
+// The crop follows him only while he really moves (sitting down 8.9-10.4 s, shifting after the footage cut at C2 12.6-13.35 s)
+// and is static otherwise; at the footage cut it jumps with the cut.
 const PIP_Z = 0.3, PIP_H = 200;
-const pipFocus = (t: number) => {
-  // he sits down during the first second of this take: follow the measured eyes so they stay on the upper third
-  const eyes = interpolate(t, [8.95, 9.5, 10.5, 12.6], [513, 607, 733, 730], clamp);
-  const x = interpolate(t, [8.95, 9.5, 10.5, 12.6], [371, 356, 346, 356], clamp);
-  return { x, y: eyes + (PIP_H / 2 - PIP_H / 3) / PIP_Z, z: PIP_Z };
-};
+const PIP_T = [8.93, 9.13, 9.33, 9.53, 9.73, 9.93, 10.13, 10.33, 10.5, 12.5667, F(378), 12.87, 12.93, 13.0, 13.07, 13.13, 13.2, 13.35];
+const PIP_X = [373, 371, 358, 358, 359, 349, 341, 343, 356, 356, 259, 261, 272, 285, 305, 317, 323, 331];
+const PIP_Y = [543, 561, 602, 646, 681, 723, 759, 776, 776, 776, 793, 790, 790, 790, 791, 791, 791, 790];
+const pipFocus = (t: number) => ({
+  x: interpolate(t, PIP_T, PIP_X, clamp),
+  y: interpolate(t, PIP_T, PIP_Y, clamp) - 30,
+  z: PIP_Z,
+});
 
 // ============ S1 lead: light canvas (Db): "SearchLight's average / $69 per lead / and not the real numbers" ============
 const LeadCanvas: React.FC = () => {
@@ -102,6 +109,8 @@ const DarkMath: React.FC = () => {
   const tIs = at("is", idx("0.45%")) - 0.03, tAb = at("about") - 0.03, t155 = at("$155,") - 0.03;
   const line = lerp(t, tIs, tIs + 0.35, 0, 1);
   const g155 = sp(t, t155, { damping: 12, stiffness: 200, mass: 0.7 });
+  // the polaroid stays through both phases (same element and props, so the hard cut to phase B does not re-animate it)
+  const pip = <Polaroid src={CAM} x={64} y={1228} w={170} h={PIP_H} rot={-4} focus={pipFocus} enter={a + 0.25} />;
   if (t < tSo) {
     return (
       <DarkStage>
@@ -114,17 +123,17 @@ const DarkMath: React.FC = () => {
               return (
                 <div key={i} style={{ opacity: Math.min(1, s * 2) * (bi < 0 && t > tClose ? 0.45 : 1),
                   transform: `scale(${(0.6 + 0.4 * s) * (1 + 0.12 * Math.sin(Math.min(1, lit) * Math.PI))})` }}>
-                  <PersonIcon size={132} color={lit > 0.5 ? GOLD : "rgba(255,194,61,.55)"} fill={lit > 0.5 ? GOLD : "none"} glow={lit > 0.5 ? 18 : 0} stroke={2.6} />
+                  <PersonIcon size={132} color={lit > 0.5 ? GOLD : "rgba(255,61,139,.5)"} fill={lit > 0.5 ? GOLD : "none"} glow={lit > 0.5 ? 18 : 0} stroke={2.6} />
                 </div>
               );
             })}
           </div>
-          <div style={{ marginTop: 40, display: "flex", alignItems: "baseline", gap: 28, fontFamily: HAND, color: GOLD, textShadow: "0 0 40px rgba(255,170,40,.6)" }}>
+          <div style={{ marginTop: 40, display: "flex", alignItems: "baseline", gap: 28, fontFamily: HAND, color: GOLD, textShadow: "0 0 40px rgba(255,61,139,.6)" }}>
             <span style={{ ...land(t, t45 - 0.03), fontSize: 250, fontWeight: 700, lineHeight: 0.9 }}>~45%</span>
             <span style={{ ...land(t, t45 + 0.12), fontSize: 90, fontWeight: 700, color: "rgba(255,255,255,.85)" }}>closed</span>
           </div>
         </div>
-        <Polaroid src={CAM} x={64} y={1228} w={170} h={PIP_H} rot={-4} focus={pipFocus} enter={a + 0.25} />
+        {pip}
       </DarkStage>
     );
   }
@@ -136,14 +145,15 @@ const DarkMath: React.FC = () => {
           <span style={{ ...land(t, tDiv), color: GOLD, fontSize: 130 }}>÷</span>
           <span style={land(t, tQ)}>44.5%</span>
         </div>
-        <div style={{ margin: "40px auto 0", height: 8, borderRadius: 4, background: GOLD, boxShadow: "0 0 24px rgba(255,170,40,.7)", width: 860 * line }} />
+        <div style={{ margin: "40px auto 0", height: 8, borderRadius: 4, background: GOLD, boxShadow: "0 0 24px rgba(255,61,139,.7)", width: 860 * line }} />
         <div style={{ marginTop: 30, display: "flex", justifyContent: "center", alignItems: "center", gap: 34 }}>
           <span style={{ ...land(t, tAb), fontWeight: 900, fontSize: 170, color: "rgba(255,255,255,.85)" }}>≈</span>
-          <span style={{ fontWeight: 900, fontSize: 330, letterSpacing: -16, lineHeight: 0.95, color: GOLD, textShadow: `0 0 ${60 * g155}px rgba(255,170,40,.7)`,
+          <span style={{ fontWeight: 900, fontSize: 330, letterSpacing: -16, lineHeight: 0.95, color: GOLD, textShadow: `0 0 ${60 * g155}px rgba(255,61,139,.7)`,
             ...land(t, t155, { damping: 12, stiffness: 200, mass: 0.7 }) }}>$155</span>
         </div>
         <div><span style={{ fontFamily: HAND, fontWeight: 700, fontSize: 96, color: "white", ...land(t, t155 + 0.25) }}>per booked job</span></div>
       </div>
+      {pip}
     </DarkStage>
   );
 };
@@ -155,7 +165,7 @@ const Broll: React.FC = () => {
   return (
     <BrollStill a={C3} b={C4} src="img31/r9/toolbox.jpg" from={1.0} to={1.08} origin="50% 75%">
       <div style={{ position: "absolute", top: 250, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 210, letterSpacing: -10,
-        color: GOLD, textShadow: "0 0 50px rgba(255,170,40,.5)" }}>$155</div>
+        color: GOLD, textShadow: "0 0 50px rgba(255,61,139,.5)" }}>$155</div>
       <div style={{ position: "absolute", top: 510, left: 60, right: 60, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 92, letterSpacing: -3, lineHeight: 1.08, color: "white" }}>
         <span style={land(t, tB)}>before you</span>{" "}<span style={{ ...land(t, tT), color: GOLD }}>touch a wrench</span>
       </div>
@@ -186,7 +196,7 @@ const SevenSeven: React.FC = () => {
   return (
     <DarkStage>
       <div style={{ position: "absolute", top: 560, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 380, letterSpacing: -20, lineHeight: 1,
-        color: GOLD, textShadow: `0 0 ${80 * s}px rgba(255,170,40,.65)`, opacity: Math.min(1, s * 2.5), transform: `scale(${0.7 + 0.3 * s})` }}>
+        color: GOLD, textShadow: `0 0 ${80 * s}px rgba(255,61,139,.65)`, opacity: Math.min(1, s * 2.5), transform: `scale(${0.7 + 0.3 * s})` }}>
         +7.7%
       </div>
       <div style={{ position: "absolute", top: 945, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 100, letterSpacing: -3,
@@ -215,7 +225,7 @@ const Compare: React.FC = () => {
   const out = lerp(t, tHi, tHi + 0.1, 1, 0);
   const inn = lerp(t, tHi + 0.25, tHi + 0.45, 0, 1);
   const ROW = 132;
-  const GOLD_DARK = "#C98A00";
+  const GOLD_DARK = "#E0206F"; // darker PK pink for text on the light canvas (Nick 30 Nov accent)
   return (
     <LightStage a={CMP} b={C7} breathe={0.04}>
       <div style={{ position: "absolute", top: 210, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK }}>
@@ -239,7 +249,7 @@ const Compare: React.FC = () => {
             const op = r.you ? (t < tHi + 0.25 ? out : inn) : 1;
             return (
               <div key={i} style={{ position: "absolute", left: 30, right: 30, top: yy * ROW, height: ROW - 16, borderRadius: 22, padding: "0 24px", boxSizing: "border-box",
-                display: "flex", alignItems: "center", gap: 22, background: r.you ? "#FFF6D6" : "transparent", border: r.you ? `3px solid ${MARKER}` : "none", opacity: op }}>
+                display: "flex", alignItems: "center", gap: 22, background: r.you ? "#FFE9F2" : "transparent", border: r.you ? `3px solid ${MARKER}` : "none", opacity: op }}>
                 <div style={{ width: 64, height: 64, borderRadius: 32, background: r.you ? INK : "#E8EAED", color: r.you ? MARKER : "#5f6368", display: "flex", alignItems: "center",
                   justifyContent: "center", fontSize: 34, fontWeight: 500, flex: "none" }}>{r.name[0]}</div>
                 <div style={{ color: r.you ? "#1a0dab" : "#1a0dab", fontSize: 54, whiteSpace: "nowrap" }}>{r.name}</div>

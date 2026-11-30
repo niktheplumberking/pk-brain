@@ -117,19 +117,19 @@ export const SFX = [
   "file": "boom_deep.mp3",
   "at": 26.092,
   "from": 0.0,
-  "vol": 0.0494,
+  "vol": 0.0416,
   "dur": 2.2,
   "why": "+7.7% lands",
-  "note": "30 Nov per-channel re-level on the master: worse side 9.1 -> ~10.0 dB under voice (+-0.5 s), vol 0.0548 -> 0.0494"
+  "note": "30 Nov per-channel re-level on the master: worse side 9.1 -> ~10.0 dB under voice (+-0.5 s), vol 0.0548 -> 0.0494; 30 Nov fix round: -1.5 dB (0.0494 -> 0.0416) so the hit's part RMS sits >= 3 dB under the voice (sfx_check31 round-4 rule)"
  },
  {
-  "file": "soft_hit.mp3",
-  "at": 28.247,
-  "from": 0.0,
-  "vol": 0.221,
-  "dur": 1.2,
-  "why": "$155 per booked job lands on the compare canvas",
-  "note": "30 Nov per-channel re-level on the master: worse side 6.0 -> ~10.0 dB under voice (+-0.5 s), vol 0.3502 -> 0.221"
+  "file": "whoosh_airy.mp3",
+  "at": 28.3,
+  "from": 0.28,
+  "vol": 0.136,
+  "dur": 1.0,
+  "why": "cut to the compare canvas ($155 per booked job)",
+  "note": "event 28.77s voice peak -5.8 dBFS (+-0.5 s), sfx peak -> -15.8 dBFS; on the master it sat 6.6 dB under (limiter on the voice), so -3.4 dB (0.2009 -> 0.136). 30 Nov fix round: replaces soft_hit.mp3 here, whose low boom sat level with the voice in RMS in the pause before 'So' (sfx_check31 part-RMS rule failed at every gain that kept the peak <= 12 dB under)"
  },
  {
   "file": "ui_swipe.mp3",

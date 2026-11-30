@@ -168,12 +168,12 @@ export const SFX = [
   "note": "event 26.93s voice peak -20.9 dBFS (+-0.5 s), sfx peak -> -30.9 dBFS (-19.5 dB)"
  },
  {
-  "file": "chime.mp3",
-  "at": 29.77,
-  "from": 0.0,
-  "vol": 0.0958,
-  "dur": 0.7,
-  "why": "payoff word 'lessons'",
-  "note": "event 30.30s voice peak -20.9 dBFS (+-0.5 s), sfx peak -> -30.9 dBFS (-20.4 dB)"
+  "file": "soft_hit.mp3",
+  "at": 30.22,
+  "from": 0.27,
+  "vol": 0.0461,
+  "dur": 0.58,
+  "why": "payoff 'lessons': soft low hit with the push (replaces the tonal chime, Nick 30 Nov: 'sounds like a mouth violin')",
+  "note": "event 30.46s voice peak -23.2 dBFS (+-0.5 s), sfx peak -> -33.2 dBFS (-26.7 dB)"
  }
 ] as const;

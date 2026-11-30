@@ -78,7 +78,7 @@ const Stat: React.FC<{ label: string; value: string; on: number; t: number; mark
       <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 92, color: "#6E6A73", letterSpacing: -2.5 }}>{label}</div>
       <div style={{ position: "relative", fontFamily: FONT, fontWeight: 900, fontSize: 210, color: INK, letterSpacing: -9, fontVariantNumeric: "tabular-nums" }}>
         {mark ? <span style={{ position: "absolute", left: -16, right: -16, top: "30%", bottom: "6%", background: MARKER, borderRadius: 18, transform: "rotate(-1.5deg)" }} /> : null}
-        <span style={{ position: "relative" }}>{value}</span>
+        <span style={{ position: "relative", color: mark ? "#FFFFFF" : INK }}>{value}</span>
       </div>
     </div>
   );
@@ -147,7 +147,7 @@ const ResultsScene: React.FC = () => {
         <div style={{ position: "absolute", top: 640, left: 110, width: 860, borderRadius: 44, background: "#fff", padding: "46px 50px", boxSizing: "border-box",
           boxShadow: "0 50px 120px rgba(20,20,50,.28)", display: "flex", alignItems: "center", gap: 40, opacity: Math.min(1, boom * 2), transform: `scale(${0.8 + 0.2 * boom})` }}>
           <div style={{ width: 170, height: 170, borderRadius: "50%", background: GOLD, display: "flex", alignItems: "center", justifyContent: "center", flex: "none",
-            fontFamily: FONT, fontWeight: 900, fontSize: 120, color: INK, boxShadow: "0 0 50px rgba(255,194,61,.6)" }}>$</div>
+            fontFamily: FONT, fontWeight: 900, fontSize: 120, color: "#FFFFFF", boxShadow: "0 0 50px rgba(255,61,139,.5)" }}>$</div>
           <div style={{ fontFamily: "Roboto, Arial, sans-serif" }}>
             <div style={{ fontSize: 60, fontWeight: 700, color: "#202124" }}>Click charged</div>
             <div style={{ fontSize: 38, color: "#5F6368", marginTop: 8 }}>to Ridgeway Plumbing</div>
@@ -193,7 +193,7 @@ const NegScene: React.FC = () => {
     return (
       <span style={{ position: "relative", display: "inline-block", margin: "0 18px", opacity: t < tt ? 0.16 : 1, transform: `translateY(${10 * (1 - Math.min(1, g))}px)` }}>
         <span style={{ position: "absolute", left: -10, top: "22%", bottom: "2%", width: `calc(${m * 100}% + ${20 * m}px)`, background: MARKER, borderRadius: 12, transform: "rotate(-1.5deg)" }} />
-        <span style={{ position: "relative" }}>{txt}</span>
+        <span style={{ position: "relative", color: m > 0.5 ? "#FFFFFF" : undefined }}>{txt}</span>
       </span>
     );
   };

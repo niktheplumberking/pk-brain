@@ -111,9 +111,10 @@
   "why": "'stop': the ad slot collapses"
  },
  {
-  "t": 30.3,
-  "file": "chime.mp3",
-  "dur": 0.7,
-  "why": "payoff word 'lessons'"
+  "t": 30.46,
+  "file": "soft_hit.mp3",
+  "not_before": 30.22,
+  "dur": 0.58,
+  "why": "payoff 'lessons': soft low hit with the push (replaces the tonal chime, Nick 30 Nov)"
  }
 ]
