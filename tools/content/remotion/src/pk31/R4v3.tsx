@@ -1,0 +1,299 @@
+// Batch 1 reel #4 "Too many boxes on your contact form" (EDUCATIONAL, client job), v3 restyle after Nick's 30 Nov review.
+// Scene plan: rules/content-ops/plans/r4v3-plan.md (block by block, ref per component). Built on pk31 (lib31.tsx + ui31.tsx).
+// Every time comes from the word timings (r4_words31.ts, the 30 Nov re-cut) and the footage cut list (report.json cuts_out_f).
+// Voice untouched (loudness.sh after render). No component from snap_AQNt0.
+// Nick's #4 notes: keep the spirit of the old 6-11 s (cuts + graphics drawn on the video: phone beside his head, one hard
+// punch), effects must match the message, and a PREMIUM comment CTA: the real IG comments sheet, big and centred, with sfx.
+import React from "react";
+import { AbsoluteFill, Audio, staticFile } from "remotion";
+import { WORDS } from "./r4_words31";
+import { SFX } from "./r4_sfx";
+import {
+  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, FlashDip, GOLD, HAND, INK, Kinetic, LightStage, Scene, Shot, SfxTrack,
+  buildChunks31, chunkReport, easeInOut, lerp, sp, useT,
+} from "./lib31";
+import { CallScreen, ContactForm, Field, IgComments, PhoneShell, Tap } from "./ui31";
+
+const CAM = "e31/r4/cam.mp4";
+export const R4V3_SECONDS = 1080 / FPS; // 36.0, the 30 Nov re-cut (last word "form." ends 35.94)
+const F = (f: number) => f / FPS;
+const [C0, C1, C2, C3, C4, C5, C6, C7, , C9] = [71, 278, 379, 433, 619, 679, 743, 829, 945, 980].map(F);
+const END = R4V3_SECONDS;
+const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
+const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
+const snap = (t: number) => Math.round(t * FPS) / FPS;
+
+// ---- scene boundaries (frame edges) ----
+const FORM_A = at("contact"); // = end of "website" (no gap): the scene cuts in on frame 22
+const SINK_A = snap(at("somebody") - 0.03); // N21 still: "somebody with water under the sink"
+const PHONE_A = snap(at("has") - 0.03); // face + the form on a phone beside his head (the old 6-11 s spirit)
+const PUNCH = snap(at("completely") - 0.03); // ONE hard punch-in cut on "completely" (why: the stress peak)
+const CALL_A = snap(at("call") - 0.03); // "call the customer anyways, right?" -> iOS call screen
+const SHORT_A = snap(at("because", idx("work")) - 0.03); // "because short contact forms always get filled."
+// face windows (captions on)
+const SHOW: [number, number][] = [[0, FORM_A], [C0, SINK_A], [PHONE_A, C1], [C2, C3], [C4, C5], [C6, CALL_A], [C7, SHORT_A]];
+
+// ---- camera: static framing per shot inside the caps (opening <= 1.08x, face <= 1.30x). Face measured per segment (Haar,
+// 1080 space): x 499-522, y 670-753, w ~300. Centred everywhere except the phone-beside-head shot, which frames him left on
+// purpose so the phone has room (logged departure). ----
+const SHOTS: Shot[] = [
+  { a: 0, b: FORM_A, z: 1.08, x: 500, y: 960 },
+  { a: C0, b: SINK_A, z: 1.2, x: 510, y: 959 },
+  { a: PHONE_A, b: PUNCH, z: 1.15, x: 610, y: 969 },
+  { a: PUNCH, b: C1, z: 1.3, x: 664, y: 941 },
+  { a: C2, b: C3, z: 1.22, x: 521, y: 900 },
+  { a: C4, b: C5, z: 1.2, x: 499, y: 961, push: { at: snap(at("interesting.") - 0.25), d: 0.5, z: 1.28, why: "'where things get interesting': the twist" } },
+  { a: C6, b: CALL_A, z: 1.22, x: 515, y: 965 },
+  { a: C7, b: SHORT_A, z: 1.2, x: 518, y: 986 },
+];
+
+// ---- captions: ONE line of 1-3 words at ONE fixed y (1350), only on full-screen face shots ----
+const CAP_Y = 1350;
+const SPEC = [
+  "Does your website", "contact form", "have too many", "boxes?",
+  "But why", "do I ask?", "Well, you see,",
+  "somebody with", "water under", "the sink",
+  "has to fill", "that form out", "and they are", "completely", "stressed out.",
+  "Every extra box", "is one more", "reason for them", "to leave.",
+  "So you gotta", "keep these only.",
+  "Their name,", "their phone", "number,", "and one box", "that says what", "the issue is,", "and just delete", "everything else.",
+  "But here is", "where things", "get interesting.",
+  "Delete the email", "box as well",
+  "because you're gonna", "call the customer", "anyways, right?",
+  "Fewer boxes", "simply means", "more work",
+  "because short", "contact forms", "always get filled.",
+  "And if you", "comment the word", "SITE,", "I'll check your", "website and your", "contact form.",
+];
+const CHUNKS = buildChunks31(WORDS, SPEC, SHOW);
+
+// ---- the plumber site's contact form (generic) ----
+const LONG: Field[] = [
+  { label: "First name" }, { label: "Last name" }, { label: "Email" }, { label: "Phone number" }, { label: "Street address" }, { label: "City" },
+  { label: "State", kind: "select" }, { label: "Zip code" }, { label: "Property type", kind: "select" }, { label: "Preferred date" },
+  { label: "Preferred time", kind: "select" }, { label: "How did you hear about us?", kind: "select" }, { label: "Company name" },
+  { label: "Describe the issue", kind: "area" },
+];
+const TRIM: Field[] = [
+  { label: "Full name" }, { label: "Phone number" }, { label: "Email" }, { label: "Street address" }, { label: "City" }, { label: "Zip code" },
+  { label: "How did you hear about us?", kind: "select" }, { label: "What's the issue?", kind: "area" },
+];
+const FOUR: Field[] = [{ label: "Full name" }, { label: "Phone number" }, { label: "Email" }, { label: "What's the issue?", kind: "area" }];
+const ACCENT = "#E8590C";
+
+const Card: React.FC<{ x: number; y: number; w: number; s: number; children: React.ReactNode }> = ({ x, y, w, s, children }) => (
+  <div style={{ position: "absolute", left: x, top: y, width: w, borderRadius: 44, overflow: "hidden", background: "#fff",
+    boxShadow: "0 40px 100px rgba(20,20,50,.16), 0 10px 26px rgba(20,20,50,.10)", opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 60}px)` }}>
+    {children}
+  </div>
+);
+
+// ============ S1 hook: "contact form have too many boxes?" (main_components phone card on the Db canvas): an endless form ============
+const LongFormPhone: React.FC = () => {
+  const t = useT();
+  const s = sp(t, FORM_A, { damping: 20, stiffness: 170, mass: 0.7 });
+  const scroll = lerp(t, at("form"), C0, 0, 560, easeInOut); // stops before the Send button leaves white below
+  return (
+    <LightStage a={FORM_A} b={C0} breathe={0.03}>
+      <Kinetic W={WORDS} from={idx("contact")} to={idx("boxes?")} size={100} mark={["boxes"]} style={{ position: "absolute", top: 150, left: 60, right: 60 }} />
+      <div style={{ position: "absolute", top: 440, left: (1080 - 701) / 2, transform: `translateY(${(1 - s) * 500}px)` }}>
+        <PhoneShell w={660}>
+          <div style={{ paddingTop: 92 }}>
+            <ContactForm w={660} title="Request service" fields={LONG} rowH={150} fs={1.35} scroll={scroll} />
+          </div>
+        </PhoneShell>
+      </div>
+    </LightStage>
+  );
+};
+
+// ============ S2 N21 still: "somebody with water under the sink" ============
+const SinkStill: React.FC = () => (
+  <BrollStill a={SINK_A} b={PHONE_A} src="img31/r4/sink.jpg" from={1.0} to={1.07} origin="40% 30%">
+    <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.45) 38%, rgba(0,0,0,0) 56%)" }} />
+    <Kinetic W={WORDS} from={idx("somebody")} to={idx("sink")} size={100} dark gold={["water", "sink"]} faint={0.25}
+      style={{ position: "absolute", top: 1010, left: 60, right: 60 }} />
+  </BrollStill>
+);
+
+// ============ S3 face + the form on a phone beside his head; on "stressed" a gold hand note counts the boxes (drawn on the video;
+// not "stressed out", which the caption already says: no redundant text) ============
+const PhoneBeside: React.FC = () => {
+  const t = useT();
+  const s = sp(t, PHONE_A, { damping: 17, stiffness: 190, mass: 0.7 });
+  const scroll = lerp(t, at("fill"), C1, 0, 760, easeInOut);
+  const tS = at("stressed") - 0.03;
+  const draw = lerp(t, tS, tS + 0.45, 0, 1);
+  const hand = sp(t, tS, { damping: 14, stiffness: 240, mass: 0.6 });
+  return (
+    <>
+      <div style={{ position: "absolute", top: 300, left: 640, transform: `translateX(${(1 - s) * 520}px) rotate(${4 * s}deg)` }}>
+        <PhoneShell w={380}>
+          <div style={{ paddingTop: 54 }}>
+            <ContactForm w={380} title="Request service" fields={LONG} rowH={230} fs={2.0} scroll={scroll} />
+          </div>
+        </PhoneShell>
+      </div>
+      {t >= tS ? (
+        <div style={{ position: "absolute", top: 1150, left: 560, width: 500, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 104, color: GOLD,
+          lineHeight: 1, textShadow: "0 3px 14px rgba(0,0,0,.55)", opacity: Math.min(1, hand * 2), transform: `rotate(-5deg) scale(${0.85 + 0.15 * hand})` }}>
+          14 boxes!
+          <svg width={440} height={40} viewBox="0 0 440 40" style={{ display: "block", margin: "2px auto 0", overflow: "visible" }}>
+            <path d="M8 26 C 120 6, 260 34, 432 12" fill="none" stroke={GOLD} strokeWidth={9} strokeLinecap="round" pathLength={1}
+              strokeDasharray={1} strokeDashoffset={1 - draw} style={{ filter: "drop-shadow(0 3px 8px rgba(0,0,0,.5))" }} />
+          </svg>
+        </div>
+      ) : null}
+    </>
+  );
+};
+
+// ============ S4 "Every extra box is one more reason for them to leave." (Db canvas): boxes pile up, then all fly away ============
+const EXTRA = ["Email", "Street address", "Zip code", "Preferred time", "How did you hear about us?", "Company name"];
+const ExtraBoxes: React.FC = () => {
+  const t = useT();
+  const t0 = at("extra") - 0.03, t1 = at("them") - 0.03, tL = at("leave.") - 0.03;
+  const step = (t1 - t0) / (EXTRA.length - 1);
+  return (
+    <LightStage a={C1} b={C2} breathe={0.03}>
+      <Kinetic W={WORDS} from={idx("Every")} to={idx("leave.")} size={96} mark={["leave"]} style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
+      {EXTRA.map((label, i) => {
+        const on = t0 + i * step;
+        const s = sp(t, on, { damping: 14, stiffness: 280, mass: 0.5 });
+        const fly = lerp(t, tL + i * 0.035, tL + i * 0.035 + 0.38, 0, 1, easeInOut);
+        if (t < on) return null;
+        return (
+          <div key={i} style={{ position: "absolute", left: 110, top: 470 + i * 140, width: 860, height: 118, borderRadius: 22, background: "#fff",
+            border: "3px solid #CED4DD", boxShadow: "0 14px 34px rgba(20,20,50,.10)", display: "flex", alignItems: "center", paddingLeft: 36, boxSizing: "border-box",
+            fontFamily: "Roboto, Arial, sans-serif", fontSize: 44, color: "#6b7480", opacity: Math.min(1, s * 2) * (1 - fly),
+            transform: `translate(${fly * 1100}px, ${(1 - s) * 40 - fly * 120}px) rotate(${fly * (i % 2 ? 14 : -10)}deg) scale(${0.9 + 0.1 * s})` }}>
+            {label}
+          </div>
+        );
+      })}
+    </LightStage>
+  );
+};
+
+// ============ S5 "Their name, their phone number, and one box ... the issue ... delete everything else." (real form card) ============
+const Trim: React.FC = () => {
+  const t = useT();
+  const s = sp(t, C3, { damping: 18, stiffness: 220, mass: 0.6 });
+  const kAt = [at("name,") - 0.03, at("phone", idx("their", idx("name,"))) - 0.03, at("issue") - 0.03];
+  const keepIdx = [0, 1, 7];
+  const tD = at("delete") - 0.03;
+  const head = (w: string, tt: number) => {
+    const g = sp(t, tt, { damping: 14, stiffness: 260, mass: 0.5 });
+    return <span style={{ display: "inline-block", opacity: t < tt ? 0.16 : 1, transform: `translateY(${8 * (1 - Math.min(1, g))}px)` }}>{w}</span>;
+  };
+  return (
+    <LightStage a={C3} b={C4} breathe={0.02}>
+      <div style={{ position: "absolute", top: 170, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 104, color: INK, letterSpacing: -3.5 }}>
+        {head("name", kAt[0])}<span style={{ color: "#B9B4BE" }}> · </span>{head("phone", kAt[1])}<span style={{ color: "#B9B4BE" }}> · </span>{head("issue", kAt[2])}
+      </div>
+      <Card x={90} y={390} w={900} s={s}>
+        <ContactForm w={900} title="Request service" fields={TRIM} rowH={132} fs={1.15}
+          keep={(i) => { const k = keepIdx.indexOf(i); return k < 0 ? 0 : sp(t, kAt[k], { damping: 12, stiffness: 260, mass: 0.5 }); }}
+          gone={(i) => ([3, 4, 5, 6].includes(i) ? lerp(t, tD + (i - 3) * 0.09, tD + (i - 3) * 0.09 + 0.32, 0, 1, easeInOut) : 0)} />
+      </Card>
+    </LightStage>
+  );
+};
+
+// ============ S6 "Delete the email box as well" (the same card: email is struck, then removed) ============
+const EmailGone: React.FC = () => {
+  const t = useT();
+  const s = sp(t, C5, { damping: 18, stiffness: 240, mass: 0.6 });
+  const tE = at("email") - 0.03, tA = at("as", idx("box", idx("email"))) - 0.03;
+  return (
+    <LightStage a={C5} b={C6} breathe={0.02}>
+      <Kinetic W={WORDS} from={idx("Delete")} to={idx("well")} size={100} mark={["email"]} style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
+      <Card x={90} y={460} w={900} s={s}>
+        <ContactForm w={900} title="Request service" fields={FOUR} rowH={150} fs={1.2} keep={(i) => (i === 2 ? 0 : 1)}
+          strike={(i) => (i === 2 ? lerp(t, tE, tE + 0.3, 0, 1) : 0)} gone={(i) => (i === 2 ? lerp(t, tA, tA + 0.35, 0, 1, easeInOut) : 0)} />
+      </Card>
+    </LightStage>
+  );
+};
+
+// ============ S7 "call the customer anyways, right?" (iOS outgoing call) ============
+const CallScene: React.FC = () => {
+  const t = useT();
+  const s = sp(t, CALL_A, { damping: 18, stiffness: 190, mass: 0.7 });
+  return (
+    <LightStage a={CALL_A} b={C7} breathe={0.03}>
+      <Kinetic W={WORDS} from={idx("call")} to={idx("right?")} size={100} mark={["call"]} style={{ position: "absolute", top: 160, left: 60, right: 60 }} />
+      <div style={{ position: "absolute", top: 470, left: (1080 - 551) / 2, transform: `translateY(${(1 - s) * 600}px)` }}>
+        <PhoneShell w={520} dark><CallScreen w={520} name="Sarah Miller" status="calling mobile…" initials="SM" /></PhoneShell>
+      </div>
+    </LightStage>
+  );
+};
+
+// ============ S8 "because short contact forms always get filled." (the 3-box form fills and sends) ============
+const SHORT: Field[] = [{ label: "Full name", value: "Sarah Miller" }, { label: "Phone number", value: "(512) 555-0193" }, { label: "What's the issue?", kind: "area", value: "Leak under the kitchen sink" }];
+const ShortForm: React.FC = () => {
+  const t = useT();
+  const s = sp(t, SHORT_A, { damping: 18, stiffness: 230, mass: 0.6 });
+  const T = [at("short") - 0.03, at("contact", idx("short")) - 0.03, at("forms", idx("short")) - 0.03];
+  const D = [0.3, 0.34, 0.8];
+  const tF = at("filled.") - 0.03;
+  return (
+    <LightStage a={SHORT_A} b={C9} breathe={0.02}>
+      <Kinetic W={WORDS} from={idx("short")} to={idx("filled.")} size={100} mark={["filled"]} style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
+      <Card x={90} y={520} w={900} s={s}>
+        <ContactForm w={900} title="Request service" fields={SHORT} rowH={160} fs={1.25} keep={() => 0}
+          typed={(i) => lerp(t, T[i], T[i] + D[i], 0, SHORT[i].value!.length + 1, (x) => x)} sent={sp(t, tF, { damping: 12, stiffness: 260, mass: 0.5 })} />
+      </Card>
+    </LightStage>
+  );
+};
+
+// ============ S9 CTA: the real IG comments sheet: "SITE" is typed, sent, posted, and Nick's reply lands on "I'll" ============
+const CTA_W = 960, CTA_H = 900, CTA_X = 60, CTA_Y = 500;
+const CtaScene: React.FC = () => {
+  const t = useT();
+  const s = sp(t, C9, { damping: 18, stiffness: 210, mass: 0.7 });
+  const tSite = at("SITE,") - 0.05;
+  const typed = lerp(t, tSite, tSite + 0.24, 0, 4.6, (x) => x);
+  const tSend = tSite + 0.3;
+  const press = lerp(t, tSend - 0.06, tSend, 0, 1) * (t < tSend + 0.06 ? 1 : 0);
+  const posted = sp(t, tSend + 0.04, { damping: 16, stiffness: 260, mass: 0.5 });
+  const replied = sp(t, at("I'll") - 0.03, { damping: 16, stiffness: 240, mass: 0.6 });
+  const k = CTA_W / 1000;
+  const sendX = CTA_X + CTA_W - 40 * k - 18 * k - 42 * k, sendY = CTA_Y + CTA_H - 44 * k - 55 * k;
+  return (
+    <LightStage a={C9} b={END} breathe={0.02}>
+      <Kinetic W={WORDS} from={idx("comment")} to={idx("SITE,")} size={104} mark={["SITE"]} style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
+      <div style={{ position: "absolute", left: CTA_X, top: CTA_Y, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 140}px)` }}>
+        <IgComments w={CTA_W} h={CTA_H} creator="nick.bennettx" word="SITE" typed={typed} sendPress={press} posted={posted} replied={replied}
+          reply="I'll check your website and your contact form." avatar={{ src: CAM, x: 516, y: 700, z: 0.38 }} />
+      </div>
+      <Tap x={sendX} y={sendY} t={t} at={tSend} />
+    </LightStage>
+  );
+};
+
+export const R4v3: React.FC = () => {
+  const t = useT();
+  const faceOn = SHOW.some(([a, b]) => t >= a && t < b);
+  return (
+    <AbsoluteFill style={{ background: CANVAS }}>
+      {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
+      <Scene a={FORM_A} b={C0}><LongFormPhone /></Scene>
+      <Scene a={SINK_A} b={PHONE_A}><SinkStill /><FlashDip at={SINK_A} /></Scene>
+      <Scene a={PHONE_A} b={C1}><PhoneBeside /></Scene>
+      <Scene a={C1} b={C2}><ExtraBoxes /></Scene>
+      <Scene a={C3} b={C4}><Trim /></Scene>
+      <Scene a={C5} b={C6}><EmailGone /></Scene>
+      <Scene a={CALL_A} b={C7}><CallScene /></Scene>
+      <Scene a={SHORT_A} b={C9}><ShortForm /></Scene>
+      <Scene a={C9} b={END}><CtaScene /></Scene>
+      <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
+      <Audio src={staticFile("e31/r4/voice.wav")} />
+      <SfxTrack rows={SFX} dir="sfx31/r4" />
+    </AbsoluteFill>
+  );
+};
+
+export const R4V3_TIMELINE = { C0, C1, C2, C3, C4, C5, C6, C7, C9, END, FORM_A, SINK_A, PHONE_A, PUNCH, CALL_A, SHORT_A, SHOW,
+  CHUNKS: chunkReport(WORDS, CHUNKS), GOLD };

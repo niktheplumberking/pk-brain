@@ -1,0 +1,121 @@
+[
+ {
+  "t": 6.33,
+  "file": "whoosh_airy.mp3",
+  "not_before": 6.03,
+  "dur": 0.55,
+  "why": "cut to the clicks / calls / you pay canvas"
+ },
+ {
+  "t": 7.37,
+  "file": "marker.mp3",
+  "dur": 0.4,
+  "why": "highlighter on 'never' (Calls 0)"
+ },
+ {
+  "t": 9.25,
+  "file": "kaching.mp3",
+  "dur": 0.5,
+  "why": "'pay': the cost counter starts"
+ },
+ {
+  "t": 9.8,
+  "file": "whoosh_airy.mp3",
+  "not_before": 9.5,
+  "dur": 0.55,
+  "why": "flash dip into the DIY still"
+ },
+ {
+  "t": 11.6,
+  "file": "typing.mp3",
+  "not_before": 11.07,
+  "dur": 1.2,
+  "why": "he types the query (the object's own sound)"
+ },
+ {
+  "t": 12.76,
+  "file": "swipe.mp3",
+  "not_before": 12.4,
+  "why": "cut to the same search, with your ad on top"
+ },
+ {
+  "t": 13.37,
+  "file": "tap_glassy.mp3",
+  "why": "his tap on your ad"
+ },
+ {
+  "t": 13.99,
+  "file": "boom.mp3",
+  "dur": 0.7,
+  "why": "'boom!': the click is charged"
+ },
+ {
+  "t": 14.97,
+  "file": "kaching.mp3",
+  "dur": 0.7,
+  "why": "'paid for that lead'"
+ },
+ {
+  "t": 17.58,
+  "file": "swipe.mp3",
+  "not_before": 17.2,
+  "why": "the search terms report enters"
+ },
+ {
+  "t": 19.13,
+  "file": "pop_glass.mp3",
+  "not_before": 19.06,
+  "why": "'typed': the faucet row lights up"
+ },
+ {
+  "t": 20.36,
+  "file": "marker.mp3",
+  "dur": 0.4,
+  "why": "highlighter on 'Search terms'"
+ },
+ {
+  "t": 22.33,
+  "file": "whoosh_airy.mp3",
+  "not_before": 22.03,
+  "dur": 0.55,
+  "why": "cut to the negative keywords"
+ },
+ {
+  "t": 23.5,
+  "file": "error_short.mp3",
+  "dur": 0.45,
+  "why": "DIY row excluded"
+ },
+ {
+  "t": 24.53,
+  "file": "error_short.mp3",
+  "dur": 0.45,
+  "under": 12,
+  "why": "how to rows excluded"
+ },
+ {
+  "t": 25.51,
+  "file": "error_short.mp3",
+  "dur": 0.4,
+  "under": 12,
+  "why": "jobs row excluded"
+ },
+ {
+  "t": 26.06,
+  "file": "swipe.mp3",
+  "not_before": 25.93,
+  "why": "cut to the same search again"
+ },
+ {
+  "t": 27.1,
+  "file": "pop_glass.mp3",
+  "not_before": 27.02,
+  "why": "'stop': the ad slot collapses"
+ },
+ {
+  "t": 30.47,
+  "file": "chime.mp3",
+  "dur": 0.7,
+  "why": "payoff word 'lessons'"
+ }
+]

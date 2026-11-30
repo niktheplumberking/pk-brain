@@ -1,0 +1,142 @@
+[
+ {
+  "t": 0.7,
+  "file": "whoosh_airy.mp3",
+  "dur": 0.55,
+  "why": "cut to the long form on a phone",
+  "not_before": 0.4
+ },
+ {
+  "t": 4.49,
+  "file": "whoosh_airy.mp3",
+  "dur": 0.55,
+  "why": "flash dip into the sink still",
+  "not_before": 4.19
+ },
+ {
+  "t": 5.02,
+  "file": "drip.mp3",
+  "why": "'water' (the object's own sound)"
+ },
+ {
+  "t": 6.3,
+  "file": "swipe.mp3",
+  "not_before": 5.75,
+  "why": "the phone with the form slides in beside his head"
+ },
+ {
+  "t": 8.7,
+  "file": "marker.mp3",
+  "dur": 0.34,
+  "why": "'stressed out' is hand-drawn in gold"
+ },
+ {
+  "t": 9.3,
+  "file": "whoosh_airy.mp3",
+  "dur": 0.55,
+  "why": "cut to the boxes canvas",
+  "not_before": 9.0
+ },
+ {
+  "t": 12.24,
+  "file": "swish_fast.mp3",
+  "why": "every box flies away on 'leave'"
+ },
+ {
+  "t": 14.46,
+  "file": "swipe.mp3",
+  "not_before": 13.95,
+  "why": "the form card enters"
+ },
+ {
+  "t": 14.83,
+  "file": "marker.mp3",
+  "dur": 0.5,
+  "why": "keep ring on name"
+ },
+ {
+  "t": 15.62,
+  "file": "marker.mp3",
+  "dur": 0.5,
+  "why": "keep ring on phone"
+ },
+ {
+  "t": 18.2,
+  "file": "marker.mp3",
+  "dur": 0.5,
+  "why": "keep ring on the issue box"
+ },
+ {
+  "t": 19.4,
+  "file": "trash.mp3",
+  "why": "'delete everything else': four boxes collapse"
+ },
+ {
+  "t": 22.66,
+  "file": "swipe.mp3",
+  "not_before": 22.15,
+  "why": "cut to the 4-box form"
+ },
+ {
+  "t": 23.56,
+  "file": "marker.mp3",
+  "dur": 0.4,
+  "why": "the email box is struck through"
+ },
+ {
+  "t": 24.3,
+  "file": "trash.mp3",
+  "why": "the email box is removed"
+ },
+ {
+  "t": 25.8,
+  "file": "ringback_1.mp3",
+  "not_before": 25.74,
+  "dur": 1.85,
+  "why": "the call rings (the object's own sound)"
+ },
+ {
+  "t": 30.04,
+  "file": "whoosh_airy.mp3",
+  "dur": 0.55,
+  "why": "cut to the short form",
+  "not_before": 29.74
+ },
+ {
+  "t": 31.0,
+  "file": "typing.mp3",
+  "not_before": 30.42,
+  "dur": 1.4,
+  "why": "the 3 boxes fill as he names them"
+ },
+ {
+  "t": 32.2,
+  "file": "chime.mp3",
+  "dur": 0.5,
+  "why": "'filled': Request sent"
+ },
+ {
+  "t": 32.72,
+  "file": "swipe.mp3",
+  "not_before": 32.3,
+  "why": "the IG comments sheet slides up"
+ },
+ {
+  "t": 33.66,
+  "file": "typing.mp3",
+  "not_before": 33.55,
+  "dur": 0.3,
+  "why": "SITE is typed"
+ },
+ {
+  "t": 33.91,
+  "file": "pop_glass.mp3",
+  "not_before": 33.86,
+  "why": "send: the comment posts"
+ },
+ {
+  "t": 34.1,
+  "file": "message.mp3",
+  "why": "Nick's reply lands on 'I'll'"
+ }
+]

@@ -77,3 +77,14 @@ download again for every new video. Files in `tools/content/remotion/public/sfx3
 | sfx31/r6/chime_warm.mp3 | epidemic_sound:4b4fc6ce… "User Interface, Alert, Alert, Mallet, Synth, Warm, Soft, Positive" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #6 Steal this reply v3 (R6v3) |
 | sfx31/r6/hit_low.mp3 | epidemic_sound:e4fa7af5… "Designed, Stinger, Cinematic Hit, Impact, Thud, Low Pitch, Reverb" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #6 Steal this reply v3 (R6v3) |
 | sfx31/r6/swoosh_light.mp3 | epidemic_sound:c52cf22f… "Swooshes, Whoosh, Designed, Swoosh, Light" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #6 Steal this reply v3 (R6v3) |
+| sfx31/r4/ringback_1.mp3 | epidemic_sound:4e1ad1fe… "Telephone Ringback Tone" (first ring of ringback.mp3, same download) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #4 Contact form v3 (R4v3) |
+| sfx31/r5/whoosh_airy.mp3 | epidemic_sound:89724499… "Swooshes, Whoosh, Airy, Clean, Short, Light, Crisp" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r5/swipe.mp3 | epidemic_sound:6e879a49… "User Interface, Motion, Short Swish, Swipe, Open, Close, Variations 04" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r5/pop_glass.mp3 | epidemic_sound:9da883ac… "User Interface, Click, Pops, Glass, UI, Pops" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r5/marker.mp3 | epidemic_sound:6795270a… "Marker Pen, Draw Line On Cardboard Sheet 03" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r5/chime.mp3 | epidemic_sound:ca606dde… "User Interface, Alert, Tonal, Soft Confirm Chime" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r5/error_short.mp3 | epidemic_sound:1f675370… "User Interface, Alert, Notification, Error, Cancel, Short, Negative" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r5/tap_glassy.mp3 | epidemic_sound:45c94b43… "User Interface, Click, UI Buttons, Glassy, Touch" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r5/typing.mp3 | epidemic_sound:5222d212… "Smartphone, Type, Sentence, Words, Clicks" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r5/kaching.mp3 | epidemic_sound:6caad476… "Cash Register, Kaching, Money" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |
+| sfx31/r5/boom.mp3 | epidemic_sound:2f0a40ab… "Designed, Boom, Cinematic, Deep, Boom, Impact" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-11-30 | #5 Google Ads DIY clicks v3 (R5v3) |

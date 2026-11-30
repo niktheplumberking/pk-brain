@@ -320,23 +320,26 @@ void GFONT; void sp;
 export type Field = { label: string; kind?: "text" | "select" | "area"; value?: string };
 /** keep(i) 0..1 = yellow keep ring; gone(i) 0..1 = row collapses away; typed(i) = characters of `value` shown. */
 export const ContactForm: React.FC<{ w: number; title: string; fields: Field[]; keep?: (i: number) => number; gone?: (i: number) => number;
-  typed?: (i: number) => number; button?: string; sent?: number; accent?: string; rowH?: number; scroll?: number }> =
-  ({ w, title, fields, keep = () => 0, gone = () => 0, typed = () => 0, button = "Send request", sent = 0, accent = "#E8590C", rowH = 150, scroll = 0 }) => {
+  typed?: (i: number) => number; button?: string; sent?: number; accent?: string; rowH?: number; scroll?: number; strike?: (i: number) => number; fs?: number }> =
+  ({ w, title, fields, keep = () => 0, gone = () => 0, typed = () => 0, button = "Send request", sent = 0, accent = "#E8590C", rowH = 150, scroll = 0, strike = () => 0, fs = 1 }) => {
     const k = w / 900;
+    const kf = k * fs; // text scale (fs > 1 for a form shown small, e.g. on a phone beside his head)
     return (
       <div style={{ width: w, background: "#fff", fontFamily: UI, padding: `${40 * k}px ${44 * k}px ${44 * k}px`, boxSizing: "border-box", transform: `translateY(${-scroll}px)` }}>
-        <div style={{ fontSize: 50 * k, fontWeight: 800, color: "#0B2545", letterSpacing: -1 }}>{title}</div>
+        <div style={{ fontSize: 50 * kf, fontWeight: 800, color: "#0B2545", letterSpacing: -1 }}>{title}</div>
         <div style={{ marginTop: 20 * k }}>
           {fields.map((f, i) => {
-            const g = gone(i); const kp = keep(i);
+            const g = gone(i); const kp = keep(i); const st = strike(i);
             const h = (f.kind === "area" ? rowH * 1.45 : rowH) * k * (1 - g);
             const shown = f.value ? f.value.slice(0, Math.floor(typed(i))) : "";
             return (
               <div key={i} style={{ height: h, overflow: "hidden", opacity: 1 - g }}>
-                <div style={{ fontSize: 28 * k, fontWeight: 600, color: "#33404f", marginBottom: 10 * k, marginTop: 6 * k }}>{f.label}</div>
-                <div style={{ height: (f.kind === "area" ? rowH * 1.45 - 64 : rowH - 64) * k, borderRadius: 16 * k, border: `${2 + 3 * kp}px solid ${kp > 0.05 ? MARK : "#CED4DD"}`,
+                <div style={{ fontSize: 28 * kf, fontWeight: 600, color: st > 0.05 ? "#D93025" : "#33404f", marginBottom: 10 * k, marginTop: 6 * k, lineHeight: 1.15 }}>{f.label}</div>
+                <div style={{ position: "relative", height: (f.kind === "area" ? rowH * 1.45 - 34 * fs - 30 : rowH - 34 * fs - 30) * k, borderRadius: 16 * k,
+                  border: `${2 + 3 * Math.max(kp, st)}px solid ${st > 0.05 ? "#D93025" : kp > 0.05 ? MARK : "#CED4DD"}`,
                   boxShadow: kp > 0.05 ? `0 0 0 ${8 * kp * k}px rgba(255,212,59,.45)` : "none", background: "#FAFBFC", display: "flex", alignItems: f.kind === "area" ? "flex-start" : "center",
-                  padding: `${f.kind === "area" ? 18 * k : 0}px ${24 * k}px`, boxSizing: "border-box", fontSize: 32 * k, color: "#111", justifyContent: "space-between" }}>
+                  padding: `${f.kind === "area" ? 18 * k : 0}px ${24 * k}px`, boxSizing: "border-box", fontSize: 32 * kf, color: "#111", justifyContent: "space-between" }}>
+                  {st > 0.02 ? <div style={{ position: "absolute", left: 16 * k, top: "50%", height: 6 * k, borderRadius: 3 * k, background: "#D93025", width: `calc(${st * 100}% - ${32 * k * st}px)` }} /> : null}
                   <span>{shown}{f.value && typed(i) > 0 && typed(i) < f.value.length ? <span style={{ borderLeft: `${3 * k}px solid ${IG_BLUE}`, marginLeft: 2 }} /> : null}</span>
                   {f.kind === "select" ? <svg width={28 * k} height={28 * k} viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="#5f6368" strokeWidth={2.4} strokeLinecap="round" /></svg> : null}
                 </div>
@@ -344,7 +347,7 @@ export const ContactForm: React.FC<{ w: number; title: string; fields: Field[]; 
             );
           })}
         </div>
-        <div style={{ marginTop: 26 * k, height: 104 * k, borderRadius: 18 * k, background: sent > 0.5 ? "#1E8E3E" : accent, color: "#fff", fontSize: 36 * k, fontWeight: 800,
+        <div style={{ marginTop: 26 * k, height: 104 * k * Math.max(1, fs * 0.8), borderRadius: 18 * k, background: sent > 0.5 ? "#1E8E3E" : accent, color: "#fff", fontSize: 36 * kf, fontWeight: 800,
           display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${1 + 0.05 * Math.sin(Math.min(1, sent) * Math.PI)})` }}>
           {sent > 0.5 ? "Request sent" : button}
         </div>
@@ -440,8 +443,8 @@ export const IgComments: React.FC<{ w: number; h: number; creator: string; word:
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, borderTop: "1px solid #EFEFEF", padding: `${30 * k}px ${40 * k}px ${44 * k}px`, display: "flex", alignItems: "center", gap: 24 * k, background: "#fff" }}>
         <Av s={96 * k} you />
         <div style={{ flex: 1, height: 110 * k, borderRadius: 55 * k, border: "2px solid #DBDBDB", display: "flex", alignItems: "center", padding: `0 ${18 * k}px 0 ${36 * k}px`, justifyContent: "space-between",
-          fontSize: 44 * k, color: shown ? "#000" : "#737373" }}>
-          <span style={{ fontWeight: shown ? 700 : 400 }}>{shown && posted < 0.05 ? shown : `Add a comment for ${creator}...`}{shown && posted < 0.05 && typed < word.length + 0.5 ? <span style={{ borderLeft: `${4 * k}px solid ${IG_BLUE}`, marginLeft: 4 }} /> : null}</span>
+          fontSize: 44 * k, color: shown && posted < 0.05 ? "#000" : "#737373" }}>
+          <span style={{ fontWeight: shown && posted < 0.05 ? 700 : 400 }}>{shown && posted < 0.05 ? shown : `Add a comment for ${creator}...`}{shown && posted < 0.05 && typed < word.length + 0.5 ? <span style={{ borderLeft: `${4 * k}px solid ${IG_BLUE}`, marginLeft: 4 }} /> : null}</span>
           {shown && posted < 0.05 ? (
             <div style={{ width: 84 * k, height: 84 * k, borderRadius: "50%", background: IG_BLUE, display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${1 - 0.12 * sendPress})` }}>
               <svg width={40 * k} height={40 * k} viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="#fff" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -452,3 +455,96 @@ export const IgComments: React.FC<{ w: number; h: number; creator: string; word:
     </div>
   );
 };
+
+// ---------------------------------------------------------------- Google search results (mobile, light) with one Search ad on top
+/** typed = characters of `query` shown (cursor while typing). ad = the plumber's Search ad; adGone 0..1 collapses it (negative
+ *  keywords) and the organic results move up. press 0..1 darkens the ad (a tap). Generic names only; no real brands. */
+export type GResult = { site: string; url: string; title: string; line: string };
+export const GoogleResults: React.FC<{ w: number; h: number; query: string; typed?: number; ad?: GResult; adGone?: number; press?: number;
+  results: GResult[]; showResults?: number }> = ({ w, h, query, typed, ad, adGone = 0, press = 0, results, showResults = 1 }) => {
+  const k = w / 1000;
+  const shown = typed === undefined ? query : query.slice(0, Math.floor(typed));
+  const typing = typed !== undefined && typed < query.length + 0.5;
+  const G = ["#4285F4", "#EA4335", "#FBBC05", "#4285F4", "#34A853", "#EA4335"];
+  const Res: React.FC<{ r: GResult; sponsored?: boolean }> = ({ r, sponsored }) => (
+    <div style={{ padding: `${30 * k}px ${44 * k}px`, borderBottom: `${8 * k}px solid #F1F3F4` }}>
+      {sponsored ? <div style={{ fontSize: 30 * k, fontWeight: 700, color: "#202124", marginBottom: 14 * k }}>Sponsored</div> : null}
+      <div style={{ display: "flex", alignItems: "center", gap: 18 * k }}>
+        <div style={{ width: 58 * k, height: 58 * k, borderRadius: "50%", background: sponsored ? "#FDE7DA" : "#E8EAED", display: "flex", alignItems: "center", justifyContent: "center",
+          fontSize: 28 * k, fontWeight: 800, color: sponsored ? "#E8590C" : "#5F6368" }}>{r.site[0]}</div>
+        <div>
+          <div style={{ fontSize: 32 * k, color: "#202124" }}>{r.site}</div>
+          <div style={{ fontSize: 28 * k, color: "#4D5156" }}>{r.url}</div>
+        </div>
+      </div>
+      <div style={{ fontSize: 46 * k, color: "#1A0DAB", marginTop: 16 * k, lineHeight: 1.22 }}>{r.title}</div>
+      <div style={{ fontSize: 32 * k, color: "#4D5156", marginTop: 10 * k, lineHeight: 1.35 }}>{r.line}</div>
+    </div>
+  );
+  return (
+    <div style={{ width: w, height: h, background: "#fff", borderRadius: 48 * k, overflow: "hidden", fontFamily: UI, position: "relative",
+      boxShadow: "0 50px 110px rgba(20,20,50,.18), 0 10px 26px rgba(20,20,50,.10)" }}>
+      <div style={{ textAlign: "center", fontSize: 74 * k, fontWeight: 500, letterSpacing: -1, marginTop: 34 * k, fontFamily: "Arial, sans-serif" }}>
+        {"Google".split("").map((c, i) => <span key={i} style={{ color: G[i] }}>{c}</span>)}
+      </div>
+      <div style={{ margin: `${24 * k}px ${36 * k}px 0`, height: 108 * k, borderRadius: 54 * k, boxShadow: "0 2px 10px rgba(32,33,36,.22)", display: "flex", alignItems: "center",
+        padding: `0 ${34 * k}px`, gap: 22 * k, fontSize: 42 * k, color: "#202124" }}>
+        <svg width={40 * k} height={40 * k} viewBox="0 0 24 24"><circle cx={10} cy={10} r={6.5} fill="none" stroke="#5F6368" strokeWidth={2.4} /><path d="M15 15l6 6" stroke="#5F6368" strokeWidth={2.4} strokeLinecap="round" /></svg>
+        <span>{shown}{typing ? <span style={{ borderLeft: `${4 * k}px solid #1A73E8`, marginLeft: 3 }} /> : null}</span>
+      </div>
+      <div style={{ display: "flex", gap: 44 * k, padding: `${26 * k}px ${48 * k}px 0`, fontSize: 32 * k, color: "#5F6368", borderBottom: "1px solid #E8EAED" }}>
+        {["All", "Images", "Videos", "Shopping", "News"].map((tab, i) => (
+          <div key={tab} style={{ paddingBottom: 18 * k, color: i === 0 ? "#1A73E8" : "#5F6368", borderBottom: i === 0 ? `${5 * k}px solid #1A73E8` : "none", fontWeight: i === 0 ? 600 : 400 }}>{tab}</div>
+        ))}
+      </div>
+      <div style={{ opacity: showResults, transform: `translateY(${(1 - showResults) * 30 * k}px)` }}>
+        {ad ? (
+          <div style={{ maxHeight: `${(1 - adGone) * 520 * k}px`, overflow: "hidden", opacity: 1 - adGone, background: press > 0 ? `rgba(26,115,232,${0.08 * press})` : "transparent" }}>
+            <Res r={ad} sponsored />
+          </div>
+        ) : null}
+        {results.map((r, i) => <Res key={i} r={r} />)}
+      </div>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------- Google Ads "Search terms" report (light), generic rows
+/** hi(i) 0..1 = yellow row highlight; out(i) 0..1 = row struck through + "Excluded"; titleMark 0..1 = highlighter on the page title. */
+export type TermRow = { term: string; clicks: number };
+export const SearchTermsReport: React.FC<{ w: number; rows: TermRow[]; show?: (i: number) => number; hi?: (i: number) => number; out?: (i: number) => number; titleMark?: number }> =
+  ({ w, rows, show = () => 1, hi = () => 0, out = () => 0, titleMark = 0 }) => {
+    const k = w / 1000;
+    return (
+      <div style={{ width: w, background: "#fff", borderRadius: 40 * k, overflow: "hidden", fontFamily: UI, boxShadow: "0 50px 110px rgba(20,20,50,.16), 0 10px 26px rgba(20,20,50,.10)" }}>
+        <div style={{ padding: `${34 * k}px ${44 * k}px ${20 * k}px`, display: "flex", alignItems: "center", gap: 20 * k }}>
+          <svg width={54 * k} height={54 * k} viewBox="0 0 24 24"><path d="M3 18L9.5 6.5" stroke="#FBBC04" strokeWidth={4.6} strokeLinecap="round" /><path d="M14.5 6.5L21 18" stroke="#4285F4" strokeWidth={4.6} strokeLinecap="round" /><circle cx={5} cy={18.2} r={2.6} fill="#34A853" /></svg>
+          <div style={{ fontSize: 34 * k, color: "#5F6368" }}>Google Ads</div>
+        </div>
+        <div style={{ padding: `0 ${44 * k}px ${26 * k}px` }}>
+          <span style={{ position: "relative", fontSize: 66 * k, fontWeight: 500, color: "#202124" }}>
+            <span style={{ position: "absolute", left: -8 * k, right: `${(1 - titleMark) * 100}%`, top: "22%", bottom: "4%", background: "#FFD43B", borderRadius: 8 * k, opacity: titleMark > 0 ? 1 : 0 }} />
+            <span style={{ position: "relative" }}>Search terms</span>
+          </span>
+        </div>
+        <div style={{ display: "flex", padding: `${18 * k}px ${44 * k}px`, background: "#F8F9FA", borderTop: "1px solid #E8EAED", borderBottom: "1px solid #E8EAED", fontSize: 30 * k, fontWeight: 600, color: "#5F6368" }}>
+          <div style={{ flex: 1 }}>Search term</div><div style={{ width: 230 * k, textAlign: "right" }}>Clicks</div>
+        </div>
+        {rows.map((r, i) => {
+          const s = show(i), h = hi(i), o = out(i);
+          return (
+            <div key={i} style={{ position: "relative", display: "flex", alignItems: "center", padding: `0 ${44 * k}px`, height: 118 * k, borderBottom: "1px solid #EEF0F2",
+              background: h > 0 ? `rgba(255,212,59,${0.55 * h})` : "#fff", opacity: s, transform: `translateY(${(1 - s) * 20 * k}px)` }}>
+              <div style={{ flex: 1, fontSize: 44 * k, color: o > 0.5 ? "#9AA0A6" : "#1A0DAB", position: "relative" }}>
+                {r.term}
+                {o > 0.02 ? <div style={{ position: "absolute", left: -6 * k, top: "52%", height: 6 * k, borderRadius: 3 * k, background: "#D93025", width: `${o * 100}%` }} /> : null}
+              </div>
+              <div style={{ width: 230 * k, textAlign: "right", fontSize: o > 0.5 ? 32 * k : 44 * k, fontWeight: o > 0.5 ? 700 : 400, color: o > 0.5 ? "#D93025" : "#202124" }}>
+                {o > 0.5 ? "Excluded" : r.clicks}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
