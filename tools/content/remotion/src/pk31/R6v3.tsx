@@ -35,6 +35,9 @@ const SHOW: [number, number][] = [[0, C1], [C1, C2], [C3, C4], [C8, END]];
 const SHOTS: Shot[] = SHOW.filter(([a]) => a > 0).map(([a, b]) => ({ a, b, z: 1.0, x: 540, y: 960 }));
 
 const CAP_Y = 1350; // per-reel y (pk31 §1)
+// review round 2: in the first frames of the full-screen hook (1.15x easing out) his chin reaches ~y 1530, so the first
+// chunk ("Steal this reply", 0 -> ~0.9 s) sits below the chin on the shirt; every later chunk keeps CAP_Y
+const HOOK_CAP_Y = 1640;
 const SPEC = [
   "Steal this reply", "for your next", "one-star review.",
   "But why?",
@@ -234,7 +237,7 @@ export const R6v3: React.FC = () => {
       <Scene a={C5} b={C6}><Wrong /></Scene>
       <Scene a={C6} b={C7}><Fix /></Scene>
       <Scene a={C7} b={C8}><Seen /></Scene>
-      <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
+      <Captions31 W={WORDS} chunks={CHUNKS} y={CHUNKS[0] && t < CHUNKS[0].b ? HOOK_CAP_Y : CAP_Y} />
       <Audio src={staticFile("e31/r6/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx31/r6" />
     </AbsoluteFill>
