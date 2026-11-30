@@ -55,7 +55,7 @@ const SplitForm: React.FC = () => {
   const t = useT();
   if (modeAt(t) !== "split") return null;
   let node: React.ReactNode;
-  const h = t < C(0) ? 610 : CARD.h; // hook: he leans in (hair to ~y 654), so the card stops at 610
+  const h = t < C(0) ? 550 : CARD.h; // hook: he leans in (stray hairs reach ~y 593 on frame 0), so the card stops at 550 (>= 30 px clear)
   if (t < C(0)) {
     node = <FormCard w={CARD.w} h={h} scroll={[0.05, C(0) - 0.15, 1150]} />;
   } else if (t < C(8)) {

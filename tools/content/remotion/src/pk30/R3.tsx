@@ -192,8 +192,8 @@ export const R3: React.FC = () => {
       {t < C(0) ? <CamLayer src="e30/r3/person.webm" transform={tr} transparent /> : null}
       <GoalSlots a={C(0) + 3 / FPS} b={at("hi,") - 0.03} y={130} label="MY GOAL" />
       <LowerThird a={at("hi,") - 0.03} b={C(2)} x={90} y={520} small="hi, my name is" big="Nick" />
-      <Sticker a={at("websites") - 0.03} b={C(2)} x={730} y={735} text="websites" size={40} />
-      <Sticker a={at("plumbers") - 0.03} b={C(2)} x={700} y={815} text="for plumbers" size={40} bg="white" color={CHARCOAL} rot={4} />
+      <Sticker a={at("websites") - 0.03} b={C(2)} x={790} y={690} text="websites" size={40} rot={-3} />
+      <Sticker a={at("plumbers") - 0.03} b={C(2)} x={730} y={815} text="for plumbers" size={40} bg="white" color={CHARCOAL} rot={2} dy={50} swing={0} /* rises from below: never crosses "websites"; >= 30 px clear of his jaw */ />
       <Scoreboard />
       <Prospects />
       <CanvasCut a={CANVAS_W[0]} b={CANVAS_W[1]} WORDS={WORDS} from={idx("after")} to={idx("charge.")} keyWords={["free", "website"]}>

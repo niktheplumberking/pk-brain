@@ -207,15 +207,16 @@ const YearBars: React.FC = () => {
 /** Split 4 (C6-C7): track the costs per booked job, compare it to ranking higher on Google. */
 const Compare: React.FC = () => {
   const t = useT();
-  const a = at("track") - 0.03, b = C(7); // reveals on his words ("So track the costs per booked job")
+  // the panel is on screen, steady, from the cut frame (no entrance motion); only its text reveals, on his words
+  const a = C(6), b = C(7);
   if (t < a || t >= b) return null;
-  const tTrack = a, tCosts = at("costs") - 0.03, tPer = at("per", idx("costs")) - 0.03, tJob = at("booked") - 0.03, tCmp = at("compare") - 0.03, tRank = at("ranking") - 0.03, tG = at("Google,") - 0.03;
-  const row = (on: number, children: React.ReactNode) => { const s = sp(t, on, { damping: 16, stiffness: 280, mass: 0.5 }); return t < on ? null : <div style={{ transform: `translateX(${-30 * (1 - s)}px)` }}>{children}</div>; };
+  const tTrack = at("track") - 0.03, tCosts = at("costs") - 0.03, tPer = at("per", idx("costs")) - 0.03, tJob = at("booked") - 0.03, tCmp = at("compare") - 0.03, tRank = at("ranking") - 0.03, tG = at("Google,") - 0.03;
+  const row = (on: number, children: React.ReactNode) => { const s = sp(t, on, { damping: 16, stiffness: 280, mass: 0.5 }); return <div style={{ opacity: t < on ? 0 : 1, transform: `translateX(${t < on ? 0 : -30 * (1 - s)}px)` }}>{children}</div>; }; // hidden rows keep their space: the panel never changes size
   // mini results list: one result climbs from 4th to 1st at "higher"
   const climb = interpolate(t, [at("higher"), at("higher") + 0.5], [3, 0], { ...clamp, easing: easeOut });
   return (
-    <Panel a={a} b={b} x={70} y={70} w={940} pad={40} hard>
-      {row(tTrack, <div style={{ fontWeight: 900, fontSize: 56 }}>Track <span style={{ opacity: t >= tCosts ? 1 : 0 }}>the costs </span><span style={{ opacity: t >= tPer ? 1 : 0 }}>per </span><span style={{ color: PINK, opacity: t >= tJob ? 1 : 0 }}>booked job</span></div>)}
+    <Panel a={a} b={b} x={70} y={70} w={940} pad={40} hard from={0}>
+      {row(tTrack, <div style={{ fontWeight: 900, fontSize: 56 }}><span style={{ opacity: t >= tTrack ? 1 : 0 }}>Track </span><span style={{ opacity: t >= tCosts ? 1 : 0 }}>the costs </span><span style={{ opacity: t >= tPer ? 1 : 0 }}>per </span><span style={{ color: PINK, opacity: t >= tJob ? 1 : 0 }}>booked job</span></div>)}
       {row(tCmp, <div style={{ ...small, marginTop: 22 }}>compare it to</div>)}
       {row(tRank, (
         <div style={{ marginTop: 8 }}>

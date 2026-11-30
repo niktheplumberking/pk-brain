@@ -104,15 +104,15 @@ export const Mark: React.FC<{ at: number; children: React.ReactNode; color?: str
 };
 
 /** Sticker label that drops in from above with a -5 deg tilt and settles (3 f + 4 f). */
-export const Sticker: React.FC<{ a: number; b: number; x: number; y: number; text: string; bg?: string; color?: string; size?: number; rot?: number }> =
-  ({ a, b, x, y, text, bg = PINK, color = "white", size = 52, rot = -5 }) => {
+export const Sticker: React.FC<{ a: number; b: number; x: number; y: number; text: string; bg?: string; color?: string; size?: number; rot?: number; dy?: number; swing?: number }> =
+  ({ a, b, x, y, text, bg = PINK, color = "white", size = 52, rot = -5, dy = -80, swing = -14 }) => {
     const t = useT();
     const v = io(t, a, b, { damping: 12, stiffness: 300, mass: 0.5 });
     if (!v) return null;
     return (
       <div style={{ position: "absolute", left: x, top: y, padding: `${size * 0.28}px ${size * 0.55}px`, background: bg, color, borderRadius: size * 0.32,
         fontFamily: FONT, fontWeight: 900, fontSize: size, letterSpacing: -0.5, boxShadow: "0 14px 34px rgba(0,0,0,.35)", whiteSpace: "nowrap",
-        transform: `translateY(${-80 * (1 - v.s)}px) rotate(${rot * v.s + (1 - v.s) * -14}deg)`, opacity: Math.min(1, v.s * 2) * (1 - v.out),
+        transform: `translateY(${dy * (1 - v.s)}px) rotate(${rot * v.s + (1 - v.s) * swing}deg)`, opacity: Math.min(1, v.s * 2) * (1 - v.out),
         filter: `blur(${v.out * 8}px)` }}>
         {text}
       </div>
