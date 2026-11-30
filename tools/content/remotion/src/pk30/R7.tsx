@@ -1,7 +1,7 @@
 // Batch 1 reel #7 - skit: marketer vs plumber (Nick plays both). Two takes from the same locked tripod are composited
 // into one frame (left half = MARKETER clip, right half = PLUMBER clip, 40 px feathered seam at x 520 over the lamp, the
-// plumber layer shifted 6/4 px and gain-matched per frame) by the work script /tmp/claude-0/edit/b1/comp7.py (temporary, not in the repo); the listener plays idle footage of the
-// other role. Ending per Nick's note: the marketer points at the plumber during the last line, then "Yeah, he is right."
+// plumber layer shifted 6/4 px with edge-replicated borders and gain-matched per frame) by
+// tools/content/edit/skit_split_composite.py; the listener plays idle footage of the other role. Ending per Nick's note: the marketer points at the plumber during the last line, then "Yep, he is right." (he says "Yep": the word stops on a closed lip)
 // Comic style: role label over the speaker's side while each talks, punch-in toward the speaker at each cut, prop cards
 // in the top band (report, calls, lead price, quality, cancel, website, contract, the lesson). No grade, no sfx.
 import React from "react";
@@ -10,8 +10,9 @@ import { WORDS } from "./r7_words";
 import { CHARCOAL, Captions, FPS, Move, PINK, buildChunks, clamp, focusTransform, sp, track, useT } from "../pk29/lib29";
 import { Card, Chip, KeyIcon, LineStrike, Phone, useIn } from "./compB";
 
-export const R7_SECONDS = 1338 / FPS; // 44.6
-const CUTF = [74, 152, 252, 397, 440, 517, 614, 690, 816, 961, 999, 1062, 1203, 1295];
+export const R7_SECONDS = 1305 / FPS; // 43.5 (pauses over 0.25 s tightened)
+// real cuts only. Pauses tightened inside one take leave 1-2 frame skips (out 307, 521, 786, 811, 1203): not cuts.
+const CUTF = [74, 152, 252, 392, 435, 506, 601, 677, 801, 945, 983, 1038, 1179, 1270];
 const C = CUTF.map((f) => f / FPS);
 const at = (i: number) => WORDS[i].s;
 const GREY = "rgba(20,20,20,.45)";
@@ -35,26 +36,27 @@ const CAM: Move[] = [
   { t: C[9], z: 1.36, x: MX, y: ZY, d: 0 },
   { t: C[10], z: 1.24, x: MX, y: ZY, d: 0 },
   { t: C[11], z: 1.12, x: 620, y: 930, d: 0 }, // plumber to camera
+  { t: at(134) - 0.05, z: 1.26, x: PX, y: ZY, d: 0 }, // punch on "guys" (lesson card follows at "never")
   { t: C[12], z: 1.0, x: 540, y: 960, d: 0 }, // wide: the marketer points while he finishes
   { t: C[13], z: 1.0, x: 540, y: 960, d: 0 },
-  { t: C[13] + 0.35, z: 1.08, x: 480, y: 930, d: 0.9 }, // "Yeah, he is right." after the label pop
+  { t: C[13] + 0.35, z: 1.08, x: 480, y: 930, d: 0.9 }, // "Yep, he is right." after the label pop
 ];
 
 const SPEC = [
   "*Buddy, you just got", "*40,000 *impressions.",
-  "Oh, that's actually *cool.", "How many *calls did we *get?",
-  "*Well, *impressions are", "something *similar to the *call.", "How many did *you *get?",
-  "*Really?", "Because I only got", "like *two *calls,", "and *both *calls were", "from the *guys *similar to *you.",
+  "Oh, that's actually *cool.", "How many *calls", "did we *get?",
+  "*Well, *impressions are", "something *similar", "to the *call.", "How many did *you *get?",
+  "*Really?", "Because I only got", "like *two *calls,", "and *both *calls were", "from the *guys", "*similar to *you.",
   "*Okay, *okay, *okay,", "I *got *it.",
   "I'm gonna *buy you", "*new *leads,", "but it's gonna *cost you", "*50 *bucks.",
   "I *don't *think you", "quite *match the *quality", "you *described,",
   "so I'm *just *not", "gonna *continue", "*working with you.",
   "And I *also need you", "to *send me *back", "my *website", "so that I can have", "*full *control over it,", "*okay?",
-  "*Okay,", "but are you *sure", "about *that?", "Because your *Google *profile",
-  "and *website", "are *under *our *name,", "and you've *signed", "for a *12-month *contract.",
-  "And this is *exactly, *guys,", "why you should", "*never *ever *ask", "for *anything *else", "rather than *call,",
-  "and *always *keep", "*everything", "under your *full *ownership.",
-  "*Yeah, he is *right.",
+  "*Okay,", "but are you *sure", "about *that?", "Because your", "*Google *profile",
+  "and *website", "are *under *our *name,", "and you've *signed", "for a *12-month", "*contract.",
+  "And this is *exactly,", "*guys,", "why you should", "*never *ever *ask", "for *anything *else", "rather than *call,",
+  "and *always *keep", "*everything", "under your", "*full *ownership.",
+  "*Yep, he is *right.",
 ];
 const CHUNKS = buildChunks(WORDS, SPEC, C);
 CHUNKS.forEach((c) => { const cut = C.find((x) => x > c.a && x <= WORDS[c.words[0].i].s); if (cut !== undefined) c.a = cut; });
@@ -135,7 +137,7 @@ const CallsCard: React.FC = () => {
         <div key={i} style={{ display: "flex", alignItems: "center", gap: 16, marginTop: 10, padding: "10px 4px", borderTop: "2px solid #F1F3F4", opacity: rows[i], transform: `translateX(${24 * (1 - rows[i])}px)` }}>
           <Phone size={38} /><span style={{ fontSize: 40, fontWeight: 900 }}>Call {i + 1}</span>
           {t >= tagT ? <span style={{ marginLeft: "auto", padding: "6px 18px", borderRadius: 999, background: PINK, color: "white", fontSize: 30, fontWeight: 800,
-            transform: `scale(${0.6 + 0.4 * tag})`, opacity: tag }}>another marketer</span> : null}
+            transform: `scale(${0.6 + 0.4 * tag})`, opacity: tag }}>the guys similar to you</span> : null}
         </div>
       ) : null)}
     </Card>
@@ -160,20 +162,20 @@ const LeadCard: React.FC = () => {
   );
 };
 
-// "I don't think you quite match the quality you described" (what was promised vs what came, from this skit)
+// "I don't think you quite match the quality you described" (his words only: you, not a match, the quality you described)
 const QualityCard: React.FC = () => {
-  const a = at(73) - 0.05, b = C[6];
-  const got = useIn(at(74));
+  const a = at(69) - 0.05, b = C[6];
+  const t = useT();
+  const neT = at(71) - 0.04, ne = useIn(neT);
+  const qT = at(73) - 0.04, q = useIn(qT);
   return (
     <Card a={a} b={b} x={130} y={100} w={820} pad={26}>
-      <div style={{ display: "flex", gap: 18 }}>
-        <div style={{ flex: 1, padding: "14px 18px", borderRadius: 20, background: "#F1F3F4" }}>
-          <Label>DESCRIBED</Label>
-          <div style={{ fontSize: 40, fontWeight: 900, marginTop: 6 }}>40,000 impressions</div>
-        </div>
-        <div style={{ flex: 1, padding: "14px 18px", borderRadius: 20, background: "#FDE7F0", opacity: got, transform: `translateX(${20 * (1 - got)}px)` }}>
-          <Label>DELIVERED</Label>
-          <div style={{ fontSize: 40, fontWeight: 900, marginTop: 6, color: PINK }}>2 calls</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <div style={{ padding: "14px 26px", borderRadius: 20, background: "#F1F3F4", fontSize: 44, fontWeight: 900 }}>You</div>
+        <div style={{ width: 70, textAlign: "center", fontSize: 72, fontWeight: 900, color: PINK, lineHeight: 1, opacity: t >= neT ? ne : 0,
+          transform: `scale(${0.6 + 0.4 * ne})` }}>&ne;</div>
+        <div style={{ flex: 1, padding: "14px 18px", borderRadius: 20, background: "#FDE7F0", opacity: t >= qT ? q : 0, transform: `translateX(${20 * (1 - q)}px)` }}>
+          <div style={{ fontSize: 38, fontWeight: 900, lineHeight: 1.15 }}>the quality <span style={{ color: PINK }}>you described</span></div>
         </div>
       </div>
     </Card>
@@ -251,23 +253,24 @@ const ContractCard: React.FC = () => {
   );
 };
 
-// "never ever ask for anything else rather than call, and always keep everything under your full ownership"
+// "never ever ask for anything else rather than call, and always keep everything under your full ownership" (his words)
 const LessonCard: React.FC = () => {
-  const a = at(140) - 0.05, b = C[13];
+  const a = at(138) - 0.05, b = C[13];
   const t = useT();
+  const elseT = at(142) - 0.04, els = useIn(elseT);
   const callT = at(146) - 0.04, call = useIn(callT);
-  const ownT = at(150) - 0.04, own = useIn(ownT);
+  const ownT = at(149) - 0.04, own = useIn(ownT);
   return (
     <Card a={a} b={b} x={110} y={90} w={860} pad={26} dark>
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 20, minHeight: 70 }}>
         <span style={{ fontSize: 32, fontWeight: 800, letterSpacing: 3, color: "rgba(255,255,255,.6)" }}>ASK FOR</span>
-        <span style={{ position: "relative", fontSize: 46, fontWeight: 900, color: "rgba(255,255,255,.6)" }}>impressions<LineStrike a={at(143) - 0.04} h={6} /></span>
-        {t >= callT ? <span style={{ fontSize: 56, fontWeight: 900, color: PINK, transform: `scale(${0.6 + 0.4 * call})`, opacity: call }}>calls</span> : null}
+        {t >= elseT ? <span style={{ position: "relative", fontSize: 46, fontWeight: 900, color: "rgba(255,255,255,.6)", opacity: els }}>anything else<LineStrike a={at(144) - 0.04} h={6} /></span> : null}
+        {t >= callT ? <span style={{ fontSize: 56, fontWeight: 900, color: PINK, transform: `scale(${0.6 + 0.4 * call})`, opacity: call }}>call</span> : null}
       </div>
       {t >= ownT ? (
         <div style={{ marginTop: 16, paddingTop: 14, borderTop: "2px solid rgba(255,255,255,.12)", display: "flex", alignItems: "center", gap: 20, opacity: own, transform: `translateY(${12 * (1 - own)}px)` }}>
           <span style={{ fontSize: 32, fontWeight: 800, letterSpacing: 3, color: "rgba(255,255,255,.6)" }}>KEEP</span>
-          <span style={{ fontSize: 46, fontWeight: 900 }}>everything in <span style={{ color: PINK }}>your name</span></span>
+          <span style={{ fontSize: 40, fontWeight: 900, lineHeight: 1.15 }}>everything under your <span style={{ color: PINK }}>full ownership</span></span>
         </div>
       ) : null}
     </Card>
