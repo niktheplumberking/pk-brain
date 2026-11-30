@@ -4,10 +4,10 @@ export const SFX = [
   "file": "whoosh_airy.mp3",
   "at": 1.083,
   "from": 0.0,
-  "vol": 0.1195,
+  "vol": 0.0735,
   "dur": 1.0,
   "why": "cut to the goal canvas (5 plumber clients)",
-  "note": "event 1.83s voice peak -15.0 dBFS (+-0.5 s), sfx peak -> -25.0 dBFS (-18.5 dB)"
+  "note": "event 1.83s voice peak -15.0 dBFS (+-0.5 s), sfx peak -> -25.0 dBFS (-22.7 dB)"
  },
  {
   "file": "marker.mp3",
@@ -22,9 +22,9 @@ export const SFX = [
   "file": "swipe.mp3",
   "at": 4.7,
   "from": 1.16,
-  "vol": 0.096,
+  "vol": 0.0746,
   "why": "phone with the plumber site rises in",
-  "note": "event 5.30s voice peak -16.7 dBFS (+-0.5 s), sfx peak -> -26.7 dBFS (-20.4 dB)"
+  "note": "event 5.30s voice peak -16.7 dBFS (+-0.5 s), sfx peak -> -26.7 dBFS (-22.5 dB)"
  },
  {
   "file": "dial_beeps.mp3",
@@ -37,12 +37,12 @@ export const SFX = [
  },
  {
   "file": "thud.mp3",
-  "at": 12.21,
+  "at": 12.09,
   "from": 0.0,
-  "vol": 0.0819,
+  "vol": 0.0677,
   "dur": 0.8,
   "why": "600+ lands",
-  "note": "event 12.28s voice peak -13.8 dBFS (+-0.5 s), sfx peak -> -23.8 dBFS (-21.7 dB)"
+  "note": "event 12.28s voice peak -13.8 dBFS (+-0.5 s), sfx peak -> -23.8 dBFS (-23.4 dB)"
  },
  {
   "file": "pop_glass.mp3",
@@ -81,20 +81,20 @@ export const SFX = [
  },
  {
   "file": "whoosh_medium.mp3",
-  "at": 23.18,
+  "at": 23.26,
   "from": 0.0,
-  "vol": 0.4476,
+  "vol": 0.2355,
   "dur": 1.2,
   "why": "cut to the browser",
-  "note": "event 24.09s voice peak -8.8 dBFS (+-0.5 s), sfx peak -> -18.8 dBFS (-7.0 dB)"
+  "note": "event 24.09s voice peak -12.3 dBFS (+-0.5 s), sfx peak -> -22.3 dBFS (-12.6 dB)"
  },
  {
   "file": "pop_glass.mp3",
   "at": 24.5,
   "from": 0.17,
-  "vol": 0.2841,
+  "vol": 0.2747,
   "why": "the site builds on 'build'",
-  "note": "event 24.92s voice peak -12.3 dBFS (+-0.5 s), sfx peak -> -22.3 dBFS (-10.9 dB)"
+  "note": "event 24.92s voice peak -12.6 dBFS (+-0.5 s), sfx peak -> -22.6 dBFS (-11.2 dB)"
  },
  {
   "file": "marker.mp3",
@@ -109,69 +109,69 @@ export const SFX = [
   "file": "whoosh_airy.mp3",
   "at": 28.05,
   "from": 0.0,
-  "vol": 0.1827,
+  "vol": 0.1123,
   "dur": 1.0,
   "why": "flash dip into the owner still",
-  "note": "event 28.80s voice peak -11.3 dBFS (+-0.5 s), sfx peak -> -21.3 dBFS (-14.8 dB)"
+  "note": "event 28.80s voice peak -11.3 dBFS (+-0.5 s), sfx peak -> -21.3 dBFS (-19.0 dB)"
  },
  {
   "file": "chime.mp3",
-  "at": 30.53,
+  "at": 30.42,
   "from": 0.0,
-  "vol": 0.502,
+  "vol": 0.2699,
   "dur": 1.2,
   "why": "payoff word 'trust'",
-  "note": "event 30.95s voice peak -11.9 dBFS (+-0.5 s), sfx peak -> -21.9 dBFS (-6.0 dB)"
+  "note": "event 30.95s voice peak -11.9 dBFS (+-0.5 s), sfx peak -> -21.9 dBFS (-11.4 dB)"
  },
  {
   "file": "swipe.mp3",
   "at": 31.93,
   "from": 1.16,
-  "vol": 0.1904,
+  "vol": 0.148,
   "why": "cut to the ? / 5 canvas",
-  "note": "event 32.53s voice peak -10.7 dBFS (+-0.5 s), sfx peak -> -20.7 dBFS (-14.4 dB)"
+  "note": "event 32.53s voice peak -10.7 dBFS (+-0.5 s), sfx peak -> -20.7 dBFS (-16.6 dB)"
  },
  {
   "file": "counter.mp3",
-  "at": 35.4,
-  "from": 1.17,
-  "vol": 0.1574,
-  "dur": 0.55,
-  "why": "slot reel spins",
-  "note": "event 35.45s voice peak -17.3 dBFS (+-0.5 s), sfx peak -> -27.3 dBFS (-16.1 dB)"
+  "at": 35.02,
+  "from": 1.14,
+  "vol": 0.1772,
+  "dur": 0.28,
+  "why": "slot reel spins from 'actually'",
+  "note": "event 35.10s voice peak -16.2 dBFS (+-0.5 s), sfx peak -> -26.2 dBFS (-15.0 dB)"
  },
  {
   "file": "thud.mp3",
-  "at": 35.96,
+  "at": 35.35,
   "from": 0.0,
-  "vol": 0.0454,
+  "vol": 0.043,
   "dur": 0.25,
-  "why": "? lands on 'by'",
-  "note": "event 36.03s voice peak -17.0 dBFS (+-0.5 s), sfx peak -> -29.0 dBFS (-26.9 dB)"
+  "why": "? lands on 'able'",
+  "note": "event 35.54s voice peak -17.3 dBFS (+-0.5 s), sfx peak -> -27.8 dBFS (-27.3 dB)"
  },
  {
   "file": "whoosh_airy.mp3",
-  "at": 37.34,
+  "at": 36.87,
   "from": 0.45,
-  "vol": 0.132,
+  "vol": 0.0812,
   "dur": 0.55,
-  "why": "the IG profile enters on 'hit'",
-  "note": "event 37.64s voice peak -14.1 dBFS (+-0.5 s), sfx peak -> -24.1 dBFS (-17.6 dB)"
+  "why": "the IG profile enters on 'make'",
+  "note": "event 37.17s voice peak -14.1 dBFS (+-0.5 s), sfx peak -> -24.1 dBFS (-21.8 dB)"
  },
  {
   "file": "tap_glassy.mp3",
-  "at": 37.99,
+  "at": 37.8,
   "from": 0.0,
-  "vol": 0.2707,
-  "why": "finger taps Follow",
-  "note": "event 37.99s voice peak -16.1 dBFS (+-0.5 s), sfx peak -> -26.1 dBFS (-11.3 dB)"
+  "vol": 0.2695,
+  "why": "finger taps Follow on 'that'",
+  "note": "event 37.80s voice peak -16.1 dBFS (+-0.5 s), sfx peak -> -26.1 dBFS (-11.4 dB)"
  },
  {
   "file": "pop_glass.mp3",
-  "at": 38.1,
+  "at": 37.9,
   "from": 0.57,
   "vol": 0.1827,
   "why": "Follow -> Following",
-  "note": "event 38.12s voice peak -16.1 dBFS (+-0.5 s), sfx peak -> -26.1 dBFS (-14.8 dB)"
+  "note": "event 37.92s voice peak -16.1 dBFS (+-0.5 s), sfx peak -> -26.1 dBFS (-14.8 dB)"
  }
 ] as const;

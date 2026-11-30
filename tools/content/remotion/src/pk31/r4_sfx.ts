@@ -4,35 +4,35 @@ export const SFX = [
   "file": "whoosh_airy.mp3",
   "at": 0.4,
   "from": 0.45,
-  "vol": 0.3195,
+  "vol": 0.1031,
   "dur": 0.55,
-  "why": "cut to the long form on a phone",
-  "note": "event 0.70s voice peak -6.4 dBFS (+-0.5 s), sfx peak -> -16.4 dBFS (-9.9 dB)"
+  "why": "cut to the long form on a phone (extra dB: the master's limiter takes ~4-5 dB off the voice peaks here)",
+  "note": "event 0.70s voice peak -6.4 dBFS (+-0.5 s), sfx peak -> -22.0 dBFS (-19.7 dB)"
  },
  {
   "file": "whoosh_airy.mp3",
   "at": 4.19,
   "from": 0.45,
-  "vol": 0.145,
+  "vol": 0.0891,
   "dur": 0.55,
   "why": "flash dip into the sink still",
-  "note": "event 4.49s voice peak -13.3 dBFS (+-0.5 s), sfx peak -> -23.3 dBFS (-16.8 dB)"
+  "note": "event 4.49s voice peak -13.3 dBFS (+-0.5 s), sfx peak -> -23.3 dBFS (-21.0 dB)"
  },
  {
   "file": "drip.mp3",
   "at": 4.98,
   "from": 0.0,
-  "vol": 0.8734,
+  "vol": 0.8089,
   "why": "'water' (the object's own sound)",
-  "note": "event 5.02s voice peak -13.3 dBFS (+-0.5 s), sfx peak -> -23.3 dBFS (-1.2 dB)"
+  "note": "event 5.02s voice peak -13.3 dBFS (+-0.5 s), sfx peak -> -23.3 dBFS (-1.8 dB)"
  },
  {
   "file": "swipe.mp3",
   "at": 5.75,
   "from": 1.21,
-  "vol": 0.0824,
+  "vol": 0.0641,
   "why": "the phone with the form slides in beside his head",
-  "note": "event 6.30s voice peak -18.0 dBFS (+-0.5 s), sfx peak -> -28.0 dBFS (-21.7 dB)"
+  "note": "event 6.30s voice peak -18.0 dBFS (+-0.5 s), sfx peak -> -28.0 dBFS (-23.9 dB)"
  },
  {
   "file": "marker.mp3",
@@ -47,26 +47,26 @@ export const SFX = [
   "file": "whoosh_airy.mp3",
   "at": 9.0,
   "from": 0.45,
-  "vol": 0.0909,
+  "vol": 0.0559,
   "dur": 0.55,
   "why": "cut to the boxes canvas",
-  "note": "event 9.30s voice peak -17.3 dBFS (+-0.5 s), sfx peak -> -27.3 dBFS (-20.8 dB)"
+  "note": "event 9.30s voice peak -17.3 dBFS (+-0.5 s), sfx peak -> -27.3 dBFS (-25.0 dB)"
  },
  {
   "file": "swish_fast.mp3",
   "at": 12.18,
   "from": 0.0,
-  "vol": 0.018,
+  "vol": 0.0168,
   "why": "every box flies away on 'leave'",
-  "note": "event 12.24s voice peak -23.4 dBFS (+-0.5 s), sfx peak -> -33.4 dBFS (-34.9 dB)"
+  "note": "event 12.24s voice peak -23.4 dBFS (+-0.5 s), sfx peak -> -33.4 dBFS (-35.5 dB)"
  },
  {
   "file": "swipe.mp3",
   "at": 13.95,
   "from": 1.25,
-  "vol": 0.1027,
+  "vol": 0.0799,
   "why": "the form card enters",
-  "note": "event 14.46s voice peak -16.1 dBFS (+-0.5 s), sfx peak -> -26.1 dBFS (-19.8 dB)"
+  "note": "event 14.46s voice peak -16.1 dBFS (+-0.5 s), sfx peak -> -26.1 dBFS (-22.0 dB)"
  },
  {
   "file": "marker.mp3",
@@ -97,19 +97,19 @@ export const SFX = [
  },
  {
   "file": "trash.mp3",
-  "at": 19.11,
+  "at": 19.13,
   "from": 0.0,
-  "vol": 0.2136,
+  "vol": 0.155,
   "why": "'delete everything else': four boxes collapse",
-  "note": "event 19.40s voice peak -17.7 dBFS (+-0.5 s), sfx peak -> -27.7 dBFS (-13.4 dB)"
+  "note": "event 19.40s voice peak -17.7 dBFS (+-0.5 s), sfx peak -> -27.7 dBFS (-16.2 dB)"
  },
  {
   "file": "swipe.mp3",
   "at": 22.15,
   "from": 1.25,
-  "vol": 0.0907,
+  "vol": 0.0712,
   "why": "cut to the 4-box form",
-  "note": "event 22.66s voice peak -17.2 dBFS (+-0.5 s), sfx peak -> -27.2 dBFS (-20.8 dB)"
+  "note": "event 22.66s voice peak -17.1 dBFS (+-0.5 s), sfx peak -> -27.1 dBFS (-22.9 dB)"
  },
  {
   "file": "marker.mp3",
@@ -122,11 +122,11 @@ export const SFX = [
  },
  {
   "file": "trash.mp3",
-  "at": 24.01,
+  "at": 24.03,
   "from": 0.0,
-  "vol": 0.2177,
+  "vol": 0.158,
   "why": "the email box is removed",
-  "note": "event 24.30s voice peak -17.6 dBFS (+-0.5 s), sfx peak -> -27.6 dBFS (-13.2 dB)"
+  "note": "event 24.30s voice peak -17.6 dBFS (+-0.5 s), sfx peak -> -27.6 dBFS (-16.0 dB)"
  },
  {
   "file": "ringback_1.mp3",
@@ -141,10 +141,10 @@ export const SFX = [
   "file": "whoosh_airy.mp3",
   "at": 29.74,
   "from": 0.45,
-  "vol": 0.132,
+  "vol": 0.0812,
   "dur": 0.55,
   "why": "cut to the short form",
-  "note": "event 30.04s voice peak -14.1 dBFS (+-0.5 s), sfx peak -> -24.1 dBFS (-17.6 dB)"
+  "note": "event 30.04s voice peak -14.1 dBFS (+-0.5 s), sfx peak -> -24.1 dBFS (-21.8 dB)"
  },
  {
   "file": "typing.mp3",
@@ -157,44 +157,44 @@ export const SFX = [
  },
  {
   "file": "chime.mp3",
-  "at": 31.78,
+  "at": 31.67,
   "from": 0.0,
-  "vol": 0.2691,
+  "vol": 0.1447,
   "dur": 0.68,
   "why": "'filled': Request sent",
-  "note": "event 32.20s voice peak -17.3 dBFS (+-0.5 s), sfx peak -> -27.3 dBFS (-11.4 dB)"
+  "note": "event 32.20s voice peak -17.3 dBFS (+-0.5 s), sfx peak -> -27.3 dBFS (-16.8 dB)"
  },
  {
   "file": "swipe.mp3",
   "at": 32.48,
   "from": 1.52,
-  "vol": 0.204,
+  "vol": 0.1587,
   "why": "the IG comments sheet slides up",
-  "note": "event 32.72s voice peak -10.1 dBFS (+-0.5 s), sfx peak -> -20.1 dBFS (-13.8 dB)"
+  "note": "event 32.72s voice peak -10.1 dBFS (+-0.5 s), sfx peak -> -20.1 dBFS (-16.0 dB)"
  },
  {
   "file": "typing.mp3",
   "at": 33.55,
   "from": 1.92,
-  "vol": 1.1238,
+  "vol": 0.6319,
   "dur": 0.3,
-  "why": "SITE is typed",
-  "note": "event 33.66s voice peak -6.9 dBFS (+-0.5 s), sfx peak -> -16.9 dBFS (+1.0 dB)"
+  "why": "SITE is typed (extra dB: the master's limiter takes ~4-5 dB off the voice peaks here)",
+  "note": "event 33.66s voice peak -6.9 dBFS (+-0.5 s), sfx peak -> -21.9 dBFS (-4.0 dB)"
  },
  {
   "file": "pop_glass.mp3",
   "at": 33.86,
   "from": 0.54,
-  "vol": 0.5306,
-  "why": "send: the comment posts",
-  "note": "event 33.91s voice peak -6.9 dBFS (+-0.5 s), sfx peak -> -16.9 dBFS (-5.5 dB)"
+  "vol": 0.3124,
+  "why": "send: the comment posts (extra dB: the master's limiter takes ~4-5 dB off the voice peaks here)",
+  "note": "event 33.91s voice peak -6.9 dBFS (+-0.5 s), sfx peak -> -21.5 dBFS (-10.1 dB)"
  },
  {
   "file": "message.mp3",
   "at": 34.05,
   "from": 0.0,
-  "vol": 0.1189,
+  "vol": 0.1023,
   "why": "Nick's reply lands on 'I'll'",
-  "note": "event 34.10s voice peak -10.7 dBFS (+-0.5 s), sfx peak -> -20.7 dBFS (-18.5 dB)"
+  "note": "event 34.10s voice peak -10.7 dBFS (+-0.5 s), sfx peak -> -20.7 dBFS (-19.8 dB)"
  }
 ] as const;

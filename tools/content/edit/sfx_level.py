@@ -8,20 +8,30 @@ Writes a TS array: {file, from (s, may be > 0 trim into the file), at (s), vol (
 Optional 5th arg WIN (review 30 Nov, e.g. 0.5): measure the voice within +-WIN s instead of +-1 s, take the effect's peak from
 the part that actually plays (after not_before / dur), and also keep the effect's RMS over [t-WIN, t+WIN] at least 1 dB under
 the voice RMS there. If the voice is silent within +-WIN (peak < -45 dBFS) the +-1 s peak is the reference. Check the result
-with sfx_check31.py."""
+with sfx_check31.py. With WIN the effect is measured on its LOUDER SIDE as Remotion plays it (stereo files +3 dB per side)."""
 import json, subprocess, sys, numpy as np
 def load(p, sr=48000):
     raw = subprocess.run(['ffmpeg','-v','error','-i',p,'-ac','1','-ar',str(sr),'-f','f32le','-'], capture_output=True).stdout
     return np.frombuffer(raw, np.float32)
 def peaks(x, w=480):
     n = len(x)//w; return 20*np.log10(np.abs(x[:n*w]).reshape(n, w).max(1)+1e-9)
+def load_side(p, sr=48000):
+    # review 30 Nov round 2: level the LOUDER SIDE as Remotion plays it. A stereo file plays about +3 dB per side in a
+    # Remotion render (measured on the r3/r4/r5 masters), a mono file at 0 dB on both sides (see sfx_check31.py).
+    nat = int(subprocess.run(['ffprobe','-v','error','-select_streams','a:0','-show_entries','stream=channels','-of','csv=p=0',p],
+                             capture_output=True, text=True).stdout.strip() or 1)
+    if nat == 1: return load(p, sr)
+    raw = subprocess.run(['ffmpeg','-v','error','-i',p,'-af','pan=stereo|c0=c0|c1=c1','-ar',str(sr),'-f','f32le','-'], capture_output=True).stdout
+    x = np.frombuffer(raw, np.float32).reshape(-1, 2)
+    side = int(np.argmax(np.abs(x).max(0)))
+    return (x[:, side] * 2 ** 0.5).astype(np.float32)
 voice, sdir, plan, out = sys.argv[1:5]
 WIN = float(sys.argv[5]) if len(sys.argv) > 5 else None
 vraw = load(voice); v = peaks(vraw); rows = []
 SR = 48000
 def rms_db(x): return 10*np.log10(np.mean(np.square(x.astype(np.float64)))+1e-12)
 for p in json.load(open(plan)):
-    raw = load(f"{sdir}/{p['file']}")
+    raw = load_side(f"{sdir}/{p['file']}") if WIN is not None else load(f"{sdir}/{p['file']}")
     s = peaks(raw); spk = float(s.max()); s_at = s.argmax()*0.01
     t = p['t']; lo, hi = max(0, int((t-1)*100)), int((t+1)*100)
     vpk = float(v[lo:hi].max()); under = p.get('under', 10)
@@ -30,15 +40,20 @@ for p in json.load(open(plan)):
     nb = p.get('not_before')
     if nb is not None and start < nb: trim, start = trim + (nb - start), nb
     if WIN is not None:
-        lo2, hi2 = max(0, int((t-WIN)*100)), int((t+WIN)*100)
-        if float(v[lo2:hi2].max()) > -45: vpk = float(v[lo2:hi2].max())
-        played = raw[int(trim*SR):]
-        if 'dur' in p: played = played[:int(p['dur']*SR)]
+        # measure exactly what SfxTrack plays (frame-rounded at/from, dur) and centre the +-WIN window on the effect's real peak,
+        # sample-precise, as sfx_check31.py does (a voice peak right at a 10 ms block edge made the two disagree by 3.5 dB)
+        fr = lambda x: int(np.floor(x*30 + 0.5))  # JS Math.round, as SfxTrack
+        st_f, tr_f = fr(start)/30, fr(trim)/30
+        played = raw[fr(tr_f)*SR//30:]
+        if 'dur' in p: played = played[:fr(p['dur'])*SR//30]
+        tc = st_f + int(np.argmax(np.abs(played)))/SR
+        vw = vraw[int(max(0, tc-WIN)*SR):int((tc+WIN)*SR)]
+        if len(vw) and 20*np.log10(np.abs(vw).max()+1e-9) > -45: vpk = float(20*np.log10(np.abs(vw).max()+1e-9))
         spk = float(20*np.log10(np.abs(played).max()+1e-9))
     gain_db = (vpk-under) - spk
     if WIN is not None:
-        a0 = int(max(0, t-WIN)*SR); seg_v = vraw[a0:int((t+WIN)*SR)]
-        buf = np.zeros(len(seg_v)); o = int(start*SR) - a0
+        a0 = int(max(0, tc-WIN)*SR); seg_v = vraw[a0:int((tc+WIN)*SR)]
+        buf = np.zeros(len(seg_v)); o = fr(st_f)*SR//30 - a0
         src = played * 10**(gain_db/20)
         i0, j0 = max(0, o), max(0, -o); n = min(len(buf)-i0, len(src)-j0)
         if n > 0: buf[i0:i0+n] = src[j0:j0+n]

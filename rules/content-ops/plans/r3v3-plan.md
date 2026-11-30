@@ -12,7 +12,7 @@ Nick's #3 notes and where each is answered:
 - Stickers "websites / for plumbers", the "SO FAR" box and the "HOTTEST PROSPECT" pills: gone. Replaced by a real plumber site on a phone, a 600+ counter over a real call log, a real calendar, a real IG dialog and a browser where the site builds itself.
 - Follow -> Following: a big real IG profile card (live video avatar), a finger tap and ripple on "follow", the button flips to grey "Following", with a tap plus a pop.
 - A real-looking site instead of the grey wireframe with the "FREE" pill: a full plumber homepage (photo hero, headline, call buttons, services) builds in a browser on "build".
-- Calm zooms: static framing per shot, 1.08x opening, at most 1.30x, one reasoned push.
+- Calm zooms: static framing per shot, 1.08x opening, at most 1.30x, two reasoned pushes ("a little over", "eventually"); every other face shot static (rule 18).
 - "600+ cold calls" is kept (his number).
 
 ## Blocks
@@ -39,7 +39,7 @@ Nick's #3 notes and where each is answered:
 
 ### 7.07-11.63 · HONEST (face, 2 shots)
 - **Words:** "I'm not gonna pretend like it's going the best. So far, I've managed to do a little over"
-- **Camera:** 1.30x x 490, then 1.15x x 470 on the cut at 9.47. **Captions:** on.
+- **Camera:** 1.18x x 490 static, then 1.15x x 470 on the cut at 9.47 with one push to 1.21x on "a little over" (10.85; why: the number is coming). **Captions:** on.
 
 ### 11.63-13.67 · 600+ COLD CALLS (Db counter + real iOS Recents)
 - **Words:** "600 cold calls, I've managed to book"
@@ -82,15 +82,15 @@ Nick's #3 notes and where each is answered:
 - **Words:** "and the trust will come right after."
 - **Camera:** 1.22x, x 485. **Captions:** on. **Sfx:** chime 30.95 on "trust" (the payoff word).
 
-### 32.53-37.10 · ? / 5 (Db light canvas)
+### 32.53-37.17 · ? / 5 (Db light canvas)
 - **Words:** "Now if you're interested to see how many plumbers I'm actually able to help by the end of this year,"
-- **Shown:** "? / 5" at 380 px (no "0" anywhere: the script never says 0) and "plumber clients" from the first frame; "how many plumbers" kinetic; the slot digit spins from "able" and lands on a gold-marked "?" on "by" (36.00) and holds 1.6 s to the IG card on "hit" (37.60); "by the end of this year," at 92 px.
-- **Hold:** 4.6 s. **Sfx:** swipe 32.53, counter 35.45 (spin), thud 36.83 (? lands, 12 dB under). **Camera:** off. **Captions:** off.
+- **Shown:** "? / 5" at 380 px (no "0" anywhere: the script never says 0) and "plumber clients" from the first frame (no empty entry frame); "how many plumbers" kinetic; the slot digit spins from "actually" (35.02) and lands on a gold-marked "?" on "able" (35.42), holding 1.75 s to the IG card on "make" (37.17); "by the end of this year," at 92 px.
+- **Hold:** 4.6 s. **Sfx:** swipe 32.53, counter 35.12 (spin), thud 35.44 (? lands, 11 dB under). **Camera:** off. **Captions:** off.
 
-### 37.10-39.07 · FOLLOW (PsF white IG profile)
+### 37.17-39.07 · FOLLOW (PsF white IG profile)
 - **Words:** "make sure to hit that follow button down below."
-- **Shown:** kinetic "hit that **follow** button" at 100 px; a 900 px IG profile card (story ring with his live video, nick.bennettx, "Websites for plumbers", Follow / Message). A finger taps Follow on "follow", a blue ripple, and it flips to grey "Following ⌄".
-- **Hold:** 2.0 s. **Sfx:** whoosh_airy 37.12, tap_glassy 37.99, pop_glass 38.12. **Camera:** off. **Captions:** off.
+- **Shown:** kinetic "hit that **follow** button" at 100 px; a 900 px IG profile card (story ring with his live video, nick.bennettx, "Websites for plumbers", Follow / Message). The blue Follow button reads for 0.63 s, then a finger taps it on "that" (37.80), a blue ripple, and it flips to grey "Following ⌄", which holds 1.28 s to the end.
+- **Hold:** 1.9 s. **Sfx:** whoosh_airy 37.16, tap_glassy 37.80, pop_glass 37.93. **Camera:** off. **Captions:** off.
 
 ## Numbers
 - **Face on screen:** 15.8 s of 39.07 s = **41%** (target 25-50%); the calendar now covers 15.70-17.07, where the face was.
@@ -120,10 +120,12 @@ Nick's #3 notes and where each is answered:
 
 ## Review fixes (30 Nov)
 - **Sound-effect rule (review 30 Nov, all three reels):** each effect is now measured against the voice within ±0.5 s of where it lands (not ±1 s): peak 8-12 dB under the voice peak there, and the effect's RMS under the voice's RMS there. Levelled with `tools/content/edit/sfx_level.py ... 0.5`, checked with `tools/content/edit/sfx_check31.py`.
+- **Per channel on the master (round 2):** every effect is now checked on L and R separately in the final post-loudness master (`sfx_check31.py ... --master`), worse side 8-12 dB under the voice within ±0.5 s and RMS under the voice. Finding: a stereo sfx file plays about +3 dB per side in a Remotion render (a mono file 0 dB), so wide whooshes and chimes that read 10 dB under in a mono sum were only 4-6 dB under per side. `sfx_level.py` (with the window argument) now levels the louder side as rendered, and all effects were re-levelled.
 - **"? / 5" payoff:** the slot digit runs ? 1 2 3 4 5 and lands on "?" on "by" (36.00); the "?" holds **1.6 s** until the IG card enters on "hit" (37.60). No "0" anywhere (flag: the script has no number, so the goal is shown as a question).
 - **No-show:** the calendar holds from "no" (15.02) through "and to make things worse" to the IG cut (17.07): **2.05 s**. On "and" (15.70) the header becomes the kinetic line "and to make things **worse**".
 - **Back IG dialog:** the front card now sits at top 762, so the back card shows its full "Try Again Later" title and none of its body text.
-- **Static face 7.07-9.47:** 1.18x (was 1.30x), with a 0.6 s push to 1.25x on "going the best" (8.44). Longest static face is now about 1.4 s. Also pushes on "a little over" (10.85, to 1.21x) and "hottest prospects" (22.24, to 1.27x).
+- **Static face 7.07-9.47:** 1.18x static (was 1.30x). Round 2 (rule 18, no push spam): only two pushes remain, "a little over" (10.85, to 1.21x) and "eventually" (20.48, to 1.28x); every other face shot is static.
+- **Round 2 ending:** "?" lands on "able" (35.42) and holds 1.75 s; the IG card enters on "make" (37.17), Follow reads 0.63 s, the tap is on "that" (37.80), and Following holds 1.28 s to the end. The "?" thud is now 11 dB under.
 - **"and to" flash:** regrouped as "and to make" / "things worse"; both now sit on the calendar canvas, where the header says them.
 
 

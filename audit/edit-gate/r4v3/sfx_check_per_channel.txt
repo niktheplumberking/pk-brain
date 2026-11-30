@@ -1,0 +1,27 @@
+master lag 239 samples (5.0 ms) removed
+master fit chL: gain +9.32 dB, residual -21.5 dB below the master
+master fit chR: gain +9.32 dB, residual -21.5 dB below the master
+ok     0.69 whoosh_airy.mp3    worse ch L: peak   9.9 dB under voice (+-0.5s) [L   9.9 R  10.5] | RMS sfx  -32.3 vs voice  -14.1
+ok     4.49 whoosh_airy.mp3    worse ch L: peak   9.7 dB under voice (+-0.5s) [L   9.7 R  10.3] | RMS sfx  -34.7 vs voice  -20.0
+ok     5.01 drip.mp3           worse ch L: peak  10.0 dB under voice (+-0.5s) [L  10.0 R  11.3] | RMS sfx  -35.4 vs voice  -18.7
+ok     6.33 swipe.mp3          worse ch L: peak  10.1 dB under voice (+-0.5s) [L  10.1 R  11.9] | RMS sfx  -44.2 vs voice  -25.3
+ok     6.65 marker.mp3         worse ch L: peak  10.3 dB under voice (+-0.5s) [L  10.3 R  10.3] | RMS sfx  -36.8 vs voice  -24.0
+ok     9.29 whoosh_airy.mp3    worse ch L: peak  10.7 dB under voice (+-0.5s) [L  10.7 R  11.2] | RMS sfx  -39.7 vs voice  -26.5
+ok    12.24 swish_fast.mp3     worse ch L: peak  10.0 dB under voice (+-0.5s) [L  10.0 R  11.0] | RMS sfx  -48.1 vs voice  -32.1
+ok    14.46 swipe.mp3          worse ch L: peak  10.1 dB under voice (+-0.5s) [L  10.1 R  11.8] | RMS sfx  -42.3 vs voice  -21.7
+ok    14.82 marker.mp3         worse ch L: peak  10.3 dB under voice (+-0.5s) [L  10.3 R  10.3] | RMS sfx  -35.5 vs voice  -22.6
+ok    15.62 marker.mp3         worse ch L: peak  10.0 dB under voice (+-0.5s) [L  10.0 R  10.0] | RMS sfx  -34.4 vs voice  -23.7
+ok    16.92 marker.mp3         worse ch L: peak  10.3 dB under voice (+-0.5s) [L  10.3 R  10.3] | RMS sfx  -36.8 vs voice  -23.6
+ok    19.41 trash.mp3          worse ch R: peak  10.0 dB under voice (+-0.5s) [L  11.1 R  10.0] | RMS sfx  -35.7 vs voice  -27.8
+ok    22.66 swipe.mp3          worse ch L: peak  10.1 dB under voice (+-0.5s) [L  10.1 R  11.8] | RMS sfx  -43.3 vs voice  -21.7
+ok    23.55 marker.mp3         worse ch L: peak  10.1 dB under voice (+-0.5s) [L  10.1 R  10.1] | RMS sfx  -36.1 vs voice  -20.7
+ok    24.31 trash.mp3          worse ch R: peak  10.0 dB under voice (+-0.5s) [L  11.1 R  10.0] | RMS sfx  -35.5 vs voice  -25.3
+ok    25.79 ringback_1.mp3     worse ch R: peak  10.0 dB under voice (+-0.5s) [L  10.0 R  10.0] | RMS sfx  -28.6 vs voice  -24.8
+ok    30.02 whoosh_airy.mp3    worse ch L: peak   9.9 dB under voice (+-0.5s) [L   9.9 R  10.4] | RMS sfx  -35.6 vs voice  -22.1
+ok    31.00 typing.mp3         worse ch L: peak  10.0 dB under voice (+-0.5s) [L  10.0 R  10.0] | RMS sfx  -39.0 vs voice  -23.2
+ok    32.20 chime.mp3          worse ch L: peak   9.9 dB under voice (+-0.5s) [L   9.9 R  10.0] | RMS sfx  -33.8 vs voice  -28.1
+ok    32.70 swipe.mp3          worse ch L: peak   9.2 dB under voice (+-0.5s) [L   9.2 R  10.9] | RMS sfx  -36.3 vs voice  -19.3
+ok    33.64 typing.mp3         worse ch L: peak  10.0 dB under voice (+-0.5s) [L  10.0 R  10.0] | RMS sfx  -41.0 vs voice  -15.2
+ok    33.93 pop_glass.mp3      worse ch L: peak  10.0 dB under voice (+-0.5s) [L  10.0 R  10.0] | RMS sfx  -37.5 vs voice  -16.7
+ok    34.09 message.mp3        worse ch R: peak   9.8 dB under voice (+-0.5s) [L  10.6 R   9.8] | RMS sfx  -40.9 vs voice  -17.9
+effects 23 fails 0 (per channel, on out/r4v3_l.mp4)

@@ -9,7 +9,7 @@ import { AbsoluteFill, Audio, staticFile } from "remotion";
 import { WORDS } from "./r5_words31";
 import { SFX } from "./r5_sfx";
 import {
-  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, FlashDip, GOLD, INK, Kinetic, LightStage, MARKER, Scene, Shot, SfxTrack,
+  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, GOLD, INK, Kinetic, LightStage, MARKER, Scene, Shot, SfxTrack,
   buildChunks31, chunkReport, easeInOut, lerp, sp, useT,
 } from "./lib31";
 import { GResult, GoogleResults, SearchTermsReport, Tap, TermRow } from "./ui31";
@@ -27,7 +27,7 @@ const cutAt = (w: string, from = 0) => { const k = idx(w, from); return Math.max
 
 // ---- scene boundaries ----
 const CLICKS_A = cutAt("some");
-const CLICKS_B = snap(at("pay") - 0.03 + 1.6); // the final $ holds >= 1.5 s (review): the canvas runs on into "Someone searching" // "some of your clicks will never call you, but you still have to pay for them."
+const CLICKS_B = cutAt("Someone"); // round 2 review: the DIY still builds with "Someone searching on Google"; the $ lands on "but" and holds to here // "some of your clicks will never call you, but you still have to pay for them."
 // C1: the phone swing at the start of "Someone..." is covered by the counters canvas and the DIY still, so no freeze is needed.
 const RESULTS_A = cutAt("clicks", idx("faucet")); // "clicks on your ad, and boom! You've just paid for that lead."
 const REPORT_A = cutAt("that", idx("Ads", idx("page"))); // "that actually shows you what they typed. It is the search terms report."
@@ -85,9 +85,9 @@ const Stat: React.FC<{ label: string; value: string; on: number; t: number; mark
 };
 const ClicksScene: React.FC = () => {
   const t = useT();
-  const tC = at("clicks") - 0.03, tCall = at("call") - 0.03, tBut = at("but") - 0.03, tPay = at("pay") - 0.03;
-  const clicks = Math.round(lerp(t, tC, tPay, 0, 37, (x) => x));
-  const cost = Math.round(lerp(t, tBut, tPay, 0, 1184, easeInOut)); // the row lands on "but", the count ends on "pay", then holds
+  const tC = at("clicks") - 0.03, tCall = at("call") - 0.03, tNever = at("never") - 0.03, tBut = at("but") - 0.03, tPay = at("pay") - 0.03;
+  const clicks = Math.round(lerp(t, tC, tBut, 0, 37, (x) => x));
+  const cost = Math.round(lerp(t, tNever, tBut, 0, 1184, easeInOut)); // the row lands on "never", the count ends on "but", marker on "pay"
   return (
     <LightStage a={CLICKS_A} b={CLICKS_B} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("some")} to={idx("them.")} size={84} mark={["never", "pay"]} style={{ position: "absolute", top: 170, left: 50, right: 50 }} />
@@ -96,7 +96,7 @@ const ClicksScene: React.FC = () => {
         <div style={{ height: 3, background: "#E3DEE6", margin: "0 70px" }} />
         <Stat label="Calls" value="0" on={tCall} t={t} />
         <div style={{ height: 3, background: "#E3DEE6", margin: "0 70px" }} />
-        <Stat label="You pay" value={`$${cost.toLocaleString("en-US")}`} on={tBut} t={t} mark={t >= tPay} />
+        <Stat label="You pay" value={`$${cost.toLocaleString("en-US")}`} on={tNever} t={t} mark={t >= tPay} />
       </div>
     </LightStage>
   );
@@ -231,7 +231,7 @@ export const R5v3: React.FC = () => {
     <AbsoluteFill style={{ background: CANVAS }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
       <Scene a={CLICKS_A} b={CLICKS_B}><ClicksScene /></Scene>
-      <Scene a={CLICKS_B} b={RESULTS_A}><SearchStill /><FlashDip at={CLICKS_B} /></Scene>
+      <Scene a={CLICKS_B} b={RESULTS_A}><SearchStill /></Scene>
       <Scene a={RESULTS_A} b={C3}><ResultsScene /></Scene>
       <Scene a={REPORT_A} b={C5}><ReportScene /></Scene>
       <Scene a={NEG_A} b={C6}><NegScene /></Scene>

@@ -276,7 +276,7 @@ const CtaScene: React.FC = () => {
       </div>
       <div style={{ position: "absolute", left: CTA_X, top: CTA_Y, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 140}px)` }}>
         <IgComments w={CTA_W} h={CTA_H} creator="nick.bennettx" word="SITE" typed={typed} sendPress={press} posted={posted} replied={replied}
-          reply="I'll check your site + form." avatar={{ src: CAM, x: 516, y: 700, z: 0.38 }} />
+          reply="I'll check your site and form." replyFs={37} replyIndent={40} avatar={{ src: CAM, x: 516, y: 700, z: 0.38 }} />
       </div>
       <Tap x={sendX} y={sendY} t={t} at={tSend} />
     </LightStage>

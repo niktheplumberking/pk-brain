@@ -391,8 +391,8 @@ export const CallScreen: React.FC<{ w: number; name: string; status: string; ini
 // ---------------------------------------------------------------- Instagram comments sheet (light), shown at reel scale
 /** Starts as the real empty state ("No comments yet"), the viewer types `word` in the bar, sends, it posts at the top,
  *  then the creator's reply lands under it. typed = chars; posted/replied 0..1. Avatar of the creator = live video. */
-export const IgComments: React.FC<{ w: number; h: number; creator: string; word: string; typed: number; sendPress: number; posted: number; replied: number; reply: string;
-  avatar: { src: string; x: number; y: number; z: number } }> = ({ w, h, creator, word, typed, sendPress, posted, replied, reply, avatar }) => {
+export const IgComments: React.FC<{ w: number; h: number; creator: string; word: string; typed: number; sendPress: number; posted: number; replied: number; reply: string; replyFs?: number; replyIndent?: number;
+  avatar: { src: string; x: number; y: number; z: number } }> = ({ w, h, creator, word, typed, sendPress, posted, replied, reply, avatar, replyFs = 44, replyIndent = 132 }) => {
   const k = w / 1000;
   const shown = word.slice(0, Math.floor(typed));
   const Av: React.FC<{ s: number; you?: boolean }> = ({ s, you }) => (
@@ -429,11 +429,11 @@ export const IgComments: React.FC<{ w: number; h: number; creator: string; word:
             <Heart s={48 * k} />
           </div>
           {replied > 0.02 ? (
-            <div style={{ display: "flex", gap: 24 * k, alignItems: "flex-start", marginTop: 40 * k, marginLeft: 132 * k, opacity: Math.min(1, replied * 2), transform: `translateY(${(1 - replied) * 30 * k}px)` }}>
+            <div style={{ display: "flex", gap: 24 * k, alignItems: "flex-start", marginTop: 40 * k, marginLeft: replyIndent * k, opacity: Math.min(1, replied * 2), transform: `translateY(${(1 - replied) * 30 * k}px)` }}>
               <Av s={84 * k} />
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 34 * k }}><b>{creator}</b> <span style={{ color: "#737373" }}>now</span></div>
-                <div style={{ fontSize: 44 * k, marginTop: 6 * k, lineHeight: 1.3 }}><span style={{ color: "#00376B" }}>@you</span> {reply}</div>
+                <div style={{ fontSize: replyFs * k, marginTop: 6 * k, lineHeight: 1.3, whiteSpace: replyFs < 44 ? "nowrap" : "normal" }}><span style={{ color: "#00376B" }}>@you</span> {reply}</div>
               </div>
               <Heart s={44 * k} />
             </div>

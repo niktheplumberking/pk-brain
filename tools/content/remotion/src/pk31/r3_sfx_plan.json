@@ -91,35 +91,35 @@
   "not_before": 31.93
  },
  {
-  "t": 35.45,
+  "t": 35.1,
   "file": "counter.mp3",
-  "dur": 0.55,
-  "not_before": 35.4,
-  "why": "slot reel spins"
+  "dur": 0.28,
+  "not_before": 35.02,
+  "why": "slot reel spins from 'actually'"
  },
  {
-  "t": 36.03,
+  "t": 35.54,
   "file": "thud.mp3",
   "dur": 0.25,
-  "under": 12,
-  "why": "? lands on 'by'"
+  "under": 10.5,
+  "why": "? lands on 'able'"
  },
  {
-  "t": 37.64,
+  "t": 37.17,
   "file": "whoosh_airy.mp3",
   "dur": 0.55,
-  "not_before": 37.34,
-  "why": "the IG profile enters on 'hit'"
+  "not_before": 36.87,
+  "why": "the IG profile enters on 'make'"
  },
  {
-  "t": 37.99,
+  "t": 37.8,
   "file": "tap_glassy.mp3",
-  "why": "finger taps Follow"
+  "why": "finger taps Follow on 'that'"
  },
  {
-  "t": 38.12,
+  "t": 37.92,
   "file": "pop_glass.mp3",
   "why": "Follow -> Following",
-  "not_before": 38.1
+  "not_before": 37.9
  }
 ]

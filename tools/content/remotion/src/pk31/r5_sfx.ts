@@ -4,10 +4,10 @@ export const SFX = [
   "file": "whoosh_airy.mp3",
   "at": 5.88,
   "from": 0.45,
-  "vol": 0.0602,
+  "vol": 0.037,
   "dur": 0.55,
   "why": "cut to the clicks / calls / you pay canvas",
-  "note": "event 6.18s voice peak -20.9 dBFS (+-0.5 s), sfx peak -> -30.9 dBFS (-24.4 dB)"
+  "note": "event 6.18s voice peak -20.9 dBFS (+-0.5 s), sfx peak -> -30.9 dBFS (-28.6 dB)"
  },
  {
   "file": "marker.mp3",
@@ -22,19 +22,19 @@ export const SFX = [
   "file": "kaching.mp3",
   "at": 8.71,
   "from": 0.0,
-  "vol": 0.033,
+  "vol": 0.0327,
   "dur": 0.6,
   "why": "'pay': the cost lands",
-  "note": "event 9.08s voice peak -25.7 dBFS (+-0.5 s), sfx peak -> -35.7 dBFS (-29.6 dB)"
+  "note": "event 9.08s voice peak -25.7 dBFS (+-0.5 s), sfx peak -> -35.7 dBFS (-29.7 dB)"
  },
  {
   "file": "whoosh_airy.mp3",
-  "at": 10.33,
-  "from": 0.45,
-  "vol": 0.1155,
+  "at": 9.65,
+  "from": 0.6,
+  "vol": 0.0863,
   "dur": 0.55,
-  "why": "flash dip into the DIY still",
-  "note": "event 10.63s voice peak -15.3 dBFS (+-0.5 s), sfx peak -> -25.3 dBFS (-18.7 dB)"
+  "why": "cut into the DIY still on 'Someone'",
+  "note": "event 9.80s voice peak -13.6 dBFS (+-0.5 s), sfx peak -> -23.6 dBFS (-21.3 dB)"
  },
  {
   "file": "typing.mp3",
@@ -49,15 +49,15 @@ export const SFX = [
   "file": "swipe.mp3",
   "at": 12.24,
   "from": 1.4,
-  "vol": 0.0883,
+  "vol": 0.0687,
   "why": "cut to the same search, your ad on top",
-  "note": "event 12.60s voice peak -17.4 dBFS (+-0.5 s), sfx peak -> -27.4 dBFS (-21.1 dB)"
+  "note": "event 12.60s voice peak -17.4 dBFS (+-0.5 s), sfx peak -> -27.4 dBFS (-23.3 dB)"
  },
  {
   "file": "tap_glassy.mp3",
   "at": 13.23,
   "from": 0.0,
-  "vol": 0.205,
+  "vol": 0.204,
   "why": "his tap on your ad",
   "note": "event 13.23s voice peak -18.6 dBFS (+-0.5 s), sfx peak -> -28.6 dBFS (-13.8 dB)"
  },
@@ -65,27 +65,27 @@ export const SFX = [
   "file": "boom.mp3",
   "at": 13.69,
   "from": 0.0,
-  "vol": 0.0462,
+  "vol": 0.0457,
   "dur": 0.7,
   "why": "'boom!': the click is charged",
-  "note": "event 13.82s voice peak -15.4 dBFS (+-0.5 s), sfx peak -> -25.4 dBFS (-26.7 dB)"
+  "note": "event 13.82s voice peak -15.4 dBFS (+-0.5 s), sfx peak -> -25.4 dBFS (-26.8 dB)"
  },
  {
   "file": "kaching.mp3",
   "at": 14.43,
   "from": 0.0,
-  "vol": 0.124,
+  "vol": 0.1229,
   "dur": 0.7,
   "why": "'paid for that lead'",
-  "note": "event 14.80s voice peak -14.2 dBFS (+-0.5 s), sfx peak -> -24.2 dBFS (-18.1 dB)"
+  "note": "event 14.80s voice peak -14.2 dBFS (+-0.5 s), sfx peak -> -24.2 dBFS (-18.2 dB)"
  },
  {
   "file": "swipe.mp3",
   "at": 17.02,
   "from": 1.38,
-  "vol": 0.0943,
+  "vol": 0.0733,
   "why": "the search terms report enters",
-  "note": "event 17.40s voice peak -16.8 dBFS (+-0.5 s), sfx peak -> -26.8 dBFS (-20.5 dB)"
+  "note": "event 17.40s voice peak -16.8 dBFS (+-0.5 s), sfx peak -> -26.8 dBFS (-22.7 dB)"
  },
  {
   "file": "pop_glass.mp3",
@@ -108,10 +108,10 @@ export const SFX = [
   "file": "whoosh_airy.mp3",
   "at": 21.87,
   "from": 0.45,
-  "vol": 0.0749,
+  "vol": 0.0461,
   "dur": 0.55,
   "why": "cut to the negative keywords",
-  "note": "event 22.17s voice peak -19.0 dBFS (+-0.5 s), sfx peak -> -29.0 dBFS (-22.5 dB)"
+  "note": "event 22.17s voice peak -19.0 dBFS (+-0.5 s), sfx peak -> -29.0 dBFS (-26.7 dB)"
  },
  {
   "file": "error_short.mp3",
@@ -144,25 +144,25 @@ export const SFX = [
   "file": "swipe.mp3",
   "at": 25.76,
   "from": 1.62,
-  "vol": 0.0948,
+  "vol": 0.0737,
   "why": "cut to the same search again",
-  "note": "event 25.90s voice peak -16.8 dBFS (+-0.5 s), sfx peak -> -26.8 dBFS (-20.5 dB)"
+  "note": "event 25.90s voice peak -16.8 dBFS (+-0.5 s), sfx peak -> -26.8 dBFS (-22.6 dB)"
  },
  {
   "file": "pop_glass.mp3",
   "at": 26.85,
   "from": 0.51,
-  "vol": 0.1162,
+  "vol": 0.1061,
   "why": "'stop': the ad slot collapses",
-  "note": "event 26.93s voice peak -20.1 dBFS (+-0.5 s), sfx peak -> -30.1 dBFS (-18.7 dB)"
+  "note": "event 26.93s voice peak -20.9 dBFS (+-0.5 s), sfx peak -> -30.9 dBFS (-19.5 dB)"
  },
  {
   "file": "chime.mp3",
-  "at": 29.88,
+  "at": 29.77,
   "from": 0.0,
-  "vol": 0.1782,
+  "vol": 0.0958,
   "dur": 0.7,
   "why": "payoff word 'lessons'",
-  "note": "event 30.30s voice peak -20.9 dBFS (+-0.5 s), sfx peak -> -30.9 dBFS (-15.0 dB)"
+  "note": "event 30.30s voice peak -20.9 dBFS (+-0.5 s), sfx peak -> -30.9 dBFS (-20.4 dB)"
  }
 ] as const;

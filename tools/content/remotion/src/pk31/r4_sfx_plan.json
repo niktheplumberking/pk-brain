@@ -3,8 +3,9 @@
   "t": 0.7,
   "file": "whoosh_airy.mp3",
   "dur": 0.55,
-  "why": "cut to the long form on a phone",
-  "not_before": 0.4
+  "why": "cut to the long form on a phone (extra dB: the master's limiter takes ~4-5 dB off the voice peaks here)",
+  "not_before": 0.4,
+  "under": 15.6
  },
  {
   "t": 4.49,
@@ -126,13 +127,15 @@
   "file": "typing.mp3",
   "not_before": 33.55,
   "dur": 0.3,
-  "why": "SITE is typed"
+  "why": "SITE is typed (extra dB: the master's limiter takes ~4-5 dB off the voice peaks here)",
+  "under": 15.0
  },
  {
   "t": 33.91,
   "file": "pop_glass.mp3",
   "not_before": 33.86,
-  "why": "send: the comment posts"
+  "why": "send: the comment posts (extra dB: the master's limiter takes ~4-5 dB off the voice peaks here)",
+  "under": 14.6
  },
  {
   "t": 34.1,

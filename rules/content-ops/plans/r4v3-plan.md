@@ -94,11 +94,12 @@ Nick's #4 notes and where each is answered:
 
 ## Review fixes (30 Nov)
 - **Sound-effect rule (review 30 Nov, all three reels):** each effect is now measured against the voice within ±0.5 s of where it lands (not ±1 s): peak 8-12 dB under the voice peak there, and the effect's RMS under the voice's RMS there. Levelled with `tools/content/edit/sfx_level.py ... 0.5`, checked with `tools/content/edit/sfx_check31.py`.
+- **Per channel on the master (round 2):** every effect is now checked on L and R separately in the final post-loudness master (`sfx_check31.py ... --master`), worse side 8-12 dB under the voice within ±0.5 s and RMS under the voice. Finding: a stereo sfx file plays about +3 dB per side in a Remotion render (a mono file 0 dB), so wide whooshes and chimes that read 10 dB under in a mono sum were only 4-6 dB under per side. `sfx_level.py` (with the window argument) now levels the louder side as rendered, and all effects were re-levelled.
 - **Status bar:** the form scrolls inside a clipped area under the iOS status bar (hook phone and the phone beside his head).
 - **"14 boxes!" note:** lands with the phone (6.63) and holds to the cut (9.27): **2.6 s**. Second punch-in cut on "form" (6.87, 1.15x to 1.22x), then "completely" (8.03, 1.30x).
 - **Phone and note inside x ≤ 940:** phone 300 px wide at left 612 (right edge about 925 with the frame); the note is at left 596, 330 px wide.
 - **Call screen:** a simplified big call screen in a 680 px phone (63% of the width): name 84 px, status 44 px, avatar 250 px.
-- **CTA reply:** lands on "I'll" (34.07) and can only hold 1.93 s before the voice and reel end (36.0 s), so it is shortened to "I'll check your site + form." (flag).
+- **CTA reply:** lands on "I'll" (34.07) and can only hold 1.93 s before the voice and reel end (36.0 s), so it is shortened to "I'll check your site and form." (flag), on one line: 35.5 px text (the other comment lines are 33-35 px), reply indent 38 px.
 - **"and they are" flash:** regrouped as "that form" / "out and they" / "are completely".
 - **8-box form 15.62-18.04:** the issue box gets its yellow ring on "one box" (16.89); the header word "issue" lands on "issue" (18.17).
 - **Row collapse ~19.45:** the four rows collapse together over 0.34 s, and their labels fade out in the first 40% of it, so no label sits over the next row.
@@ -113,5 +114,5 @@ Nick's #4 notes and where each is answered:
 
 ## Facts to check before posting
 - "Short contact forms always get filled" and the advice itself are Nick's claims; no study is quoted on screen.
-- The comment reply on screen is shortened to "I'll check your site + form." (it can only hold 1.9 s before the reel ends; flag). It is his spoken promise; make sure it is a promise he will keep for every SITE comment.
+- The comment reply on screen is shortened to "I'll check your site and form." (it can only hold 1.9 s before the reel ends; flag). It is his spoken promise; make sure it is a promise he will keep for every SITE comment.
 - The CTA word is SITE: match it in the post description.
