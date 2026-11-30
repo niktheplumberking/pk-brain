@@ -11,35 +11,39 @@ import { WORDS } from "./r10_words";
 import { CHARCOAL, Captions, FPS, Move, PINK, buildChunks, focusTransform, track, useT } from "../pk29/lib29";
 import { Card, KeyIcon, Mag, Person, SweepRing, Typed, useIn } from "./compB";
 
-export const R10_SECONDS = 1092 / FPS; // 36.4
-const CUTF = [79, 135, 226, 282, 348, 421, 542, 777, 870, 916];
+export const R10_SECONDS = 1069 / FPS; // 35.633
+// 30 Nov: every silence > 0.25 s tightened to 0.2 s (the lid-close hook beat kept), new jump cuts at 658, 710, 730, 1017
+const CUTF = [79, 135, 224, 280, 346, 419, 525, 658, 710, 730, 755, 848, 894, 1017];
 const C = CUTF.map((f) => f / FPS);
 const at = (i: number) => WORDS[i].s;
 const GREY = "rgba(20,20,20,.45)";
 
 const CAM: Move[] = [
-  { t: 0, z: 1.0, x: 540, y: 960, d: 0 }, // lid close
-  { t: 0.9, z: 1.12, x: 540, y: 900, d: 1.4 }, // "Do you actually own your plumbing website?"
-  { t: C[0], z: 1.04, x: 540, y: 940, d: 0 }, // cut: domain card
+  { t: 0, z: 1.0, x: 540, y: 960, d: 0 }, // lid close, then the website card (no camera move in the hook)
+  { t: C[0], z: 1.04, x: 540, y: 940, d: 0 },
   { t: C[1], z: 1.12, x: 540, y: 910, d: 0 }, // jump cut punch
   { t: C[2], z: 1.0, x: 540, y: 960, d: 0 }, // "Here's the first thing"
   { t: C[3], z: 1.08, x: 540, y: 930, d: 0 }, // lookup card
   { t: C[4], z: 1.14, x: 540, y: 910, d: 0 }, // jump cut punch
   { t: C[5], z: 1.0, x: 540, y: 960, d: 0 }, // "But unfortunately"
-  { t: 16.55, z: 1.26, x: 540, y: 860, d: 0.9 }, // "much, much scarier" (CHECK 2 card gone at 16.45)
+  { t: 16.45, z: 1.26, x: 540, y: 860, d: 0.7 }, // "much, much scarier" (CHECK 2 card gone at 16.35)
   { t: C[6], z: 1.04, x: 540, y: 940, d: 0 }, // "Ask the agency"
-  { t: C[6] + 0.06, z: 1.12, x: 540, y: 910, d: 1.2 }, // lands 19.33, admin card at 19.5
-  { t: C[7], z: 1.0, x: 540, y: 960, d: 0 }, // "And did you know"
-  { t: C[7] + 0.06, z: 1.1, x: 540, y: 920, d: 1.0 }, // lands 26.96, both card at 27.1
-  { t: C[8], z: 1.06, x: 540, y: 940, d: 0 }, // "Now if you comment"
-  { t: C[9], z: 1.0, x: 540, y: 960, d: 0 }, // "I'll send you"
-  { t: 34.4, z: 1.14, x: 540, y: 900, d: 1.3 }, // "secure your website as a plumber business owner"
+  { t: C[6] + 0.06, z: 1.12, x: 540, y: 910, d: 1.1 }, // lands 18.66, admin card at 18.94
+  { t: C[7], z: 1.08, x: 540, y: 925, d: 0 }, // jump cut: "Because if you"
+  { t: C[8], z: 1.16, x: 540, y: 900, d: 0 }, // jump cut: "it's not"
+  { t: C[9], z: 1.06, x: 540, y: 935, d: 0 }, // jump cut: "your website"
+  { t: C[10], z: 1.0, x: 540, y: 960, d: 0 }, // "And did you know"
+  { t: C[10] + 0.06, z: 1.1, x: 540, y: 920, d: 0.9 }, // lands 26.13, both card at 26.38
+  { t: C[11], z: 1.06, x: 540, y: 940, d: 0 }, // "Now if you comment"
+  { t: C[12], z: 1.0, x: 540, y: 960, d: 0 }, // "I'll send you"
+  { t: C[13], z: 1.08, x: 540, y: 930, d: 0 }, // jump cut: "as a plumber"
+  { t: 34.3, z: 1.16, x: 540, y: 900, d: 1.0 }, // "business owner" (checklist gone at 34.2)
 ];
 
 const SPEC = [
-  "Do you *actually *own", "your *plumbing *website?",
-  "If your *agency", "*holds your *domain,",
-  "your *website can *go", "with *them", "the *moment you *stop *paying.",
+  "Do you *actually *own", "your *plumbing", "*website?",
+  "If your *agency", "*holds your", "*domain,",
+  "your *website can *go", "with *them", "the *moment you", "*stop *paying.",
   "Here's the *first *thing", "you should *check.",
   "*Look *up", "who your *domain", "is *registered to,",
   "and if it's", "in *their *name,", "that might be", "a *problem.",
@@ -48,7 +52,7 @@ const SPEC = [
   "Because if you", "do *not *have *them,", "it's *not", "your *website.",
   "And did you *know", "that you can", "get *both", "in less than", "*24 *hours?",
   "Now if you *comment", "the word *OWNER,",
-  "I'll *send you", "the *full *checklist", "on *everything", "you have to do", "to *secure your *website", "as a *plumber", "*business *owner.",
+  "I'll *send you", "the *full *checklist", "on *everything", "you have to do", "to *secure your", "*website", "as a *plumber", "*business *owner.",
 ];
 const CHUNKS = buildChunks(WORDS, SPEC, C);
 // a chunk never starts before the cut it follows (frame-exact)
@@ -71,35 +75,39 @@ const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
 
 // "If your agency holds your domain, your website can go with them the moment you stop paying."
 const DomainCard: React.FC = () => {
-  const a = at(7) - 0.04, b = C[2];
+  const a = 0.85, b = C[2]; // in the hook, right after the lid closes (no camera move then)
   const t = useT();
+  const ownT = at(3) - 0.04, own = useIn(ownT);
   const heldIn = useIn(at(10) - 0.04);
   const goT = at(16) - 0.04;
   const go = useIn(goT);
-  const stopIn = useIn(at(22) - 0.04);
+  const stopT = at(22) - 0.04, stopIn = useIn(stopT);
   const gone = t >= goT;
+  const held = t >= at(10) - 0.04;
   return (
     <Card a={a} b={b} x={110} y={110} w={860} pad={28}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-        <Label>YOUR DOMAIN</Label>
+        <Label>{t >= at(12) - 0.04 ? "YOUR DOMAIN" : "YOUR WEBSITE"}</Label>
         <span style={{ fontSize: 22, fontWeight: 700, color: "rgba(20,20,20,.35)" }}>example</span>
       </div>
       <div style={{ position: "relative", marginTop: 14, height: 96 }}>
         {gone ? <div style={{ position: "absolute", inset: 0, borderRadius: 26, border: "4px dashed #C9CCD1", opacity: go, display: "flex", alignItems: "center", padding: "0 26px",
-          fontSize: 44, fontWeight: 800, color: "rgba(20,20,20,.3)" }}>gone with the agency</div> : null}
+          fontSize: 44, fontWeight: 800, color: "rgba(20,20,20,.3)" }}>gone with them</div> : null}
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", gap: 18, padding: "0 26px", borderRadius: 26, background: "#F1F3F4",
           transform: `translateX(${gone ? 980 * go : 0}px)`, opacity: gone ? 1 - go * 0.6 : 1 }}>
           <span style={{ fontSize: 50, fontWeight: 900 }}>yourplumbing.com</span>
-          {t >= at(10) - 0.04 ? (
+          {held ? (
             <span style={{ marginLeft: "auto", padding: "8px 20px", borderRadius: 999, background: CHARCOAL, color: "white", fontSize: 30, fontWeight: 800,
               transform: `scale(${0.6 + 0.4 * heldIn})`, opacity: Math.min(1, heldIn * 2) }}>held by agency</span>
+          ) : t >= ownT ? (
+            <span style={{ marginLeft: "auto", padding: "6px 20px", borderRadius: 999, border: `4px solid ${PINK}`, color: PINK, fontSize: 32, fontWeight: 900,
+              transform: `scale(${0.6 + 0.4 * own})`, opacity: Math.min(1, own * 2) }}>own it?</span>
           ) : null}
         </div>
       </div>
-      {t >= at(22) - 0.04 ? (
-        <div style={{ marginTop: 18, display: "flex", alignItems: "center", justifyContent: "space-between", opacity: stopIn, transform: `translateY(${12 * (1 - stopIn)}px)` }}>
-          <span style={{ fontSize: 38, fontWeight: 800, color: GREY }}>Monthly payment</span>
-          <span style={{ fontSize: 40, fontWeight: 900, color: PINK }}>Stopped</span>
+      {t >= stopT ? (
+        <div style={{ marginTop: 18, display: "flex", justifyContent: "center", opacity: stopIn, transform: `translateY(${12 * (1 - stopIn)}px)` }}>
+          <span style={{ padding: "8px 28px", borderRadius: 999, background: PINK, color: "white", fontSize: 40, fontWeight: 900 }}>you stop paying</span>
         </div>
       ) : null}
     </Card>
@@ -163,7 +171,7 @@ const AdminRow: React.FC<{ a: number; label: string; notT: number }> = ({ a, lab
   );
 };
 const AdminCard: React.FC = () => {
-  const a = at(69) - 0.05, b = C[7];
+  const a = at(69) - 0.05, b = C[10];
   const t = useT();
   const notT = at(83) - 0.04;
   const endT = at(86) - 0.04;
@@ -189,7 +197,7 @@ const AdminCard: React.FC = () => {
 
 // "And did you know that you can get both in less than 24 hours?"
 const BothCard: React.FC = () => {
-  const a = at(98) - 0.05, b = C[8];
+  const a = at(98) - 0.05, b = C[11];
   const t = useT();
   const ringT = at(102) - 0.04;
   const ringIn = useIn(ringT);
@@ -197,7 +205,7 @@ const BothCard: React.FC = () => {
     <Card a={a} b={b} x={110} y={110} w={860} pad={28}>
       <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
         <div style={{ flex: 1 }}>
-          <Label>BOTH IN YOUR NAME</Label>
+          <Label>GET BOTH</Label>
           {["Domain", "Admin logins"].map((x, i) => (
             <div key={x} style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 14, fontSize: 42, fontWeight: 900 }}>
               {i ? <KeyIcon size={40} /> : <Mag size={40} color={CHARCOAL} />}{x}
@@ -206,7 +214,7 @@ const BothCard: React.FC = () => {
         </div>
         <div style={{ opacity: t >= ringT ? ringIn : 0 }}>
           <SweepRing a={ringT} dur={0.55} size={230}>
-            <span style={{ fontSize: 30, fontWeight: 800, color: GREY }}>under</span>
+            <span style={{ fontSize: 28, fontWeight: 800, color: GREY }}>less than</span>
             <span style={{ fontSize: 76, fontWeight: 900, lineHeight: 1 }}>24</span>
             <span style={{ fontSize: 30, fontWeight: 800, color: GREY }}>hours</span>
           </SweepRing>
@@ -238,10 +246,11 @@ const CommentCard: React.FC = () => {
 };
 
 // "I'll send you the full checklist on everything you have to do to secure your website" (rows = this reel's checks only)
-const ROWS = ["Domain in your name", "Google profile admin login", "Website admin login"];
+const ROWS = ["Domain", "Google profile", "Website"]; // the reel's own checks, his words
 const ChecklistCard: React.FC = () => {
-  const a = at(115) - 0.05, b = 34.3;
-  const ins = ROWS.map((_, i) => useIn(a + 0.2 + i * 0.3));
+  const a = at(115) - 0.05, b = 34.2;
+  const RT = [at(116), at(118), at(124)].map((x) => x - 0.04); // "checklist", "everything", "secure"
+  const ins = RT.map((x) => useIn(x));
   return (
     <Card a={a} b={b} x={110} y={100} w={860} pad={26}>
       <Label>FULL CHECKLIST</Label>
@@ -260,7 +269,7 @@ export const R10: React.FC = () => (
     <DomainCard />
     <CheckCard a={at(26) - 0.05} b={C[3]} n={1} word="CHECK" />
     <LookupCard />
-    <CheckCard a={at(53) - 0.05} b={16.45} n={2} word="CHECK" />
+    <CheckCard a={at(53) - 0.05} b={at(60) - 0.1} n={2} word="CHECK" />
     <AdminCard />
     <BothCard />
     <CommentCard />
