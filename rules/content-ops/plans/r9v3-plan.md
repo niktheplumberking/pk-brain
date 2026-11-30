@@ -1,4 +1,4 @@
-# #9 Money math: v3 scene plan (R9v3, round 3, 30 Nov 2026)
+# #9 Money math: v3 scene plan (R9v3, round 4, 30 Nov 2026)
 
 Main thread: **Claude Editor**.
 - Code: `tools/content/remotion/src/pk31/R9v3.tsx` (library `pk31/lib31.tsx`).
@@ -21,7 +21,7 @@ Each block below gives the time range and words, what is shown (with its ref), t
 
 ### 4.37-7.33 · LEAD
 - **Words:** "And that is SearchLight's average and not the real numbers."
-- **Shown:** A Db light canvas: "$69" at 420 px with "per lead" at 96 px, then "not the real numbers." at 120 px with a marker.
+- **Shown:** A Db light canvas: "SearchLight's average" source label at 72 px (round 4), "$69" at 420 px with "per lead" at 96 px, then "not the real numbers." at 120 px with a marker.
 - **Hold:** 3.0 s.
 - **Sfx:** whoosh_airy at 4.37, marker_line at 6.71.
 - **Camera:** Off his face.
@@ -37,7 +37,7 @@ Each block below gives the time range and words, what is shown (with its ref), t
 
 ### 8.90-12.85 · BODY 1a
 - **Words:** "Let's assume … close 45% of those leads."
-- **Shown:** An M8I dark scene: 20 icons, and 9 turn gold on "close". "45% closed" in Caveat. A polaroid of Nick (x 64, y 1228, w 170). Its crop follows his measured eyes as he sits down, so his eyes stay on the upper third from the first frame.
+- **Shown:** An M8I dark scene: 20 icons, and 9 turn gold on "close". "~45% closed" in Caveat (round 4: matches his spoken 45%). A polaroid of Nick (x 64, y 1228, w 170). Its crop follows his measured eyes as he sits down, so his eyes stay on the upper third from the first frame.
 - **Hold:** 3.9 s.
 - **Sfx:** whoosh_medium at 8.90, ui_pop at 10.85.
 - **Camera:** Off.
@@ -77,7 +77,7 @@ Each block below gives the time range and words, what is shown (with its ref), t
 
 ### 26.20-28.77 · BODY 5
 - **Words:** "paid 7.7% more this year."
-- **Shown:** "+7.7%" at 380 px gold with "more this year." at 120 px. It covers the paper flip at 28.63.
+- **Shown:** "+7.7%" at 380 px gold, "per lead" at 100 px (round 4: what went up), then "more this year." at 120 px. It covers the paper flip at 28.63.
 - **Hold:** 2.57 s.
 - **Sfx:** boom_deep at 26.22.
 - **Camera:** Off.
@@ -86,7 +86,7 @@ Each block below gives the time range and words, what is shown (with its ref), t
 ### 28.77-34.13 · COMPARE
 - **Words:** "So track the costs per booked job, and then compare it … ranking higher on Google,"
 - **Shown:**
-  - "$155" at 300 px from the first frame; "per booked job" lands on "per".
+  - "$155" at 260 px from the first frame; "per booked job" lands on "per", then "from ads"; then "vs" (on "compare") "ranking" (on "ranking") "on Google" (on "Google") at 80 px (round 4).
   - On "compare", a Google card with **business names only**.
   - On "higher", "Your Plumbing Co." fades from 3rd into 1st while the others step down. Nothing overlaps.
 - **Hold:** 5.4 s / 3.1 s.
