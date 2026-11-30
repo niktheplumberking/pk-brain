@@ -247,6 +247,13 @@ const PeepholeOnNick: React.FC = () => {
   return <Peephole a={a} b={b} cx={c.x} cy={c.y} r={460} />;
 };
 
+// face mode: soft dark patch behind the two-tier captions (white shirt + mic below the chin; same treatment as #10)
+const FacePatch: React.FC = () => {
+  const t = useT();
+  if (modeAt(t) !== "face") return null;
+  return <AbsoluteFill style={{ background: "radial-gradient(ellipse 640px 260px at 540px 1460px, rgba(0,0,0,.55), rgba(0,0,0,0))" }} />;
+};
+
 export const R8: React.FC = () => (
   <AbsoluteFill style={{ background: "#141414" }}>
     <Nick />
@@ -258,7 +265,8 @@ export const R8: React.FC = () => (
     <WhoCard a={at(66) - 0.05} b={at(73) - 0.05} />
     <MeetTeamCard />
     <RealPill />
-    <Captions WORDS={WORDS} chunks={CHUNKS} layout={(t) => (modeAt(t) === "split" ? { y: 724, mode: "one" } : { y: 1500, mode: "two" })} />
+    <FacePatch />
+    <Captions WORDS={WORDS} chunks={CHUNKS} layout={(t) => (modeAt(t) === "split" ? { y: 724, mode: "one" } : { y: 1460, mode: "two" })} />
     <Audio src={staticFile("e30/r8/voice.wav")} />
   </AbsoluteFill>
 );
