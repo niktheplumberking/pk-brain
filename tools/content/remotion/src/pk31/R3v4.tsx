@@ -2,7 +2,7 @@
 // v2.mp4", R3v3.tsx @ d2ca551) with ONLY his notes applied (Nick 1 Dec: v3 was rebuilt and got worse):
 //   1. our real sites on the screens (S2 plumberkingagency.com on the phone, S6 the United Plumbing preview in the browser),
 //      Playwright captures, never blurred; Plumbing by Paul not used (overused);
-//   2. sound effects cut to 6 distinct library sounds that mean what is on screen, ~16-17 dB under the voice;
+//   2. sound effects cut to 5 distinct library sounds that mean what is on screen, ~16-17 dB under the voice (review 2: ding dropped);
 //   3. a royalty-free storytelling music bed, audible under the voice (MUSIC below).
 //   Pink-accent compat only: the "?" on the pink marker is white (shared lib31 MARKER turned pink on 30 Nov, after v2).
 // Everything else (cuts, scenes, captions, timing, the live-facecam IG profile) is v2 unchanged.
@@ -13,7 +13,7 @@
 // Nick's #3 notes: captions never move (ONE y), the old stickers / "SO FAR" box / "HOTTEST PROSPECT" pills / grey
 // wireframe "FREE" browser are replaced by things SHOWN big, a real Follow -> Following click with sfx, calm camera.
 import React from "react";
-import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { WORDS } from "./r3v4_words31";
 import { SFX, MUSIC } from "./r3v4_sfx";
 import {
@@ -114,7 +114,7 @@ const SiteOnPhone: React.FC = () => {
       <div style={{ position: "absolute", top: 450, left: (1080 - 640) / 2, transform: `translateY(${(1 - s) * 260}px)`, opacity: Math.min(1, s * 2) }}>
         <PhoneShell w={616}>
           {/* v4: OUR real site. Playwright per-frame capture of plumberkingagency.com (390 x 766 CSS px under the status bar, iPhone UA,
-              2x, reduced motion; the chat bubble hidden, the site's own fixed header stays): the same eased 260 px scroll as v2
+              2x, reduced motion; the floating mascot and its chat bubble hidden so nothing covers the buttons, the site's own fixed header stays): the same eased 260 px scroll as v2
               (SITE1_A + 0.5 s -> C2), one capture frame per reel frame (public/real31/r3v4/pka_mobile_scroll.mp4, 53 frames). */}
           <div style={{ position: "absolute", top: SB, left: 0, width: 616, height: 616 * 2.1 - SB, overflow: "hidden", background: "#fff" }}>
             <Sequence from={Math.round(SITE1_A * FPS)} durationInFrames={53} layout="none">
@@ -208,46 +208,40 @@ const IgScene: React.FC = () => {
   );
 };
 
-const UNITED = "real31/r3v4/united_desk_913.jpg";
-const SK = 980 / 1440; // capture px -> browser px
-// pieces of the capture in capture px [x, y, w, h]: 0 top bar + nav, 1 hero right (photo), 2 hero left (headline, buttons), 3 strip below the hero
-const SITE_PIECES: [number, number, number, number][] = [[0, 0, 1440, 140], [800, 140, 640, 730], [0, 140, 800, 730], [0, 870, 1440, 43]];
-// ============ S6 "after I offered to build their website completely free of charge." (browser, the site builds itself) ============
+// ============ S6 "after I offered to build their website completely free of charge." (browser with OUR real work) ============
+// v4 review 2 (1 Dec): ONE continuous Playwright capture, no stitched pieces, no seams: the United Plumbing preview's /areas/ page
+// ("One base. Four counties." + the service-area map), 1000 x 790 CSS px at 2x (shown 1:1 in CSS px, sharp, never blurred), one capture
+// frame per reel frame (public/real31/r3v4/united_areas_desk_scroll.mp4, 93 frames = this scene). The page is already loaded when the
+// browser enters (no empty page); on "build" it scrolls 334 px (eased) from the section heading down to the full map, both resting
+// frames start and end in white space (no letters cut by the window edge). No Jim anywhere: no face, name, number or handle (Nick: Jim's
+// consent; every frame DOM-checked at capture, 0 of 93 hits). The browser is bigger than v2 (1000 x 860) so the site is the hero.
+const BW = 1000, BH = 860, BTOP = 400;
 const SiteBuild: React.FC = () => {
   const t = useT();
-  const tB = at("build", idx("to", idx("offered"))) - 0.03;
   const win = sp(t, SITE2_A, { damping: 18, stiffness: 220, mass: 0.6 });
   return (
     <BrandStage a={SITE2_A} b={C10} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("after", idx("in"))} to={idx("website", idx("their"))} size={88} mark={["build"]}
-        style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
-      <div style={{ position: "absolute", top: 430, left: 50, opacity: Math.min(1, win * 2), transform: `translateY(${(1 - win) * 50}px)` }}>
-        <BrowserShell w={980} h={690} url="united-plumbing-pomona.vercel.app">
-          {/* v4: OUR real work, the United Plumbing preview we built (Playwright, 1440 x 913 desktop, sharp, no blur). Same build-up as v2:
-              piece 0 on screen, then pieces 1-3 land on "build" 0.13 s apart (hero photo side, headline side, the strip below) */}
-          {SITE_PIECES.map(([x, y, w, h], i) => {
-            const v = i === 0 ? 1 : sp(t, tB + i * 0.13, { damping: 16, stiffness: 220, mass: 0.6 });
-            return (
-              <div key={i} style={{ position: "absolute", left: x * SK, top: y * SK, width: w * SK, height: h * SK, overflow: "hidden",
-                opacity: Math.min(1, v * 1.6), transform: `translateY(${(1 - v) * 26 * 0.98}px)` }}>
-                <Img src={staticFile(UNITED)} style={{ position: "absolute", left: -x * SK, top: -y * SK, width: 1440 * SK, height: 913 * SK, maxWidth: "none" }} />
-              </div>
-            );
-          })}
+        style={{ position: "absolute", top: 150, left: 60, right: 60 }} />
+      <div style={{ position: "absolute", top: BTOP, left: (1080 - BW) / 2, opacity: Math.min(1, win * 2), transform: `translateY(${(1 - win) * 50}px)` }}>
+        <BrowserShell w={BW} h={BH} url="united-plumbing-pomona.vercel.app/areas/">
+          <Sequence from={Math.round(SITE2_A * FPS)} durationInFrames={93} layout="none">
+            <OffthreadVideo src={staticFile("real31/r3v4/united_areas_desk_scroll.mp4")} muted style={{ width: BW, height: BW * (1580 / 2000), display: "block" }} />
+          </Sequence>
         </BrowserShell>
       </div>
       <Kinetic W={WORDS} from={idx("completely")} to={idx("charge.")} size={100} mark={["free"]} hideUnspoken
-        style={{ position: "absolute", top: 1170, left: 60, right: 60 }} />
+        style={{ position: "absolute", top: BTOP + BH + 40, left: 60, right: 60 }} />
     </BrandStage>
   );
 };
 
 // ============ S7 "Show the work and value first," : OUR real work (v4, Nick: no fake-looking AI work; the v2 AI owner still is gone) ============
-// The United Plumbing preview on a phone (same phone card as S2): Playwright per-frame capture at 390 x 766 CSS px (iPhone UA, 2x,
-// reduced motion): the hero holds 0.35 s, then one eased scroll to the "Built by brothers" about section with the real job photos,
-// which holds to the cut (public/real31/r3v4/united_mobile_scroll.mp4, 56 frames = this scene). The site's reviews and services
-// sections still carry stand-in content, so the capture hides section.rev (it sits between hero and about) and the scroll ends on
-// the about section: no frame shows stand-in text (each frame DOM-checked at capture, 0 of 56 hits). Same window and flash dip as v2.
+// v4 review 2 (1 Dec): different content from S6 and no hero (Jim's consent: no face, name, number or handle). The United Plumbing
+// preview's /areas/ "Closer means faster" section on a phone (same phone card as S2): Playwright per-frame capture at 390 x 766 CSS px
+// (iPhone UA, 2x, reduced motion), the heading holds 0.35 s, then one eased 215 px scroll through the three response-time cards, which
+// hold to the cut (public/real31/r3v4/united_mobile_scroll.mp4, 56 frames = this scene; every frame DOM-checked, 0 of 56 hits for Jim,
+// his number or handle, or stand-in text). Same window and flash dip as v2.
 const Still: React.FC = () => {
   const t = useT();
   const s = sp(t, C11, { damping: 18, stiffness: 200, mass: 0.7 });
