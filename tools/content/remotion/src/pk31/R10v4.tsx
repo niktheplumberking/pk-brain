@@ -18,6 +18,7 @@ import { AbsoluteFill, Audio, Img, OffthreadVideo, staticFile } from "remotion";
 import { WORDS } from "./r10v4_words31";
 import { SFX, MUSIC } from "./r10v4_sfx";
 import { Cam, Captions31, DarkStage, FONT, FPS, GFONT, GOLD, INK, Kinetic, LightStage, Scene, Shot, SfxTrack, buildChunks31, chunkReport, lerp, sp, useT } from "./lib31";
+import { BrandDark, BrandStage, CARD_SHADOW } from "./brand31";
 import { ChromeError, IgCommentBar, Typed, enter } from "./ui31b";
 import { EnvSfx } from "./ui31";
 import { BrowserWindowP, MarkW } from "./realsites31";
@@ -78,7 +79,7 @@ const Setup: React.FC = () => {
   const gone = t >= tGo;
   const glitch = gone ? lerp(t, tGo, tGo + 0.18, 1, 0) : 0;
   return (
-    <LightStage a={SETUP} b={C1}>
+    <BrandStage a={SETUP} b={C1}>
       {t < tYour ? kin("If", "domain,", { mark: ["domain"] }) : t < tMom ? kin("your", "them", { mark: ["go"] }, idx("domain,")) : kin("the", "paying.", { mark: ["stop", "paying"] }, idx("them"))}
       <div style={{ position: "absolute", top: 470, left: 80, ...slide(t, SETUP, 50) }}>
         <BrowserWindowP w={920} url="yourplumbing.com" tab={gone ? "yourplumbing.com" : "Plumber in Riverside, CA | Mike's Plumbing"} pageH={620} urlMark={at("domain,") - 0.03}>
@@ -88,7 +89,7 @@ const Setup: React.FC = () => {
             transform: `translateX(${Math.round(18 * glitch * (Math.floor(t * 60) % 2 ? 1 : -1))}px)` }} /> : null}
         </BrowserWindowP>
       </div>
-    </LightStage>
+    </BrandStage>
   );
 };
 
@@ -104,12 +105,12 @@ const Lookup: React.FC = () => {
   const tLook = at("Look") - 0.03, tReg = at("registered") - 0.03, tTheir = at("their") - 0.03, tProb = at("problem.") - 0.03, tThat = at("that", idx("name,")) - 0.03, tAnd = at("and", idx("to,")) - 0.03;
   const card = lerp(t, C2, C2 + 0.3, 0, 1); // opaque on the cut frame, settles upward
   return (
-    <LightStage a={C2} b={C4} breathe={0.04}>
+    <BrandStage a={C2} b={C4} breathe={0.04}>
       {t < tAnd ? kin("Look", "to,", { mark: ["domain"], size: 90, style: { left: 30, right: 30 } })
         : t < tThat ? kin("and", "name,", { mark: ["their"] }, idx("to,"), idx("to,"))
         : kin("that", "problem.", { mark: ["problem"] }, idx("name,"))}
       <div style={{ position: "absolute", top: 610, left: 80, width: 920, background: "white", borderRadius: 34, padding: "40px 46px 26px", boxSizing: "border-box", fontFamily: GFONT,
-        boxShadow: "0 40px 90px rgba(30,30,60,.18), 0 8px 20px rgba(30,30,60,.10)", transformOrigin: "50% 0", transform: `translateY(${50 * (1 - card)}px) scale(1.1)` }}>
+        boxShadow: CARD_SHADOW, transformOrigin: "50% 0", transform: `translateY(${50 * (1 - card)}px) scale(1.1)` }}>
         <div style={{ fontSize: 44, fontWeight: 500, color: "#202124" }}>Domain lookup</div>
         <div style={{ display: "flex", gap: 18, marginTop: 26 }}>
           <div style={{ flex: 1, height: 96, borderRadius: 12, border: `3px solid ${t >= tLook ? "#1A73E8" : "#DADCE0"}`, display: "flex", alignItems: "center", padding: "0 26px", fontSize: 42, color: "#202124" }}>
@@ -126,7 +127,7 @@ const Lookup: React.FC = () => {
           </Row>
         </div>
       </div>
-    </LightStage>
+    </BrandStage>
   );
 };
 
@@ -142,7 +143,7 @@ const AccessCard: React.FC<{ title: string; sub: string; icon: React.ReactNode; 
   const t = useT();
   return (
     <div style={{ position: "absolute", left: 100, width: 880, background: "white", borderRadius: 30, padding: "30px 40px 8px", boxSizing: "border-box", fontFamily: GFONT,
-      boxShadow: "0 30px 70px rgba(30,30,60,.16), 0 6px 16px rgba(30,30,60,.08)", ...style }}>
+      boxShadow: "0 30px 70px rgba(20,20,20,.14), 0 6px 16px rgba(20,20,20,.08)", ...style }}>
       <div style={{ display: "flex", alignItems: "center", gap: 20, paddingBottom: 18 }}>
         {icon}
         <div><div style={{ fontSize: 38, fontWeight: 500, color: "#202124" }}>{title}</div><div style={{ fontSize: 30, color: "#5f6368" }}>{sub}</div></div>
@@ -165,14 +166,14 @@ const Admin: React.FC = () => {
   const tG = at("Google") - 0.03, tW = at("website.", idx("Google")) - 0.03, tBec = at("Because") - 0.03, tNot = at("not", idx("do", idx("Because"))) - 0.03;
   const tIts = at("it's", idx("them,")) - 0.03;
   return (
-    <LightStage a={ADMIN} b={C7} breathe={0.04}>
+    <BrandStage a={ADMIN} b={C7} breathe={0.04}>
       {t < tBec ? kin("Ask", "logins", { mark: ["admin", "logins"] }) : t < tIts ? kin("Because", "them,", { mark: ["not"] })
         : kin("it's", "website.", { mark: ["not"], size: 110 }, idx("them,"), idx("them,"))}
       <AccessCard title="Google Business Profile" sub="People and access" icon={<Store />} who={["A", "Your Agency LLC", "Primary owner"]} fillAt={tG} youAt={tNot}
         style={{ top: 520, ...slide(t, ADMIN, 60) }} />
       <AccessCard title="yourplumbing.com" sub="Website admin · Users" icon={<Globe />} who={["A", "Your Agency LLC", "Administrator"]} fillAt={tW} youAt={tNot + 0.1}
         style={{ top: 920, ...slide(t, ADMIN, 60) }} />
-    </LightStage>
+    </BrandStage>
   );
 };
 
@@ -191,7 +192,7 @@ const Both: React.FC = () => {
     </div>
   );
   return (
-    <DarkStage>
+    <BrandDark>
       <Kinetic W={WORDS} from={idx("And")} to={idx("both")} size={88} dark gold={["both"]} hideUnspoken weight={800}
         style={{ position: "absolute", top: 236, left: 70, right: 70 }} />
       <div style={{ position: "absolute", top: 470, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 40 }}>
@@ -204,7 +205,7 @@ const Both: React.FC = () => {
           opacity: t < t24 ? 0 : Math.min(1, s24 * 2.5), transform: `scale(${0.7 + 0.3 * s24})` }}>24</div>
         <div style={{ fontWeight: 900, fontSize: 110, letterSpacing: -4, marginTop: -16, ...enter(t, t24 + 0.12, 16) }}>hours</div>
       </div>
-    </DarkStage>
+    </BrandDark>
   );
 };
 
@@ -213,12 +214,12 @@ const Comment: React.FC = () => {
   const t = useT();
   const bar = lerp(t, BOTH_E, BOTH_E + 0.3, 0, 1);
   return (
-    <LightStage a={BOTH_E} b={C9} breathe={0.03}>
+    <BrandStage a={BOTH_E} b={C9} breathe={0.03}>
       {kin("Now", "word", { mark: ["comment"], style: { top: 330 } })}
       <div style={{ position: "absolute", top: 680, left: 45, transform: `translateY(${60 * (1 - bar)}px)` }}>
         <IgCommentBar w={990} text="OWNER" a={at("OWNER,") - 0.05} dur={0.3} />
       </div>
-    </LightStage>
+    </BrandStage>
   );
 };
 
@@ -231,7 +232,7 @@ const IgDmThreadCam: React.FC<{ w: number; name: string; children: React.ReactNo
   const k = w / 920;
   const s = 84 * k;
   return (
-    <div style={{ width: w, background: "white", borderRadius: 40 * k, overflow: "hidden", fontFamily: IGF, boxShadow: "0 40px 90px rgba(30,30,60,.18), 0 8px 20px rgba(30,30,60,.10)" }}>
+    <div style={{ width: w, background: "white", borderRadius: 40 * k, overflow: "hidden", fontFamily: IGF, boxShadow: CARD_SHADOW }}>
       <div style={{ display: "flex", alignItems: "center", gap: 22 * k, padding: `${26 * k}px ${34 * k}px`, borderBottom: "1px solid #EFEFEF" }}>
         <span style={{ width: s, height: s, borderRadius: 99, flex: "none", overflow: "hidden", display: "inline-block", position: "relative", background: "#ddd",
           boxShadow: `0 0 0 ${s * 0.05}px white, 0 0 0 ${s * 0.1}px #D62976` }}>
@@ -258,7 +259,7 @@ const Dm: React.FC = () => {
   const rows = [r0, r0 + 0.21, r0 + 0.41];
   const card = lerp(t, C9, C9 + 0.3, 0, 1);
   return (
-    <LightStage a={C9} b={FEND} breathe={0.03}>
+    <BrandStage a={C9} b={FEND} breathe={0.03}>
       {t < at("on", idx("checklist")) - 0.03 ? kin("I'll", "checklist", { mark: ["checklist"] }) : kin("on", "to", { mark: ["everything"], size: 88 }, idx("checklist"), idx("do", idx("checklist")))}
       <div style={{ position: "absolute", top: 480, left: 80, transform: `translateY(${50 * (1 - card)}px)` }}>
         <IgDmThreadCam w={920} name="Nick">
@@ -279,7 +280,7 @@ const Dm: React.FC = () => {
           </div>
         </IgDmThreadCam>
       </div>
-    </LightStage>
+    </BrandStage>
   );
 };
 

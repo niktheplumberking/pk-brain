@@ -20,6 +20,7 @@ import {
   BrollStill, CANVAS, Cam, Captions31, FONT, FPS, FlashDip, GOLD, INK, Kinetic, LightStage, MARKER, Scene, Shot, SfxTrack,
   buildChunks31, chunkReport, easeInOut, lerp, sp, useT,
 } from "./lib31";
+import { BrandStage, BRAND_WHITE, CHARCOAL, PINK } from "./brand31";
 import { BrowserShell, CalendarWeek, CallLog, CallRow, EnvSfx, IgProfile, IgRestrict, PhoneShell, SlotGlyph, Tap } from "./ui31";
 
 const CAM = "e31/r3/cam.mp4";
@@ -89,15 +90,15 @@ const GoalCanvas: React.FC = () => {
   const t = useT();
   const s5 = sp(t, C0, { damping: 15, stiffness: 230, mass: 0.6 });
   return (
-    <LightStage a={C0} b={GOAL_B}>
+    <BrandStage a={C0} b={GOAL_B}>
       <Kinetic W={WORDS} from={idx("that")} to={idx("goal.")} size={108} mark={["goal"]} style={{ position: "absolute", top: 300, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 470, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK,
         opacity: Math.min(1, s5 * 2), transform: `translateY(${40 * (1 - s5)}px)` }}>
         <div style={{ fontWeight: 900, fontSize: 470, letterSpacing: -20, lineHeight: 0.95 }}>5</div>
         <div style={{ fontWeight: 800, fontSize: 92, letterSpacing: -2.5, marginTop: 4 }}>plumber clients</div>
-        <div style={{ fontWeight: 800, fontSize: 92, letterSpacing: -2.5, color: "#8B8790" }}>by December</div>
+        <div style={{ fontWeight: 800, fontSize: 92, letterSpacing: -2.5, color: PINK }}>by December</div>
       </div>
-    </LightStage>
+    </BrandStage>
   );
 };
 
@@ -107,7 +108,7 @@ const SiteOnPhone: React.FC = () => {
   const s = sp(t, SITE1_A, { damping: 18, stiffness: 200, mass: 0.7 });
   const SB = 54 * (616 / 400); // the page sits under the status bar, as in mobile Safari
   return (
-    <LightStage a={SITE1_A} b={C2} breathe={0.03}>
+    <BrandStage a={SITE1_A} b={C2} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("I", idx("and", idx("Nick")))} to={idx("plumbers", idx("for"))} size={100} mark={["plumbers"]}
         style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 450, left: (1080 - 640) / 2, transform: `translateY(${(1 - s) * 260}px)`, opacity: Math.min(1, s * 2) }}>
@@ -122,7 +123,7 @@ const SiteOnPhone: React.FC = () => {
           </div>
         </PhoneShell>
       </div>
-    </LightStage>
+    </BrandStage>
   );
 };
 
@@ -144,7 +145,7 @@ const CallsScene: React.FC = () => {
   const rise = sp(t, CALLS_A, { damping: 20, stiffness: 160, mass: 0.8 });
   const scroll = lerp(t, CALLS_A, CAL_A, 0, 38, easeInOut);
   return (
-    <LightStage a={CALLS_A} b={CAL_A} breathe={0.03}>
+    <BrandStage a={CALLS_A} b={CAL_A} breathe={0.03}>
       <div style={{ position: "absolute", top: 150, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK }}>
         <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -14, lineHeight: 0.95, fontVariantNumeric: "tabular-nums" }}>
           {n}<span style={{ display: "inline-block", opacity: plus ? 1 : 0, transform: `scale(${0.6 + 0.4 * pop})`, color: INK }}>+</span>
@@ -154,7 +155,7 @@ const CallsScene: React.FC = () => {
       <div style={{ position: "absolute", top: 650, left: (1080 - 664) / 2, transform: `translateY(${(1 - rise) * 700}px)` }}>
         <PhoneShell w={640}><CallLog w={640} rows={ROWS} scroll={scroll} /></PhoneShell>
       </div>
-    </LightStage>
+    </BrandStage>
   );
 };
 
@@ -170,7 +171,7 @@ const CalScene: React.FC = () => {
   const tM = at("four") - 0.03, tNo = at("no", idx("was")) - 0.03, tAnd = at("and", idx("show,")) - 0.03;
   const card = sp(t, CAL_A, { damping: 18, stiffness: 220, mass: 0.6 });
   return (
-    <LightStage a={CAL_A} b={C6} breathe={0.03}>
+    <BrandStage a={CAL_A} b={C6} breathe={0.03}>
       {t >= tAnd ? <Kinetic W={WORDS} from={idx("and", idx("show,"))} to={idx("worse")} size={104} mark={["worse"]} style={{ position: "absolute", top: 210, left: 60, right: 60 }} /> : null}
       <div style={{ position: "absolute", top: 200, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK, fontWeight: 900, opacity: t >= tAnd ? 0 : 1 }}>
         <span style={{ ...land(t, tM), fontSize: 210, letterSpacing: -10, lineHeight: 1 }}>4</span>
@@ -180,7 +181,7 @@ const CalScene: React.FC = () => {
         <CalendarWeek w={980} h={820} month="November 2026" days={["MON", "TUE", "WED", "THU", "FRI"]} dates={[16, 17, 18, 19, 20]} events={EVENTS} hours={[9, 17]}
           pop={(i) => sp(t, tM + 0.05 + i * 0.08, { damping: 13, stiffness: 280, mass: 0.5 })} dead={(i) => (i === 2 && t >= tNo ? 1 : 0)} />
       </div>
-    </LightStage>
+    </BrandStage>
   );
 };
 
@@ -191,8 +192,8 @@ const IgScene: React.FC = () => {
   const tC = at("couple") - 0.03;
   const d2 = sp(t, tC, { damping: 15, stiffness: 260, mass: 0.6 });
   return (
-    <AbsoluteFill style={{ background: "#000" }}>
-      <AbsoluteFill style={{ background: "radial-gradient(90% 50% at 50% 55%, #1c1c1f 0%, #000 70%)" }} />
+    <AbsoluteFill style={{ background: CHARCOAL }}>
+      <AbsoluteFill style={{ background: "radial-gradient(90% 50% at 50% 55%, #242424 0%, #141414 70%)" }} />
       <Kinetic W={WORDS} from={idx("I", idx("worse"))} to={idx("times.")} size={96} dark gold={["restricted", "couple"]} faint={0.22}
         style={{ position: "absolute", top: 200, left: 70, right: 70 }} />
       <div style={{ position: "absolute", top: 620, left: 140, opacity: Math.min(1, d1 * 2), transform: `scale(${0.88 + 0.12 * d1})` }}>
@@ -217,7 +218,7 @@ const SiteBuild: React.FC = () => {
   const tB = at("build", idx("to", idx("offered"))) - 0.03;
   const win = sp(t, SITE2_A, { damping: 18, stiffness: 220, mass: 0.6 });
   return (
-    <LightStage a={SITE2_A} b={C10} breathe={0.03}>
+    <BrandStage a={SITE2_A} b={C10} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("after", idx("in"))} to={idx("website", idx("their"))} size={88} mark={["build"]}
         style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 430, left: 50, opacity: Math.min(1, win * 2), transform: `translateY(${(1 - win) * 50}px)` }}>
@@ -237,7 +238,7 @@ const SiteBuild: React.FC = () => {
       </div>
       <Kinetic W={WORDS} from={idx("completely")} to={idx("charge.")} size={100} mark={["free"]} hideUnspoken
         style={{ position: "absolute", top: 1170, left: 60, right: 60 }} />
-    </LightStage>
+    </BrandStage>
   );
 };
 
@@ -257,21 +258,21 @@ const GoalAgain: React.FC = () => {
   const s = sp(t, C12 - 2 / FPS, { damping: 16, stiffness: 230, mass: 0.6 }); // no empty entry frame
   const land2 = sp(t, tLand, { damping: 9, stiffness: 260, mass: 0.6 });
   return (
-    <LightStage a={C12} b={FOLLOW_A} breathe={0.05}>
+    <BrandStage a={C12} b={FOLLOW_A} breathe={0.05}>
       <Kinetic W={WORDS} from={idx("how")} to={idx("plumbers", idx("how"))} size={104} hideUnspoken style={{ position: "absolute", top: 270, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 520, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "flex-end", fontFamily: FONT,
         fontWeight: 900, letterSpacing: -16, lineHeight: 1, opacity: Math.min(1, s * 2), transform: `translateY(${40 * (1 - s)}px)` }}>
         <div style={{ transform: `scale(${1 + 0.1 * Math.sin(Math.min(1, land2) * Math.PI)})`, background: t >= tLand ? MARKER : "transparent", borderRadius: 28, padding: "0 26px" }}>
           <SlotGlyph t={t} start={tSpin} stop={tLand} size={380} final="?" color={t >= tLand ? "#FFFFFF" : INK} seq={["?", "1", "2", "3", "4", "5"]} />
         </div>
-        <div style={{ fontSize: 300, color: "#B9B4BE", margin: "0 18px 30px" }}>/</div>
+        <div style={{ fontSize: 300, color: CHARCOAL, margin: "0 18px 30px" }}>/</div>
         <div style={{ fontSize: 380, color: INK }}>5</div>
       </div>
       <div style={{ position: "absolute", top: 960, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 92, color: INK, letterSpacing: -2.5,
         opacity: Math.min(1, s * 2) }}>plumber clients</div>
       <Kinetic W={WORDS} from={idx("by", idx("help"))} to={idx("year,")} size={92} hideUnspoken mark={["year"]}
         style={{ position: "absolute", top: 1110, left: 60, right: 60, opacity: t < tBy ? 0 : 1 }} />
-    </LightStage>
+    </BrandStage>
   );
 };
 
@@ -287,13 +288,13 @@ const FollowScene: React.FC = () => {
   const btnY = PROF_TOP + 797 * k; // card padding + ring + handle + name + bio + gap + half the button (IgProfile layout)
   const btnX = PROF_X + 56 * k + ((PROF_W - 132 * k) * (1.4 / 2.4)) / 2;
   return (
-    <LightStage a={FOLLOW_A} b={END} breathe={0.02}>
+    <BrandStage a={FOLLOW_A} b={END} breathe={0.02}>
       <Kinetic W={WORDS} from={idx("hit")} to={idx("button")} size={100} mark={["follow"]} style={{ position: "absolute", top: 250, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: PROF_TOP, left: PROF_X, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 60}px)` }}>
         <IgProfile w={PROF_W} handle="nick.bennettx" name="Nick" bio="Websites for plumbers" avatar={{ src: CAM, x: 482, y: 780, z: 1.05 }} press={press} done={done} />
       </div>
       <Tap x={btnX + 70} y={btnY + 6} t={t} at={tF} />
-    </LightStage>
+    </BrandStage>
   );
 };
 
@@ -302,7 +303,7 @@ export const R3v4: React.FC = () => {
   const t = useT();
   const faceOn = SHOW.some(([a, b]) => t >= a && t < b);
   return (
-    <AbsoluteFill style={{ background: CANVAS }}>
+    <AbsoluteFill style={{ background: BRAND_WHITE }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
       <Scene a={C0} b={GOAL_B}><GoalCanvas /></Scene>
       <Scene a={SITE1_A} b={C2}><SiteOnPhone /></Scene>
