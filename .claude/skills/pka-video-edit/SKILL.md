@@ -33,7 +33,10 @@ notes: `rules/content-ops/edit-notes-archive.md` (examples, not rules).
    what is on screen (cash on money, buzzer on a mistake, typing on typing). Never one sound repeated through the reel.
    In the background, clearly under the voice. Log them.
 8. Captions big, readable, word by word, in one place per reel, never over his face or the IG buttons.
-9. A fix note changes only what it names. Start from the version Nick reviewed and keep the rest.
+9. Feel like Plumber King, down to small details (Nick 1 Dec): brand base = charcoal #141414, white, hot pink #FF3D8B as the
+   accent (roughly 60/30/10 so pink stays strong), Urbanist type; no grey glows or off-brand canvases (e.g. lavender). Testing
+   other colours is welcome when there's a reason; brand first.
+10. A fix note changes only what it names. Start from the version Nick reviewed and keep the rest.
 
 ## Workflow
 Raw in (hash) -> probe/normalize -> transcribe -> match to script (flag lines he changed) -> mind-reader flags ->
