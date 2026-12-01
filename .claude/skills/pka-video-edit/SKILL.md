@@ -38,6 +38,12 @@ notes: `rules/content-ops/edit-notes-archive.md` (examples, not rules).
    other colours is welcome when there's a reason; brand first.
 10. A fix note changes only what it names. Start from the version Nick reviewed and keep the rest.
 
+## B-roll (Nick, 1 Dec)
+He films 2-3 min of real Figma work (OBS screen recording + phone at his back-left) while reading Claude's click steps,
+and records the voiceover separately. Cut ONLY moments where he is working: never the moments he looks away to read the
+steps, pauses or hesitates (check head turns on the phone shot and idle cursor on the screen). Sharp screen = main picture,
+phone shot = cutaway; cut the work to the voiceover's meaning.
+
 ## Workflow
 Raw in (hash) -> probe/normalize -> transcribe -> match to script (flag lines he changed) -> mind-reader flags ->
 cut -> the reel's idea + timeline -> build (Remotion; load `remotion-best-practices`) -> music + sfx -> loudness.sh ->
