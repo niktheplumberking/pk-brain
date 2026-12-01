@@ -13,24 +13,15 @@ real reel).
 ## Goal
 KEEP THE VIEWER WATCHING (Nick, 23 Nov). Full creative freedom inside these rules; not only cards and text.
 
-## Nick's review of round 3 (1 Dec 2026 04:32 UTC) - wins over every older rule below where they differ
-1. A fix note changes ONLY what it names. Start from the version he reviewed and keep everything else (cuts, scenes,
-   components). Never rebuild a reel he did not ask to rebuild (BiP 3 and Edu 10 v3 were worse than v2 for this reason).
-2. His loose wording is intent, not a hard rule: "real IG profile picture" meant show the real him, not swap his live
-   facecam for a blurry still. When a literal reading makes the reel worse, follow the intent and say so.
-3. NEVER blur our own work or clients. Showing our work is the point (trust). Rotate the portfolio across reels: Plumbing by
-   Paul, United Plumbing, Mike's Plumbing, First Choice Plumbing and others; never the same site in every reel.
-4. Sound effects (replaces step 8's "on every scene entry or transition"): only recognised viral sounds (sfx-library.md), only
-   where the sound means what is happening on screen (cash on money, buzzer on a mistake...), few per reel, never one sound
-   repeated over and over. They sit in the background, clearly under the voice, guiding the ear; never loud.
-5. Music: he wants it HEARD. Royalty-free (commercial licence) storytelling music that fits the reel, under the voice but
-   clearly audible (the 30 Nov "25-30 dB under" read too literally = inaudible; that was wrong). Trending IG songs are
-   copyrighted: only addable in the IG app.
-6. Same editing style, DIFFERENT components per reel. No component on every reel (e.g. the skewed pink word marker was on
-   all of them = repetitive and cheap). Before building, list the components the other reels in the batch use and pick others.
-7. The quality bar is the 3 SnapInsta reels in Dropbox 03 INSPIRATION (e.g. Luke Belmont "Wolf of Wall Street",
-   SnapInsta.to_AQN21nz5...). A reel is not done until it holds up next to them.
-8. Skit 7 (Higgsfield remake) will not be posted: his face changed and it looks AI.
+## What Nick wants (1 Dec 2026) - read this first; it is intent, not a checklist
+Nick's notes are examples and ways of thinking, not literal rules. Ask "does this make the reel better and closer to the
+3 SnapInsta refs in 03 INSPIRATION?" before applying any rule below; when a rule makes a reel worse, follow the intent.
+- Fix only what he points at; keep the rest of the version he reviewed.
+- Show our real work, sharp, and vary which client site appears.
+- Sound effects are seasoning: few, recognisable, meaning what is on screen, in the background.
+- Music (his pick, 1 Dec): royalty-free, in the file, clearly heard under the voice.
+- Same style across reels, but not the same components in every reel.
+- Skit 7 (Higgsfield remake) is not being posted.
 
 ## Nick's review of the first edits (29 Nov 2026) - these rules win over everything below
 Quality bar: above average, never "cheap, basic, free-tool" looking. No rushing: time and tokens don't matter, precision does.
