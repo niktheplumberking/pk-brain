@@ -1,0 +1,326 @@
+// Batch 1 reel #3 "40-day challenge: honest scoreboard" (BUILD IN PUBLIC), v4 = the v2 Nick saw on 30 Nov ("Build in public 3 -
+// v2.mp4", R3v3.tsx @ d2ca551) with ONLY his notes applied (Nick 1 Dec: v3 was rebuilt and got worse):
+//   1. our real sites on the screens (S2 plumberkingagency.com on the phone, S6 the United Plumbing preview in the browser),
+//      Playwright captures, never blurred; Plumbing by Paul not used (overused);
+//   2. sound effects cut to 6 distinct library sounds that mean what is on screen, ~16-17 dB under the voice;
+//   3. a royalty-free storytelling music bed, audible under the voice (MUSIC below).
+//   Pink-accent compat only: the "?" on the pink marker is white (shared lib31 MARKER turned pink on 30 Nov, after v2).
+// Everything else (cuts, scenes, captions, timing, the live-facecam IG profile) is v2 unchanged.
+// Original v3 header:
+// review. Scene plan: rules/content-ops/plans/r3v3-plan.md (block by block, ref per component). Built on pk31
+// (lib31.tsx + ui31.tsx). Every time comes from the word timings (r3_words31.ts, the 30 Nov re-cut) and the footage
+// cut list (report.json cuts_out_f). Voice untouched (loudness.sh after render). No component from snap_AQNt0.
+// Nick's #3 notes: captions never move (ONE y), the old stickers / "SO FAR" box / "HOTTEST PROSPECT" pills / grey
+// wireframe "FREE" browser are replaced by things SHOWN big, a real Follow -> Following click with sfx, calm camera.
+import React from "react";
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile } from "remotion";
+import { WORDS } from "./r3v4_words31";
+import { SFX, MUSIC } from "./r3v4_sfx";
+import {
+  BrollStill, CANVAS, Cam, Captions31, FONT, FPS, FlashDip, GOLD, INK, Kinetic, LightStage, MARKER, Scene, Shot, SfxTrack,
+  buildChunks31, chunkReport, easeInOut, lerp, sp, useT,
+} from "./lib31";
+import { BrowserShell, CalendarWeek, CallLog, CallRow, EnvSfx, IgProfile, IgRestrict, PhoneShell, SlotGlyph, Tap } from "./ui31";
+
+const CAM = "e31/r3/cam.mp4";
+export const R3V4_SECONDS = 1172 / FPS; // 39.067, the 30 Nov re-cut
+const F = (f: number) => f / FPS;
+const [C0, , C2, C3, , C5, C6, C7, C8, , C10, C11, C12, C13] = [55, 79, 212, 284, 385, 469, 507, 588, 649, 773, 816, 864, 976, 1113].map(F);
+const END = R3V4_SECONDS;
+const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
+const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
+const snap = (t: number) => Math.round(t * FPS) / FPS;
+
+// ---- scene boundaries (frame edges) ----
+const GOAL_B = snap(at("hi,") - 0.04); // goal canvas: "that was my goal. For those who don't know,"
+const SITE1_A = snap(at("I", idx("and", idx("Nick"))) - 0.03); // "I build websites for plumbers and" -> phone with a plumber site
+const CALLS_A = snap(at("600") - 0.03); // "600 cold calls, I've managed to book"
+const CAL_A = snap(at("four") - 0.03); // "four meetings, one was no show,"
+const IG_A = C6; // "I got restricted by Instagram couple of times." (scene starts on the footage cut)
+const SITE2_A = snap(at("after", idx("in")) - 0.03); // "after I offered to build their website completely free of charge."
+const STILL_B = snap(at("and", idx("first,")) - 0.03); // still: "Show the work and value first,"
+const FOLLOW_A = snap(at("make", idx("year,")) - 0.03); // round 2 review: the IG card enters on "make" so Follow -> Following gets ~1.9 s
+// face windows (captions on); neighbouring face shots across a footage cut share one caption window
+const SHOW: [number, number][] = [[0, C0], [GOAL_B, SITE1_A], [C2, CALLS_A], [C7, SITE2_A], [C10, C11], [STILL_B, C12]];
+
+// ---- camera: static framing per shot inside the caps (opening <= 1.08x, face <= 1.30x); face measured per segment
+// (Haar, 5 fps): x 452-495 except the walk-in. Nick is centred (x 540) on every shot except the hook walk-in. ----
+const SHOTS: Shot[] = [
+  { a: 0, b: C0, z: 1.08, x: 500, y: 1031 }, // walk-in, five fingers up on "Five"; fill limit x >= 500 (face 292-530 while walking)
+  { a: GOAL_B, b: SITE1_A, z: 1.22, x: 495, y: 985 },
+  { a: C2, b: C3, z: 1.18, x: 490, y: 968 },
+  { a: C3, b: CALLS_A, z: 1.15, x: 470, y: 1085, push: { at: snap(at("little") - 0.1), d: 0.5, z: 1.21, why: "'a little over': the number is coming" } },
+  { a: C5, b: C6, z: 1.25, x: 462, y: 1146 },
+  { a: C7, b: C8, z: 1.18, x: 458, y: 1106, push: { at: snap(at("eventually") - 0.1), d: 0.8, z: 1.28, why: "the turn: 'one thing eventually worked'" } },
+  { a: C8, b: SITE2_A, z: 1.2, x: 470, y: 1045 },
+  { a: C10, b: C11, z: 1.3, x: 477, y: 979 },
+  { a: STILL_B, b: C12, z: 1.22, x: 485, y: 1005 },
+];
+
+// ---- captions: ONE line of 1-3 words at ONE fixed y (1350, pk31-style §1), only on full-screen face shots ----
+const CAP_Y = 1350;
+const SPEC = [
+  "Five plumber clients", "by December,",
+  "that was my", "goal. For those", "who don't know,",
+  "hi, my name", "is Nick and",
+  "I build websites", "for plumbers and",
+  "I'm not gonna", "pretend like it's", "going the best.", "So far, I've", "managed to do", "a little over",
+  "600 cold calls,", "I've managed to", "book four meetings,", "one was no", "show,",
+  "and to make", "things worse",
+  "I got restricted", "by Instagram", "couple of times.",
+  "But one thing", "eventually", "worked for me.", "Both of my", "hottest prospects", "actually came in",
+  "after I offered", "to build their", "website completely", "free of charge.",
+  "So I guess", "here's a lesson", "to y'all.",
+  "Show the work", "and value first,",
+  "and the trust", "will come", "right after.",
+  "Now if you're", "interested to see", "how many plumbers", "I'm actually able", "to help by", "the end of", "this year,",
+  "make sure to", "hit that follow", "button down below.",
+];
+const CHUNKS = buildChunks31(WORDS, SPEC, SHOW);
+
+const land = (t: number, w: number, cfg = { damping: 14, stiffness: 260, mass: 0.6 }): React.CSSProperties => {
+  const s = sp(t, w, cfg);
+  return { opacity: t < w ? 0 : Math.min(1, s * 2.5), transform: `translateY(${30 * (1 - s)}px) scale(${0.86 + 0.14 * s})`, display: "inline-block" };
+};
+
+
+// ============ S1 the goal (Db light canvas): "5 plumber clients by December" + "that was my goal." ============
+const GoalCanvas: React.FC = () => {
+  const t = useT();
+  const s5 = sp(t, C0, { damping: 15, stiffness: 230, mass: 0.6 });
+  return (
+    <LightStage a={C0} b={GOAL_B}>
+      <Kinetic W={WORDS} from={idx("that")} to={idx("goal.")} size={108} mark={["goal"]} style={{ position: "absolute", top: 300, left: 60, right: 60 }} />
+      <div style={{ position: "absolute", top: 470, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK,
+        opacity: Math.min(1, s5 * 2), transform: `translateY(${40 * (1 - s5)}px)` }}>
+        <div style={{ fontWeight: 900, fontSize: 470, letterSpacing: -20, lineHeight: 0.95 }}>5</div>
+        <div style={{ fontWeight: 800, fontSize: 92, letterSpacing: -2.5, marginTop: 4 }}>plumber clients</div>
+        <div style={{ fontWeight: 800, fontSize: 92, letterSpacing: -2.5, color: "#8B8790" }}>by December</div>
+      </div>
+    </LightStage>
+  );
+};
+
+// ============ S2 "I build websites for plumbers" (main_components phone card on the Db canvas): a real plumber site ============
+const SiteOnPhone: React.FC = () => {
+  const t = useT();
+  const s = sp(t, SITE1_A, { damping: 18, stiffness: 200, mass: 0.7 });
+  const SB = 54 * (616 / 400); // the page sits under the status bar, as in mobile Safari
+  return (
+    <LightStage a={SITE1_A} b={C2} breathe={0.03}>
+      <Kinetic W={WORDS} from={idx("I", idx("and", idx("Nick")))} to={idx("plumbers", idx("for"))} size={100} mark={["plumbers"]}
+        style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
+      <div style={{ position: "absolute", top: 450, left: (1080 - 640) / 2, transform: `translateY(${(1 - s) * 260}px)`, opacity: Math.min(1, s * 2) }}>
+        <PhoneShell w={616}>
+          {/* v4: OUR real site. Playwright per-frame capture of plumberkingagency.com (390 x 766 CSS px under the status bar, iPhone UA,
+              2x, reduced motion; the chat bubble hidden, the site's own fixed header stays): the same eased 260 px scroll as v2
+              (SITE1_A + 0.5 s -> C2), one capture frame per reel frame (public/real31/r3v4/pka_mobile_scroll.mp4, 53 frames). */}
+          <div style={{ position: "absolute", top: SB, left: 0, width: 616, height: 616 * 2.1 - SB, overflow: "hidden", background: "#fff" }}>
+            <Sequence from={Math.round(SITE1_A * FPS)} durationInFrames={53} layout="none">
+              <OffthreadVideo src={staticFile("real31/r3v4/pka_mobile_scroll.mp4")} muted style={{ width: 616, height: 616 * (1532 / 780), display: "block" }} />
+            </Sequence>
+          </div>
+        </PhoneShell>
+      </div>
+    </LightStage>
+  );
+};
+
+// ============ S3 "600 cold calls" (Db counter + real iOS Recents rising from below) ============
+const NAMES = ["Rooter Bros Plumbing", "Lakeside Plumbing Co.", "Summit Drain & Sewer", "Ace Pipe Repair", "Bluewater Plumbing", "Copper Creek Plumbing",
+  "Precision Plumbing", "Hometown Rooter", "Clearflow Plumbing", "Iron Valley Plumbing", "Redline Plumbing", "Westside Plumbers", "Brightway Plumbing",
+  "Mason & Sons Plumbing", "Pioneer Plumbing", "Riverbend Plumbing", "Keystone Drains", "Oakridge Plumbing", "First Call Plumbing", "Northgate Plumbing"];
+const CODES = ["512", "614", "303", "615", "602", "702", "919", "206", "480", "317"];
+const ROWS: CallRow[] = Array.from({ length: 60 }).map((_, i) => ({
+  name: NAMES[i % NAMES.length], sub: `(${CODES[(i * 3) % CODES.length]}) 555-01${String((i * 7) % 100).padStart(2, "0")}`,
+  time: i < 9 ? `${11 - Math.floor(i / 2)}:${String((i * 13) % 60).padStart(2, "0")} AM` : ["Yesterday", "Monday", "Sunday", "Saturday", "Friday"][Math.min(4, Math.floor((i - 9) / 10))],
+}));
+const CallsScene: React.FC = () => {
+  const t = useT();
+  const t600 = at("600");
+  const n = Math.round(lerp(t, t600, t600 + 0.6, 0, 600, easeInOut));
+  const plus = t >= t600 + 0.6;
+  const pop = sp(t, t600 + 0.6, { damping: 10, stiffness: 300, mass: 0.5 });
+  const rise = sp(t, CALLS_A, { damping: 20, stiffness: 160, mass: 0.8 });
+  const scroll = lerp(t, CALLS_A, CAL_A, 0, 38, easeInOut);
+  return (
+    <LightStage a={CALLS_A} b={CAL_A} breathe={0.03}>
+      <div style={{ position: "absolute", top: 150, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK }}>
+        <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -14, lineHeight: 0.95, fontVariantNumeric: "tabular-nums" }}>
+          {n}<span style={{ display: "inline-block", opacity: plus ? 1 : 0, transform: `scale(${0.6 + 0.4 * pop})`, color: INK }}>+</span>
+        </div>
+        <Kinetic W={WORDS} from={idx("cold")} to={idx("calls,")} size={100} mark={["cold"]} style={{ marginTop: 6 }} />
+      </div>
+      <div style={{ position: "absolute", top: 650, left: (1080 - 664) / 2, transform: `translateY(${(1 - rise) * 700}px)` }}>
+        <PhoneShell w={640}><CallLog w={640} rows={ROWS} scroll={scroll} /></PhoneShell>
+      </div>
+    </LightStage>
+  );
+};
+
+// ============ S4 "four meetings, one was no show" (real calendar week, one turns into a No-show) ============
+const EVENTS = [
+  { day: 0, start: 10, end: 11, title: "Website call", time: "10 - 11 AM" },
+  { day: 1, start: 13, end: 14, title: "Website call", time: "1 - 2 PM" },
+  { day: 3, start: 11, end: 12, title: "Website call", time: "11 AM - 12 PM" },
+  { day: 4, start: 15, end: 16, title: "Website call", time: "3 - 4 PM" },
+];
+const CalScene: React.FC = () => {
+  const t = useT();
+  const tM = at("four") - 0.03, tNo = at("no", idx("was")) - 0.03, tAnd = at("and", idx("show,")) - 0.03;
+  const card = sp(t, CAL_A, { damping: 18, stiffness: 220, mass: 0.6 });
+  return (
+    <LightStage a={CAL_A} b={C6} breathe={0.03}>
+      {t >= tAnd ? <Kinetic W={WORDS} from={idx("and", idx("show,"))} to={idx("worse")} size={104} mark={["worse"]} style={{ position: "absolute", top: 210, left: 60, right: 60 }} /> : null}
+      <div style={{ position: "absolute", top: 200, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK, fontWeight: 900, opacity: t >= tAnd ? 0 : 1 }}>
+        <span style={{ ...land(t, tM), fontSize: 210, letterSpacing: -10, lineHeight: 1 }}>4</span>
+        <span style={{ ...land(t, at("meetings,") - 0.03), fontSize: 110, letterSpacing: -3, marginLeft: 26 }}>meetings</span>
+      </div>
+      <div style={{ position: "absolute", top: 520, left: 50, transform: `translateY(${(1 - card) * 60}px)`, opacity: Math.min(1, card * 2) }}>
+        <CalendarWeek w={980} h={820} month="November 2026" days={["MON", "TUE", "WED", "THU", "FRI"]} dates={[16, 17, 18, 19, 20]} events={EVENTS} hours={[9, 17]}
+          pop={(i) => sp(t, tM + 0.05 + i * 0.08, { damping: 13, stiffness: 280, mass: 0.5 })} dead={(i) => (i === 2 && t >= tNo ? 1 : 0)} />
+      </div>
+    </LightStage>
+  );
+};
+
+// ============ S5 "I got restricted by Instagram couple of times." (real IG "Try Again Later" dialog, a second one stacks) ============
+const IgScene: React.FC = () => {
+  const t = useT();
+  const d1 = sp(t, IG_A, { damping: 16, stiffness: 260, mass: 0.6 });
+  const tC = at("couple") - 0.03;
+  const d2 = sp(t, tC, { damping: 15, stiffness: 260, mass: 0.6 });
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      <AbsoluteFill style={{ background: "radial-gradient(90% 50% at 50% 55%, #1c1c1f 0%, #000 70%)" }} />
+      <Kinetic W={WORDS} from={idx("I", idx("worse"))} to={idx("times.")} size={96} dark gold={["restricted", "couple"]} faint={0.22}
+        style={{ position: "absolute", top: 200, left: 70, right: 70 }} />
+      <div style={{ position: "absolute", top: 620, left: 140, opacity: Math.min(1, d1 * 2), transform: `scale(${0.88 + 0.12 * d1})` }}>
+        <IgRestrict w={800} />
+      </div>
+      {t >= tC ? (
+        <div style={{ position: "absolute", top: 762, left: 140, opacity: Math.min(1, d2 * 2), transform: `translate(${26 * d2}px, 0px) rotate(${2 * d2}deg) scale(${0.88 + 0.12 * d2})` }}>
+          <IgRestrict w={800} />
+        </div>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+const UNITED = "real31/r3v4/united_desk_913.jpg";
+const SK = 980 / 1440; // capture px -> browser px
+// pieces of the capture in capture px [x, y, w, h]: 0 top bar + nav, 1 hero right (photo), 2 hero left (headline, buttons), 3 strip below the hero
+const SITE_PIECES: [number, number, number, number][] = [[0, 0, 1440, 140], [800, 140, 640, 730], [0, 140, 800, 730], [0, 870, 1440, 43]];
+// ============ S6 "after I offered to build their website completely free of charge." (browser, the site builds itself) ============
+const SiteBuild: React.FC = () => {
+  const t = useT();
+  const tB = at("build", idx("to", idx("offered"))) - 0.03;
+  const win = sp(t, SITE2_A, { damping: 18, stiffness: 220, mass: 0.6 });
+  return (
+    <LightStage a={SITE2_A} b={C10} breathe={0.03}>
+      <Kinetic W={WORDS} from={idx("after", idx("in"))} to={idx("website", idx("their"))} size={88} mark={["build"]}
+        style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
+      <div style={{ position: "absolute", top: 430, left: 50, opacity: Math.min(1, win * 2), transform: `translateY(${(1 - win) * 50}px)` }}>
+        <BrowserShell w={980} h={690} url="united-plumbing-pomona.vercel.app">
+          {/* v4: OUR real work, the United Plumbing preview we built (Playwright, 1440 x 913 desktop, sharp, no blur). Same build-up as v2:
+              piece 0 on screen, then pieces 1-3 land on "build" 0.13 s apart (hero photo side, headline side, the strip below) */}
+          {SITE_PIECES.map(([x, y, w, h], i) => {
+            const v = i === 0 ? 1 : sp(t, tB + i * 0.13, { damping: 16, stiffness: 220, mass: 0.6 });
+            return (
+              <div key={i} style={{ position: "absolute", left: x * SK, top: y * SK, width: w * SK, height: h * SK, overflow: "hidden",
+                opacity: Math.min(1, v * 1.6), transform: `translateY(${(1 - v) * 26 * 0.98}px)` }}>
+                <Img src={staticFile(UNITED)} style={{ position: "absolute", left: -x * SK, top: -y * SK, width: 1440 * SK, height: 913 * SK, maxWidth: "none" }} />
+              </div>
+            );
+          })}
+        </BrowserShell>
+      </div>
+      <Kinetic W={WORDS} from={idx("completely")} to={idx("charge.")} size={100} mark={["free"]} hideUnspoken
+        style={{ position: "absolute", top: 1170, left: 60, right: 60 }} />
+    </LightStage>
+  );
+};
+
+// ============ S7 N21 photoreal still: "Show the work and value first," ============
+const Still: React.FC = () => (
+  <BrollStill a={C11} b={STILL_B} src="img31/r3/owner.jpg" from={1.0} to={1.07} origin="60% 40%">
+    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.25) 34%, rgba(0,0,0,0) 50%)" }} />
+    <Kinetic W={WORDS} from={idx("Show")} to={idx("first,")} size={104} dark gold={["work", "value"]} faint={0.25}
+      style={{ position: "absolute", top: 230, left: 70, right: 70 }} />
+  </BrollStill>
+);
+
+// ============ S8 the goal again (Db): "? / 5" - how many plumbers by the end of this year (slot reel spins, lands on ?) ============
+const GoalAgain: React.FC = () => {
+  const t = useT();
+  const tSpin = at("actually", idx("how")) - 0.03, tBy = at("by", idx("help")) - 0.03, tLand = at("able") - 0.03; // round 2: spin on "actually", land on "able"
+  const s = sp(t, C12 - 2 / FPS, { damping: 16, stiffness: 230, mass: 0.6 }); // no empty entry frame
+  const land2 = sp(t, tLand, { damping: 9, stiffness: 260, mass: 0.6 });
+  return (
+    <LightStage a={C12} b={FOLLOW_A} breathe={0.05}>
+      <Kinetic W={WORDS} from={idx("how")} to={idx("plumbers", idx("how"))} size={104} hideUnspoken style={{ position: "absolute", top: 270, left: 60, right: 60 }} />
+      <div style={{ position: "absolute", top: 520, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "flex-end", fontFamily: FONT,
+        fontWeight: 900, letterSpacing: -16, lineHeight: 1, opacity: Math.min(1, s * 2), transform: `translateY(${40 * (1 - s)}px)` }}>
+        <div style={{ transform: `scale(${1 + 0.1 * Math.sin(Math.min(1, land2) * Math.PI)})`, background: t >= tLand ? MARKER : "transparent", borderRadius: 28, padding: "0 26px" }}>
+          <SlotGlyph t={t} start={tSpin} stop={tLand} size={380} final="?" color={t >= tLand ? "#FFFFFF" : INK} seq={["?", "1", "2", "3", "4", "5"]} />
+        </div>
+        <div style={{ fontSize: 300, color: "#B9B4BE", margin: "0 18px 30px" }}>/</div>
+        <div style={{ fontSize: 380, color: INK }}>5</div>
+      </div>
+      <div style={{ position: "absolute", top: 960, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 92, color: INK, letterSpacing: -2.5,
+        opacity: Math.min(1, s * 2) }}>plumber clients</div>
+      <Kinetic W={WORDS} from={idx("by", idx("help"))} to={idx("year,")} size={92} hideUnspoken mark={["year"]}
+        style={{ position: "absolute", top: 1110, left: 60, right: 60, opacity: t < tBy ? 0 : 1 }} />
+    </LightStage>
+  );
+};
+
+// ============ S9 "hit that follow button down below." (PsF white IG profile, Follow -> Following click) ============
+const PROF_TOP = 540, PROF_W = 900, PROF_X = 90;
+const FollowScene: React.FC = () => {
+  const t = useT();
+  const tF = at("that", idx("hit")) - 0.03; // the tap lands on "that": Follow reads ~0.63 s first, Following holds ~1.28 s to the end
+  const press = lerp(t, tF - 0.12, tF, 0, 1) * (t < tF + 0.1 ? 1 : lerp(t, tF + 0.1, tF + 0.2, 1, 0));
+  const done = sp(t, tF + 0.04, { damping: 11, stiffness: 320, mass: 0.5 });
+  const s = sp(t, FOLLOW_A, { damping: 18, stiffness: 220, mass: 0.6 });
+  const k = PROF_W / 1000;
+  const btnY = PROF_TOP + 797 * k; // card padding + ring + handle + name + bio + gap + half the button (IgProfile layout)
+  const btnX = PROF_X + 56 * k + ((PROF_W - 132 * k) * (1.4 / 2.4)) / 2;
+  return (
+    <LightStage a={FOLLOW_A} b={END} breathe={0.02}>
+      <Kinetic W={WORDS} from={idx("hit")} to={idx("button")} size={100} mark={["follow"]} style={{ position: "absolute", top: 250, left: 60, right: 60 }} />
+      <div style={{ position: "absolute", top: PROF_TOP, left: PROF_X, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 60}px)` }}>
+        <IgProfile w={PROF_W} handle="nick.bennettx" name="Nick" bio="Websites for plumbers" avatar={{ src: CAM, x: 482, y: 780, z: 1.05 }} press={press} done={done} />
+      </div>
+      <Tap x={btnX + 70} y={btnY + 6} t={t} at={tF} />
+    </LightStage>
+  );
+};
+
+const MUSIC_ON = true;
+export const R3v4: React.FC = () => {
+  const t = useT();
+  const faceOn = SHOW.some(([a, b]) => t >= a && t < b);
+  return (
+    <AbsoluteFill style={{ background: CANVAS }}>
+      {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
+      <Scene a={C0} b={GOAL_B}><GoalCanvas /></Scene>
+      <Scene a={SITE1_A} b={C2}><SiteOnPhone /></Scene>
+      <Scene a={CALLS_A} b={CAL_A}><CallsScene /></Scene>
+      <Scene a={CAL_A} b={C6}><CalScene /></Scene>
+      <Scene a={IG_A} b={C7}><IgScene /></Scene>
+      <Scene a={SITE2_A} b={C10}><SiteBuild /></Scene>
+      <Scene a={C11} b={STILL_B}><Still /><FlashDip at={C11} /></Scene>
+      <Scene a={C12} b={FOLLOW_A}><GoalAgain /></Scene>
+      <Scene a={FOLLOW_A} b={END}><FollowScene /></Scene>
+      <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} />
+      <Audio src={staticFile("e31/r3/voice.wav")} />
+      <SfxTrack rows={SFX} dir="sfx31/r3v4" />
+      {/* MUSIC slot (Nick 1 Dec: royalty-free music in the file, clearly audible under his voice). MUSIC_ON = false removes it. */}
+      {MUSIC_ON ? <EnvSfx rows={MUSIC} dir="sfx31/r3v4" /> : null}
+    </AbsoluteFill>
+  );
+};
+
+export const R3V4_TIMELINE = { C0, C2, C3, C5, C6, C7, C8, C10, C11, C12, C13, END, GOAL_B, SITE1_A, CALLS_A, CAL_A, IG_A, SITE2_A, STILL_B, SHOW,
+  CHUNKS: chunkReport(WORDS, CHUNKS), GOLD };

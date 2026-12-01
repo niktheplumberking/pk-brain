@@ -19,6 +19,8 @@ import { R3v3, R3V3_SECONDS } from "./pk31/R3v3";
 import { R4v3, R4V3_SECONDS } from "./pk31/R4v3";
 import { R5v3, R5V3_SECONDS } from "./pk31/R5v3";
 import { R10v3, R10V3_SECONDS } from "./pk31/R10v3";
+import { R3v4, R3V4_SECONDS } from "./pk31/R3v4";
+import { R10v4, R10V4_SECONDS } from "./pk31/R10v4";
 import { R6v3, R6V3_SECONDS } from "./pk31/R6v3";
 import { R8v3, R8V3_SECONDS } from "./pk31/R8v3";
 import { R7v3, R7V3_SECONDS } from "./pk31/R7v3";
@@ -52,6 +54,8 @@ export const Root: React.FC = () => (
   <Composition id="R6v3" component={R6v3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R6V3_SECONDS * 30)} />
   <Composition id="R10v3" component={R10v3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R10V3_SECONDS * 30)} />
   <Composition id="R3v3" component={R3v3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R3V3_SECONDS * 30)} />
+  <Composition id="R3v4" component={R3v4} width={1080} height={1920} fps={30} durationInFrames={Math.round(R3V4_SECONDS * 30)} />
+  <Composition id="R10v4" component={R10v4} width={1080} height={1920} fps={30} durationInFrames={Math.round(R10V4_SECONDS * 30)} />
   <Composition id="R4v3" component={R4v3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R4V3_SECONDS * 30)} />
   <Composition id="R5v3" component={R5v3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R5V3_SECONDS * 30)} />
   <Composition id="R7v3" component={R7v3} width={1080} height={1920} fps={30} durationInFrames={Math.round(R7V3_SECONDS * 30)} />
