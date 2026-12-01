@@ -1,0 +1,61 @@
+"""Build the filming Doc in Nick's layout (Nick, 1 Dec 2026): page 1 = filming list; then one page per script with
+Script #N + plain name, tone + where, prep, a short hook (move + 1-2 sentences + ref link), what the edit adds, the script.
+
+python3 tools/content/build_filming_docx.py film.json out.docx
+film.json: list of {n, name, tone, where, prep, move, ref (Drive file id or full URL), reflabel?, hook, edit, figma?,
+script [lines], notes [Nick's own notes, printed bold, kept verbatim]}.
+Script text must already be Nick's latest (read the live Doc first; never overwrite his edits).
+"""
+import json, sys
+import docx
+from docx.shared import Pt
+from docx.enum.text import WD_BREAK
+from build_scripts_docx import _link
+
+
+def url(ref):
+    return ref if ref.startswith("http") else f"https://drive.google.com/file/d/{ref}/view"
+
+
+def label(p, text):
+    p.add_run(text).bold = True
+
+
+def build(items, out):
+    d = docx.Document()
+    d.styles["Normal"].font.size = Pt(11)
+    d.add_heading("Filming list", 1)
+    t = d.add_table(rows=1, cols=4)
+    t.style = "Table Grid"
+    for c, h in zip(t.rows[0].cells, ["#", "Script", "Where", "Prep"]):
+        c.text = ""; label(c.paragraphs[0], h)
+    for it in items:
+        r = t.add_row().cells
+        for c, v in zip(r, [str(it["n"]), it["name"], it["where"], it["prep"]]):
+            c.text = ""; c.paragraphs[0].add_run(v).font.size = Pt(9)
+    d.add_paragraph().add_run().add_break(WD_BREAK.PAGE)
+    for i, it in enumerate(items):
+        d.add_heading(f'Script #{it["n"]} - {it["name"]}', 1)
+        p = d.add_paragraph(); label(p, "Tone: "); p.add_run(it["tone"]); label(p, "     Where: "); p.add_run(it["where"])
+        if it.get("prep") and it["prep"] != "Nothing":
+            p = d.add_paragraph(); label(p, "Prep: "); p.add_run(it["prep"])
+        p = d.add_paragraph(); label(p, f'Hook ({it["move"]}): '); p.add_run(it["hook"])
+        p = d.add_paragraph(); label(p, "Hook ref: ")
+        _link(p, url(it["ref"]), it.get("reflabel") or f'Watch: {it["move"].lower()}')
+        if it.get("figma"):
+            p = d.add_paragraph(); label(p, "Figma task: "); p.add_run(it["figma"])
+        if it.get("edit"):
+            p = d.add_paragraph(); label(p, "I add in the edit: "); p.add_run(it["edit"])
+        p = d.add_paragraph(); label(p, "SCRIPT")
+        for ln in it["script"]:
+            r = d.add_paragraph().add_run(ln); r.font.size = Pt(16)
+        for n in it.get("notes", []):
+            p = d.add_paragraph(); label(p, n)
+        if i < len(items) - 1:
+            d.paragraphs[-1].add_run().add_break(WD_BREAK.PAGE)
+    d.save(out)
+    return len(items)
+
+
+if __name__ == "__main__":
+    print("pages:", build(json.load(open(sys.argv[1])), sys.argv[2]) + 1)

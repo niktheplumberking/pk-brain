@@ -235,7 +235,13 @@ script is delivered.
 - ONE fixed Google Doc in Nick's Drive ("PK Reel Scripts"; how to write it: `tools/content/gdoc_scripts.md`), one page per script
   (page break between scripts). Each new batch deletes the old pages and writes the new ones in the same file. Never
   plain text in chat, never a .md or .txt file, never a Claude Doc for scripts.
-- Per page:
+- Layout (Nick, 1 Dec 2026, replaces the per-page list below): page 1 = filming list (#, script, where, prep); then per script
+  "Script #N - <Format> <count>: <plain topic>" (plain format names he recognises: Audit, Educational, Tip, Opinion, News, Skit,
+  Money, My story, B-roll, Walking), Tone + Where, Prep, Hook (move name + 1-2 short sentences), Hook ref link (vary the moves;
+  library rules/content-ops/hook-library.md), what the edit adds, Figma task (B-roll), the script, his own notes. No JOB, no
+  long DELIVERY. Builder: tools/content/build_filming_docx.py. Numbers keep counting up (batch 2 = #15-#28). Goal: he can
+  film without thinking.
+- Old per-page list (kept for reference only):
   1. Header: number, format, company name or topic, website (when there is one).
   2. HOOK: CAMERA: where the phone stands and what it sees / YOU: what Nick does, step by step / spoken first line /
      HOOK REF: link to the reference clip that shows it (section 4; Nick 24 Nov, wins over clash 10 for the hook only).

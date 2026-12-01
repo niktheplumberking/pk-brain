@@ -24,3 +24,19 @@ Clips live in Nick's Google Drive folder "PK Hook Refs": https://drive.google.co
 Link format: https://drive.google.com/file/d/<id>/view . Audit screen recordings (Playwright, desktop 1440x900, pink dot =
 mouse) go in the same folder, named "Audit <company> - what to do on screen.mp4".
 What Nick has to film with (24 Nov): phone, laptop, desk, couch, paper and pen in his apartment. No whiteboard.
+
+## Added 1 Dec 2026 (cut from the research reels on Nick's PC, 540 px, private reference only)
+| Code | Move (first 2-3.5 s) | Source reel | Drive file id |
+|---|---|---|---|
+| R1 | two options on top, "which one won?" | @robertmckeaveney De_AqYOTedK 0-3 s | 195nRWQzgpXby8NPJvwZcyRaTJIyN3_i_ |
+| R2 | point up at a screenshot over your head | Robert DfllQ1gTBQp 0-3.5 s | 1FRG1Usx6NkRh_vc0LQuSkO6ijNhPiPLc |
+| R3 | stand at a big screen and point | Robert Dfi_e6Kzw66 0-3 s | 1Iuq44VbicQRyWE6hAZ3lC689kbVtkOYU |
+| R4 | funny clip cold open, then cut to you | Robert DgOzzqyOu-H 0-3 s | 1DNYYUWhk0d_Rm_W8Ehr2SjgBfDcu4-8S |
+| B8 | hold a handwritten sign over your head | @brock11johnson DgQ2m5bjPw4 0-3 s | 1We9bmmyUBfx5K93YDN3xw6nMVcq-5ZN8 |
+| B9 | tiny in a wide room shot | Brock DfZZkF5jB1E 0-3 s | 19C_jNpknghXOnmjB4leEVidy76gFgaOx |
+| B10 | rip a paper label off a board | Brock Df10GneFdYZ 0-3.5 s | 1aiFub-ZwFONUF3_c7YB0h8H6PANQy-5w |
+| B11 | step into an outline drawn in the edit | Brock Dfo17eEk1Hj 0-3.5 s | 1WhIfBkKXyc25GvGT9vB3eDgDiXFLtL3n |
+| H1 | hold an old photo up to the lens | @hormozi DgRP1VLoWoa 0-2 s | 1OaWOegtycETyBkz_GnISYSDIX4p53kGF |
+| H2 | website screenshot pops up at your chest | Hormozi Df3SUd3oVhP 0-3 s | 1CIqbLm2_2PSEswdIkA9uOUY0-HvRyxQI |
+| K1 | graphic fills the top, you below | @kallawaymarketing DfPXiP0RhNl 0-3 s | 1ipVLPEzcO-0ugdcBw105lrOqoA22blTi |
+| E1 | side angle typing at the laptop, voiceover | @edwin.radd DWFMdyxycqj 0-3 s | 1qyABYfmjbHgSuyBg5BZe5BsbB2VviLDY |
