@@ -81,7 +81,7 @@ const Setup: React.FC = () => {
   return (
     <BrandStage a={SETUP} b={C1}>
       {t < tYour ? kin("If", "domain,", { mark: ["domain"] }) : t < tMom ? kin("your", "them", { mark: ["go"] }, idx("domain,")) : kin("the", "paying.", { mark: ["stop", "paying"] }, idx("them"))}
-      <div style={{ position: "absolute", top: 470, left: 80, ...slide(t, SETUP, 50) }}>
+      <div style={{ position: "absolute", top: 500, left: 80, ...slide(t, SETUP, 50) }}>{/* review 1 Dec: 30 px lower so the pink headline markers clear the window */}
         <BrowserWindowP w={920} url="yourplumbing.com" tab={gone ? "yourplumbing.com" : "Plumber in Riverside, CA | Mike's Plumbing"} pageH={620} urlMark={at("domain,") - 0.03}>
           {/* v4: OUR real work, the Mike's Plumbing preview we built (Playwright 1440 x 970 desktop -> 920 x 620, sharp, no blur) */}
           {gone ? <ChromeError w={920} domain="yourplumbing.com" /> : <Img src={staticFile("real31/r10v4/mikes_desk_970.jpg")} style={{ width: 920, height: 620, display: "block" }} />}
@@ -186,13 +186,15 @@ const Both: React.FC = () => {
   const tB = at("both") - 0.03, t24 = at("24") - 0.03, tLess = at("less") - 0.03;
   const s24 = sp(t, t24, { damping: 11, stiffness: 190, mass: 0.7 });
   const tile = (label: string, icon: React.ReactNode, d: number) => (
-    <div style={{ width: 420, height: 290, borderRadius: 34, border: "3px solid rgba(255,61,139,.55)", background: "rgba(255,61,139,.06)", display: "flex", flexDirection: "column",
-      alignItems: "center", justifyContent: "center", gap: 18, opacity: t < tB + d ? 0.32 : 1, boxShadow: t < tB + d ? "none" : "0 0 50px rgba(255,61,139,.18)" }}>
+    <div style={{ width: 420, height: 290, borderRadius: 34, border: "3px solid rgba(255,61,139,.42)", background: "rgba(255,61,139,.05)", display: "flex", flexDirection: "column",
+      alignItems: "center", justifyContent: "center", gap: 18, opacity: t < tB + d ? 0.32 : 1, boxShadow: t < tB + d ? "none" : "0 0 28px rgba(255,61,139,.10)" }}>
       {icon}<div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 60, color: "white", letterSpacing: -1.5 }}>{label}</div>
     </div>
   );
   return (
     <BrandDark>
+      {/* review 1 Dec: the payoff held still for 1.6 s; a slow continuous push (1.00 -> 1.14 over the scene) keeps it alive (freezedetect n=0.003 clean) */}
+      <AbsoluteFill style={{ transform: `scale(${lerp(t, C7, BOTH_E, 1, 1.14)})`, transformOrigin: "50% 45%" }}>
       <Kinetic W={WORDS} from={idx("And")} to={idx("both")} size={88} dark gold={["both"]} hideUnspoken weight={800}
         style={{ position: "absolute", top: 236, left: 70, right: 70 }} />
       <div style={{ position: "absolute", top: 470, left: 0, right: 0, display: "flex", justifyContent: "center", gap: 40 }}>
@@ -201,10 +203,11 @@ const Both: React.FC = () => {
       </div>
       <div style={{ position: "absolute", top: 800, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: "white" }}>
         <div style={{ fontWeight: 800, fontSize: 88, letterSpacing: -2, ...enter(t, tLess, 20) }}>in less than</div>
-        <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -12, lineHeight: 1, color: GOLD, textShadow: `0 0 ${70 * s24}px rgba(255,61,139,.65)`,
+        <div style={{ fontWeight: 900, fontSize: 300, letterSpacing: -12, lineHeight: 1, color: GOLD, textShadow: `0 0 ${36 * s24}px rgba(255,61,139,.32)`,
           opacity: t < t24 ? 0 : Math.min(1, s24 * 2.5), transform: `scale(${0.7 + 0.3 * s24})` }}>24</div>
         <div style={{ fontWeight: 900, fontSize: 110, letterSpacing: -4, marginTop: -16, ...enter(t, t24 + 0.12, 16) }}>hours</div>
       </div>
+    </AbsoluteFill>
     </BrandDark>
   );
 };
@@ -235,7 +238,7 @@ const IgDmThreadCam: React.FC<{ w: number; name: string; children: React.ReactNo
     <div style={{ width: w, background: "white", borderRadius: 40 * k, overflow: "hidden", fontFamily: IGF, boxShadow: CARD_SHADOW }}>
       <div style={{ display: "flex", alignItems: "center", gap: 22 * k, padding: `${26 * k}px ${34 * k}px`, borderBottom: "1px solid #EFEFEF" }}>
         <span style={{ width: s, height: s, borderRadius: 99, flex: "none", overflow: "hidden", display: "inline-block", position: "relative", background: "#ddd",
-          boxShadow: `0 0 0 ${s * 0.05}px white, 0 0 0 ${s * 0.1}px #D62976` }}>
+          boxShadow: `0 0 0 ${s * 0.05}px white, 0 0 0 ${s * 0.1}px #FF3D8B` }}>
           <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0",
             transform: `translate(${s / 2 - AV.x * AV.z}px, ${s / 2 - AV.y * AV.z}px) scale(${AV.z})` }}>
             <OffthreadVideo src={staticFile(CAM)} muted style={{ width: 1080, height: 1920 }} />

@@ -4,7 +4,7 @@
 // they are.
 import React from "react";
 import { AbsoluteFill, Easing, useCurrentFrame } from "remotion";
-import { Grain, lerp, useT } from "./lib31";
+import { lerp, useT } from "./lib31";
 
 export const CHARCOAL = "#141414";
 export const PINK = "#FF3D8B";
@@ -25,11 +25,16 @@ export const BrandStage: React.FC<{ a: number; b: number; children: React.ReactN
 /** lib31 DarkStage on brand charcoal #141414 (was the brown-black #0A0806) with the pink glow from the bottom edge and grain. */
 export const BrandDark: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const f = useCurrentFrame();
-  const seed = Math.floor(f / 4);
+  const seed = Math.floor(f / 3);
   return (
     <AbsoluteFill style={{ background: CHARCOAL }}>
-      <AbsoluteFill style={{ background: "radial-gradient(120% 38% at 50% 104%, rgba(255,61,139,.36) 0%, rgba(255,61,139,.12) 38%, rgba(20,20,20,0) 70%)" }} />
-      <Grain seed={seed} opacity={0.06} />
+      {/* the pink glow breathes slowly (review 1 Dec: no still frames on the payoff) */}
+      <AbsoluteFill style={{ background: `radial-gradient(120% ${38 + 6 * Math.sin(f / 30 * 1.6)}% at 50% 104%, rgba(255,61,139,.30) 0%, rgba(255,61,139,.10) 38%, rgba(20,20,20,0) 70%)` }} />
+      {/* film grain that boils at 10 fps, visible on charcoal (lib31's overlay grain vanished on the dark base and in the encode) */}
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: 0.09, pointerEvents: "none" }}>
+        <filter id={`bg${seed}`}><feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves={2} seed={seed} stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter>
+        <rect width="100%" height="100%" filter={`url(#bg${seed})`} />
+      </svg>
       {children}
     </AbsoluteFill>
   );

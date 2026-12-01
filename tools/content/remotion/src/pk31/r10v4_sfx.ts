@@ -36,13 +36,21 @@ export const SFX = [
   "note": "event 12.07s voice peak -14.9 dBFS (+-0.5 s), sfx peak -> -31.4 dBFS (-27.6 dB)"
  },
  {
-  "file": "boom_reveal.mp3",
-  "at": 27.27,
+  "file": "click_ui.mp3",
+  "at": 23.036,
   "from": 0.0,
-  "vol": 0.015,
+  "vol": 0.0247,
+  "why": "the red 'You - No access' rows land ('not'): locked out",
+  "note": "event 23.05s voice peak -14.5 dBFS (+-0.5 s), sfx peak -> -31.5 dBFS (-32.1 dB)"
+ },
+ {
+  "file": "boom_reveal_mid.mp3",
+  "at": 27.34,
+  "from": 0.0,
+  "vol": 0.0132,
   "dur": 1.2,
-  "why": "'24' lands (the key number)",
-  "note": "event 27.40s voice peak -19.0 dBFS (+-0.5 s), sfx peak -> -35.5 dBFS (-36.5 dB)"
+  "why": "'24' lands (the key number); boom with a mid-range layer so a phone speaker plays it",
+  "note": "event 27.40s voice peak -19.0 dBFS (+-0.5 s), sfx peak -> -35.5 dBFS (-37.6 dB)"
  },
  {
   "file": "notify_message.mp3",

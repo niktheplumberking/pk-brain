@@ -1,8 +1,48 @@
 [
- {"t": 2.067, "file": "whoosh_transition.mp3", "under": 16.5, "dur": 0.9, "why": "full-screen cut from his face to the browser with the site"},
- {"t": 5.18, "file": "wrong_buzzer.mp3", "under": 16.5, "why": "the site is gone: 'This site can't be reached'"},
- {"t": 9.45, "file": "typing_keys.mp3", "under": 16.5, "not_before": 9.234, "dur": 0.6, "why": "the domain is typed into the lookup on 'Look up'"},
- {"t": 12.07, "file": "pop_text.mp3", "under": 16.5, "why": "the registrant fills in: Your Agency LLC ('their name')"},
- {"t": 27.40, "file": "boom_reveal.mp3", "under": 16.5, "dur": 1.2, "why": "'24' lands (the key number)"},
- {"t": 30.224, "file": "notify_message.mp3", "under": 16.5, "why": "the checklist DM arrives ('I'll send you')"}
+ {
+  "t": 2.067,
+  "file": "whoosh_transition.mp3",
+  "under": 16.5,
+  "dur": 0.9,
+  "why": "full-screen cut from his face to the browser with the site"
+ },
+ {
+  "t": 5.18,
+  "file": "wrong_buzzer.mp3",
+  "under": 16.5,
+  "why": "the site is gone: 'This site can't be reached'"
+ },
+ {
+  "t": 9.45,
+  "file": "typing_keys.mp3",
+  "under": 16.5,
+  "not_before": 9.234,
+  "dur": 0.6,
+  "why": "the domain is typed into the lookup on 'Look up'"
+ },
+ {
+  "t": 12.07,
+  "file": "pop_text.mp3",
+  "under": 16.5,
+  "why": "the registrant fills in: Your Agency LLC ('their name')"
+ },
+ {
+  "t": 23.046,
+  "file": "click_ui.mp3",
+  "under": 17,
+  "why": "the red 'You - No access' rows land ('not'): locked out"
+ },
+ {
+  "t": 27.4,
+  "file": "boom_reveal_mid.mp3",
+  "under": 16.5,
+  "dur": 1.2,
+  "why": "'24' lands (the key number); boom with a mid-range layer so a phone speaker plays it"
+ },
+ {
+  "t": 30.224,
+  "file": "notify_message.mp3",
+  "under": 16.5,
+  "why": "the checklist DM arrives ('I'll send you')"
+ }
 ]

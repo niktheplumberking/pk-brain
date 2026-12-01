@@ -242,14 +242,31 @@ const SiteBuild: React.FC = () => {
   );
 };
 
-// ============ S7 N21 photoreal still: "Show the work and value first," ============
-const Still: React.FC = () => (
-  <BrollStill a={C11} b={STILL_B} src="img31/r3/owner.jpg" from={1.0} to={1.07} origin="60% 40%">
-    <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,.7) 0%, rgba(0,0,0,.25) 34%, rgba(0,0,0,0) 50%)" }} />
-    <Kinetic W={WORDS} from={idx("Show")} to={idx("first,")} size={104} dark gold={["work", "value"]} faint={0.25}
-      style={{ position: "absolute", top: 230, left: 70, right: 70 }} />
-  </BrollStill>
-);
+// ============ S7 "Show the work and value first," : OUR real work (v4, Nick: no fake-looking AI work; the v2 AI owner still is gone) ============
+// The United Plumbing preview on a phone (same phone card as S2): Playwright per-frame capture at 390 x 766 CSS px (iPhone UA, 2x,
+// reduced motion): the hero holds 0.35 s, then one eased scroll to the "Built by brothers" about section with the real job photos,
+// which holds to the cut (public/real31/r3v4/united_mobile_scroll.mp4, 56 frames = this scene). The site's services and reviews
+// sections still carry stand-in content, so the scroll ends on the about section instead. Same window and flash dip as v2.
+const Still: React.FC = () => {
+  const t = useT();
+  const s = sp(t, C11, { damping: 18, stiffness: 200, mass: 0.7 });
+  const SB = 54 * (616 / 400);
+  return (
+    <BrandStage a={C11} b={STILL_B} breathe={0.03}>
+      <Kinetic W={WORDS} from={idx("Show")} to={idx("first,")} size={104} mark={["work", "value"]}
+        style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
+      <div style={{ position: "absolute", top: 450, left: (1080 - 640) / 2, transform: `translateY(${(1 - s) * 60}px)` }}>
+        <PhoneShell w={616}>
+          <div style={{ position: "absolute", top: SB, left: 0, width: 616, height: 616 * 2.1 - SB, overflow: "hidden", background: "#fff" }}>
+            <Sequence from={Math.round(C11 * FPS)} durationInFrames={56} layout="none">
+              <OffthreadVideo src={staticFile("real31/r3v4/united_mobile_scroll.mp4")} muted style={{ width: 616, height: 616 * (1532 / 780), display: "block" }} />
+            </Sequence>
+          </div>
+        </PhoneShell>
+      </div>
+    </BrandStage>
+  );
+};
 
 // ============ S8 the goal again (Db): "? / 5" - how many plumbers by the end of this year (slot reel spins, lands on ?) ============
 const GoalAgain: React.FC = () => {
