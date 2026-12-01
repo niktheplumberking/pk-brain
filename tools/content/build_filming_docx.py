@@ -6,7 +6,7 @@ film.json: list of {n, name, tone, where, prep, move, ref (Drive file id or full
 script [lines], notes [Nick's own notes, printed bold, kept verbatim]}.
 Script text must already be Nick's latest (read the live Doc first; never overwrite his edits).
 """
-import json, sys
+import json, re, sys
 import docx
 from docx.shared import Pt
 from docx.enum.text import WD_BREAK
@@ -17,6 +17,15 @@ def url(ref):
     return ref if ref.startswith("http") else f"https://drive.google.com/file/d/{ref}/view"
 
 
+def split_sentences(line):
+    """One spoken sentence per row: split after . ? ! when the next word starts a new sentence."""
+    return [x for x in re.split(r'(?<=[.?!])\s+(?=[A-Z{"\'])', line.strip()) if x]
+
+
+def _tight(p):
+    f = p.paragraph_format; f.space_before = Pt(0); f.space_after = Pt(0); f.line_spacing = 1.0
+
+
 def label(p, text):
     p.add_run(text).bold = True
 
@@ -24,6 +33,9 @@ def label(p, text):
 def build(items, out):
     d = docx.Document()
     d.styles["Normal"].font.size = Pt(11)
+    from docx.shared import Inches
+    for sec in d.sections:
+        sec.top_margin = sec.bottom_margin = Inches(1); sec.left_margin = sec.right_margin = Inches(1)  # same as the live Google Doc
     d.add_heading("Filming list", 1)
     t = d.add_table(rows=1, cols=4)
     t.style = "Table Grid"
@@ -47,8 +59,13 @@ def build(items, out):
         if it.get("edit"):
             p = d.add_paragraph(); label(p, "I add in the edit: "); p.add_run(it["edit"])
         p = d.add_paragraph(); label(p, "SCRIPT")
-        for ln in it["script"]:
-            r = d.add_paragraph().add_run(ln); r.font.size = Pt(16)
+        size = it.get("size", 22)
+        sents = [x for ln in it["script"] for x in split_sentences(ln)]
+        for j, ln in enumerate(sents):  # Nick 1 Dec: one sentence per row, an empty row between, big italic
+            q = d.add_paragraph(); _tight(q)
+            r = q.add_run(ln); r.font.size = Pt(size); r.italic = True
+            if j < len(sents) - 1:
+                q = d.add_paragraph(); _tight(q); q.add_run(" ").font.size = Pt(size * 0.7)
         for n in it.get("notes", []):
             p = d.add_paragraph(); label(p, n)
         if i < len(items) - 1:
