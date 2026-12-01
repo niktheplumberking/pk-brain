@@ -245,8 +245,9 @@ const SiteBuild: React.FC = () => {
 // ============ S7 "Show the work and value first," : OUR real work (v4, Nick: no fake-looking AI work; the v2 AI owner still is gone) ============
 // The United Plumbing preview on a phone (same phone card as S2): Playwright per-frame capture at 390 x 766 CSS px (iPhone UA, 2x,
 // reduced motion): the hero holds 0.35 s, then one eased scroll to the "Built by brothers" about section with the real job photos,
-// which holds to the cut (public/real31/r3v4/united_mobile_scroll.mp4, 56 frames = this scene). The site's services and reviews
-// sections still carry stand-in content, so the scroll ends on the about section instead. Same window and flash dip as v2.
+// which holds to the cut (public/real31/r3v4/united_mobile_scroll.mp4, 56 frames = this scene). The site's reviews and services
+// sections still carry stand-in content, so the capture hides section.rev (it sits between hero and about) and the scroll ends on
+// the about section: no frame shows stand-in text (each frame DOM-checked at capture, 0 of 56 hits). Same window and flash dip as v2.
 const Still: React.FC = () => {
   const t = useT();
   const s = sp(t, C11, { damping: 18, stiffness: 200, mass: 0.7 });
