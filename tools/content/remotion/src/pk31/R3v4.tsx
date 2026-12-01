@@ -13,7 +13,7 @@
 // Nick's #3 notes: captions never move (ONE y), the old stickers / "SO FAR" box / "HOTTEST PROSPECT" pills / grey
 // wireframe "FREE" browser are replaced by things SHOWN big, a real Follow -> Following click with sfx, calm camera.
 import React from "react";
-import { AbsoluteFill, Audio, OffthreadVideo, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Audio, OffthreadVideo, Sequence, getInputProps, staticFile } from "remotion";
 import { WORDS } from "./r3v4_words31";
 import { SFX, MUSIC } from "./r3v4_sfx";
 import {
@@ -212,7 +212,8 @@ const IgScene: React.FC = () => {
 // v4 review 2 (1 Dec): ONE continuous Playwright capture, no stitched pieces, no seams: the United Plumbing preview's /areas/ page
 // ("One base. Four counties." + the service-area map), 1000 x 790 CSS px at 2x (shown 1:1 in CSS px, sharp, never blurred), one capture
 // frame per reel frame (public/real31/r3v4/united_areas_desk_scroll.mp4, 93 frames = this scene). The page is already loaded when the
-// browser enters (no empty page); on "build" it scrolls 334 px (eased) from the section heading down to the full map, both resting
+// browser enters (no empty page); on "build" it settles 25 px (eased, polish 1 Dec) so the map runs to the window edge, ending above the
+// map footer note and the pale space below it; both resting
 // frames start and end in white space (no letters cut by the window edge). No Jim anywhere: no face, name, number or handle (Nick: Jim's
 // consent; every frame DOM-checked at capture, 0 of 93 hits). The browser is bigger than v2 (1000 x 860) so the site is the hero.
 const BW = 1000, BH = 860, BTOP = 400;
@@ -310,7 +311,8 @@ const FollowScene: React.FC = () => {
   );
 };
 
-const MUSIC_ON = true;
+// input prop noMusic (mix checks only: a render without the bed, subtracted from the full mix, gives the bed exactly as Remotion plays it)
+const MUSIC_ON = !(getInputProps() as { noMusic?: boolean }).noMusic;
 export const R3v4: React.FC = () => {
   const t = useT();
   const faceOn = SHOW.some(([a, b]) => t >= a && t < b);

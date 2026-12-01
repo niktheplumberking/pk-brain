@@ -1,6 +1,7 @@
 // generated: SFX by tools/content/edit/sfx_level.py (peak ~16.5-17 dB under the voice peak +-0.5 s, Nick 1 Dec: 14-20 dB band; v4 review 2:
 // ding dropped (nothing on screen), click_ui -> tap_phone so BiP 3 and Edu 10 share no tap); MUSIC by music_mix.py (music EQ only: high-pass
-// 150 Hz + broad 1 kHz lift so phones play it; 15.5 dB under the voice in the 300-4000 Hz band during speech, +4 dB in pauses >= 0.18 s)
+// 150 Hz + broad 1 kHz lift so phones play it; polish 1 Dec: ~17 dB under the voice in the 300-4000 Hz band during speech as rendered and
+// summed to mono (phone speaker), +4 dB in pauses >= 0.3 s with 150 ms ramps, -3 dB dip 8.6-9.2 s over the track's own swell)
 export const SFX = [
  {
   "file": "whoosh_transition.mp3",
@@ -45,4 +46,4 @@ export const SFX = [
   "note": "event 37.80s voice peak -16.1 dBFS (+-0.5 s), sfx peak -> -33.1 dBFS (-35.6 dB)"
  }
 ] as const;
-export const MUSIC = [{"file": "music_bed.flac", "at": 0, "from": 0, "vol": 0.1124, "dur": 39.067, "env": [[0.0, 0.0], [1.634, 0.0], [1.684, 4.0], [1.831, 4.0], [1.881, 0.0], [2.561, 0.0], [2.611, 4.0], [2.725, 4.0], [2.775, 0.0], [3.555, 0.0], [3.605, 4.0], [3.825, 4.0], [3.875, 0.0], [6.596, 0.0], [6.646, 4.0], [6.727, 4.0], [6.777, 0.0], [8.223, 0.0], [8.273, 4.0], [8.354, 4.0], [8.404, 0.0], [8.705, 0.0], [8.755, 4.0], [8.855, 4.0], [8.905, 0.0], [9.365, 0.0], [9.415, 4.0], [9.601, 4.0], [9.651, 0.0], [14.367, 0.0], [14.417, 4.0], [14.658, 4.0], [14.708, 0.0], [15.508, 0.0], [15.558, 4.0], [15.684, 4.0], [15.734, 0.0], [16.855, 0.0], [16.905, 4.0], [17.025, 4.0], [17.075, 0.0], [21.557, 0.0], [21.607, 4.0], [21.787, 4.0], [21.837, 0.0], [27.134, 0.0], [27.184, 4.0], [27.284, 4.0], [27.334, 0.0], [28.775, 0.0], [28.825, 4.0], [29.038, 4.0], [29.088, 0.0], [30.509, 0.0], [30.559, 4.0], [30.659, 4.0], [30.709, 0.0], [32.49, 0.0], [32.54, 4.0], [32.68, 4.0], [32.73, 0.0]], "why": "royalty-free bed, speech RMS 15.5 dB under the voice (300-4000 Hz band), +4 dB in pauses >= 0.18 s; music EQ highpass=f=150:poles=2,highpass=f=150:poles=2,equalizer=f=1000:t=o:w=2:g=4"}] as const;
+export const MUSIC = [{"file": "music_bed.flac", "at": 0, "from": 0, "vol": 0.1501, "dur": 39.067, "env": [[0.0, 0.0], [3.555, 0.0], [3.705, 4.0], [3.725, 4.0], [3.875, 0.0], [8.45, 0.0], [8.6, -3.0], [9.2, -3.0], [9.35, 0.0], [14.367, 0.0], [14.517, 4.0], [14.558, 4.0], [14.708, 0.0], [28.775, 0.0], [28.925, 4.0], [28.938, 4.0], [29.088, 0.0]], "why": "royalty-free bed, speech RMS 13.2 dB under the voice (300-4000 Hz band), +4 dB in pauses >= 0.3 s; music EQ highpass=f=150:poles=2,highpass=f=150:poles=2,equalizer=f=1000:t=o:w=2:g=4; -3 dB dip 8.6-9.2 s (the track swells mid-sentence between 'going' and 'the')"}] as const;
