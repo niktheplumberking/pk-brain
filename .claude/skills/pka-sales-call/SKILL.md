@@ -18,9 +18,8 @@ Contracts are in the name of Bennett & Co LLC ("Plumber King Agency, owned by Be
 3. **Never set prices, packages, the guarantee line or timeline numbers for Nick.** Those are his decisions (open since
    9 Nov, see project memory `open-items.md`). Nothing priced can be sent until he sets them.
 4. Never promise a number of calls. Say the guarantee once, the same way every time.
-5. **Contract and signing (Nick, 3 Dec).** Contract section 5 (call guarantee) also counts any call that books a job, even
-   if it lasts under 60 seconds. Signing happens only through a Dropbox Sign request (prepare it as a draft; Nick sends it).
-   Never treat an "I agree" email reply as a signature.
+5. **Signing (Nick, 3 Dec).** The contract is signed through a Dropbox Sign request, prepared as a DRAFT. Never send it
+   without Nick's OK. An "I agree" email reply is never a signature.
 6. Plumbers only; flag a non-plumber lead before doing any work.
 
 ## Why (what went wrong with Jim, 6 Nov call, facts)
