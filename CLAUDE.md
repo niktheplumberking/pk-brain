@@ -39,7 +39,7 @@ already settled by date are listed in `audit/FLAGS-content.md`. Superseded lines
 ## Hard rules
 (How to talk to Nick and how to work: his account preferences. Below are only the additions to them.)
 - STOP or PAUSE applies to every thread at once; the coordinator also ends all Remote Control sessions and replies in one line.
-- Before saying "can't": every route includes Remote Control on Nick's PC.
+- Before saying "can't": every route includes Remote Control on Nick's PC (paused while the PC is off, 3 Dec: see HANDOFF.md).
 - Never write secret values into this repo or memory (names of env vars are fine).
 - Scheduled or unattended jobs follow their job doc and never wait for Nick.
 - WFACT3.0 is the developer's separate project. It is not ours to touch.

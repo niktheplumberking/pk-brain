@@ -17,3 +17,11 @@
 ## Stops while the PC is off
 - GTA6 clipper. The 06:03 IG following-scan (runs from C:\PK-WORK\Tools). Anything using folder access
   or Remote Control to the PC. Local dev servers.
+
+## Nick's 3 Dec points (merged 3 Dec; private details live in pk-pc-backup and project memory)
+- PC OFF for 8+ days, back on in Serbia. Nick works from laptop + phone only: no Remote Control, no folder access to the
+  PC, no PC-only skills until then. The CLAUDE.md "can't" route via Remote Control is paused until the PC is back.
+- Priority: MindXBridge SEO comes first, as the model for Rizm clients.
+- Mike's Plumbing: call POSTPONED. Contract and signing rules are in skill `pka-sales-call` (rule 5).
+- GTA clipper stopped while the PC is off (see "Stops" above).
+- 17 GB Dropbox "01 RAW SHORT" set to online-only: still NOT done; finish when the PC is back (todo.md #53).
