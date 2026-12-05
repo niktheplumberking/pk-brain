@@ -214,3 +214,7 @@ Library pass 30 Nov 2026 (sfx-library.md): fresh download of each library ID per
 | sfx32/r14/coin.mp3 | 6cf404cd "Objects, Coin, Money, Single, Down On Table, Spin 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Opinion 14 ($30) |
 | sfx32/r14/ring_a.wav | 72cbbb8c "Communications, Cellphone, Ringtone, Two Tones Ringing 12" (first 1.45 s) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Opinion 14 (phones ring) |
 | sfx32/r14/hangup.mp3 | c2d3b825 "Communications, Telephone, Mobile Phone, Hang Up Beeps" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Opinion 14 (lines hang up) |
+| sfx32/r17/music_raw.mp3 | Epidemic "Cinematic Bass Pulses, 100 Bpm, D, Arpeggiator, Sustained Bass" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | News 17 (music bed) |
+| sfx32/r17/ring.mp3 | Epidemic "Two Tones Ringing 10" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | News 17 (call rings) |
+| sfx32/r17/kaching.mp3 | Epidemic "Cash Register, Kaching, Money" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | News 17 (charged at 0:20) |
+| sfx32/r17/whoosh.mp3 | Epidemic "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | News 17 (card to article) |

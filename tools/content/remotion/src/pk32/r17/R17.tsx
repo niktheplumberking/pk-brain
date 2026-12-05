@@ -174,7 +174,7 @@ const SerPage: React.FC = () => {
   const bg = lerp(t, S2, S2 + 0.12, 0, 1, Easing.linear);
   return (
     <AbsoluteFill>
-      <AbsoluteFill style={{ opacity: bg }}><Charcoal a={S2} b={S2B}><Headline a={S2 + 0.1} text={<>Since <Pk>Oct 1</Pk>, 2026</>} /></Charcoal></AbsoluteFill>
+      <AbsoluteFill style={{ opacity: bg }}><Charcoal a={S2} b={S2B}>{t >= S2 + 0.3 ? <Headline a={S2 + 0.3} text={<>Since <Pk>Oct 1</Pk>, 2026</>} /> : null}</Charcoal></AbsoluteFill>
       <div style={{ position: "absolute", left: box.x, top: box.y, width: box.w, height: box.h, borderRadius: 26, overflow: "hidden", background: WHITE,
         boxShadow: "0 30px 70px rgba(0,0,0,.45)" }}>
         <div style={{ position: "absolute", left: 0, top: -scroll, width: box.w }}>
