@@ -19,7 +19,7 @@ import { EnvSfx } from "../../pk31/ui31";
 
 const W = WORDS as unknown as Word[];
 const CAM = "e32/r22/cam.mp4";
-export const R22_FRAMES = 1068;
+export const R22_FRAMES = 1029; // v2 re-cut (cut3)
 const END = R22_FRAMES / FPS; // 35.6
 const F = (f: number) => f / FPS;
 const snap = (t: number) => Math.round(t * FPS) / FPS;
@@ -28,13 +28,13 @@ const at = (w: string, from = 0) => W[idx(w, from)].s;
 const on = (w: string, from = 0) => at(w, from) - 0.03; // element lands on its word: onset - 0.03 s
 
 // ---- chapters (frame edges) ----
-const T_MATH = F(200); // white flash into the math canvas on "So let's actually do the math"
-const FACE2_A = F(433); // "and trust me, that's not even the worst part." on his face
-const FACE2_B = F(501); // footage cut; back to the canvas one step further ("That $130")
-const T_SOL = F(761); // footage cut = "But if you had your own website": white chapter
+const T_MATH = F(194); // v2: white flash on the join right before "So let's actually do the math"
+const FACE2_A = F(420); // "and trust me, that's not even the worst part." on his face
+const FACE2_B = F(478); // footage cut; back to the canvas one step further ("That $130")
+const T_SOL = F(731); // footage cut = "But if you had your own website": white chapter
 const T_MAPS = snap(at("your", idx("Google,")) - 0.03); // "your Google Maps ..."
-const T_CTA = F(951); // footage cut: "Now if you comment the word GOOGLE"
-const C_CTA2 = F(1001); // footage cut inside the CTA (scale jump, N21)
+const T_CTA = F(915); // footage cut: "Now if you comment the word GOOGLE"
+const C_CTA2 = F(962); // footage cut inside the CTA (scale jump, N21)
 const SHOW: [number, number][] = [[0, T_MATH], [FACE2_A, FACE2_B], [T_CTA, END]];
 
 // ---- camera: face centre in cam.mp4 measured (Haar, every 15 f): x 485-524 (median 503), y 898-936 (median 915), w ~208.
@@ -43,38 +43,76 @@ const SHOTS: Shot[] = [
   { a: 0, b: T_MATH, z: 1.08, x: 503, y: 1031, push: { at: on("lot"), d: 0.7, z: 1.2, why: "a LOT of money for one phone call" } },
   { a: FACE2_A, b: FACE2_B, z: 1.2, x: 503, y: 1048, push: { at: on("worst"), d: 0.5, z: 1.28, why: "not even the WORST part" } },
   { a: T_CTA, b: C_CTA2, z: 1.1, x: 503, y: 1040 },
-  { a: C_CTA2, b: END, z: 1.22, x: 503, y: 1060 },
+  { a: C_CTA2, b: END, z: 1.22, x: 503, y: 1060, push: { at: on("Maps", idx("Google", idx("check"))), d: 0.8, z: 1.29, why: "your Google Maps situation (no frozen hold at the end)" } },
 ];
 
-// ---- captions: ONE line of 1-3 words at ONE fixed y, only on the face shots ----
+// ---- captions (v2, reviewer 5 Dec): word by word at ONE fixed y through ALL scenes, 3-4 word chunks of >= ~0.75 s where
+// his pace allows. Every word has a charcoal outline so the not-yet-spoken words (white 50%) read on his grey shirt, the white
+// chapter and the dark canvas; a spoken word goes to full white ONCE (key words pink). Canvas content stays above y ~1250.
+// The CTA chunk "comment the word GOOGLE," is hidden: the big CTA graphic carries those words (GOOGLE shown once).
 const CAP_Y = 1350;
-const SPEC = [
-  "One Google Ads", "lead costs", "plumbers around", "$130,", "and honestly,", "that is a", "lot of money", "for a single", "phone call.",
-  "So let's", "actually do", "the math here.", "One click", "on a plumbing", "ad costs", "about $10,", "and only eight", "out of 100", "clicks turn",
-  "into an", "actual lead,", "and trust me,", "that's not even", "the worst part.", "That $130", "only gets you", "one lead", "and not even",
-  "a booked job,", "and the moment", "you stop paying", "for the ad", "spend, the calls", "stop coming in", "as well.", "But if you",
-  "had your own", "website to rank", "higher on", "Google,", "your Google Maps", "would continue", "getting you the", "calls organically.",
-  "Now if you", "comment the word", "*GOOGLE,", "I'll check your", "Google Maps", "situation.",
+const CHUNK_SPEC = [
+  "One Google Ads lead", "costs plumbers around", "*$130,", "and honestly,", "that is a lot", "of money for a", "single phone call.",
+  "So let's actually do", "the math here.", "One click on a plumbing", "ad costs about *$10,", "and only eight out", "of 100 clicks",
+  "turn into an actual lead,", "and trust me, that's", "not even the worst part.", "That *$130", "only gets you one", "lead and not even",
+  "a booked job,", "and the moment you stop", "paying for the ad spend,", "the calls stop coming", "in as well.", "But if you had your",
+  "own website to rank", "higher on Google,", "your Google Maps would", "continue getting you", "the calls organically.",
+  "~Now if you comment the word GOOGLE,", "I'll check your Google", "Maps situation.",
 ];
-const CHUNKS = buildChunks31(W, SPEC, SHOW);
+type Chk = { a: number; b: number; ids: number[]; keys: boolean[]; hide: boolean };
+const CHUNKS: Chk[] = (() => {
+  let i = 0;
+  const out: Chk[] = CHUNK_SPEC.map((line) => {
+    const hide = line.startsWith("~");
+    const toks = line.replace(/^~/, "").split(" ");
+    const ids: number[] = [], keys: boolean[] = [];
+    toks.forEach((tok) => { const clean = tok.replace(/^\*/, ""); if (W[i].w !== clean) throw new Error(`caption spec "${clean}" vs "${W[i].w}"`); ids.push(i++); keys.push(tok.startsWith("*")); });
+    return { a: W[ids[0]].s, b: 0, ids, keys, hide };
+  });
+  if (i !== W.length) throw new Error(`caption spec covers ${i} of ${W.length}`);
+  out.forEach((c, k) => { c.b = k + 1 < out.length ? out[k + 1].a : END; });
+  return out;
+})();
+const CAP_SIZE = 74;
+const outline = (px: number) => Array.from({ length: 16 }, (_, k) => { const an = (k / 16) * Math.PI * 2; return `${(Math.cos(an) * px).toFixed(2)}px ${(Math.sin(an) * px).toFixed(2)}px 0 #141414`; }).join(", ");
+const CAP_SHADOW = `${outline(3.5)}, 0 6px 16px rgba(0,0,0,.55)`;
+const Captions: React.FC = () => {
+  const t = useT();
+  const c = CHUNKS.find((x) => t >= x.a && t < x.b);
+  if (!c || c.hide) return null;
+  const op = interpolate(t, [c.a, c.a + 2 / FPS], [0, 1], clamp);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: CAP_Y, transform: "translateY(-50%)", display: "flex", justifyContent: "center",
+      fontFamily: FONT, fontWeight: 800, fontSize: CAP_SIZE, letterSpacing: -1.4, lineHeight: 1.1, whiteSpace: "nowrap", opacity: op }}>
+      {c.ids.map((id, k) => {
+        const spoken = t >= W[id].s;
+        return <span key={id} style={{ margin: `0 ${CAP_SIZE * 0.12}px`, color: spoken ? (c.keys[k] ? PINK : "#FFFFFF") : "rgba(255,255,255,.5)", textShadow: CAP_SHADOW }}>{W[id].w}</span>;
+      })}
+    </div>
+  );
+};
 
 // ============ face layer: video + (hook) giant "$130" behind his head + person matte, all in one camera transform ============
 const HookNumber: React.FC = () => {
   const t = useT();
+  // v2: builds behind his head from the first word (one glyph per word: One / Google / Ads / lead), lands on "$130," (boom)
   const a = on("$130,");
-  if (t < a - 0.01) return null;
+  const build = [on("One"), on("Google"), on("Ads"), on("lead")];
+  if (t < build[0]) return null;
   const glyphs = ["$", "1", "3", "0"];
-  const drift = lerp(t, a, T_MATH, 1, 1.05, Easing.linear);
+  const land = t >= a ? sp(t, a, { damping: 11, stiffness: 200, mass: 0.7 }) : 0;
+  const drift = lerp(t, build[0], T_MATH, 1, 1.07, Easing.linear) * (t >= a ? 1 + 0.12 * (1 - land) : 1);
   return (
     // layer coords: centre x 503 / y 735 -> screen (540, ~640) at 1.08x; the head (top ~ y 800 layer) covers its lower middle
     <div style={{ position: "absolute", left: 503 - 600, width: 1200, top: 735 - 230, height: 460, display: "flex", justifyContent: "center", alignItems: "center",
       transform: `scale(${drift})`, fontFamily: FONT, fontWeight: 900, fontSize: 400, letterSpacing: -6, lineHeight: 1 }}>
       {glyphs.map((g, k) => {
-        const p = lerp(t, a + k * 2 / FPS, a + k * 2 / FPS + 8 / FPS, 0, 1, easeOut);
+        const p0 = lerp(t, build[k], build[k] + 8 / FPS, 0, 1, easeOut);
+        const p = p0 * (0.42 + 0.58 * Math.min(1, land * 1.4)); // ghosted while building, full on the landing
         const dollar = g === "$";
         return (
-          <span key={k} style={{ display: "inline-block", opacity: p, transform: `scale(${1.35 - 0.35 * p}) translateY(${(1 - p) * -30}px)`,
-            filter: `blur(${(1 - p) * 14}px) drop-shadow(0 14px 40px rgba(0,0,0,.45))`, fontSize: dollar ? 280 : 400, marginRight: dollar ? 10 : 0,
+          <span key={k} style={{ display: "inline-block", opacity: p, transform: `scale(${1.35 - 0.35 * p0}) translateY(${(1 - p0) * -30}px)`,
+            filter: `blur(${(1 - p0) * 14}px) drop-shadow(0 14px 40px rgba(0,0,0,.45))`, fontSize: dollar ? 280 : 400, marginRight: dollar ? 10 : 0,
             color: dollar ? PINK : "transparent",
             backgroundImage: dollar ? undefined : "repeating-linear-gradient(0deg, #FFFFFF 0 10px, rgba(255,255,255,.62) 10px 14px)",
             WebkitBackgroundClip: dollar ? undefined : "text", backgroundClip: dollar ? undefined : "text" }}>{g}</span>
@@ -109,7 +147,7 @@ const STATIONS: [number, number][] = [
   [T_MATH, 0], // title + ad card + "1 click = $10"
   [on("and", idx("$10,")), 750], // "1 click = $10" stays on top, leads / clicks / ad spend below
   [FACE2_B + 0.04, 1420], // AD SPEND $1,000 on top, $1,000 / 8 = $125 ~ $130 per lead
-  [on("one", idx("$130", idx("trust"))) - 0.12, 2700], // 1 lead is not a booked job
+  [on("gets"), 2700], // 1 lead is not a booked job (v2: pan starts on "gets", no 2 s hold)
   [on("and", idx("job,")) - 0.05, 3570], // ads switched off, calls drop
 ];
 const PAN = 0.45;
@@ -119,7 +157,9 @@ const camY = (t: number) => {
     const [a, v] = STATIONS[i];
     if (t >= a) y = interpolate(t, [a, a + PAN], [STATIONS[i - 1][1], v], { ...clamp, easing: easeInOut });
   }
-  return y;
+  // v2: a slow continuous drift (14 px/s) between moves, so no station ever freezes
+  const st = [...STATIONS].reverse().find(([a]) => t >= a + PAN);
+  return y + (st ? (t - st[0] - PAN) * 14 : 0);
 };
 
 const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -140,7 +180,7 @@ const AdCard: React.FC = () => {
   const a = on("One", idx("here."));
   const tClick = on("click");
   const p = lerp(t, a, a + 0.3, 0, 1);
-  if (t < a || t >= STATIONS[1][0] + PAN) return null; // gone once the camera has moved on
+  if (t < a || t >= STATIONS[1][0]) return null; // v2: unmounted when the pan starts
   // cursor glides onto the ad title, presses on "click"
   const cx = interpolate(t, [a, tClick - 0.05], [860, 420], { ...clamp, easing: easeInOut });
   const cy = interpolate(t, [a, tClick - 0.05], [760, 330], { ...clamp, easing: easeInOut });
@@ -180,12 +220,12 @@ const MathCanvas: React.FC = () => {
   const tEight = on("eight"), tOut = on("out", idx("eight")), t100 = at("100"), tClicks = on("clicks");
   const tThat = FACE2_B, t130 = on("$130", idx("trust"));
   const tOne = on("one", idx("$130", idx("trust"))), tJob = on("booked");
-  const tStop = on("stop", idx("moment")), tCalls = on("calls", idx("spend,"));
+  const tStop = on("stop", idx("moment")), tCalls = on("calls", idx("spend,")), tStop2 = on("stop", idx("calls", idx("spend,"))); // "0 calls" on "the calls STOP"
   // counters
   const clicks = Math.round(interpolate(t, [tOut, t100 + 0.45], [1, 100], { ...clamp, easing: Easing.bezier(0.3, 0, 0.2, 1) }));
   const spend = Math.round(interpolate(t, [tClicks, tClicks + 0.9], [0, 1000], { ...clamp, easing: Easing.bezier(0.3, 0, 0.2, 1) }) / 10) * 10;
   const p8 = pop(t, tEight), p130 = pop(t, t130, { damping: 11, stiffness: 190, mass: 0.7 });
-  const write = lerp(t, tThat + 0.02, tThat + 0.42, 0, 1, Easing.linear);
+  const write = lerp(t, STATIONS[2][0] + PAN, STATIONS[2][0] + PAN + 0.4, 0, 1, Easing.linear); // v2: written once the camera has arrived
   const strike = t >= tJob ? lerp(t, tJob, tJob + 0.22, 0, 1) : 0;
   const off = t >= tStop ? lerp(t, tStop, tStop + 0.18, 0, 1) : 0;
   const drop = t >= tCalls ? lerp(t, tCalls, tCalls + 0.45, 0, 1, easeInOut) : 0;
@@ -228,7 +268,7 @@ const MathCanvas: React.FC = () => {
             </svg></span>
         </div>
         <AdCard />
-        <div style={{ position: "absolute", top: 1080, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 34, fontFamily: FONT, fontWeight: 900, color: "white" }}>
+        <div style={{ position: "absolute", top: 1040, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 34, fontFamily: FONT, fontWeight: 900, color: "white" }}>
           <span style={{ fontSize: 120, letterSpacing: -3, opacity: t >= tClick ? 1 : 0, transform: `scale(${t >= tClick ? 0.85 + 0.15 * pop(t, tClick) : 1})`, display: "inline-block" }}>1 click</span>
           <span style={{ fontSize: 120, opacity: t >= t10 ? 1 : 0 }}>=</span>
           <span style={{ fontSize: 170, letterSpacing: -5, color: PINK, textShadow: "0 0 34px rgba(255,61,139,.45)", opacity: t >= t10 ? 1 : 0,
@@ -255,7 +295,7 @@ const MathCanvas: React.FC = () => {
         </div>
 
         {/* station 2: the division, written by hand, then the rounded answer lands on "That $130" */}
-        <div style={{ position: "absolute", top: 2140, left: 0, right: 0, textAlign: "center" }}>
+        <div style={{ position: "absolute", top: 2080, left: 0, right: 0, textAlign: "center" }}>
           <div style={{ display: "inline-block", fontFamily: HAND, fontWeight: 700, fontSize: 104, color: "white", clipPath: `inset(-20% ${(1 - write) * 100}% -20% 0)` }}>
             $1,000 ÷ 8 leads = $125
           </div>
@@ -264,7 +304,7 @@ const MathCanvas: React.FC = () => {
             <span style={{ fontSize: 180, verticalAlign: "top", position: "relative", top: 40, marginRight: 18, fontWeight: 800 }}>≈</span>
             <span style={{ fontSize: 300, letterSpacing: -12 }}>$130</span>
           </div>
-          <div style={{ marginTop: 6, fontFamily: FONT, fontWeight: 800, fontSize: 92, color: "white", letterSpacing: -2, opacity: t >= t130 + 0.15 ? 1 : 0 }}>per lead</div>
+          <div style={{ marginTop: 6, fontFamily: FONT, fontWeight: 800, fontSize: 92, color: "white", letterSpacing: -2, opacity: t >= t130 + 0.45 ? 1 : 0, transform: `translateY(${20 * (1 - lerp(t, t130 + 0.45, t130 + 0.75, 0, 1))}px)` }}>per lead</div>
         </div>
 
         {/* station 3: one lead is not a booked job */}
@@ -309,7 +349,7 @@ const MathCanvas: React.FC = () => {
           </div>
           <div style={{ marginTop: 34, borderTop: "2px solid #ECEEF1", paddingTop: 26, display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
             <span style={{ fontSize: 36, color: "#202124", fontWeight: 500 }}>Calls from ads</span>
-            {drop > 0.6 ? <span style={{ fontFamily: FONT, fontWeight: 900, fontSize: 64, color: PINK }}>0 calls</span> : null}
+            {t >= tStop2 ? <span style={{ fontFamily: FONT, fontWeight: 900, fontSize: 64, color: PINK }}>0 calls</span> : null}
           </div>
           <svg width={cw} height={ch + 20} viewBox={`0 -10 ${cw} ${ch + 20}`} style={{ marginTop: 18, overflow: "visible" }}>
             {[0.25, 0.5, 0.75, 1].map((g) => <line key={g} x1={0} x2={cw} y1={yv(g)} y2={yv(g)} stroke="#EEF0F2" strokeWidth={2} />)}
@@ -342,7 +382,7 @@ const Website: React.FC = () => {
       </div>
       <div style={{ position: "absolute", top: 450, left: 80, transform: `translateY(${50 * (1 - p)}px)` }}>
         {/* OUR real work: the United Plumbing areas page we built (Playwright 1440 px capture 5 Dec, sharp, no people) */}
-        <BrowserWindowP w={PAGE_W} url="united-plumbing-pomona.vercel.app/areas" tab="Plumber Near Pomona | United Plumbing" pageH={790}>
+        <BrowserWindowP w={PAGE_W} url="united-plumbing-pomona.vercel.app/areas" tab="Plumber Near Pomona | United Plumbing" pageH={640}>
           <Img src={staticFile("e32/r22/united_areas.jpg")} style={{ position: "absolute", left: -SRC_X0 * k, top: -scroll, width: 1440 * k, height: 2200 * k }} />
         </BrowserWindowP>
       </div>
@@ -375,15 +415,16 @@ const CallPill: React.FC<{ a: number; x: number; y: number }> = ({ a, x, y }) =>
 };
 const Maps: React.FC = () => {
   const t = useT();
-  const tPin = on("Maps", idx("your", idx("Google,"))), tC = on("continue"), tCalls = on("calls", idx("the", idx("getting"))), tOrg = on("organically.");
+  const tPin = on("Maps", idx("your", idx("Google,"))), tC = on("continue"), tCalls = on("calls", idx("the", idx("getting"))), tOrg = tCalls; // v2: "Ad spend: $0" pops on "calls" so it holds >= 1.8 s
   const drop = pop(t, tPin, { damping: 10, stiffness: 220, mass: 0.6 });
-  const mw = 920, mh = 860, px = 440, py = 470;
+  const mw = 920, mh = 780, px = 440, py = 430;
+  const push = lerp(t, T_MAPS, T_CTA, 1, 1.08, Easing.linear); // v2: slow push, no freeze
   return (
     <BrandStage a={T_MAPS} b={T_CTA} breathe={0.03}>
       <div style={{ position: "absolute", top: 250, left: 0, right: 0, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 120, color: CHARCOAL, lineHeight: 1 }}>
         your <span style={{ color: PINK }}>Google Maps</span>
       </div>
-      <div style={{ position: "absolute", top: 450, left: 80, width: mw, height: mh, borderRadius: 40, overflow: "hidden", boxShadow: CARD_SHADOW }}>
+      <div style={{ position: "absolute", top: 450, left: 80, width: mw, height: mh, borderRadius: 40, overflow: "hidden", boxShadow: CARD_SHADOW, transform: `scale(${push})`, transformOrigin: "50% 40%" }}>
         <MapArt w={mw} h={mh} />
         {/* the pin keeps ringing: rings pulse out from it once it lands */}
         {t >= tPin + 0.2 ? [0, 0.6].map((o) => {
@@ -399,9 +440,9 @@ const Maps: React.FC = () => {
         ) : null}
         {t >= tPin ? <div style={{ position: "absolute", left: px + 70, top: py - 120, padding: "12px 24px", background: "white", borderRadius: 16, fontFamily: GFONT, fontSize: 36, fontWeight: 500,
           color: "#202124", boxShadow: "0 8px 20px rgba(0,0,0,.18)", opacity: Math.min(1, drop * 2) }}>Your Plumbing Co.</div> : null}
-        <CallPill a={tC} x={60} y={560} />
-        <CallPill a={tC + 0.42} x={380} y={660} />
-        <CallPill a={tCalls} x={120} y={760} />
+        <CallPill a={tC} x={60} y={500} />
+        <CallPill a={tC + 0.42} x={380} y={590} />
+        <CallPill a={tCalls - 0.35} x={120} y={680} />
         {t >= tOrg ? <div style={{ position: "absolute", left: 40, top: 40, padding: "14px 28px", background: CHARCOAL, color: "white", borderRadius: 18, fontFamily: FONT, fontWeight: 800, fontSize: 46,
           transform: `scale(${0.7 + 0.3 * pop(t, tOrg)})`, transformOrigin: "0 0" }}>Ad spend: <span style={{ color: PINK }}>$0</span></div> : null}
       </div>
@@ -412,7 +453,7 @@ const Maps: React.FC = () => {
 // ============ CTA: "comment GOOGLE" in the wall space above his head ============
 const Cta: React.FC = () => {
   const t = useT();
-  const tCom = on("comment"), tG = on("GOOGLE,");
+  const tCom = on("Now", idx("organically.")), tG = on("GOOGLE,"); // v2: the graphic carries "comment the word GOOGLE" (captions hidden there)
   if (t < tCom) return null;
   const pc = lerp(t, tCom, tCom + 0.25, 0, 1);
   const letters = "GOOGLE".split("");
@@ -449,7 +490,7 @@ export const R22: React.FC = () => {
       <Scene a={T_CTA} b={END}><Cta /></Scene>
       <FlashDip at={T_MATH} />
       <FlashDip at={T_SOL} />
-      <Captions31 W={W} chunks={CHUNKS} y={CAP_Y} accent={PINK} />
+      <Captions />
       <Audio src={staticFile("e32/r22/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx32/r22" />
       <EnvSfx rows={MUSIC} dir="sfx32/r22" />
@@ -457,4 +498,4 @@ export const R22: React.FC = () => {
   );
 };
 
-export const R22_TIMELINE = { T_MATH, FACE2_A, FACE2_B, T_SOL, T_MAPS, T_CTA, C_CTA2, END, SHOW, STATIONS, CHUNKS: chunkReport(W, CHUNKS) };
+export const R22_TIMELINE = { T_MATH, FACE2_A, FACE2_B, T_SOL, T_MAPS, T_CTA, C_CTA2, END, SHOW, STATIONS, CHUNKS };

@@ -1,0 +1,30 @@
+[
+ {
+  "t": 3.807,
+  "file": "whoosh.mp3",
+  "under": 11,
+  "dur": 0.9,
+  "why": "the article card grows into the full page (frame -> UI morph, chapter change)"
+ },
+ {
+  "t": 8.293,
+  "file": "ring.mp3",
+  "under": 11,
+  "dur": 5.07,
+  "why": "the LSA call rings and nobody picks up (the object's own sound)"
+ },
+ {
+  "t": 13.683,
+  "file": "kaching.mp3",
+  "under": 10,
+  "dur": 1.3,
+  "why": "0:20 passes: the missed call is charged as a lead (money)"
+ },
+ {
+  "t": 18.693,
+  "file": "ring.mp3",
+  "under": 11,
+  "dur": 0.95,
+  "why": "the call rings again; it stops when somebody picks up"
+ }
+]

@@ -38,4 +38,4 @@ export const SFX = [
   "note": "event 22.96s voice peak -21.7 dBFS (+-0.5 s), sfx peak -> -38.7 dBFS (-31.2 dB)"
  }
 ] as const;
-export const MUSIC = [{"file": "music_bed.flac", "at": 0, "from": 0, "vol": 0.3062, "dur": 34.467, "env": [[0.0, 0.0]], "why": "royalty-free bed, speech RMS 15 dB under the voice (300-4000 Hz band), +3 dB in pauses >= 0.35 s; music EQ highpass=f=90"}] as const;
+export const MUSIC = [{"file": "music_bed.flac", "at": 0, "from": 0, "vol": 0.2432, "dur": 34.467, "env": [[0.0, 0.0]], "why": "royalty-free bed, speech RMS 17 dB under the voice (300-4000 Hz band), +3 dB in pauses >= 0.35 s; music EQ highpass=f=90"}] as const;

@@ -209,3 +209,8 @@ Library pass 30 Nov 2026 (sfx-library.md): fresh download of each library ID per
 | sfx32/r22/cash_register.mp3 | epidemic_sound:6caad476… | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Money 22 - v1 |
 | sfx32/r22/wrong_buzzer.mp3 | epidemic_sound:cb68563b… | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Money 22 - v1 |
 | sfx32/r22/notify_message.mp3 | epidemic_sound:fddcb5ce… | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Money 22 - v1 |
+| sfx32/r14/music_bed.flac | epidemic_sound:dbf325a8 "Musical, Loop, Cinematic Bass Pulses, 90 Bpm" (21 s loop x2) | Epidemic Sound via Higgsfield | 2026-12-05 | Opinion 14 |
+| sfx32/r14/whoosh.mp3 | fade7561 "Swooshes, Whoosh, Cinematic, Big 02" | Epidemic Sound via Higgsfield | 2026-12-05 | Opinion 14 (FTC clipping) |
+| sfx32/r14/coin.mp3 | 6cf404cd "Objects, Coin, Money, Single, Down On Table, Spin 01" | Epidemic Sound via Higgsfield | 2026-12-05 | Opinion 14 ($30) |
+| sfx32/r14/ring_a.wav | 72cbbb8c "Communications, Cellphone, Ringtone, Two Tones Ringing 12" (first 1.45 s) | Epidemic Sound via Higgsfield | 2026-12-05 | Opinion 14 (phones ring) |
+| sfx32/r14/hangup.mp3 | c2d3b825 "Communications, Telephone, Mobile Phone, Hang Up Beeps" | Epidemic Sound via Higgsfield | 2026-12-05 | Opinion 14 (lines hang up) |

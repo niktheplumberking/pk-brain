@@ -13,7 +13,7 @@ export const SFX = [
   "file": "typing_a.wav",
   "at": 3.882,
   "from": 0.5,
-  "vol": 0.7649,
+  "vol": 0.4057,
   "why": "thumb typing as the text is typed live",
   "note": "event 4.42s voice peak -9.6 dBFS (+-0.5 s), sfx peak -> -20.6 dBFS (-2.3 dB)"
  },
@@ -29,7 +29,7 @@ export const SFX = [
   "file": "msg_received.mp3",
   "at": 20.08,
   "from": 0.0,
-  "vol": 0.0447,
+  "vol": 0.0501,
   "dur": 1.0,
   "why": "the homeowner's reply lands",
   "note": "event 20.09s voice peak -16.2 dBFS (+-0.5 s), sfx peak -> -27.2 dBFS (-27.0 dB)"

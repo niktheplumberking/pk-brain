@@ -86,7 +86,7 @@ const CapBand: React.FC = () => (
 /** Headline for the phone scenes: one line of his key words. Plain words cut in; the ONE keyword arrives on its spoken onset
  *  with a tracking collapse (PsF) in PK pink. No marker, no box. */
 type HeadRow = { a: number; b: number; text: string; key?: string; keyAt?: number; size?: number };
-const Headline: React.FC<{ rows: HeadRow[] }> = ({ rows }) => {
+const Headline: React.FC<{ rows: HeadRow[]; ink?: boolean }> = ({ rows, ink }) => {
   const t = useT();
   const r = rows.find((x) => t >= x.a && t < x.b);
   if (!r) return null;
@@ -95,15 +95,15 @@ const Headline: React.FC<{ rows: HeadRow[] }> = ({ rows }) => {
   const op = interpolate(t, [r.a, r.a + 2 / FPS], [0, 1], clamp);
   return (
     <div style={{ position: "absolute", top: 238, left: 30, right: 30, transform: "translateY(-50%)", textAlign: "center", fontFamily: FONT, fontWeight: 800,
-      fontSize: size, letterSpacing: -size * 0.03, color: "white", whiteSpace: "nowrap", opacity: op, textShadow: "0 4px 24px rgba(0,0,0,.45)" }}>
+      fontSize: size, letterSpacing: -size * 0.03, color: ink ? CHAR : "white", whiteSpace: "nowrap", opacity: op, textShadow: ink ? "0 2px 18px rgba(255,255,255,.7)" : "0 4px 24px rgba(0,0,0,.45)" }}>
       {parts.map((p, i) => {
         if (!p.startsWith("*")) return <span key={i}>{p}</span>;
         // the keyword waits in faint white (no layout jump), then turns pink with a small pop and a glow on its spoken onset
         const ka = r.keyAt ?? r.a;
         const on = t >= ka - 0.03;
         const k = sp(t, ka - 0.03, { damping: 12, stiffness: 260, mass: 0.5 });
-        return <span key={i} style={{ color: on ? PINK : "rgba(255,255,255,.38)", display: "inline-block", transform: `scale(${on ? 1.12 - 0.12 * k : 1})`,
-          textShadow: on ? `0 0 ${30 * k}px rgba(255,61,139,.5), 0 4px 24px rgba(0,0,0,.45)` : "0 4px 24px rgba(0,0,0,.35)" }}>{p.slice(1, -1)}</span>;
+        return <span key={i} style={{ color: on ? PINK : ink ? "rgba(20,20,20,.3)" : "rgba(255,255,255,.38)", display: "inline-block", transform: `scale(${on ? 1.12 - 0.12 * k : 1})`,
+          textShadow: on ? `0 0 ${30 * k}px rgba(255,61,139,.5), 0 4px 24px rgba(0,0,0,${ink ? 0.15 : 0.45})` : ink ? "none" : "0 4px 24px rgba(0,0,0,.35)" }}>{p.slice(1, -1)}</span>;
       })}
     </div>
   );
@@ -323,7 +323,7 @@ const PhoneOne: React.FC = () => {
 // ---- S2 reply within a minute: the 60-second ring
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const MATTE_F0 = 388; // matte_rvm.py frames [388, 507) of the flipped cam
-const RC = { x: 515, y: 590 }; // ring centre in source pixels: around his head, the top half in the wall space above it
+const RC = { x: 515, y: 610 }; // ring centre in source pixels: around his head, the top half in the wall space above it
 const Timer: React.FC = () => {
   const t = useT();
   const tMin = at("minute,") - 0.03, tBut = at("but", idx("minute,")) - 0.03;
@@ -331,7 +331,7 @@ const Timer: React.FC = () => {
   const sec = t < tMin ? 60 * Math.pow(lerp(t, T1 + 0.1, tMin, 0, 1, Easing.linear), 1.6) : 60 + Math.max(0, t - tBut) * 38;
   const over = sec > 60.5;
   const land = sp(t, tMin, { damping: 10, stiffness: 220, mass: 0.6 });
-  const R = 250, C = 2 * Math.PI * R;
+  const R = 232, C = 2 * Math.PI * R;
   const lap1 = Math.min(1, sec / 60), lap2 = Math.max(0, Math.min(1, (sec - 60) / 60));
   const enterS = sp(t, T1, { damping: 16, stiffness: 200, mass: 0.6 });
   return (
@@ -347,7 +347,7 @@ const Timer: React.FC = () => {
             {lap2 > 0 ? <circle cx={R + 40} cy={R + 40} r={R - 40} fill="none" stroke="rgba(255,255,255,.6)" strokeWidth={12} strokeLinecap="round" strokeDasharray={`${C * (R - 40) / R * lap2} ${C}`}
               transform={`rotate(-90 ${R + 40} ${R + 40})`} /> : null}
           </svg>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 118, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 124, letterSpacing: -4,
+          <div style={{ position: "absolute", left: 0, right: 0, top: 104, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 120, letterSpacing: -4,
             fontVariantNumeric: "tabular-nums", color: !over && t >= tMin ? PINK : "white", transform: `scale(${t >= tMin ? 1 + 0.14 * (1 - land) : 1})`,
             textShadow: !over && t >= tMin ? "0 0 34px rgba(255,61,139,.55)" : "0 4px 20px rgba(0,0,0,.4)" }}>{fmt(Math.min(sec, 599))}</div>
         </div>
@@ -355,7 +355,7 @@ const Timer: React.FC = () => {
           <AbsoluteFill><OffthreadVideo src={staticFile("e32/r13/matte_timer.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
         </Sequence>
       </AbsoluteFill>
-      <Headline rows={[{ a: T1, b: P2, text: "Reply within *a minute*", keyAt: at("minute,") }]} />
+      <Headline ink rows={[{ a: T1, b: P2, text: "Reply within *a minute*", keyAt: at("minute,") }]} />
     </AbsoluteFill>
   );
 };

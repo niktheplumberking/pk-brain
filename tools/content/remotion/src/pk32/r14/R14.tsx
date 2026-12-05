@@ -92,17 +92,17 @@ const KLine: React.FC<{ from: number; to: number; dark?: boolean; keys?: string[
 };
 
 // ============ face layer: video + giant words behind his head + person matte (all in one camera transform) ============
-const BehindWord: React.FC<{ text: string; a: number; color: string; size?: number; strike?: number }> = ({ text, a, color, size = 250, strike }) => {
+const BehindWord: React.FC<{ text: string; a: number; color: string; size?: number; strike?: number; top?: number; stag?: number }> = ({ text, a, color, size = 250, strike, top = 175, stag = 1.5 }) => {
   const t = useT();
   if (t < a - 0.01) return null;
   const drift = lerp(t, a, a + 3, 1, 1.04, Easing.linear);
   const st = strike === undefined ? 0 : lerp(t, strike, strike + 0.2, 0, 1);
   return (
     // head top ~ y 365 (matte, x 482-603 at y 375, 396-676 at y 425): the head covers the lower middle of the word
-    <div style={{ position: "absolute", left: -60, right: -60, top: 175, height: 300, display: "flex", justifyContent: "center", alignItems: "center",
+    <div style={{ position: "absolute", left: -60, right: -60, top, height: 300, display: "flex", justifyContent: "center", alignItems: "center",
       transform: `scale(${drift})`, fontFamily: FONT, fontWeight: 900, fontSize: size, letterSpacing: -size * 0.03, lineHeight: 1 }}>
       {text.split("").map((g, k) => {
-        const p = lerp(t, a + k * 1.5 / FPS, a + k * 1.5 / FPS + 7 / FPS, 0, 1, easeOut);
+        const p = lerp(t, a + k * stag / FPS, a + k * stag / FPS + 6 / FPS, 0, 1, easeOut);
         return <span key={k} style={{ display: "inline-block", whiteSpace: "pre", opacity: p, color, transform: `scale(${1.3 - 0.3 * p}) translateY(${(1 - p) * -24}px)`,
           filter: `blur(${(1 - p) * 12}px) drop-shadow(0 12px 34px rgba(0,0,0,.35))` }}>{g}</span>;
       })}
@@ -118,12 +118,13 @@ const FaceLayer: React.FC = () => {
   const tOwn = on("own", idx("actually"));
   return (
     <AbsoluteFill style={{ transformOrigin: "0 0", transform: shotTransform(s, t) }}>
-      <OffthreadVideo src={staticFile(CAM)} muted style={{ width: 1080, height: 1920 }} />
+      {/* the phone filmed him MIRRORED (shirt print "ESSENTIALS" reads backwards in every take): flip the footage and its mattes */}
+      <AbsoluteFill style={{ transform: "scaleX(-1)" }}><OffthreadVideo src={staticFile(CAM)} muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
       {hook ? (
         <>
-          {t < on("bad") ? <BehindWord text="HOMEADVISOR" a={on("HomeAdvisor")} color="#FFFFFF" size={128} /> : <BehindWord text="BAD LEADS" a={on("bad")} color={PINK} size={230} />}
+          {t < on("bad") ? <BehindWord text="HOMEADVISOR" a={on("HomeAdvisor")} color="#FFFFFF" size={128} /> : <BehindWord text="BAD LEADS" a={on("bad")} color={PINK} size={172} top={232} stag={0.6} />}
           <Sequence from={0} durationInFrames={109} layout="none">
-            <AbsoluteFill><OffthreadVideo src={staticFile("e32/r14/matte_hook.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
+            <AbsoluteFill style={{ transform: "scaleX(-1)" }}><OffthreadVideo src={staticFile("e32/r14/matte_hook.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
           </Sequence>
         </>
       ) : null}
@@ -131,7 +132,7 @@ const FaceLayer: React.FC = () => {
         <>
           {t < tOwn ? <BehindWord text="RENT" a={on("renting")} color="#FFFFFF" size={260} strike={on("actually")} /> : <BehindWord text="OWN" a={tOwn} color={PINK} size={300} />}
           <Sequence from={824} durationInFrames={76} layout="none">
-            <AbsoluteFill><OffthreadVideo src={staticFile("e32/r14/matte_own.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
+            <AbsoluteFill style={{ transform: "scaleX(-1)" }}><OffthreadVideo src={staticFile("e32/r14/matte_own.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
           </Sequence>
         </>
       ) : null}
@@ -147,8 +148,8 @@ const News: React.FC = () => {
   const t23 = on("2023,"), tLot = on("lot"), tWer = on("weren't"), tReady = on("ready");
   // virtual camera: close on the date/headline -> whole clipping on "government" -> push onto the "ready to hire" line
   // virtual camera: the whole clipping drifts in slowly, then pushes onto the "ready to hire" line on "a lot of their leads"
-  const z = t < tLot ? lerp(t, T_NEWS, tLot, 1.0, 1.05, Easing.linear) : lerp(t, tLot, tLot + 0.9, 1.05, 1.28, easeInOut);
-  const oy = 60;
+  const z = t < tLot ? lerp(t, T_NEWS, tLot, 1.03, 1.08, Easing.linear) : lerp(t, tLot, tLot + 0.9, 1.08, 1.14, easeInOut);
+  const oy = 110;
   const circ = lerp(t, tWer, tReady + 0.25, 0, 1, Easing.inOut(Easing.quad));
   const settle = lerp(t, T_NEWS, T_NEWS + 0.35, 1, 0);
   return (
@@ -377,7 +378,7 @@ const DmBar: React.FC = () => {
   const sent = t >= tSend;
   const sb = sp(t, tSend, { damping: 15, stiffness: 240, mass: 0.6 });
   return (
-    <div style={{ position: "absolute", left: 100, right: 100, top: 1030, transform: `translateY(${50 * (1 - e)}px)`, opacity: Math.min(1, e * 2.5) }}>
+    <div style={{ position: "absolute", left: 90, right: 190, top: 1030, /* right edge x 890: clear of the IG buttons */ transform: `translateY(${50 * (1 - e)}px)`, opacity: Math.min(1, e * 2.5) }}>
       {sent ? <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16, transform: `translateY(${30 * (1 - sb)}px)`, opacity: Math.min(1, sb * 2.5) }}>
         <span style={{ padding: "16px 30px", borderRadius: 40, background: "#3797F0", color: "white", fontFamily: IGF, fontSize: 40 }}>{text}</span></div> : null}
       <div style={{ display: "flex", alignItems: "center", gap: 18, background: "rgba(255,255,255,.96)", borderRadius: 99, padding: "18px 22px 18px 34px", boxShadow: "0 24px 60px rgba(0,0,0,.35)" }}>
