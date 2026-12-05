@@ -378,7 +378,7 @@ const Website: React.FC = () => {
   const t = useT();
   const tOwn = on("own", idx("had")), tRank = on("rank");
   const k = PAGE_W / (SRC_X1 - SRC_X0);
-  const scroll = interpolate(t, [tRank, T_MAPS - 0.1], [0, 1170 * k - 680], { ...clamp, easing: easeInOut });
+  const scroll = interpolate(t, [tRank, T_MAPS - 0.1], [0, 1010 * k - 680], { ...clamp, easing: easeInOut });
   const p = lerp(t, T_SOL, T_SOL + 0.3, 0, 1);
   return (
     <BrandStage a={T_SOL} b={T_MAPS} breathe={0.03}>
@@ -387,10 +387,10 @@ const Website: React.FC = () => {
       </div>
       <div style={{ position: "absolute", top: 450, left: 80, transform: `translateY(${50 * (1 - p)}px)` }}>
         {/* OUR real work (v3, reviewer): the Plumbing by Paul homepage we built, real Playwright 1440 px capture of
-            plumbing-by-paul.vercel.app (5 Dec): header + "What's going on at your place?" + "What we fix" (no faces, no names).
-            No browser chrome, logo covered by a clean navy (Paul brand colour) block, nothing blurred. */}
+            plumbing-by-paul.vercel.app (5 Dec): "What's going on at your place?" + "What we fix" only (v4: no header, so no phone,
+            licence or review count; the "across Pinellas" line covered with page white; no faces, no names, no chrome, nothing blurred). */}
         <div style={{ position: "relative", width: PAGE_W, height: 680, borderRadius: 30, overflow: "hidden", background: "white", boxShadow: CARD_SHADOW }}>
-          <Img src={staticFile("e32/r22/paul_home.jpg")} style={{ position: "absolute", left: -SRC_X0 * k, top: -scroll, width: 1440 * k, height: 1170 * k }} />
+          <Img src={staticFile("e32/r22/paul_home.jpg")} style={{ position: "absolute", left: -SRC_X0 * k, top: -scroll, width: 1440 * k, height: 1010 * k }} />
         </div>
       </div>
     </BrandStage>
