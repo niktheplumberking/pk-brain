@@ -9,20 +9,11 @@ export const SFX = [
   "note": "event 16.24s voice peak -17.4 dBFS (+-0.5 s), sfx peak -> -27.4 dBFS (-16.4 dB)"
  },
  {
-  "file": "typing.wav",
-  "at": 20.25,
-  "from": 0.0,
-  "vol": 0.2747,
-  "dur": 1.2,
-  "why": "the real screen: he types the tech's line in Figma (typing on typing)",
-  "note": "event 20.62s voice peak -17.3 dBFS (+-0.5 s), sfx peak -> -27.8 dBFS (-11.2 dB)"
- },
- {
   "file": "chime.mp3",
   "at": 28.49,
   "from": 0.0,
   "vol": 0.0615,
-  "why": "the page is complete: 'a real reason to apply'",
+  "why": "the plan is complete: 'a real reason to apply'",
   "note": "event 28.56s voice peak -15.8 dBFS (+-0.5 s), sfx peak -> -25.8 dBFS (-24.2 dB)"
  }
 ] as const;
