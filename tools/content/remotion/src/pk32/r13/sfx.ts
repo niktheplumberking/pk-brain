@@ -35,4 +35,4 @@ export const SFX = [
   "note": "event 20.53s voice peak -16.2 dBFS (+-0.5 s), sfx peak -> -32.2 dBFS (-32.0 dB)"
  }
 ] as const;
-export const MUSIC = [{"file": "music_bed.flac", "at": 0, "from": 0, "vol": 0.069, "dur": 28.267, "env": [[0.0, 0.0], [16.744, 0.0], [16.864, 3.0], [17.044, 3.0], [17.164, 0.0], [19.205, 0.0], [19.325, 3.0], [19.465, 3.0], [19.585, 0.0], [20.040000000000003, 0.0], [20.1, -9.0], [20.49, -9.0], [20.52, 0.0]], "why": "royalty-free bed, speech RMS 16 dB under the voice (full band), +3 dB in pauses >= 0.3 s; music EQ highpass=f=120; -9 dB drop-out 20.10-20.52 before the reply lands"}] as const;
+export const MUSIC = [{"file": "music_bed.flac", "at": 0, "from": 0, "vol": 0.0975, "dur": 28.267, "env": [[0.0, 0.0], [16.744, 0.0], [16.864, 3.0], [17.044, 3.0], [17.164, 0.0], [19.205, 0.0], [19.325, 3.0], [19.465, 3.0], [19.585, 0.0], [20.040000000000003, 0.0], [20.1, -9.0], [20.49, -9.0], [20.52, 0.0]], "why": "royalty-free bed, speech RMS 13 dB under the voice (full band; vol raised 16 -> 13 dB under so the bed is clearly heard), +3 dB in pauses >= 0.3 s; music EQ highpass=f=120; -9 dB drop-out 20.10-20.52 before the reply lands"}] as const;

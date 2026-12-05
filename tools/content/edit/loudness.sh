@@ -30,6 +30,25 @@ print(round(100*float((20*np.log10(w*10**($g2/20)+1e-9)>-1.5).mean()),2))")
 fi
 ffmpeg -v error -y -i "$in" -c:v copy -af "$af" -c:a aac -b:a 256k "$out"
 r=$(meas "$out")
+# Fallback (5 Dec, reel #13): the -1.5 dBFS sample-peak limiter can still leave inter-sample/AAC overshoot above -1 dBTP
+# (#13 measured -0.89). Only when the limited export fails the true-peak line: same limiter, ceiling 0.80 (-1.94 dBFS), same
+# 4% touch budget counted at that ceiling, same target ladder. A reel that passes above never reaches this.
+tpo=$(python3 -c "import json,sys;print(json.loads(sys.argv[1])['input_tp'])" "$r")
+if [[ "$mode" == gain+peak-limit* ]] && python3 -c "import sys;sys.exit(0 if $tpo > -1.0 else 1)"; then
+  for tgt in -17 -17.3 -17.4 -17.5; do
+    g3=$(python3 -c "print(round($tgt-$I,2))")
+    sh3=$(ffmpeg -v error -i "$in" -vn -f f32le -ac 1 - | python3 -c "
+import sys,numpy as np
+x=np.frombuffer(sys.stdin.buffer.read(),np.float32); w=np.abs(x[:len(x)//480*480]).reshape(-1,480).max(1)
+print(round(100*float((20*np.log10(w*10**($g3/20)+1e-9)>-1.94).mean()),2))")
+    if python3 -c "import sys;sys.exit(0 if $sh3 <= 4 else 1)"; then
+      af="volume=${g3}dB,alimiter=limit=0.80:attack=5:release=80:level=disabled"; gain=$g3; mode="gain+peak-limit-0.80(${sh3}% touched; -1.5 ceiling overshot to ${tpo} dBTP)"
+      ffmpeg -v error -y -i "$in" -c:v copy -af "$af" -c:a aac -b:a 256k "$out"
+      r=$(meas "$out")
+      break
+    fi
+  done
+fi
 python3 - "$r" "$gain" "$mode" <<'PY'
 import json,sys
 d=json.loads(sys.argv[1]); i=float(d['input_i']); tp=float(d['input_tp'])
