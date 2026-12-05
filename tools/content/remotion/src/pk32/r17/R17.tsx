@@ -19,6 +19,7 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { WORDS } from "./words";
 import { SFX, MUSIC } from "./sfx";
+import { CARD_TOP } from "./cardtop";
 import { Cam, FONT, FPS, HAND, Shot, SfxTrack, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, shotTransform, sp, useT } from "../../pk31/lib31";
 import { EnvSfx } from "../../pk31/ui31";
 
@@ -35,27 +36,27 @@ const snap = (t: number) => Math.round(t * FPS) / FPS;
 const S2 = F(113); // "Since October 1st" (footage cut right before it)
 const S2B = F(149); // "a missed call on Local Services Ads ..." (footage cut)
 const S3 = F(247); // "So when exactly do you pay for it?" (footage cut)
-const S4 = F(423); // "that means that you just paid ..." (footage cut)
+const S4 = snap(at("for", idx("call", idx("paid"))) - 0.03); // v2: the meter holds "charged as a lead" 2.5 s, face from "for that lead"
 const S5 = F(506); // "So what actually can you do about it?" (footage cut)
 const S6 = F(559); // "Make sure somebody always picks up ..." (footage cut)
-const S7 = F(658); // "Just have somebody always answer the phone, and trust me," (footage cut)
+const S7 = snap(at("answer") - 0.03); // v2: the fix holds >= 1.8 s each; face from "answer the phone, and trust me,"
 const S8 = F(742); // "the more calls you get from your own Google Maps spot, the less you need these ads." (footage cut)
 const FACE: [number, number][] = [[0, S2], [S4, S6], [S7, S8]];
 
 // ---- camera: one static framing per shot within the caps (opening <= 1.08, face <= 1.30). Face centre x ~495, eyes y 660-740.
 const SHOTS: Shot[] = [
   { a: 0, b: S2, z: 1.0, x: 540, y: 960, push: { at: 0, d: S2, z: 1.05, why: "gentle move from frame 1 (rule 6) under the hook" } },
-  { a: S4, b: S5, z: 1.12, x: 520, y: 1000 }, // face high in frame so "PAID" sits in the wall space and dips behind his head
+  { a: S4, b: S5, z: 1.12, x: 520, y: 900 },
   { a: S5, b: S6, z: 1.18, x: 520, y: 900 }, // scale jump on the jump cut into the turn question
-  { a: S7, b: S8, z: 1.0, x: 540, y: 960, push: { at: at("trust") - 0.03, d: 0.6, z: 1.07, why: "trust me" } },
+  { a: S7, b: S8, z: 1.0, x: 540, y: 960, push: { at: S7, d: S8 - S7, z: 1.08, why: "v2: one slow push through answer the phone / trust me (no static face)" } },
 ];
-const MATTES = [{ f0: 0, n: 114, src: "e32/r17/matte_a.webm" }, { f0: 423, n: 84, src: "e32/r17/matte_b.webm" }];
+const MATTES = [{ f0: 0, n: 114, src: "e32/r17/matte_a.webm" }];
 
 // ---- captions: word by word, 3-4 word chunks, ONE fixed y through ALL scenes (reviewer 5 Dec)
 const CAP_Y = 1330, CAP_FS = 68, CAP_MAXW = 720; // 720 px centred = x 180-900: clear of the IG buttons (x > 900)
 const SPEC = [
   "Google can now", "charge you for the", "*calls you've *missed", "and yes, you've", "heard it right.",
-  "Since *October *1st,", "a missed call on", "Local Services Ads", "can count as", "a *lead.",
+  "Since *October *1st,", "a missed call on", "Local Services Ads can", "count as a *lead.",
   "So when exactly do", "you *pay for it?", "Well, if it's during", "the *business *hours", "and the caller stays", "on the line for", "more than *20 *seconds,",
   "that means that you", "just *paid for", "that *call and", "for that *lead.",
   "So what actually can", "you do about it?",
@@ -69,7 +70,7 @@ const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
 }).join(", ");
 const OUTLINE = `${ring(4, CHAR)}, 0 6px 16px rgba(0,0,0,.5)`;
-const textW = (s: string, fs: number) => s.length * fs * 0.54; // Urbanist 800, letter-spacing -0.02 em (checked on stills)
+const textW = (s: string, fs: number) => s.length * fs * 0.47; // Urbanist 800 at -0.02 em: measured 0.43 em/char (21 chars = 614 px at 68 px)
 const Caps17: React.FC = () => {
   const t = useT();
   const c = CHUNKS.find((x) => t >= x.a && t < x.b);
@@ -81,8 +82,11 @@ const Caps17: React.FC = () => {
       fontFamily: FONT, fontWeight: 800, fontSize: fs, letterSpacing: -fs * 0.02, lineHeight: 1.1, whiteSpace: "nowrap", opacity: op }}>
       {c.words.map((w) => {
         const spoken = t >= WORDS[w.i].s - 0.02;
-        // one change per word: upcoming white 50% -> spoken solid (white, or pink on the key words)
-        return <span key={w.i} style={{ margin: `0 ${fs * 0.11}px`, color: spoken && w.key ? PINK : WHITE, opacity: spoken ? 1 : 0.5, textShadow: OUTLINE }}>{WORDS[w.i].w}</span>;
+        // one change per word: upcoming 50% -> spoken solid (pink on the key words). On the white graph scene (bright screen) the
+        // words are charcoal with a white edge (house rule: charcoal #141414 on bright screens)
+        const light = t >= S8;
+        return <span key={w.i} style={{ margin: `0 ${fs * 0.11}px`, color: spoken && w.key ? PINK : light ? CHAR : WHITE, opacity: spoken ? 1 : light ? 0.42 : 0.5,
+          textShadow: light ? `${ring(3, WHITE)}, 0 4px 12px rgba(0,0,0,.12)` : OUTLINE }}>{WORDS[w.i].w}</span>;
       })}
     </div>
   );
@@ -124,20 +128,21 @@ const GS = { src: "e32/r17/gs_page.jpg", w: 1290, h: 7200,
   pay: [207.3, 115, 163.3, 20], head: [24, 1933.3, 227.2, 30], bullet: [40, 2206.3, 364.4, 68] } as const;
 
 // card geometry in S1 (behind his head) and the panel in S2 it grows into
-const CARD = { x: 50, y: 214, w: 980, h: 410 }; // shows the top 540 px of the page (logo, headline, date)
+const CARD = { x: 110, y: 176, w: 860, h: 360 }; // shows the top 540 px of the page (logo, headline, date); y = resting top
 const PANEL = { x: 40, y: 330, w: 1000, h: 900 };
 
 const CardBehind: React.FC = () => {
   const t = useT();
   const k = CARD.w / SER.w;
-  const drop = sp(t, 0, { damping: 16, stiffness: 170, mass: 0.7 });
-  const lift = lerp(t, at("charge") - 0.2, at("charge") + 0.3, 0, 1); // lifts a touch as he points up at it
+  // v2 (review): the card rides just above his head from frame 0 (per-frame head tops from the matte), so the headline and the
+  // author line are never hidden; his head only tucks behind the share bar under them
+  const f = Math.min(CARD_TOP.length - 1, Math.max(0, Math.round(t * FPS)));
+  const top = CARD_TOP[f];
   const pen = lerp(t, at("charge") - 0.03, at("missed") + 0.2, 0, 1, easeInOut);
   const [x, y, w, h] = SER.charge;
   return (
-    <div style={{ position: "absolute", left: CARD.x, top: CARD.y, width: CARD.w, height: CARD.h, borderRadius: 26, overflow: "hidden", background: WHITE,
-      boxShadow: "0 30px 70px rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.2)",
-      transform: `translateY(${-60 * (1 - drop) - 10 * lift}px) rotate(${-2.2 * (1 - drop)}deg)`, opacity: Math.min(1, 0.4 + drop) }}>
+    <div style={{ position: "absolute", left: CARD.x, top, width: CARD.w, height: CARD.h, borderRadius: 26, overflow: "hidden", background: WHITE,
+      boxShadow: "0 30px 70px rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.2)" }}>
       <Img src={staticFile(SER.src)} style={{ width: CARD.w, display: "block" }} />
       <svg width={CARD.w} height={CARD.h} style={{ position: "absolute", left: 0, top: 0 }}>
         <path d={`M ${x * 3 * k - 4} ${(y + h) * 3 * k + 6} q ${w * 1.5 * k} 7 ${w * 3 * k + 8} -2`} fill="none" stroke={PINK} strokeWidth={10} strokeLinecap="round"
@@ -236,9 +241,9 @@ const PhoneIcon: React.FC<{ size: number; color: string }> = ({ size, color }) =
 );
 const fmt = (s: number) => `0:${String(Math.floor(Math.max(0, s))).padStart(2, "0")}`;
 type MeterProps = { a: number; b: number; secs: (t: number) => number; status: (t: number) => { text: string; color: string }; ringing: (t: number) => boolean;
-  billed?: number; chips: { text: string; at: number; pink?: boolean }[]; headline: React.ReactNode };
+  billed?: number; paidAt?: number; hours?: number; fix?: { a: string; at: number; b: string; bt: number }; headline: React.ReactNode };
 const SCALE = 25; // meter runs 0-25 s, the 20 s line sits at 80%
-const Meter: React.FC<MeterProps> = ({ a, b, secs, status, ringing, billed, chips, headline }) => {
+const Meter: React.FC<MeterProps> = ({ a, b, secs, status, ringing, billed, paidAt, hours, fix, headline }) => {
   const t = useT();
   const s = secs(t);
   const st = status(t);
@@ -252,7 +257,7 @@ const Meter: React.FC<MeterProps> = ({ a, b, secs, status, ringing, billed, chip
     <Charcoal a={a} b={b}>
       <Headline a={a} text={headline} />
       {/* the call (LSA call card) */}
-      <div style={{ position: "absolute", left: 90, top: 330, width: 900, height: 200, borderRadius: 34, background: "#232323", border: "2px solid #2E2E2E",
+      <div style={{ position: "absolute", left: 90, top: 320, width: 900, height: 236, borderRadius: 34, background: "#232323", border: "2px solid #2E2E2E",
         display: "flex", alignItems: "center", gap: 34, padding: "0 40px", boxSizing: "border-box", transform: `translateY(${30 * (1 - card)}px)` }}>
         <div style={{ position: "relative", width: 120, height: 120, flex: "none" }}>
           {pulse >= 0 ? <div style={{ position: "absolute", inset: -36 * pulse, borderRadius: 99, border: `4px solid rgba(255,255,255,${0.5 * (1 - pulse)})` }} /> : null}
@@ -264,12 +269,17 @@ const Meter: React.FC<MeterProps> = ({ a, b, secs, status, ringing, billed, chip
         <div style={{ fontFamily: FONT }}>
           <div style={{ fontSize: 50, fontWeight: 800, color: WHITE, letterSpacing: -1 }}>Call from your Google ad</div>
           <div style={{ fontSize: 42, fontWeight: 700, color: st.color, marginTop: 6 }}>{st.text}</div>
+          {/* v2 (review): business hours is a line of the call itself (when it rang), no extra pill; it lights on his words */}
+          {hours !== undefined ? <div style={{ fontSize: 38, fontWeight: 700, marginTop: 6, color: t >= hours ? WHITE : "rgba(255,255,255,.45)", display: "inline-block", position: "relative" }}>
+            Tue 10:14 AM · during business hours
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: -6, height: 5, borderRadius: 3, background: PINK, transformOrigin: "0 50%", transform: `scaleX(${lerp(t, hours, hours + 0.35, 0, 1)})` }} />
+          </div> : null}
         </div>
       </div>
       {/* the call clock */}
       <div style={{ position: "absolute", top: 590, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 300, lineHeight: 1,
         letterSpacing: -10, fontVariantNumeric: "tabular-nums", color: isBilled ? PINK : WHITE, transform: `scale(${1 + 0.08 * bill * (1 - bill)})`,
-        textShadow: isBilled ? "0 0 40px rgba(255,61,139,.45)" : undefined }}>{fmt(s)}</div>
+        textShadow: isBilled ? "0 0 40px rgba(255,61,139,.45)" : undefined }}>{paidAt !== undefined && t >= paidAt ? "PAID" : fmt(s)}</div>
       {/* the billing meter: fills towards the 20-second line */}
       <div style={{ position: "absolute", left: 90, top: 960, width: BARW }}>
         <div style={{ position: "absolute", left: BARW * 0.8 - 2, top: -64, width: 4, height: 150, background: isBilled ? PINK : "rgba(255,255,255,.75)" }} />
@@ -278,16 +288,11 @@ const Meter: React.FC<MeterProps> = ({ a, b, secs, status, ringing, billed, chip
           <div style={{ width: BARW * fill, height: 30, borderRadius: 99, background: fill >= 0.8 ? PINK : WHITE }} />
         </div>
       </div>
-      {/* chips: what is true about this call / the fix */}
-      <div style={{ position: "absolute", left: 60, right: 60, top: 1090, display: "flex", justifyContent: "center", gap: 24, flexWrap: "nowrap" }}>
-        {chips.filter((c) => t >= c.at).map((c) => {
-          const p = sp(t, c.at, { damping: 15, stiffness: 230, mass: 0.6 });
-          return (
-            <div key={c.text} style={{ padding: "22px 36px", borderRadius: 99, background: c.pink ? PINK : WHITE, color: c.pink ? WHITE : CHAR, fontFamily: FONT, fontWeight: 800,
-              fontSize: 46, letterSpacing: -0.8, whiteSpace: "nowrap", transform: `translateY(${24 * (1 - p)}px) scale(${0.92 + 0.08 * p})`, opacity: Math.min(1, p * 2) }}>{c.text}</div>
-          );
-        })}
-      </div>
+      {/* v2 (review): the fix as two big lines of type (no pills), each on its word, held to the scene end */}
+      {fix ? <div style={{ position: "absolute", left: 40, right: 40, top: 1060, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 84, lineHeight: 1.05, letterSpacing: -2.5 }}>
+        <div style={{ color: WHITE, opacity: t >= fix.at ? 1 : 0, transform: `translateY(${16 * (1 - lerp(t, fix.at, fix.at + 0.25, 0, 1))}px)` }}>{fix.a}</div>
+        <div style={{ color: PINK, opacity: t >= fix.bt ? 1 : 0, transform: `translateY(${16 * (1 - lerp(t, fix.bt, fix.bt + 0.25, 0, 1))}px)` }}>{fix.b}</div>
+      </div> : null}
     </Charcoal>
   );
 };
@@ -297,7 +302,7 @@ const MissedCall: React.FC = () => {
   return (
     <Meter a={S3} b={S4} secs={secs} billed={tSec} ringing={(t) => t < tSec}
       status={(t) => t < tSec ? { text: "Ringing… nobody picks up", color: "rgba(255,255,255,.6)" } : { text: "Missed call: charged as a lead", color: PINK }}
-      chips={[{ text: "During business hours", at: at("business") - 0.03 }]}
+      hours={at("business") - 0.03} paidAt={at("paid") - 0.03}
       headline={<>When do you <Pk>pay</Pk>?</>} />
   );
 };
@@ -307,13 +312,14 @@ const Answered: React.FC = () => {
   return (
     <Meter a={S6} b={S7} secs={secs} ringing={(t) => t < tUp}
       status={(t) => t < tUp ? { text: "Ringing…", color: "rgba(255,255,255,.6)" } : { text: "Answered: you get the job", color: WHITE }}
-      chips={[{ text: "Your office", at: at("office") - 0.03 }, { text: "Answering service", at: at("answering") - 0.03, pink: true }]}
+      fix={{ a: "Your office", at: at("office") - 0.03, b: "or an answering service", bt: at("answering") - 0.03 }}
       headline={<><Pk>Always</Pk> pick up</>} />
   );
 };
 
 // ================= S4: giant PAID behind his head =================
-const PaidBehind: React.FC = () => {
+// v2: "PAID" moved into the call clock (the face shot after it became 0.7 s); kept here unused for reference
+export const PaidBehind: React.FC = () => {
   const t = useT();
   const tP = at("paid") - 0.03;
   const p = sp(t, tP, { damping: 13, stiffness: 160, mass: 0.8 });
@@ -365,8 +371,7 @@ export const R17: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
       {t < S2 ? <CardBehind /> : null}
-      {t >= S4 && t < S5 ? <PaidBehind /> : null}
-      {(t < S2) || (t >= S4 && t < S5) ? <MatteLayer /> : null}
+      {t < S2 ? <MatteLayer /> : null}
       {t >= S2 && t < S2B ? <SerPage /> : null}
       {t >= S2B && t < S3 ? <GsPage /> : null}
       {t >= S3 && t < S4 ? <MissedCall /> : null}

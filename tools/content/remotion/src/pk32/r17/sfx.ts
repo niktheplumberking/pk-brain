@@ -14,8 +14,8 @@ export const SFX = [
   "file": "ring.mp3",
   "at": 8.263,
   "from": 0.0,
-  "vol": 0.1466,
-  "dur": 5.1,
+  "vol": 0.1006,
+  "dur": 4.98,
   "why": "the LSA call rings and nobody picks up (the object's own sound)",
   "note": "event 8.29s voice peak -16.1 dBFS (+-0.5 s), sfx peak -> -27.1 dBFS (-17.5 dB)"
  },
@@ -23,7 +23,7 @@ export const SFX = [
   "file": "kaching.mp3",
   "at": 13.313,
   "from": 0.0,
-  "vol": 0.0533,
+  "vol": 0.0378,
   "dur": 1.3,
   "why": "0:20 passes: the missed call is charged as a lead (money)",
   "note": "event 13.68s voice peak -20.2 dBFS (+-0.5 s), sfx peak -> -30.2 dBFS (-24.8 dB)"
