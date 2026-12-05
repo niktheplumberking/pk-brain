@@ -1,0 +1,54 @@
+{
+ "video": "reel 26 v1",
+ "length_s": 27.37,
+ "beats": [
+  {
+   "start": 0.0,
+   "end": 4.7,
+   "label": "hook",
+   "text": "People usually ask me why do you build websites for plumbers only and the answer is really simple."
+  },
+  {
+   "start": 4.7,
+   "end": 7.98,
+   "label": "claim",
+   "text": "You see, when you do one thing every day, you get really good at it."
+  },
+  {
+   "start": 7.98,
+   "end": 10.04,
+   "label": "setup",
+   "text": "But what does this actually mean for you?"
+  },
+  {
+   "start": 10.04,
+   "end": 14.89,
+   "label": "demo",
+   "text": "I already know what a homeowner with a leak looks for first, so I put it right on top of your website."
+  },
+  {
+   "start": 14.89,
+   "end": 16.17,
+   "label": "announce",
+   "text": "But there is one more reason."
+  },
+  {
+   "start": 16.17,
+   "end": 18.65,
+   "label": "claim",
+   "text": "My family also runs a local plumbing business."
+  },
+  {
+   "start": 18.65,
+   "end": 24.77,
+   "label": "payoff",
+   "text": "So I guess the goal is to become that one plumber that everybody knows for one thing and the calls, they will start coming in automatically."
+  },
+  {
+   "start": 24.77,
+   "end": 27.37,
+   "label": "cta",
+   "text": "And if you are a plumber, make sure to hit that follow button."
+  }
+ ]
+}

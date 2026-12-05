@@ -1,0 +1,202 @@
+{
+ "fps": 30,
+ "frames": 864,
+ "seconds": 28.8,
+ "segments": [
+  {
+   "take": 0,
+   "src_s": 2.7667,
+   "src_e": 7.4,
+   "fa": 83,
+   "fb": 222,
+   "out_s": 0.0,
+   "gain_db": 0.0,
+   "join_in_db": -51.3,
+   "join_out_db": -60.5,
+   "take_text": "people usually ask me why do you build websites for plumbers only and the answer is really simple"
+  },
+  {
+   "take": 1,
+   "src_s": 8.8333,
+   "src_e": 12.0333,
+   "fa": 265,
+   "fb": 361,
+   "out_s": 4.9333,
+   "gain_db": 0.0,
+   "join_in_db": -58.4,
+   "join_out_db": -52.4,
+   "take_text": "you see when you do one thing every day you get really good at it"
+  },
+  {
+   "take": 2,
+   "src_s": 14.0333,
+   "src_e": 16.1,
+   "fa": 421,
+   "fb": 483,
+   "out_s": 8.1333,
+   "gain_db": 0.0,
+   "join_in_db": -61.6,
+   "join_out_db": -56.5,
+   "take_text": "but what does this actually mean for you"
+  },
+  {
+   "take": 3,
+   "src_s": 18.5333,
+   "src_e": 20.7333,
+   "fa": 556,
+   "fb": 622,
+   "out_s": 10.2,
+   "gain_db": 0.0,
+   "join_in_db": -57.3,
+   "join_out_db": -52.7,
+   "take_text": "i already know what a home owner with a leak looks for first so i put it right on top of your website"
+  },
+  {
+   "take": 3,
+   "src_s": 21.3,
+   "src_e": 22.1667,
+   "fa": 639,
+   "fb": 665,
+   "out_s": 10.2,
+   "gain_db": 0.0,
+   "join_in_db": -57.3,
+   "join_out_db": -52.7,
+   "take_text": "i already know what a home owner with a leak looks for first so i put it right on top of your website"
+  },
+  {
+   "take": 3,
+   "src_s": 22.4333,
+   "src_e": 24.2667,
+   "fa": 673,
+   "fb": 728,
+   "out_s": 14.1333,
+   "gain_db": 0.0,
+   "join_in_db": -56.1,
+   "join_out_db": -58.2,
+   "take_text": "i already know what a home owner with a leak looks for first so i put it right on top of your website"
+  },
+  {
+   "take": 4,
+   "src_s": 26.8333,
+   "src_e": 28.0667,
+   "fa": 805,
+   "fb": 842,
+   "out_s": 15.9667,
+   "gain_db": 0.0,
+   "join_in_db": -55.9,
+   "join_out_db": -59.2,
+   "take_text": "but there is one more reason"
+  },
+  {
+   "take": 5,
+   "src_s": 30.5,
+   "src_e": 32.9333,
+   "fa": 915,
+   "fb": 988,
+   "out_s": 17.5,
+   "gain_db": 0.0,
+   "join_in_db": -59.5,
+   "join_out_db": -50.9,
+   "take_text": "my family also runs a local plumbing business"
+  },
+  {
+   "take": 6,
+   "src_s": 34.5333,
+   "src_e": 40.7667,
+   "fa": 1036,
+   "fb": 1223,
+   "out_s": 19.9333,
+   "gain_db": 0.0,
+   "join_in_db": -53.9,
+   "join_out_db": -55.4,
+   "take_text": "so i guess the goal is to become that one plumber that everybody knows for one thing and the cause they will start coming in automatically"
+  },
+  {
+   "take": 7,
+   "src_s": 42.2333,
+   "src_e": 45.0667,
+   "fa": 1267,
+   "fb": 1352,
+   "out_s": 25.9667,
+   "gain_db": 0.0,
+   "join_in_db": -54.7,
+   "join_out_db": -54.9,
+   "take_text": "and if you are a plumber make sure to hit that follow button"
+  }
+ ],
+ "silence_cuts": [
+  {
+   "take": 0,
+   "gap": [
+    1.18,
+    2.85
+   ],
+   "ok": false,
+   "orig": "",
+   "cut": "people usually ask me why"
+  },
+  {
+   "take": 3,
+   "gap": [
+    21.025,
+    21.395
+   ],
+   "ok": false,
+   "orig": "owner with the league looks looks for first",
+   "cut": "owner with a league looks looks for first"
+  },
+  {
+   "take": 3,
+   "gap": [
+    21.5,
+    21.895
+   ],
+   "ok": false,
+   "orig": "the leak looks like looks for first so i put it",
+   "cut": "with a leak look first so i put it"
+  },
+  {
+   "take": 3,
+   "gap": [
+    22.105,
+    22.48
+   ],
+   "ok": true,
+   "orig": "looks for first so i put it right on top",
+   "cut": "looks for first so i put it right on top"
+  },
+  {
+   "take": 3,
+   "gap": [
+    23.205,
+    24.08
+   ],
+   "ok": false,
+   "orig": "so i put it right on top of your website",
+   "cut": "so i put it right i said"
+  },
+  {
+   "take": 5,
+   "gap": [
+    30.005,
+    30.61
+   ],
+   "ok": true,
+   "orig": "also runs my family also runs",
+   "cut": "also runs my family also runs"
+  },
+  {
+   "take": 5,
+   "gap": [
+    32.545,
+    32.94
+   ],
+   "ok": true,
+   "orig": "also runs a local plumbing business",
+   "cut": "also runs a local plumbing business"
+  }
+ ],
+ "repeats": [],
+ "suspect_words": [],
+ "hand_fix": "r26 5 Dec: removed stumble 'looks (like)' cond 20.733-21.300; seg 'automatically' end 40.567->40.767 (tail '-ly' was cut); trimmed voice gaps at cuts to <=0.25 s (I-already head 547->556, But-there head 800->805, reason tail 846->842); head trimmed 74->83 (0.37 s silence before first word -> 0.07 s)"
+}
