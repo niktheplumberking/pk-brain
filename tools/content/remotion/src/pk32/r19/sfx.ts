@@ -21,7 +21,7 @@ export const SFX = [
   "file": "chime.mp3",
   "at": 26.08,
   "from": 0.0,
-  "vol": 0.0517,
+  "vol": 0.0461,
   "why": "the three reviews land in the homepage's reviews section"
  }
 ] as const;

@@ -110,9 +110,9 @@ const NEVER = 1e9;
 const M: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <span style={{ color: "transparent", background: "#D5D8DC", borderRadius: "0.25em", WebkitBoxDecorationBreak: "clone", boxDecorationBreak: "clone" }}>{children}</span>
 );
-const lukeText = (town = NEVER) => <><M>Plumbing by Paul</M> Came to my home in <U a={town}>St. Petersburg</U> same day and fixed the leak at my meter box in just a few short hours. Very happy with service provided by Alycia &amp; Phil</>;
+const lukeText = (town = NEVER) => <><M>Plumbing by Paul</M> Came to my home in <U a={town}>St. Petersburg</U> same day and fixed the leak at my meter box in just a few short hours. Very happy with service provided by <M>Alycia &amp; Phil</M></>;
 const pattyText = (job = NEVER) => <><M>Plumbing by Paul</M> <U a={job}>replaced our hot water heater</U> today. Outstanding service and professionally installed. Removed old unit and left installation immaculate. Thanks to the excellent customer service and crew!</>;
-const doriText = (ph = NEVER) => <>Chris &amp; Alex did absolutely incredible job, <U a={ph}>look at the welding!</U> Beautiful 😍 From calling in to schedule the appointment to them cleaning up - everything was perfect!</>;
+const doriText = (ph = NEVER) => <><M>Chris &amp; Alex</M> did absolutely incredible job, <U a={ph}>look at the welding!</U> Beautiful 😍 From calling in to schedule the appointment to them cleaning up - everything was perfect!</>;
 
 const Card: React.FC<{ r: Rev; text: React.ReactNode; lines?: number; tagAt?: number; photoH?: number; photoAt?: number; glow?: number; shadow?: boolean }> =
   ({ r, text, lines, tagAt, photoH = 0, photoAt, glow = 0, shadow = true }) => {
@@ -327,13 +327,13 @@ const STACK = [{ x: 80, y: 236 }, { x: 352, y: 512 }, { x: 80, y: 788 }], SK = 0
 const PANEL = { x: 70, y: 300, w: 940, h: 900 };
 const IK = PANEL.w / 860; // paul_reviews.png px -> screen px
 const HEAD_CROP = { top: 30, h: 320 }; // eyebrow + heading only (no badge, no carousel, no staff stamps)
-const G = 0.53, GX = 540 - (920 * G) / 2, GY = PANEL.y + HEAD_CROP.h * IK + 22; // the stack, shrunk as one group into the section
+const G = 0.5, GX = 540 - (920 * G) / 2, GY = PANEL.y + HEAD_CROP.h * IK + 50; // the stack, shrunk as one group into the section
 const Canvas2: React.FC = () => {
   const t = useT();
   const sure = idx("sure");
   const lit = [on("town,", sure), on("job,", sure), on("photo.", sure)];
   const tPut = on("put");
-  const pageIn = lerp(t, C6, C6 + 0.5, 0, 1, easeOut);
+  const pageIn = lerp(t, tPut + 0.6, tPut + 0.9, 0, 1, easeOut); // the section appears only once the cards have left its heading area
   const gp = lerp(t, tPut, tPut + 0.6, 0, 1, easeInOut);
   const z = t < C6 ? lerp(t, C5, C6, 1.0, 1.035, easeInOut) : lerp(t, C6, END, 1.0, 1.04, easeInOut);
   const glowOf = (i: number) => (t < lit[i] ? 0 : i < 2 && t >= lit[i + 1] ? Math.max(0, lerp(t, lit[i + 1], lit[i + 1] + 0.25, 1, 0)) : lerp(t, lit[i], lit[i] + 0.15, 0, 1) * (1 - gp));
@@ -343,8 +343,8 @@ const Canvas2: React.FC = () => {
   return (
     <BrandDark>
       <AbsoluteFill style={{ transformOrigin: "50% 50%", transform: `scale(${z})` }}>
-        {t >= C6 ? (
-          <div style={{ position: "absolute", left: PANEL.x, top: PANEL.y + (1 - pageIn) * 60, opacity: pageIn, width: PANEL.w, height: PANEL.h, borderRadius: 40, overflow: "hidden",
+        {t >= tPut + 0.6 ? (
+          <div style={{ position: "absolute", left: PANEL.x, top: PANEL.y, opacity: pageIn, width: PANEL.w, height: PANEL.h, borderRadius: 40, overflow: "hidden",
             background: "#E8F3F8", boxShadow: "0 40px 90px rgba(0,0,0,.35)" }}>
             <div style={{ position: "absolute", left: 0, top: 0, width: PANEL.w, height: HEAD_CROP.h * IK, overflow: "hidden" }}>
               <Img src={staticFile("e32/r19/paul_reviews.png")} style={{ position: "absolute", left: 0, top: -HEAD_CROP.top * IK, width: PANEL.w }} />
