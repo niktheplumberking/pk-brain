@@ -12,7 +12,8 @@ import "@fontsource/roboto/700.css";
 import { AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, interpolate, staticFile } from "remotion";
 import { WORDS } from "./words";
 import { SFX, MUSIC } from "./sfx";
-import { Cam, FONT, FPS, Shot, SfxTrack, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, shotTransform, sp, useT } from "../../pk31/lib31";
+import type { Chunk, Word } from "../../pk31/lib31";
+import { CAP_MIN, Cam, FONT, FPS, Shot, SfxTrack, chunkReport, clamp, easeInOut, easeOut, lerp, shotTransform, sp, useT } from "../../pk31/lib31";
 import { EnvSfx } from "../../pk31/ui31";
 
 const CHAR = "#141414", PINK = "#FF3D8B";
@@ -52,19 +53,48 @@ const TIMER_SHOT: Shot = { a: T1, b: P2, z: 1.0, x: 540, y: 960, push: { at: T1,
 
 // ---- captions: one line, one fixed y, every scene (v2: 3-4 words, >= ~0.75 s where his pace allows)
 const CAP_Y = 1340;
-const SPEC = ["Plumbers, have you", "ever *missed a *call", "while on a job?", "Next time, just", "send this message.", "Hey, it's Dave", "from Dave's Plumbing.", "I'm sorry I", "missed your call,", "I'm on a", "job.", "But make sure", "you add", "what's going on", "and what is", "your address.", "But the time here", "*matters more than", "the words do.", "Try to reply", "within a *minute,", "but if it's not", "possible since you're", "under a *sink,", "then just let", "your business line", "*handle it for you.", "Congrats, now you've", "got the customer", "*texting you", "instead of calling", "the next guy.", "So please,", "always try to reply", "to your customers", "as soon as possible", "and watch your", "*close *rate", "*spike *up."];
-const CHUNKS = buildChunks31(WORDS, SPEC, CAP_SHOW, ["ever *missed a *call", "while on a job?", "But the time here", "but if it's not", "*handle it for you.", "always try to reply", "as soon as possible"]);
+const SPEC = ["Plumbers, have you ever", "*missed a *call", "while on a job?", "Next time, just send", "this message.", "Hey, it's Dave", "from Dave's Plumbing.", "I'm sorry I", "missed your call,", "I'm on a", "job.", "But make sure you add", "what's going on", "and what is", "your address.", "But the time here *matters", "more than the words do.", "Try to reply within", "a *minute, but if it's", "not possible since you're", "under a *sink,", "then just let your business", "line *handle it for you.", "Congrats, now you've", "got the customer *texting", "you instead of calling", "the next guy.", "So please, always try to", "reply to your customers", "as soon as possible", "and watch your *close *rate", "*spike *up."];
+// v3: 4-5 word chunks where the width allows (lib31's builder caps at 4 words, so this local copy allows 5; same timing logic)
+const buildChunks13 = (W: Word[], spec: string[], show: [number, number][]): Chunk[] => {
+  let i = 0;
+  const raw = spec.map((line) => {
+    const words = line.split(" ").filter(Boolean).map((tok) => {
+      const key = tok.startsWith("*"); const clean = tok.replace(/^\*/, "");
+      if (!W[i] || W[i].w !== clean) throw new Error(`caption spec mismatch at "${clean}" vs "${W[i]?.w}" (#${i})`);
+      return { i: i++, key };
+    });
+    if (words.length > 5) throw new Error(`caption chunk "${line}" has more than 5 words`);
+    return { a: 0, b: 0, words, text: words.map((w) => W[w.i].w).join(" ") };
+  });
+  if (i !== W.length) throw new Error(`caption spec covers ${i} of ${W.length} words`);
+  const win = (t: number) => show.find(([a, b]) => t >= a - 0.05 && t < b);
+  const out: Chunk[] = [];
+  show.forEach((wn) => {
+    const cs = raw.filter((c) => win(W[c.words[0].i].s) === wn);
+    cs.forEach((c) => { c.a = Math.max(wn[0], W[c.words[0].i].s); });
+    cs.forEach((c, k) => {
+      const last = W[c.words[c.words.length - 1].i];
+      const nx = cs[k + 1];
+      c.b = nx ? nx.a : Math.min(wn[1], Math.max(last.e + 0.5, c.a + CAP_MIN));
+      if (c.b < last.e) throw new Error(`caption "${c.text}" would leave before its last word ends`);
+      out.push(c);
+    });
+  });
+  return out;
+};
+const CHUNKS = buildChunks13(WORDS, SPEC, CAP_SHOW);
 const inPhone = (t: number) => PHONE.some(([a, b]) => t >= a && t < b);
 /** Captions31 logic (sync wins, one change per word, 2-frame cut) with a second look for the phone scenes: there they sit on
  *  the charcoal band under the phone, so upcoming words are white 45% and spoken words white (keywords pink). */
-const CAP_SIZE = 80;
+const CAP_SIZE = 72; // v3: 80 -> 72 so 4-5 word chunks fit one line
 const Captions13: React.FC = () => {
   const t = useT();
   const c = CHUNKS.find((x) => t >= x.a && t < x.b);
   if (!c) return null;
   const dark = inPhone(t);
   const op = interpolate(t, [c.a, c.a + 2 / FPS, c.b - 2 / FPS, c.b], [0, 1, 1, 0], clamp);
-  if (c.text.length * CAP_SIZE * 0.55 > 1010) throw new Error(`caption "${c.text}" too wide`);
+  // v3: Urbanist 800 measures ~0.47 em/char on frames
+  if (c.text.length * CAP_SIZE * 0.5 > 980) throw new Error(`caption "${c.text}" too wide`);
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: CAP_Y, transform: "translateY(-50%)", display: "flex", justifyContent: "center",
       fontFamily: FONT, fontWeight: 800, fontSize: CAP_SIZE, letterSpacing: -1.5, lineHeight: 1.1, whiteSpace: "nowrap", opacity: op }}>
@@ -347,7 +377,7 @@ const Timer: React.FC = () => {
             {lap2 > 0 ? <circle cx={R + 40} cy={R + 40} r={R - 40} fill="none" stroke="rgba(255,255,255,.6)" strokeWidth={12} strokeLinecap="round" strokeDasharray={`${C * (R - 40) / R * lap2} ${C}`}
               transform={`rotate(-90 ${R + 40} ${R + 40})`} /> : null}
           </svg>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 104, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 120, letterSpacing: -4,
+          <div style={{ position: "absolute", left: 0, right: 0, top: 48, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 120, letterSpacing: -4,
             fontVariantNumeric: "tabular-nums", color: !over && t >= tMin ? PINK : "white", transform: `scale(${t >= tMin ? 1 + 0.14 * (1 - land) : 1})`,
             textShadow: !over && t >= tMin ? "0 0 34px rgba(255,61,139,.55)" : "0 4px 20px rgba(0,0,0,.4)" }}>{fmt(Math.min(sec, 599))}</div>
         </div>
@@ -459,22 +489,32 @@ const CloseWidget: React.FC = () => {
   const t = useT();
   if (t < T_CLOSE) return null;
   const s = sp(t, T_CLOSE, { damping: 16, stiffness: 220, mass: 0.6 });
-  const flat = lerp(t, T_CLOSE, T_SPIKE, 0, 1, Easing.linear);
+  // v3: the flat line draws from the moment the card enters (done by ~26.6 s, so the card never reads empty); the spike still
+  // shoots up on "spike". Faint grid lines make it read as a chart from frame 1.
+  const flat = lerp(t, T_CLOSE + 0.08, T_CLOSE + 0.6, 0, 1, easeInOut);
   const up = lerp(t, T_SPIKE, T_SPIKE + 0.35, 0, 1, easeOut);
   const pts: [number, number][] = [[0, 150], [90, 140], [180, 152], [270, 136], [360, 144], [450, 130]];
   const peak: [number, number] = [560, 8];
-  const n = Math.max(1, Math.round(flat * (pts.length - 1)));
-  const path = pts.slice(0, n + 1).map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`).join(" ");
+  const seg = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
+  let left = flat * seg.reduce((x, y) => x + y, 0);
+  let path = `M${pts[0][0]},${pts[0][1]}`, head = pts[0];
+  for (let k = 0; k < seg.length && left > 0; k++) {
+    const f = Math.min(1, left / seg[k]); left -= seg[k];
+    head = [pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f];
+    path += ` L${head[0].toFixed(1)},${head[1].toFixed(1)}`;
+  }
   const tip = up > 0 ? ` L${450 + (peak[0] - 450) * up},${130 + (peak[1] - 130) * up}` : "";
+  const dot = up > 0 ? [450 + (peak[0] - 450) * up, 130 + (peak[1] - 130) * up] : head;
   return (
     <div style={{ position: "absolute", left: 150, top: 222, width: 780, height: 290, borderRadius: 52, background: CHAR, border: "2px solid rgba(255,255,255,.08)",
       boxShadow: "0 30px 70px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.2)", padding: "30px 44px", boxSizing: "border-box", opacity: Math.min(1, s * 2.5),
       transform: `translateY(${-40 * (1 - s)}px) scale(${0.94 + 0.06 * s})`, fontFamily: FONT }}>
       <div style={{ fontWeight: 800, fontSize: 52, color: "white", letterSpacing: -1.2 }}>Close rate</div>
       <svg width={640} height={170} viewBox="-10 -10 600 175" style={{ position: "absolute", left: 100, top: 100, overflow: "visible" }}>
+        {[20, 75, 130].map((y) => <line key={y} x1={0} x2={580} y1={y} y2={y} stroke="rgba(255,255,255,.09)" strokeWidth={3} />)}
         <path d={path + tip} fill="none" stroke={PINK} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round"
           style={{ filter: up > 0 ? "drop-shadow(0 0 10px rgba(255,61,139,.55))" : "none" }} />
-        {up > 0.95 ? <circle cx={peak[0]} cy={peak[1]} r={13} fill={PINK} /> : null}
+        <circle cx={dot[0]} cy={dot[1]} r={up > 0.95 ? 13 : 10} fill={PINK} />
       </svg>
     </div>
   );
