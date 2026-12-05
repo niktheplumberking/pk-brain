@@ -2,10 +2,10 @@
 export const SFX = [
  {
   "file": "whoosh.mp3",
-  "at": 2.743,
-  "from": 0.0,
-  "vol": 0.0869,
-  "dur": 1.2,
+  "at": 3.56,
+  "from": 0.817,
+  "vol": 0.0793,
+  "dur": 0.35,
   "why": "white flash into the FTC clipping (the one chapter change)",
   "note": "event 3.63s voice peak -15.1 dBFS (+-0.5 s), sfx peak -> -25.1 dBFS (-21.2 dB)"
  },
@@ -20,12 +20,12 @@ export const SFX = [
  },
  {
   "file": "ring_a.wav",
-  "at": 15.03,
+  "at": 14.05,
   "from": 0.0,
-  "vol": 0.157,
+  "vol": 0.2609,
   "dur": 1.4,
   "why": "the 4 phones ring as the one lead splits to 4 plumbers",
-  "note": "event 15.20s voice peak -17.8 dBFS (+-0.5 s), sfx peak -> -27.8 dBFS (-16.1 dB)"
+  "note": "event 15.20s voice peak -17.8 dBFS (+-0.5 s), sfx peak -> -27.8 dBFS (-11.7 dB)"
  },
  {
   "file": "hangup.mp3",

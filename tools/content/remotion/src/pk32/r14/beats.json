@@ -1,0 +1,72 @@
+{
+ "video": "reel 14 v2",
+ "length_s": 34.23,
+ "beats": [
+  {
+   "start": 0.0,
+   "end": 3.76,
+   "label": "hook",
+   "text": "Did you know HomeAdvisor had to pay plumbers back for all the bad leads?"
+  },
+  {
+   "start": 3.76,
+   "end": 8.36,
+   "label": "setup",
+   "text": "Back in 2023, the government said a lot of their leads weren't even ready to hire."
+  },
+  {
+   "start": 8.36,
+   "end": 12.14,
+   "label": "claim",
+   "text": "And the craziest part is that the plumbers got only 30 bucks back."
+  },
+  {
+   "start": 12.14,
+   "end": 13.82,
+   "label": "announce",
+   "text": "But why should you care today?"
+  },
+  {
+   "start": 13.82,
+   "end": 18.26,
+   "label": "claim",
+   "text": "Because one lead can go to 4 plumbers, and you'd be still paying for that lead no matter what."
+  },
+  {
+   "start": 18.26,
+   "end": 19.64,
+   "label": "announce",
+   "text": "So what would I do instead?"
+  },
+  {
+   "start": 19.64,
+   "end": 22.96,
+   "label": "steps",
+   "text": "I'd simply put that money into my own website and my Google profile."
+  },
+  {
+   "start": 22.96,
+   "end": 24.2,
+   "label": "payoff",
+   "text": "Nobody sells that call."
+  },
+  {
+   "start": 24.2,
+   "end": 27.52,
+   "label": "payoff",
+   "text": "And now nobody is selling that call to the other plumbers as well."
+  },
+  {
+   "start": 27.52,
+   "end": 30.17,
+   "label": "claim",
+   "text": "So stop renting your leads and actually own them."
+  },
+  {
+   "start": 30.17,
+   "end": 34.23,
+   "label": "cta",
+   "text": "And if you just DM me your website, I can tell you immediately what's wrong and what to fix."
+  }
+ ]
+}

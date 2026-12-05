@@ -1,0 +1,32 @@
+{
+ "video": "reel 14 v2",
+ "built_from_profile": null,
+ "flags": [],
+ "notes": [],
+ "beat_flags": [],
+ "beat_flags_note": "flag_cut.mjs with profile 'none': no beat flags in this cut (pauses >= 0.6 s: none)",
+ "facts_to_check": [
+  {
+   "on_screen": "FTC press release headline 'FTC Order Requires HomeAdvisor to Pay Up To $7.2 Million and Stop Deceptively Marketing its Leads for Home Improvement Projects', Jan 23, 2023",
+   "status": "verified 5 Dec on ftc.gov",
+   "source": "https://ftc.gov/news-events/news/press-releases/2023/01/ftc-order-requires-homeadvisor-pay-72-million-stop-deceptively-marketing-its-leads-home-improvement"
+  },
+  {
+   "on_screen": "quote 'individuals who are ready to hire a service provider' (rest of the line is a paraphrase, not quote-styled)",
+   "status": "verified 5 Dec, same release"
+  },
+  {
+   "on_screen": "$30.00 refund cheque, headline 'The most a plumber got back', source line 'up to $30'",
+   "status": "verified: up to $30 per provider for lead-quality claims; cheque tagged ILLUSTRATION; he says 'only 30 bucks' (max, not what all got)"
+  },
+  {
+   "on_screen": "'Angi: up to 5 pros' / 'Sold to several pros' / 4 phones",
+   "status": "Angi help article: matched with no more than 5 pros; 4 phones = his spoken '4 plumbers'. homeadvisor.com 'Market Match up to 4 pros' page could not be opened (404/redirect)",
+   "source": "https://intercom.help/angi/en/articles/6221545-leads-frequently-asked-questions"
+  },
+  {
+   "on_screen": "client site (Plumbing by Paul mobile capture)",
+   "status": "name, logo, phone, rating, tagline, town lines and van/family photo covered with site colours; Google card has no name and no rating"
+  }
+ ]
+}

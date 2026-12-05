@@ -61,18 +61,19 @@ const CHUNKS = buildChunks31(W, SPEC, [[0, END]], ALL4);
 const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
 }).join(", ");
-const CAP_SHADOW = `${ring(3.5, CHARCOAL)}, 0 6px 14px rgba(0,0,0,.5)`;
+const CAP_SHADOW = `${ring(3, CHARCOAL)}, 0 6px 14px rgba(0,0,0,.5), 0 0 22px rgba(0,0,0,.55), 0 0 44px rgba(0,0,0,.35)`;
+const CAP_CX = 495; // v3: caption centre x; right edge measured <= 900 on every chunk (captions-only render)
 const Captions14: React.FC<{ chunks: Chunk[] }> = ({ chunks }) => {
   const t = useT();
   const c = chunks.find((x) => t >= x.a && t < x.b);
   if (!c) return null;
   const op = interpolate(t, [c.a, c.a + 2 / FPS, c.b - 2 / FPS, c.b], [0, 1, 1, 0], clamp);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: CAP_Y, transform: "translateY(-50%)", display: "flex", justifyContent: "center",
-      fontFamily: FONT, fontWeight: 800, fontSize: 84, letterSpacing: -1.6, lineHeight: 1.1, whiteSpace: "nowrap", opacity: op }}>
+    <div style={{ position: "absolute", left: CAP_CX - 540, width: 1080, top: CAP_Y, transform: "translateY(-50%)", display: "flex", justifyContent: "center",
+      fontFamily: FONT, fontWeight: 800, fontSize: 74, letterSpacing: -1.6, lineHeight: 1.1, whiteSpace: "nowrap", opacity: op }}>
       {c.words.map((w) => {
         const spoken = t >= W[w.i].s;
-        return <span key={w.i} style={{ margin: "0 10px", color: spoken ? (w.key ? PINK : "#FFFFFF") : "rgba(255,255,255,.45)", textShadow: CAP_SHADOW }}>{W[w.i].w}</span>;
+        return <span key={w.i} style={{ margin: "0 8px", color: spoken ? (w.key ? PINK : "#FFFFFF") : "rgba(255,255,255,.45)", textShadow: CAP_SHADOW }}>{W[w.i].w}</span>;
       })}
     </div>
   );
@@ -85,7 +86,7 @@ const Headline: React.FC<{ a: number; children: React.ReactNode; dark?: boolean;
   return (
     <div style={{ position: "absolute", top, left: 60, right: 60, textAlign: "center", transform: `translateY(${16 * (1 - g)}px)` }}>
       <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 1.08, letterSpacing: -size * 0.03, color: dark ? "#FFFFFF" : CHARCOAL }}>{children}</div>
-      {sub ? <div style={{ marginTop: 14, fontFamily: GFONT, fontSize: 30, color: dark ? "rgba(255,255,255,.62)" : "#6b6b6b", letterSpacing: 0.5 }}>{sub}</div> : null}
+      {sub ? <div style={{ marginTop: 14, fontFamily: GFONT, fontSize: 40, lineHeight: 1.25, color: dark ? "rgba(255,255,255,.8)" : "#555", letterSpacing: 0.3 }}>{sub}</div> : null}
     </div>
   );
 };
@@ -177,22 +178,23 @@ const News: React.FC = () => {
           </div>
           <div style={{ height: 3, background: "#1d1d1d", margin: "18px 0 26px" }} />
           <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 62, lineHeight: 1.12, color: "#151515", letterSpacing: -0.5 }}>
-            FTC Order Requires HomeAdvisor to Pay Up To $7.2 Million and Stop Deceptively Marketing its Leads
+            FTC Order Requires HomeAdvisor to Pay Up To $7.2 Million and Stop Deceptively Marketing its Leads for Home Improvement Projects
           </div>
           <div style={{ fontFamily: SERIF, fontSize: 40, lineHeight: 1.4, color: "#2b2b2b", marginTop: 30 }}>
-            The order bans false or misleading claims that its leads are people who are{" "}
+            {/* v3: plain paraphrase; only the quoted words are the release's own text, word for word */}
+            The order bars false or misleading claims that leads concern “individuals who are{" "}
             <span style={{ position: "relative", display: "inline-block", fontWeight: 700 }}>
-              “ready to hire”
+              ready to hire
               {circ > 0 ? (
                 <svg width={380} height={120} viewBox="0 0 380 120" style={{ position: "absolute", left: -32, top: -28, overflow: "visible" }}>
                   <path d="M190 12 C 320 8, 372 40, 358 70 C 342 104, 120 112, 40 92 C -6 80, 8 30, 80 18 C 120 12, 170 10, 214 14"
                     fill="none" stroke={PINK} strokeWidth={7} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - circ} />
                 </svg>
               ) : null}
-            </span>{" "}a service provider.
+            </span>{" "}a service provider.”
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 30 }}>
-            <span style={{ fontFamily: GFONT, fontSize: 30, color: "#55524C", border: "2px solid #B9B3A8", borderRadius: 99, padding: "8px 22px" }}>Source: FTC, 2023</span>
+            <span style={{ fontFamily: GFONT, fontSize: 34, color: "#55524C", border: "2px solid #B9B3A8", borderRadius: 99, padding: "8px 22px" }}>Source: FTC press release, Jan 23, 2023</span>
           </div>
         </div>
 </AbsoluteFill>
@@ -215,13 +217,13 @@ const Cheque: React.FC = () => {
   );
   return (
     <BrandDark>
-      <Headline a={T_CHEQUE} top={250}>What a plumber <Pk>got back</Pk></Headline>
+      <Headline a={T_CHEQUE} top={230} sub="Source: FTC press release, Jan 23, 2023 (“up to $30”)">The <Pk>most</Pk> a plumber<br />got back</Headline>
       <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 45%" }}>
-        <div style={{ position: "absolute", left: 50, top: 600, width: 980, height: 470, background: "linear-gradient(135deg, #EEF3EE 0%, #E3EBE5 100%)", borderRadius: 14,
+        <div style={{ position: "absolute", left: 50, top: 640, width: 980, height: 470, background: "linear-gradient(135deg, #EEF3EE 0%, #E3EBE5 100%)", borderRadius: 14,
           boxShadow: "0 50px 100px rgba(0,0,0,.6), 0 10px 24px rgba(0,0,0,.4)", transform: `rotate(1.8deg) translateY(${40 * lerp(t, T_CHEQUE, T_CHEQUE + 0.35, 1, 0)}px)`, padding: "36px 46px", boxSizing: "border-box",
           border: "10px solid #D5E0D8" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 40, color: CHARCOAL, letterSpacing: -0.5 }}>REFUND CHECK<div style={{ fontFamily: GFONT, fontWeight: 400, fontSize: 24, color: "#6B6659", letterSpacing: 1 }}>HOMEADVISOR SETTLEMENT · FTC 2023</div></div>
+            <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 40, color: CHARCOAL, letterSpacing: -0.5 }}>REFUND<div style={{ display: "inline-block", marginTop: 8, fontFamily: GFONT, fontWeight: 500, fontSize: 24, color: "#6B6659", letterSpacing: 1, border: "2px solid #9a9486", borderRadius: 99, padding: "2px 14px" }}>ILLUSTRATION</div></div>
             <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
               <span style={{ fontFamily: GFONT, fontSize: 44, color: CHARCOAL, fontWeight: 500 }}>$</span>
               <div style={{ width: 250, height: 92, background: "white", border: "2px solid #8E887A", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
@@ -249,8 +251,8 @@ const Cheque: React.FC = () => {
 
 // ============ SIGNATURE: the lead-split diagram (1 lead -> 4 plumber phones), two states ============
 const PH_X = [168, 412, 668, 912]; // phone centres
-const PH_TOP = 880, PH_W = 190, PH_H = 290;
-const NODE = { x: 540, y: 640 }; // bottom centre of the lead card
+const PH_TOP = 930, PH_W = 180, PH_H = 250;
+const NODE = { x: 540, y: 700 }; // bottom centre of the lead card
 const Phone: React.FC<{ x: number; label: string; you?: boolean; lit: number; ringAt?: number; dim?: number; screen?: React.ReactNode }> = ({ x, label, you, lit, ringAt, dim = 0, screen }) => {
   const t = useT();
   const shake = ringAt !== undefined && t >= ringAt && t < ringAt + 1.2 ? Math.sin((t - ringAt) * 60) * 4 * (1 - (t - ringAt) / 1.2) : 0;
@@ -266,7 +268,7 @@ const Phone: React.FC<{ x: number; label: string; you?: boolean; lit: number; ri
           {screen}
         </div>
       </div>
-      <div style={{ marginTop: 16, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: you ? 52 : 40, color: you ? PINK : "#FFFFFF", letterSpacing: -0.5 }}>{label}</div>
+      <div style={{ marginTop: 12, textAlign: "center", whiteSpace: "nowrap", fontFamily: FONT, fontWeight: 800, fontSize: you ? 52 : 40, color: you ? PINK : "#FFFFFF", letterSpacing: -0.5 }}>{label}</div>
     </div>
   );
 };
@@ -292,14 +294,14 @@ const Lines: React.FC<{ draw: number[]; keep?: number; cut?: number }> = ({ draw
   </svg>
 );
 const LeadCard: React.FC<{ title: string; sub: string; head: string; pink?: boolean; enter: number }> = ({ title, sub, head, pink, enter }) => (
-  <div style={{ position: "absolute", left: 140, width: 800, top: 420, height: 220, background: "#FFFFFF", borderRadius: 30, boxShadow: pink ? "0 0 60px rgba(255,61,139,.35), 0 30px 70px rgba(0,0,0,.5)" : "0 30px 70px rgba(0,0,0,.5)",
+  <div style={{ position: "absolute", left: 140, width: 800, top: 480, height: 220, background: "#FFFFFF", borderRadius: 30, boxShadow: pink ? "0 0 60px rgba(255,61,139,.35), 0 30px 70px rgba(0,0,0,.5)" : "0 30px 70px rgba(0,0,0,.5)",
     border: pink ? `5px solid ${PINK}` : "5px solid #FFFFFF", padding: "26px 40px", boxSizing: "border-box", transform: `translateY(${30 * (1 - enter)}px) scale(${0.94 + 0.06 * enter})`, opacity: Math.min(1, 0.4 + enter) }}>
     <div style={{ fontFamily: GFONT, fontSize: 28, color: pink ? PINK : "#6b6b6b", letterSpacing: 2, fontWeight: 500 }}>{head}</div>
     <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 60, color: CHARCOAL, letterSpacing: -1, marginTop: 6 }}>{title}</div>
     <div style={{ fontFamily: GFONT, fontSize: 32, color: "#5f6368", marginTop: 4 }}>{sub}</div>
   </div>
 );
-const LABELS = ["You", "Plumber B", "Plumber C", "Plumber D"];
+const LABELS = ["You", "Pro B", "Pro C", "Pro D"];
 const SplitPaid: React.FC = () => {
   const t = useT();
   const t1 = on("one", idx("Because")), t4 = on("4"), tPay = on("paying"), tWhat = on("what.", idx("matter"));
@@ -307,10 +309,10 @@ const SplitPaid: React.FC = () => {
   const z = lerp(t, T_SPLIT, T_FACE3, 1.0, 1.05, Easing.linear);
   return (
     <BrandDark>
-      <Headline a={T_SPLIT} size={80} sub="Source: Angi pro help center">One lead. <Pk>Up to 5 pros.</Pk></Headline>
+      <Headline a={T_SPLIT} size={72} top={190} sub="Angi: up to 5 pros">One lead.<br /><Pk>Sold to several pros.</Pk></Headline>
       <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 55%" }}>
         <Lines draw={draw} />
-        <LeadCard head="HOMEADVISOR LEAD" title="Water heater leak" sub="Shared with up to 5 pros" enter={sp(t, Math.max(T_SPLIT, t1 - 0.4))} />
+        <LeadCard head="HOMEADVISOR LEAD" title="Water heater leak" sub="Shared with several pros" enter={sp(t, Math.max(T_SPLIT, t1 - 0.4))} />
         {PH_X.map((x, i) => (
           <Phone key={i} x={x} label={LABELS[i]} you={i === 0} lit={draw[i]} ringAt={t4 + i * 0.07 + 0.3}
             screen={<div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
@@ -329,7 +331,7 @@ const SplitOwn: React.FC = () => {
   const z = lerp(t, T_SPLIT2, T_FACE4, 1.0, 1.05, Easing.linear);
   return (
     <BrandDark>
-      <Headline a={T_SPLIT2} size={80} sub="Your website + Google profile">Your call. <Pk>Nobody else’s.</Pk></Headline>
+      <Headline a={T_SPLIT2} size={72} top={190} sub="From your website + Google profile">Your call.<br /><Pk>Nobody else’s.</Pk></Headline>
       <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 55%" }}>
         <Lines draw={[1, 1, 1, 1]} keep={0} cut={cut} />
         <LeadCard head="YOUR GOOGLE PROFILE" title="Incoming call" sub="Straight to your phone" pink enter={1} />
@@ -350,20 +352,21 @@ const OwnSite: React.FC = () => {
   const z = lerp(t, T_OWNSITE, T_SPLIT2, 1.0, 0.96, Easing.bezier(0.33, 0, 0.2, 1));
   return (
     <BrandStage a={T_OWNSITE} b={T_SPLIT2} breathe={0}>
-      <Headline a={T_OWNSITE} dark={false} size={80}>Your <Pk>own</Pk> website<br />+ Google profile</Headline>
+      <Headline a={T_OWNSITE} dark={false} size={80} top={180}>Your <Pk>own</Pk> website<br />+ Google profile</Headline>
       <AbsoluteFill style={{ transform: `scale(${z})` }}>
         {/* phone with our real client site (mobile capture, sharp, no blur, name masked) */}
-        <div style={{ position: "absolute", left: 120, top: 420, width: 400, height: 840, borderRadius: 56, background: "#0B0B0B", padding: 14, boxSizing: "border-box", boxShadow: CARD_SHADOW,
-          transform: `translateY(${30 * lerp(t, T_OWNSITE, T_OWNSITE + 0.3, 1, 0)}px) rotate(-3deg)` }}>
-          <div style={{ width: "100%", height: "100%", borderRadius: 48, overflow: "hidden", background: "white", position: "relative" }}>
-            {/* v2: our client shown with NO name: logo, phone number, rating and the van/family photo masked with the site's own colours (still of the capture, never blurred) */}
-            <Img src={staticFile("e32/r14/site_masked.png")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%",
+        <div style={{ position: "absolute", left: 60, top: 410, width: 680, height: 740, borderRadius: 56, background: "#0B0B0B", padding: 14, boxSizing: "border-box", boxShadow: CARD_SHADOW,
+          transform: `translateY(${30 * lerp(t, T_OWNSITE, T_OWNSITE + 0.3, 1, 0)}px) rotate(-2deg)` }}>
+          <div style={{ width: "100%", height: "100%", borderRadius: 44, overflow: "hidden", background: "white", position: "relative" }}>
+            {/* v3: our client shown with NO name: logo, phone number, rating, tagline, town lines and the van/family photo covered with the site's own colours
+                (still of the mobile capture, rows re-stacked, never blurred) */}
+            <Img src={staticFile("e32/r14/site_clean.png")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%",
               transform: `scale(${lerp(t, T_OWNSITE, T_SPLIT2, 1.0, 1.08, Easing.linear)})`, transformOrigin: "50% 20%" }} />
           </div>
         </div>
         {/* its Google Business Profile, as Google shows it (business name, rating, category, actions) */}
         {t >= tG ? (
-          <div style={{ position: "absolute", left: 480, top: 760, width: 540, background: "white", borderRadius: 30, boxShadow: "0 40px 90px rgba(20,20,20,.25), 0 8px 20px rgba(20,20,20,.12)",
+          <div style={{ position: "absolute", left: 500, top: 860, width: 540, background: "white", borderRadius: 30, boxShadow: "0 40px 90px rgba(20,20,20,.25), 0 8px 20px rgba(20,20,20,.12)",
             padding: "30px 34px", boxSizing: "border-box", fontFamily: GFONT, transform: `translateY(${60 * (1 - g)}px) rotate(2deg)`, opacity: Math.min(1, g * 2.5), border: `4px solid ${PINK}` }}>
             <div style={{ fontSize: 26, color: "#5f6368", letterSpacing: 1 }}>Google</div>
             {/* v2: no client name, no rating: a neutral brand-colour bar where the name sits */}
@@ -405,9 +408,18 @@ const DmBar: React.FC = () => {
 };
 
 const MUSIC_ON = true;
-export const R14: React.FC = () => {
+// stem (v3, for deterministic level checks): "voice" | "sfx" | "music" render that audio layer alone; "caps" renders the captions alone on black
+export const R14: React.FC<{ stem?: string }> = ({ stem = "all" }) => {
   const t = useT();
   const faceOn = SHOW.some(([a, b]) => t >= a && t < b);
+  if (stem !== "all") return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      {stem === "caps" ? <Captions14 chunks={CHUNKS} /> : null}
+      {stem === "voice" ? <Audio src={staticFile("e32/r14/voice.wav")} /> : null}
+      {stem === "sfx" ? <SfxTrack rows={SFX} dir="sfx32/r14" /> : null}
+      {stem === "music" ? <EnvSfx rows={MUSIC} dir="sfx32/r14" /> : null}
+    </AbsoluteFill>
+  );
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {faceOn ? <FaceLayer /> : null}
