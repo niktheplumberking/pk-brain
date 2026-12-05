@@ -1,4 +1,6 @@
 // Batch 2 reel #19 "Tip 2: the 3 Google reviews every plumber needs" (TIP), v2. Built 5 Dec 2026 on pk31 (lib31 + brand31).
+// v4 (5 Dec): Maps-style listing with a pink "Local plumber" pill + real map crop; real Maps "Rate and review" box for slot 3;
+// photo card above his head; homepage = cropped reviews-section heading only (no browser, no stamps, no staff names); gap 7.6 s trimmed.
 // v3 (5 Dec): client name, logo, address bar and reviewer surnames masked (house rule: no names). v2 = reviewer fixes on v1: REAL public Google reviews of Plumbing By Paul (a site we built), landed on the REAL Paul homepage
 // (captured with Playwright from plumbing-by-paul.vercel.app, 5 Dec 2026); captions word by word at one y (1350) through ALL
 // scenes; effects 8-12 dB under the voice; underline/colour emphasis instead of pink boxes; one canvas per graphic chapter with
@@ -20,13 +22,12 @@ import { SFX, MUSIC } from "./sfx";
 import { Cam, FONT, FPS, GFONT, HAND, Scene, Shot, SfxTrack, Stars, clamp, easeInOut, easeOut, lerp, sp, useT } from "../../pk31/lib31";
 import { BrandDark, CHARCOAL, PINK } from "../../pk31/brand31";
 import { EnvSfx } from "../../pk31/ui31";
-import { BrowserWindow } from "../../pk31/ui31b";
 
 const CAM = "e32/r19/cam.mp4";
 const F = (f: number) => f / FPS;
-// footage cuts of the v2 re-cut (frames): 76, 126, 230, 278, 376 (gap trimmed here), 480, 583, 654, 708, 762 (825 = last voice frame)
-const CJ = F(76), C1 = F(126), C3 = F(480), C4 = F(583), C5 = F(654), C6 = F(762);
-export const R19_FRAMES = 829; // 27.63 s: "homepage." ends 27.48, 0.15 s tail
+// footage cuts of the v4 re-cut (frames): 76, 126, 230 (4 silent frames trimmed after it), 274, 372, 476, 579, 650, 704, 758 (821 = last voice frame)
+const CJ = F(76), C1 = F(126), C3 = F(476), C4 = F(579), C5 = F(650), C6 = F(758);
+export const R19_FRAMES = 825; // 27.5 s: "homepage." ends 27.35, 0.15 s tail
 const END = R19_FRAMES / FPS;
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
 const idx = (w: string, from = 0) => { const k = W.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
@@ -37,8 +38,8 @@ const on = (w: string, from = 0) => at(w, from) - 0.03;
 const SHOTS: Shot[] = [
   { a: 0, b: CJ, z: 1.0, x: 540, y: 960, push: { at: 0, d: CJ, z: 1.04, why: "gentle move from frame 1" } },
   { a: CJ, b: C1, z: 1.1, x: 552, y: 873 },
-  { a: C3, b: C4, z: 1.0, x: 540, y: 960, push: { at: C3, d: C4 - C3, z: 1.03, why: "slow push while the card sits on his chest" } },
-  { a: C4, b: C5, z: 1.08, x: 552, y: 889 },
+  { a: C3, b: C4, z: 1.0, x: 540, y: 960, push: { at: C3, d: C4 - C3, z: 1.03, why: "slow push while the photo card sits above his head" } },
+  { a: C4, b: C5, z: 1.08, x: 552, y: 889, push: { at: 20.3, d: 0.45, z: 1.18, why: "punch-in on 'customer review' (no 2.4 s static face)" } },
 ];
 
 // ---------------------------------------------------------------- captions: word by word, one fixed y, every scene
@@ -46,9 +47,9 @@ const CAP_Y = 1350, CAP_SIZE = 76, CAP_L = 160, CAP_W = 720; // x 160-880: clear
 const SPEC = ["Every plumber needs", "these *three *reviews", "on their *Google,", "and no, not", "just any reviews.",
   "Because the next homeowner", "is looking for their", "*town and their *issue.",
   "The first one names", "your *town, the second", "one names a *job", "you've done, like a", "water heater repair,",
-  "and the third one", "is the one that", "most of the plumbers", "completely *forget.",
-  "It's a review", "with a *photo of", "the finished job,", "just like one right here.",
-  "So next time", "you ask for a", "*customer *review,",
+  "and the third one is", "the one that most of", "the plumbers completely *forget.",
+  "It's a review with a", "*photo of the finished job,", "just like one right here.",
+  "So next time you ask", "for a *customer *review,",
   "make sure that you", "ask for the *town,", "for the *job,", "and for the *photo.",
   "And then just put", "the best ones on", "your *homepage."];
 type Cap = { a: number; b: number; words: { i: number; key: boolean }[] };
@@ -190,27 +191,63 @@ const Pin: React.FC<{ x: number; y: number; big?: boolean }> = ({ x, y, big }) =
   <svg width={big ? 56 : 40} height={big ? 70 : 50} viewBox="0 0 24 30" style={{ position: "absolute", left: x, top: y }}>
     <path d="M12 29s9-9.6 9-16.5A9 9 0 0 0 3 12.5C3 19.4 12 29 12 29z" fill="#EA4335" stroke="#B31412" strokeWidth={1} /><circle cx={12} cy={12.5} r={3.4} fill="#7A0C0C" /></svg>
 );
-const PAN1 = 7.9, PAN2 = 12.66, B0 = 1300, PAN2_D = 560;
+const PAN1 = at("The", idx("issue.")) - 0.05, PAN2 = on("third") - 0.1, B0 = 1300, PAN2_D = 560;
+const MapIcon: React.FC<{ d: string }> = ({ d }) => (
+  <svg width={40} height={40} viewBox="0 0 24 24"><path d={d} fill="#0B57D0" /></svg>
+);
+/** Google Maps "Rate and review" box (real Maps UI): the review nobody asked for yet, with "Add photos" */
+const RateBox: React.FC<{ hot: number; shake: number }> = ({ hot, shake }) => {
+  const t = useT();
+  return (
+    <div style={{ width: 900, boxSizing: "border-box", padding: "34px 40px 38px", background: "#FFFFFF", borderRadius: 34, fontFamily: GFONT,
+      boxShadow: "0 28px 64px rgba(0,0,0,.20)", transform: `translateX(${Math.sin(t * 60) * 12 * shake}px)` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+        <span style={{ width: 84, height: 84, borderRadius: 99, background: "#E8EAED", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
+          <svg width={52} height={52} viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.3 0-8 1.7-8 5v1h16v-1c0-3.3-4.7-5-8-5z" fill="#9AA0A6" /></svg>
+        </span>
+        <div>
+          <div style={{ fontSize: 40, fontWeight: 500, color: "#202124" }}>Rate and review</div>
+          <div style={{ fontSize: 30, color: "#70757A", marginTop: 2 }}>Share your experience to help others</div>
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: 22, marginTop: 26, marginLeft: 108 }}>
+        {[0, 1, 2, 3, 4].map((k) => (
+          <svg key={k} width={62} height={62} viewBox="0 0 24 24"><path d="M12 2.2l2.95 6.3 6.9.75-5.15 4.7 1.45 6.85L12 17.3l-6.15 3.5 1.45-6.85L2.15 9.25l6.9-.75z" fill="none" stroke="#9AA0A6" strokeWidth={1.4} strokeLinejoin="round" /></svg>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 20, marginTop: 30 }}>
+        <span style={{ padding: "16px 34px", borderRadius: 99, border: "2px solid #DADCE0", fontSize: 32, color: "#0B57D0", fontWeight: 500 }}>Write a review</span>
+        <span style={{ padding: "16px 34px", borderRadius: 99, border: `${2 + 3 * hot}px solid ${hot > 0.5 ? PINK : "#DADCE0"}`, fontSize: 32, fontWeight: 500,
+          color: hot > 0.5 ? "#E0186F" : "#0B57D0", display: "flex", alignItems: "center", gap: 12, transform: `scale(${1 + 0.08 * hot * (1 + 0.3 * Math.sin(t * 6))})`,
+          boxShadow: `0 0 ${30 * hot}px rgba(255,61,139,${0.45 * hot})` }}>
+          <svg width={36} height={36} viewBox="0 0 24 24"><path d="M9 3L7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 14a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z" fill={hot > 0.5 ? "#E0186F" : "#0B57D0"} /></svg>
+          Add photos
+        </span>
+      </div>
+    </div>
+  );
+};
 const Canvas1: React.FC = () => {
   const t = useT();
   const tTown = on("town", idx("their", idx("looking"))), tTheir2 = on("their", idx("and", idx("town"))), tIssue = on("issue.");
   const t1 = PAN1 + 0.3, t2 = on("second"), tTownC = on("town,"), tJob = on("job"), tWater = on("water"), tMost = on("most"), tForget = on("forget.");
-  const camY = t < PAN2 ? -lerp(t, PAN1, PAN1 + 0.5, 0, B0, easeInOut) : -B0 - lerp(t, PAN2, PAN2 + 0.5, 0, PAN2_D, easeInOut);
+  const cy = (x: number) => (x < PAN2 ? -lerp(x, PAN1, PAN1 + 0.5, 0, B0, easeInOut) : -B0 - lerp(x, PAN2, PAN2 + 0.5, 0, PAN2_D, easeInOut));
+  const camY = cy(t);
   const z = t < PAN1 ? lerp(t, C1, PAN1, 1.0, 1.035, easeInOut) : t < PAN2 ? lerp(t, PAN1 + 0.5, PAN2, 1.0, 1.03, easeInOut) : lerp(t, PAN2 + 0.5, C3, 1.0, 1.05, easeInOut);
-  const mb = Math.abs(camY - (t < PAN2 ? -lerp(t - 1 / FPS, PAN1, PAN1 + 0.5, 0, B0, easeInOut) : -B0 - lerp(t - 1 / FPS, PAN2, PAN2 + 0.5, 0, PAN2_D, easeInOut)));
-  // query typing
+  const mb = Math.abs(camY - cy(t - 1 / FPS));
   const q1 = "leak repair ", q2 = "st petersburg";
   const n = Math.max(0, Math.floor(((t - C1 - 0.05) / 0.7) * (q1.length + q2.length)));
   const card = sp(t, C1, { damping: 18, stiffness: 200, mass: 0.6 });
   const kin = (a: number) => ({ opacity: t < a ? 0 : lerp(t, a, a + 0.12, 0, 1), transform: `translateY(${18 * (1 - lerp(t, a, a + 0.3, 0, 1))}px)`, display: "inline-block" });
   const shake = t >= tForget ? Math.max(0, 1 - (t - tForget) / 0.4) : 0;
-  const noteOn = t >= tMost ? lerp(t, tMost, tMost + 0.3, 0, 1) : 0;
-  const qPulse = 1 + 0.03 * Math.sin(t * 5);
+  const hot = t >= tMost ? lerp(t, tMost, tMost + 0.25, 0, 1) : 0;
+  const rateIn = sp(t, PAN2 + 0.2, { damping: 15, stiffness: 200, mass: 0.6 });
+  const pin = sp(t, C1 + 0.25, { damping: 10, stiffness: 240, mass: 0.5 });
   return (
     <AbsoluteFill style={{ background: "#EEF0F3", overflow: "hidden" }}>
       <AbsoluteFill style={{ transformOrigin: "50% 40%", transform: `scale(${z})`, filter: mb > 6 ? `blur(${Math.min(6, mb / 18)}px)` : undefined }}>
         <AbsoluteFill style={{ transform: `translateY(${camY}px)` }}>
-          {/* ---- part A: the homeowner's search ---- */}
+          {/* ---- part A: the homeowner's search ("your listing" illustration: Google Maps list layout, real map of St. Petersburg) ---- */}
           <div style={{ position: "absolute", top: 100, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 96, letterSpacing: -3, color: CHARCOAL, lineHeight: 1.08 }}>
             <div style={{ height: 104 }}><span style={kin(tTown)}>their <span style={{ color: PINK }}>town</span></span></div>
             <div style={{ height: 104 }}><span style={kin(tTheir2)}>+ their <span style={{ color: PINK }}>issue</span></span></div>
@@ -226,117 +263,101 @@ const Canvas1: React.FC = () => {
           </div>
           <div style={{ position: "absolute", top: 510, left: 50, width: 980, borderRadius: 30, background: "white", boxShadow: "0 2px 14px rgba(32,33,36,.12)", overflow: "hidden",
             fontFamily: GFONT, transform: `translateY(${50 * (1 - card)}px)`, opacity: Math.min(1, card * 2) }}>
-            <div style={{ height: 230, position: "relative", overflow: "hidden" }}>
-              <svg width={980} height={230} style={{ position: "absolute", inset: 0 }}>
-                <rect x={0} y={0} width={980} height={230} fill="#EAF1F0" />
-                <path d="M0 120 C200 90 380 160 560 110 S860 60 980 90" stroke="#FFFFFF" strokeWidth={18} fill="none" />
-                <path d="M300 0 L360 230" stroke="#FFFFFF" strokeWidth={14} /><path d="M720 0 L650 230" stroke="#FFFFFF" strokeWidth={10} />
-                <path d="M0 40 L980 25" stroke="#FFF6D5" strokeWidth={12} />
-                <rect x={60} y={150} width={160} height={50} rx={8} fill="#D5E8D4" /><rect x={800} y={130} width={140} height={60} rx={8} fill="#D5E8D4" />
-              </svg>
-              <Pin x={460} y={70} big /><Pin x={250} y={110} /><Pin x={760} y={80} />
+            <div style={{ height: 320, position: "relative", overflow: "hidden" }}>
+              <Img src={staticFile("e32/r19/map_stpete.jpg")} style={{ position: "absolute", left: 0, top: -54, width: 980 }} />
+              <div style={{ position: "absolute", left: 734, top: 100 - 40 * (1 - pin), opacity: Math.min(1, pin * 2) }}><Pin x={0} y={0} big /></div>
             </div>
-            <div style={{ padding: "28px 40px 38px" }}>
-              <div style={{ fontSize: 52, color: "#1A0DAB" }}><M>Plumbing By Paul</M></div>
-              <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 10, fontSize: 36, color: "#5f6368" }}>
-                <span style={{ color: "#202124" }}>4.9</span><Stars size={36} /><span>(961) · Plumber</span>
+            <div style={{ display: "flex", padding: "30px 40px 36px", gap: 20 }}>
+              <div style={{ flex: 1 }}>
+                <span style={{ display: "inline-block", padding: "8px 28px", borderRadius: 99, background: PINK, color: "white", fontFamily: FONT, fontWeight: 800, fontSize: 42 }}>Local plumber</span>
+                <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 14, fontSize: 36, color: "#5f6368" }}>
+                  <span style={{ color: "#202124" }}>4.9</span><Stars size={34} /><span>(961)</span>
+                </div>
+                <div style={{ fontSize: 36, color: "#5f6368", marginTop: 6 }}>Plumber · St. Petersburg, FL</div>
               </div>
-              <div style={{ fontSize: 36, color: "#5f6368", marginTop: 6 }}>St. Petersburg, FL</div>
-              <div style={{ display: "flex", gap: 18, marginTop: 24, fontSize: 44, lineHeight: 1.36, color: "#3c4043" }}>
-                <svg width={42} height={42} viewBox="0 0 24 24" style={{ flex: "none", marginTop: 6 }}><path d="M4 4h16v12H8l-4 4z" fill="none" stroke="#70757A" strokeWidth={2} strokeLinejoin="round" /></svg>
-                <span>“Came to my home in <b><U a={tTown}>St. Petersburg</U></b> same day and fixed the <b><U a={tIssue}>leak</U></b>…”</span>
+              <div style={{ display: "flex", gap: 26, color: "#0B57D0", fontSize: 26, textAlign: "center" }}>
+                {[["Website", "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15.6 15.6 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4zm.8 2h2.9c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6C8.8 5.5 8.3 6.7 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zM16.3 14a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"],
+                  ["Directions", "M21.7 11.3l-9-9a1 1 0 0 0-1.4 0l-9 9a1 1 0 0 0 0 1.4l9 9a1 1 0 0 0 1.4 0l9-9a1 1 0 0 0 0-1.4zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5z"]].map(([l, d]) => (
+                  <div key={l} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+                    <span style={{ width: 80, height: 80, borderRadius: 99, background: "#D3E3FD", display: "flex", alignItems: "center", justifyContent: "center" }}><MapIcon d={d} /></span>{l}
+                  </div>
+                ))}
               </div>
+            </div>
+            <div style={{ display: "flex", gap: 16, padding: "0 40px 38px", fontSize: 42, lineHeight: 1.36, color: "#3c4043" }}>
+              <span style={{ width: 44, height: 44, borderRadius: 99, background: "#7BAAF7", flex: "none", marginTop: 6 }} />
+              <span>“Came to my home in <b><U a={tTown}>St. Petersburg</U></b> same day and fixed the <b><U a={tIssue}>leak</U></b>…”</span>
             </div>
           </div>
-          {/* ---- part B: the three slots (camera pans here on "The first") ---- */}
+          {/* ---- part B: the three reviews (camera pans here on "The first") ---- */}
           <Place x={90} y={B0 + 120} s={1} style={landFrom(t, t1)}>
             <Card r={LUKE} text={lukeText(tTownC)} tagAt={tTownC} />
           </Place>
           <Place x={90} y={B0 + 690} s={1} style={landFrom(t, t2)}>
             <Card r={PATTY} text={pattyText(tWater)} lines={4} tagAt={tJob} />
           </Place>
-          <div style={{ position: "absolute", left: 90, top: B0 + 1190, width: 900, height: 420, boxSizing: "border-box", borderRadius: 34, border: "6px dashed rgba(20,20,20,.28)",
-            display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", transform: `translateX(${Math.sin(t * 60) * 12 * shake}px)`,
-            opacity: lerp(t, PAN2 + 0.25, PAN2 + 0.5, 0, 1) }}>
-            <div style={{ fontFamily: HAND, fontWeight: 700, fontSize: 230, lineHeight: 0.85, color: PINK, transform: `scale(${t > PAN2 ? qPulse : 1})` }}>?</div>
-            <div style={{ fontFamily: HAND, fontWeight: 700, fontSize: 66, color: CHARCOAL, opacity: noteOn, transform: `rotate(-2deg) translateY(${(1 - noteOn) * 14}px)` }}>most plumbers forget this one</div>
-          </div>
+          <Place x={90} y={B0 + 1200} s={1} style={{ opacity: Math.min(1, rateIn * 2), transform: `translateY(${(1 - rateIn) * 60}px)` }}>
+            <RateBox hot={hot} shake={shake} />
+          </Place>
+          <div style={{ position: "absolute", left: 0, right: 0, top: B0 + 1200 + 390, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 70, color: CHARCOAL,
+            opacity: hot, transform: `rotate(-2deg) translateY(${(1 - hot) * 14}px)` }}>most plumbers never ask for the photo</div>
         </AbsoluteFill>
       </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-// ============ S3 the photo review lands on his chest ============
-const CHEST = { x: 216, y: 872, s: 0.72 };
+// ============ S3 the photo review lands above his head (face fully clear) ============
+const HEAD = { x: 216, y: 112, s: 0.72 }; // 648 x 397 px: bottom 509, his hair starts ~555 at the push's end
 const ChestCard: React.FC = () => {
   const t = useT();
   const tRev = on("review", idx("It's")), tPhoto = on("photo", idx("It's")), tRight = on("right");
   const pop = t < tRight ? 0 : Math.sin(Math.min(1, (t - tRight) / 0.35) * Math.PI);
   const s = sp(t, tRev, { damping: 15, stiffness: 230, mass: 0.6 });
   return (
-    <>
-      {t < tRev + 0.1 ? (
-        <div style={{ position: "absolute", left: CHEST.x, top: CHEST.y, width: 900 * CHEST.s, height: 552 * CHEST.s, boxSizing: "border-box", borderRadius: 26,
-          border: "5px dashed rgba(255,255,255,.9)", background: "rgba(20,20,20,.35)", display: "flex", alignItems: "center", justifyContent: "center", opacity: 1 - Math.min(1, s * 3) }}>
-          <span style={{ fontFamily: HAND, fontWeight: 700, fontSize: 180, color: PINK }}>?</span>
-        </div>
-      ) : null}
-      <Place x={CHEST.x} y={CHEST.y} s={CHEST.s * (1 + 0.04 * pop) * (1 + 0.015 * Math.max(0, t - tRev))}
-        style={{ opacity: t < tRev ? 0 : Math.min(1, s * 2.2), transform: `translateY(${(1 - s) * 90}px)` }}>
-        <Card r={DORI} text={doriText(tPhoto)} lines={2} photoH={200} photoAt={tPhoto} tagAt={tPhoto} />
-      </Place>
-    </>
+    <Place x={HEAD.x} y={HEAD.y} s={HEAD.s * (1 + 0.03 * pop) * (1 + 0.012 * Math.max(0, t - tRev))}
+      style={{ opacity: t < tRev ? 0 : Math.min(1, s * 2.2), transform: `translateY(${(1 - s) * -90}px)` }}>
+      <Card r={DORI} text={doriText(tPhoto)} lines={2} photoH={200} photoAt={tPhoto} tagAt={tPhoto} />
+    </Place>
   );
 };
 
-// ============ S5+S6 one dark canvas: the checklist, then Paul's real homepage ============
+// ============ S5+S6 one dark canvas: the checklist, then the reviews section of the real homepage ============
 const STACK = [{ x: 80, y: 236 }, { x: 352, y: 512 }, { x: 80, y: 788 }], SK = 0.72;
-const PAGE = { x: 70, y: 236, w: 940, pageH: 860 };
-const IMG_TOP = 20; // paul_reviews.png row shown at the top of the browser viewport (image = section from y 100 css*2)
-const IK = PAGE.w / 860;
-const BK = PAGE.w / 920; // BrowserWindow scale // image px -> screen px
-const ROW = [{ x: 92 }, { x: 402 }, { x: 712 }], RS = 276 / 900, ROW_Y = 236 + 151 + (500 - IMG_TOP) * IK;
+const PANEL = { x: 70, y: 300, w: 940, h: 900 };
+const IK = PANEL.w / 860; // paul_reviews.png px -> screen px
+const HEAD_CROP = { top: 30, h: 320 }; // eyebrow + heading only (no badge, no carousel, no staff stamps)
+const G = 0.53, GX = 540 - (920 * G) / 2, GY = PANEL.y + HEAD_CROP.h * IK + 22; // the stack, shrunk as one group into the section
 const Canvas2: React.FC = () => {
   const t = useT();
   const sure = idx("sure");
   const lit = [on("town,", sure), on("job,", sure), on("photo.", sure)];
-  const tPut = on("put"), tUp = C6;
-  const pageIn = lerp(t, tUp, tUp + 0.5, 0, 1, easeOut);
+  const tPut = on("put");
+  const pageIn = lerp(t, C6, C6 + 0.5, 0, 1, easeOut);
+  const gp = lerp(t, tPut, tPut + 0.6, 0, 1, easeInOut);
   const z = t < C6 ? lerp(t, C5, C6, 1.0, 1.035, easeInOut) : lerp(t, C6, END, 1.0, 1.04, easeInOut);
-  const veil = lerp(t, tPut, tPut + 0.3, 0, 1);
-  const order = [2, 1, 0]; // bottom card flies first, so no card ever crosses another
-  const glowOf = (i: number) => (t < lit[i] ? 0 : i < 2 && t >= lit[i + 1] ? Math.max(0, lerp(t, lit[i + 1], lit[i + 1] + 0.25, 1, 0)) : lerp(t, lit[i], lit[i] + 0.15, 0, 1));
+  const glowOf = (i: number) => (t < lit[i] ? 0 : i < 2 && t >= lit[i + 1] ? Math.max(0, lerp(t, lit[i + 1], lit[i + 1] + 0.25, 1, 0)) : lerp(t, lit[i], lit[i] + 0.15, 0, 1) * (1 - gp));
   const texts = [lukeText(lit[0]), pattyText(lit[1]), doriText(lit[2])];
   const revs = [LUKE, PATTY, DORI];
+  const g = 1 + (G - 1) * gp, ox = 80 + (GX - 80) * gp, oy = 236 + (GY - 236) * gp;
   return (
     <BrandDark>
-      <AbsoluteFill style={{ transformOrigin: "50% 45%", transform: `scale(${z})` }}>
-        {t >= tUp ? (
-          <div style={{ position: "absolute", left: PAGE.x, top: PAGE.y + (1 - pageIn) * 1500 }}>
-            <BrowserWindow w={PAGE.w} url={"\u00a0"} tab={"\u00a0"} pageH={PAGE.pageH}>
-              <div style={{ position: "absolute", inset: 0, background: "#E8F3F8" }}>
-                <Img src={staticFile("e32/r19/paul_reviews.png")} style={{ position: "absolute", left: 0, top: -IMG_TOP * IK, width: PAGE.w }} />
-                <div style={{ position: "absolute", left: 0, right: 0, top: (480 - IMG_TOP) * IK, bottom: 0, background: "#E8F3F8", opacity: veil }} />
-                <div style={{ position: "absolute", left: 0, right: 0, top: (352 - IMG_TOP) * IK, height: 118 * IK, background: "#E8F3F8" }} />
-              </div>
-            </BrowserWindow>
-            {/* no client names (house rule): neutral bars over the tab title and the address */}
-            <div style={{ position: "absolute", left: 178 * BK, top: 26 * BK, width: 300 * BK, height: 22 * BK, borderRadius: 11 * BK, background: "#C4C8CE" }} />
-            <div style={{ position: "absolute", left: 246 * BK, top: 64 * BK + 29 * BK, width: 340 * BK, height: 26 * BK, borderRadius: 13 * BK, background: "#C4C8CE" }} />
+      <AbsoluteFill style={{ transformOrigin: "50% 50%", transform: `scale(${z})` }}>
+        {t >= C6 ? (
+          <div style={{ position: "absolute", left: PANEL.x, top: PANEL.y + (1 - pageIn) * 60, opacity: pageIn, width: PANEL.w, height: PANEL.h, borderRadius: 40, overflow: "hidden",
+            background: "#E8F3F8", boxShadow: "0 40px 90px rgba(0,0,0,.35)" }}>
+            <div style={{ position: "absolute", left: 0, top: 0, width: PANEL.w, height: HEAD_CROP.h * IK, overflow: "hidden" }}>
+              <Img src={staticFile("e32/r19/paul_reviews.png")} style={{ position: "absolute", left: 0, top: -HEAD_CROP.top * IK, width: PANEL.w }} />
+            </div>
           </div>
         ) : null}
         {[0, 1, 2].map((i) => {
-          const k = order.indexOf(i);
-          const a = tPut + k * 0.22;
-          const p = lerp(t, a, a + 0.5, 0, 1, easeInOut);
           const enter = landFrom(t, C5 + i * 0.08, -100, -5);
-          const x = STACK[i].x + (ROW[i].x - STACK[i].x) * p, y = STACK[i].y + (ROW_Y - STACK[i].y) * p - Math.sin(p * Math.PI) * 80;
-          const s = SK + (RS - SK) * p;
-          const g = glowOf(i);
+          const gl = glowOf(i);
           return (
-            <Place key={i} x={x} y={y} s={s * (1 + 0.03 * g)} style={{ ...enter, zIndex: 3 + (p > 0 && p < 1 ? 5 : 0), opacity: (enter.opacity as number) * (t >= lit[i] || t >= tUp ? 1 : 0.9) }}>
-              <Card r={revs[i]} text={texts[i]} lines={2} tagAt={lit[i]} glow={g} photoH={i === 2 ? 200 : 0} />
+            <Place key={i} x={ox + (STACK[i].x - 80) * g} y={oy + (STACK[i].y - 236) * g} s={SK * g * (1 + 0.03 * gl)}
+              style={{ ...enter, opacity: (enter.opacity as number) * (t >= lit[i] || t >= C6 ? 1 : 0.9) }}>
+              <Card r={revs[i]} text={texts[i]} lines={2} tagAt={lit[i]} glow={gl} photoH={i === 2 ? 200 : 0} shadow={gp < 1} />
             </Place>
           );
         })}

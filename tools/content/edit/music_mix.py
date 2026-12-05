@@ -52,7 +52,7 @@ s = open(sfxts).read(); rows = json.loads(s[s.index('['):s.rindex(']')+1])
 music = [{"file": "music_bed.flac", "at": 0, "from": 0, "vol": round(float(vol), 4), "dur": round(reel, 3), "env": env,
           "why": f"royalty-free bed, speech RMS {under:g} dB under the voice ({'300-4000 Hz band' if BAND != 'full' else 'full band'}), +{lift:g} dB in pauses >= {GAP:g} s" + (f"; music EQ {EQ}" if EQ else "")}]
 with open(outts, "w") as f:
-    f.write("// generated: SFX by tools/content/edit/sfx_level.py (peak ~16.5 dB under the voice peak +-0.5 s, Nick 1 Dec: 14-20 dB band);\n")
+    f.write("// generated: SFX by tools/content/edit/sfx_level.py (each peak 8-12 dB under the voice peak +-0.5 s, per sfx-library.md; music is the 12-20 dB layer);\n")
     f.write("// MUSIC by music_mix.py (bed RMS under the voice's speech RMS, lifted in pauses; played with ui31 EnvSfx)\n")
     f.write("export const SFX = " + json.dumps(rows, indent=1) + " as const;\n")
     f.write("export const MUSIC = " + json.dumps(music) + " as const;\n")
