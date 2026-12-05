@@ -241,3 +241,4 @@ Library pass 30 Nov 2026 (sfx-library.md): fresh download of each library ID per
 | sfx32/r25/shutter.mp3 | epidemic_sound:cad01d18-bc44-4deb-b361-689f382d2e6c "Camera, Digital Camera, Canon EOS 5D, Shutter" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | B-roll 25 - v1 (truck photo lands) |
 | sfx32/r25/typing.wav | epidemic_sound:18359153-e58e-445c-adb1-1adc35ce35df "Keyboard, Logitech, Typing, Short Phrases" (8.2-9.6 s) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | B-roll 25 - v1 (he types the tech's line) |
 | sfx32/r25/chime.mp3 | epidemic_sound:fa5cf124-455f-48af-a76f-74672dcf88f8 "Musical, Chime, Twinkle, Wood, Positive, Short 02" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | B-roll 25 - v1 (page complete) |
+| sfx32/r12/music_bed_v2.flac | epidemic_sound:a8cfce28 "Musical, Loop, Synth Sequence, Soft, Mellow" (re-mix of v1 bed) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Audit 12 v2 |
