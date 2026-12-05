@@ -1,0 +1,41 @@
+[
+ {
+  "t": 2.4,
+  "file": "boom_reveal.mp3",
+  "under": 16.5,
+  "dur": 1.6,
+  "why": "the giant $130 lands behind his head (hook number)"
+ },
+ {
+  "t": 6.7,
+  "file": "whoosh_transition.mp3",
+  "under": 16,
+  "dur": 1.2,
+  "why": "white flash into the math canvas (chapter change 1)"
+ },
+ {
+  "t": 8.62,
+  "file": "click_ui.mp3",
+  "under": 16,
+  "why": "the cursor clicks the plumbing ad on 'click'"
+ },
+ {
+  "t": 17.2,
+  "file": "cash_register.mp3",
+  "under": 16,
+  "why": "'~$130 per lead' lands (the money moment)"
+ },
+ {
+  "t": 21.45,
+  "file": "wrong_buzzer.mp3",
+  "under": 17,
+  "dur": 0.75,
+  "why": "'booked job' gets struck out: a lead is not a job"
+ },
+ {
+  "t": 29.4,
+  "file": "notify_message.mp3",
+  "under": 16,
+  "why": "the first incoming call pops by the Maps pin"
+ }
+]

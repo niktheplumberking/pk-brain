@@ -202,3 +202,10 @@ Library pass 30 Nov 2026 (sfx-library.md): fresh download of each library ID per
 | sfx32/r19 (whoosh) | epidemic_sound:f8576ec3-e1ec-4d36-992e-06f8e5574837 "Swooshes, Whoosh, Soft, Clean" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 19 - v1 |
 | sfx32/r19 (shutter) | epidemic_sound:8e248136-d012-4985-97dd-2618059bca20 "Camera, Shutter Release Button, Click, Press 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 19 - v1 |
 | sfx32/r19 (chime) | epidemic_sound:750b3bb7-497d-4e08-a828-198e0121bba2 "Alert Chime, Bell, Bright, Positive" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 19 - v1 |
+| sfx32/r22/music_bed.flac | epidemic_sound:968c0d2b… "Musical, Loop, Bass Pulses, 90 BPM, F, Morphing" + 3fbab32a… "Musical, Loop, Pulse, 90 BPM, F, Dark Slap" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Money 22 - v1 |
+| sfx32/r22/boom_reveal.mp3 | epidemic_sound:2f0a40ab… | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Money 22 - v1 |
+| sfx32/r22/whoosh_transition.mp3 | epidemic_sound:36d506f7… | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Money 22 - v1 |
+| sfx32/r22/click_ui.mp3 | epidemic_sound:081238b1… | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Money 22 - v1 |
+| sfx32/r22/cash_register.mp3 | epidemic_sound:6caad476… | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Money 22 - v1 |
+| sfx32/r22/wrong_buzzer.mp3 | epidemic_sound:cb68563b… | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Money 22 - v1 |
+| sfx32/r22/notify_message.mp3 | epidemic_sound:fddcb5ce… | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Money 22 - v1 |

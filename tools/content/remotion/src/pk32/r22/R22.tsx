@@ -68,7 +68,7 @@ const HookNumber: React.FC = () => {
   return (
     // layer coords: centre x 503 / y 735 -> screen (540, ~640) at 1.08x; the head (top ~ y 800 layer) covers its lower middle
     <div style={{ position: "absolute", left: 503 - 600, width: 1200, top: 735 - 230, height: 460, display: "flex", justifyContent: "center", alignItems: "center",
-      transform: `scale(${drift})`, fontFamily: FONT, fontWeight: 900, fontSize: 400, letterSpacing: -18, lineHeight: 1 }}>
+      transform: `scale(${drift})`, fontFamily: FONT, fontWeight: 900, fontSize: 400, letterSpacing: -6, lineHeight: 1 }}>
       {glyphs.map((g, k) => {
         const p = lerp(t, a + k * 2 / FPS, a + k * 2 / FPS + 8 / FPS, 0, 1, easeOut);
         const dollar = g === "$";
@@ -107,10 +107,10 @@ const FaceLayer: React.FC = () => {
 // stations: camera Y offset (canvas px at the top of the screen) and when the camera starts moving there
 const STATIONS: [number, number][] = [
   [T_MATH, 0], // title + ad card + "1 click = $10"
-  [on("and", idx("$10,")), 1000], // leads / clicks / ad spend
-  [FACE2_B + 0.04, 1740], // $1,000 / 8 = $125 ~ $130 per lead
-  [on("one", idx("$130", idx("trust"))) - 0.12, 2500], // 1 lead is not a booked job
-  [on("and", idx("job,")) - 0.05, 3290], // ads switched off, calls drop
+  [on("and", idx("$10,")), 750], // "1 click = $10" stays on top, leads / clicks / ad spend below
+  [FACE2_B + 0.04, 1420], // AD SPEND $1,000 on top, $1,000 / 8 = $125 ~ $130 per lead
+  [on("one", idx("$130", idx("trust"))) - 0.12, 2700], // 1 lead is not a booked job
+  [on("and", idx("job,")) - 0.05, 3570], // ads switched off, calls drop
 ];
 const PAN = 0.45;
 const camY = (t: number) => {
@@ -140,7 +140,7 @@ const AdCard: React.FC = () => {
   const a = on("One", idx("here."));
   const tClick = on("click");
   const p = lerp(t, a, a + 0.3, 0, 1);
-  if (t < a) return null;
+  if (t < a || t >= STATIONS[1][0] + PAN) return null; // gone once the camera has moved on
   // cursor glides onto the ad title, presses on "click"
   const cx = interpolate(t, [a, tClick - 0.05], [860, 420], { ...clamp, easing: easeInOut });
   const cy = interpolate(t, [a, tClick - 0.05], [760, 330], { ...clamp, easing: easeInOut });
@@ -148,7 +148,7 @@ const AdCard: React.FC = () => {
   const ring = t >= tClick ? lerp(t, tClick, tClick + 0.5, 0, 1) : 0;
   const hover = t >= tClick - 0.25;
   return (
-    <div style={{ position: "absolute", left: 80, top: 450, width: 920, transform: `translateY(${70 * (1 - p)}px)` }}>
+    <div style={{ position: "absolute", left: 80, top: 530, width: 920, transform: `translateY(${70 * (1 - p)}px)` }}>
       <div style={{ background: "white", borderRadius: 34, padding: "34px 40px 38px", boxSizing: "border-box", fontFamily: GFONT, boxShadow: "0 30px 80px rgba(0,0,0,.45)",
         transform: `scale(${1 - 0.012 * press})` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, height: 84, borderRadius: 42, border: "2px solid #DFE1E5", padding: "0 30px", fontSize: 38, color: "#202124" }}>
@@ -216,9 +216,11 @@ const MathCanvas: React.FC = () => {
   );
   return (
     <BrandDark>
-      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 4600, transform: `translateY(${-y}px)`, filter: blur > 0.3 ? `blur(${blur.toFixed(2)}px)` : undefined }}>
+      {/* the canvas fades out under the IG top band, so rows that scroll away never sit cut at the top edge */}
+      <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(180deg, transparent 0px, transparent 200px, #000 320px)", maskImage: "linear-gradient(180deg, transparent 0px, transparent 200px, #000 320px)" }}>
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 4800, transform: `translateY(${-y}px)`, filter: blur > 0.3 ? `blur(${blur.toFixed(2)}px)` : undefined }}>
         {/* station 0: the title + the ad click + "1 click = $10" */}
-        <div style={{ position: "absolute", top: 250, left: 0, right: 0, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 130, color: "white", lineHeight: 1 }}>
+        <div style={{ position: "absolute", top: 330, left: 0, right: 0, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 130, color: "white", lineHeight: 1 }}>
           let's do <span style={{ color: PINK, position: "relative" }}>the math
             <svg width={430} height={40} viewBox="0 0 430 40" style={{ position: "absolute", left: 0, bottom: -26 }}>
               <path d="M6 26 C 120 8, 300 6, 424 18" fill="none" stroke={PINK} strokeWidth={9} strokeLinecap="round"
@@ -226,7 +228,7 @@ const MathCanvas: React.FC = () => {
             </svg></span>
         </div>
         <AdCard />
-        <div style={{ position: "absolute", top: 1010, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 34, fontFamily: FONT, fontWeight: 900, color: "white" }}>
+        <div style={{ position: "absolute", top: 1080, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "baseline", gap: 34, fontFamily: FONT, fontWeight: 900, color: "white" }}>
           <span style={{ fontSize: 120, letterSpacing: -3, opacity: t >= tClick ? 1 : 0, transform: `scale(${t >= tClick ? 0.85 + 0.15 * pop(t, tClick) : 1})`, display: "inline-block" }}>1 click</span>
           <span style={{ fontSize: 120, opacity: t >= t10 ? 1 : 0 }}>=</span>
           <span style={{ fontSize: 170, letterSpacing: -5, color: PINK, textShadow: "0 0 34px rgba(255,61,139,.45)", opacity: t >= t10 ? 1 : 0,
@@ -234,13 +236,13 @@ const MathCanvas: React.FC = () => {
         </div>
 
         {/* station 1: the funnel, in the order he says it (8 leads, out of 100 clicks, = $1,000 of ads) */}
-        <div style={{ position: "absolute", top: 1290, left: 90, width: 900 }}>
+        <div style={{ position: "absolute", top: 1330, left: 90, width: 900 }}>
           {[
             { k: "LEADS", a: tEight, v: <span style={{ color: PINK, textShadow: `0 0 ${40 * p8}px rgba(255,61,139,.5)`, display: "inline-block", transform: `scale(${0.6 + 0.4 * p8})` }}>8</span> },
             { k: "CLICKS", a: tOut, v: <span>{clicks}</span> },
             { k: "AD SPEND", a: tClicks, v: <span>${fmt(spend)}</span>, note: "100 × $10" },
           ].map((r, i) => {
-            if (t < r.a) return <div key={i} style={{ height: 210 }} />;
+            if (t < r.a || (i < 2 && t >= STATIONS[2][0] + PAN)) return <div key={i} style={{ height: 210 }} />;
             const p = lerp(t, r.a, r.a + 0.25, 0, 1);
             return (
               <div key={i} style={{ height: 210, display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: i ? "3px solid #2B2B2B" : "none",
@@ -266,10 +268,10 @@ const MathCanvas: React.FC = () => {
         </div>
 
         {/* station 3: one lead is not a booked job */}
-        <div style={{ position: "absolute", top: 2840, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 92, color: "white", letterSpacing: -2 }}>
+        <div style={{ position: "absolute", top: 3100, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 92, color: "white", letterSpacing: -2, opacity: t >= STATIONS[3][0] ? 1 : 0 }}>
           <span style={{ color: PINK }}>$130</span> gets you
         </div>
-        <div style={{ position: "absolute", top: 3010, left: 60, width: 960, height: 360 }}>
+        <div style={{ position: "absolute", top: 3270, left: 60, width: 960, height: 360 }}>
           {t >= tOne ? lead("1 lead", "a phone call", <span style={{ width: 96, height: 96, borderRadius: 99, background: PINK, display: "flex", alignItems: "center", justifyContent: "center" }}><PhoneGlyph size={54} color="white" /></span>,
             { position: "absolute", left: 0, top: 0, transform: `scale(${0.85 + 0.15 * pop(t, tOne)})` }) : null}
           {t >= tOne ? (
@@ -291,8 +293,8 @@ const MathCanvas: React.FC = () => {
         </div>
 
         {/* station 4: the ads switch off and the calls line drops */}
-        <div style={{ position: "absolute", top: 3600, left: 80, width: 920, background: "white", borderRadius: 34, padding: "34px 40px 40px", boxSizing: "border-box", fontFamily: GFONT,
-          boxShadow: "0 30px 80px rgba(0,0,0,.45)" }}>
+        <div style={{ position: "absolute", top: 3900, left: 80, width: 920, background: "white", borderRadius: 34, padding: "34px 40px 40px", boxSizing: "border-box", fontFamily: GFONT,
+          boxShadow: "0 30px 80px rgba(0,0,0,.45)", display: t >= STATIONS[4][0] ? "block" : "none" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div>
               <div style={{ fontSize: 30, color: "#5F6368" }}>Google Ads · Campaign</div>
@@ -320,16 +322,17 @@ const MathCanvas: React.FC = () => {
           </svg>
         </div>
       </div>
+      </AbsoluteFill>
     </BrandDark>
   );
 };
 
 // ============ the white chapter: our real work, then the Maps pin that keeps ringing ============
-const PAGE_W = 920, PAGE_SRC_W = 1440;
+const PAGE_W = 920, SRC_X0 = 70, SRC_X1 = 1380; // show capture x 70..1380 (the page's side margins trimmed, form card kept whole)
 const Website: React.FC = () => {
   const t = useT();
   const tOwn = on("own", idx("had")), tRank = on("rank");
-  const k = PAGE_W / PAGE_SRC_W;
+  const k = PAGE_W / (SRC_X1 - SRC_X0);
   const scroll = interpolate(t, [tRank, T_MAPS - 0.1], [0, 330], { ...clamp, easing: easeInOut });
   const p = lerp(t, T_SOL, T_SOL + 0.3, 0, 1);
   return (
@@ -340,7 +343,7 @@ const Website: React.FC = () => {
       <div style={{ position: "absolute", top: 450, left: 80, transform: `translateY(${50 * (1 - p)}px)` }}>
         {/* OUR real work: the United Plumbing areas page we built (Playwright 1440 px capture 5 Dec, sharp, no people) */}
         <BrowserWindowP w={PAGE_W} url="united-plumbing-pomona.vercel.app/areas" tab="Plumber Near Pomona | United Plumbing" pageH={790}>
-          <Img src={staticFile("e32/r22/united_areas.jpg")} style={{ position: "absolute", left: 0, top: -scroll, width: PAGE_W, height: 2200 * k }} />
+          <Img src={staticFile("e32/r22/united_areas.jpg")} style={{ position: "absolute", left: -SRC_X0 * k, top: -scroll, width: 1440 * k, height: 2200 * k }} />
         </BrowserWindowP>
       </div>
     </BrandStage>
