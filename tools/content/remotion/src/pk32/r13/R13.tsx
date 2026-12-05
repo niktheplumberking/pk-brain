@@ -53,7 +53,7 @@ const TIMER_SHOT: Shot = { a: T1, b: P2, z: 1.0, x: 540, y: 960, push: { at: T1,
 
 // ---- captions: one line, one fixed y, every scene (v2: 3-4 words, >= ~0.75 s where his pace allows)
 const CAP_Y = 1340;
-const SPEC = ["Plumbers, have you ever", "*missed a *call", "while on a job?", "Next time, just send", "this message.", "Hey, it's Dave", "from Dave's Plumbing.", "I'm sorry I", "missed your call,", "I'm on a", "job.", "But make sure you add", "what's going on", "and what is", "your address.", "But the time here *matters", "more than the words do.", "Try to reply within", "a *minute, but if it's", "not possible since you're", "under a *sink,", "then just let your business", "line *handle it for you.", "Congrats, now you've", "got the customer *texting", "you instead of calling", "the next guy.", "So please, always try to", "reply to your customers", "as soon as possible", "and watch your *close *rate", "*spike *up."];
+const SPEC = ["Plumbers, have you", "ever *missed a *call", "while on a job?", "Next time, just send", "this message.", "Hey, it's Dave", "from Dave's Plumbing.", "I'm sorry I", "missed your call,", "I'm on a", "job.", "But make sure you add", "what's going on", "and what is", "your address.", "But the time here", "*matters more than", "the words do.", "Try to reply within", "a *minute, but if it's", "not possible since", "you're under a *sink,", "then just let your", "business line", "*handle it for you.", "Congrats, now you've", "got the customer", "*texting you instead of", "calling the next guy.", "So please, always try", "to reply to your", "customers as soon as", "possible and watch", "your *close *rate", "*spike *up."];
 // v3: 4-5 word chunks where the width allows (lib31's builder caps at 4 words, so this local copy allows 5; same timing logic)
 const buildChunks13 = (W: Word[], spec: string[], show: [number, number][]): Chunk[] => {
   let i = 0;
@@ -93,10 +93,11 @@ const Captions13: React.FC = () => {
   if (!c) return null;
   const dark = inPhone(t);
   const op = interpolate(t, [c.a, c.a + 2 / FPS, c.b - 2 / FPS, c.b], [0, 1, 1, 0], clamp);
-  // v3: Urbanist 800 measures ~0.47 em/char on frames
-  if (c.text.length * CAP_SIZE * 0.5 > 980) throw new Error(`caption "${c.text}" too wide`);
+  // v4: every chunk measured on a render (R13measure sheet): glyphs must sit inside x 160-900 (IG buttons on the right).
+  // The line is centred on x 530 (right: 20); the widest chunk, "But make sure you add", is 711 px wide.
+  if (c.text.length > 23) throw new Error(`caption "${c.text}" too wide`);
   return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: CAP_Y, transform: "translateY(-50%)", display: "flex", justifyContent: "center",
+    <div style={{ position: "absolute", left: 0, right: 20, top: CAP_Y, transform: "translateY(-50%)", display: "flex", justifyContent: "center",
       fontFamily: FONT, fontWeight: 800, fontSize: CAP_SIZE, letterSpacing: -1.5, lineHeight: 1.1, whiteSpace: "nowrap", opacity: op }}>
       {c.words.map((w) => {
         const spoken = t >= WORDS[w.i].s;
