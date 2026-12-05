@@ -198,3 +198,7 @@ Library pass 30 Nov 2026 (sfx-library.md): fresh download of each library ID per
 | sfx32/r13/typing_a.wav | epidemic_sound:635d8b8a… "Communications, Cellphone, Smartphone, Typing, Texting, Touch Screen, Tap" (18.5-20.2 s) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 13 - v1 |
 | sfx32/r13/msg_sent_a.wav | epidemic_sound:6e5e8a21… "Communications, Cellphone, Smartphone, Send, Receive Message 03" (first 0.62 s) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 13 - v1 |
 | sfx32/r13/msg_received.mp3 | epidemic_sound:e550e421… "Communications, Cellphone, Smartphone, Message Tone, Notification 03" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 13 - v1 |
+| sfx32/r19 (music) | epidemic_sound:4fb27a1b-d1b5-4cf3-adaf-e4278d1a2697 "Musical, Loop, Jazz, Simple Beat, Piano, Bass" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 19 - v1 |
+| sfx32/r19 (whoosh) | epidemic_sound:f8576ec3-e1ec-4d36-992e-06f8e5574837 "Swooshes, Whoosh, Soft, Clean" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 19 - v1 |
+| sfx32/r19 (shutter) | epidemic_sound:8e248136-d012-4985-97dd-2618059bca20 "Camera, Shutter Release Button, Click, Press 01" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 19 - v1 |
+| sfx32/r19 (chime) | epidemic_sound:750b3bb7-497d-4e08-a828-198e0121bba2 "Alert Chime, Bell, Bright, Positive" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 19 - v1 |

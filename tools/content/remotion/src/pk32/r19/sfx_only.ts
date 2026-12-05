@@ -13,10 +13,10 @@ export const SFX = [
   "file": "shutter.mp3",
   "at": 17.04,
   "from": 0.6,
-  "vol": 0.06,
+  "vol": 0.03,
   "dur": 0.5,
   "why": "the review's photo pops in on 'photo' (camera shutter = the photo)",
-  "note": "event 17.30s voice peak -8.6 dBFS (+-0.5 s), sfx peak -> -25.1 dBFS (-17.8 dB)"
+  "note": "set by hand: second (release) click only, from 0.6 s; vol 0.03 = ~14 dB under the voice peak in the master (sfx_check31 measured 7.9 dB under at 0.06)"
  },
  {
   "file": "chime.mp3",
