@@ -1,4 +1,4 @@
-// Batch 2 reel #24 "Educational 2: which homepage gets the call, A or B" (EDU), v2. Built 5 Dec 2026 on pk31 (lib31 + brand31).
+// Batch 2 reel #24 "Educational 2: which homepage gets the call, A or B" (EDU), v3. Built 5 Dec 2026 on pk31 (lib31 + brand31).
 // Signature (this reel only): the A/B split with a pick. Two REAL plumbing homepages, captured with Playwright at 390 px mobile
 // (DPR 6) on 5 Dec 2026, names / logos / phone number covered by solid bars in each site's own colour (not our clients):
 //   A = a plumber (its copy says "greater Richmond area") whose H1 is "WELCOME TO <name>";  B = a Texas plumber whose H1 is "Quality Plumbers in Groves, TX and
@@ -247,19 +247,24 @@ const FaceTitles: React.FC = () => {
   const t = useT();
   const tB = on("B", idx("course")), tOne = on("one", idx("only"));
   const pin = sp(t, C_FACE2 - 0.05, { damping: 16, stiffness: 220, mass: 0.6 });
-  const fall = t < tB ? 0 : lerp(t, tB, tB + 0.5, 0, 1, Easing2);
-  const win = t < tB ? 0 : sp(t, tB, { damping: 13, stiffness: 200, mass: 0.6 });
+  // v3: A leaves completely (0.3 s, fully off-frame) before B moves; no frame where they overlap
+  const fall = t < tB ? 0 : lerp(t, tB, tB + 0.3, 0, 1, Easing2);
+  const tMove = tB + 0.32;
+  const glow = t < tB ? 0 : Math.min(1, sp(t, tB, { damping: 13, stiffness: 200, mass: 0.6 }));
+  const win = t < tMove ? 0 : sp(t, tMove, { damping: 15, stiffness: 190, mass: 0.6 });
+  const tHurry = on("hurry");
+  const pulse = t < tHurry ? 0 : Math.sin(Math.min(1, (t - tHurry) / 0.5) * Math.PI); // B settles with a small beat on "hurry"
   const wB = T_W + 40 * win, xB = T_X - 20 * win, yB = TB_Y - 330 * win;
   return (
     <>
       {fall < 1 ? (
         <div style={{ position: "absolute", left: T_X, top: TA_Y, opacity: (1 - fall) * Math.min(1, pin * 2),
-          transform: `translate(${-fall * 800}px, ${fall * 60}px) rotate(${-fall * 12}deg) scale(${0.95 + 0.05 * pin})`, filter: t >= tB ? `grayscale(${fall}) brightness(${1 - 0.5 * fall})` : undefined }}>
+          transform: `translate(${-fall * 1150}px, ${fall * 40}px) rotate(${-fall * 10}deg) scale(${0.95 + 0.05 * pin})`, filter: t >= tB ? `grayscale(${fall}) brightness(${1 - 0.5 * fall})` : undefined }}>
           <TitleCrop src={IMG_A} c={CROP_A} w={T_W} label="A" />
         </div>
       ) : null}
-      <div style={{ position: "absolute", left: xB, top: yB, opacity: Math.min(1, pin * 2), transform: `scale(${0.95 + 0.05 * pin})`, transformOrigin: "50% 50%" }}>
-        <TitleCrop src={IMG_B} c={CROP_B} w={wB} label="B" glow={Math.min(1, win)} under={tOne} />
+      <div style={{ position: "absolute", left: xB, top: yB, opacity: Math.min(1, pin * 2), transform: `scale(${(0.95 + 0.05 * pin) * (1 + 0.035 * pulse)})`, transformOrigin: "50% 50%" }}>
+        <TitleCrop src={IMG_B} c={CROP_B} w={wB} label="B" glow={glow} under={tOne} />
       </div>
     </>
   );
@@ -332,7 +337,8 @@ const CTA: React.FC = () => {
   const t = useT();
   const tC = on("comment"), tT = on("title,");
   const c = sp(t, tC, { damping: 14, stiffness: 240, mass: 0.5 });
-  const k = sp(t, tT, { damping: 12, stiffness: 220, mass: 0.55 });
+  const k = sp(t, tC, { damping: 12, stiffness: 220, mass: 0.55 }); // v3: TITLE comes up together with "comment the word"
+  const hit = t < tT ? 0 : Math.sin(Math.min(1, (t - tT) / 0.4) * Math.PI); // and gets a beat when he says "title" (pop sfx)
   return (
     <>
       <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 70, color: "#FFFFFF",
@@ -340,7 +346,7 @@ const CTA: React.FC = () => {
         comment the word</div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 250, lineHeight: 1,
         color: PINK, letterSpacing: interpolate(k, [0, 1], [70, -6], clamp), textShadow: `${ring(5, "#FFFFFF")}, 0 18px 50px rgba(0,0,0,.45)`,
-        opacity: t < tT ? 0 : Math.min(1, k * 2), transform: `scale(${0.85 + 0.15 * k})` }}>TITLE</div>
+        opacity: t < tC ? 0 : Math.min(1, k * 2), transform: `scale(${(0.85 + 0.15 * k) * (1 + 0.08 * hit)})` }}>TITLE</div>
     </>
   );
 };
