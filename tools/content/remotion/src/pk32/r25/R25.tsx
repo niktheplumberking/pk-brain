@@ -1,4 +1,4 @@
-// Batch 2 reel #25 "B-roll 1: the careers page" (B-ROLL), v3. Built 5 Dec 2026 on pk31 (lib31 + brand31).
+// Batch 2 reel #25 "B-roll 1: the careers page" (B-ROLL), v4. Built 5 Dec 2026 on pk31 (lib31 + brand31).
 // Picture = Nick's real phone footage of the Figma task (3 Dec, 3:34-5:23 of the take: only spans where his hands are on the
 // keyboard/mouse and his eyes are on the screen; no reading-steps, no head turns), cut to the meaning of the voiceover.
 // Screen inserts: there is NO screen recording and no Careers frame left in the Figma file (searched all 9 pages 5 Dec), so the
@@ -12,6 +12,8 @@
 // page" 2.1 s, truck pill 2.4 s; smeared tech-line crop dropped: the line he typed is set as text over a real medium shot of him
 // at the keyboard (raw 4:58.6-5:03.9, slow push); typing sound dropped (no visible typing under it); the close-up at 7.6 s is now
 // a 4K medium crop with his hands and the monitor in view; the final board reads as a plan sketch (dashed boxes, "how I'd lay it out").
+// v4 (5 Dec, review): title clip ends on its last full "JOIN OUR CREW" frame (held 0.45 s under the card drift, no slip back to
+// "CI"); pink pill starts with the photo (2.43 s on screen); new Epidemic bed (bossa piano, r26 keeps eedee402); soft whoosh on the title card landing.
 // Signature (this reel only): the careers page assembled section by section from those real pieces.
 import React from "react";
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile } from "remotion";
@@ -163,7 +165,7 @@ const Board1: React.FC = () => {
   const tPay = on("pay"), tPhoto = on("photo");
   const pay = sp(t, tPay, { damping: 13, stiffness: 240, mass: 0.5 });
   const ph = sp(t, tPhoto, { damping: 15, stiffness: 190, mass: 0.6 });
-  const tr = sp(t, tPhoto + 0.12, { damping: 13, stiffness: 240, mass: 0.5 });
+  const tr = sp(t, tPhoto, { damping: 13, stiffness: 240, mass: 0.5 });
   const zoom = lerp(t, C_BOARD, C_HEAD2, 1.0, 1.03, easeInOut);
   return (
     <BrandDark>
@@ -181,7 +183,7 @@ const Board1: React.FC = () => {
           </div>
         ) : null}
         <div style={{ position: "absolute", left: 150, top: 990, padding: "6px 22px", borderRadius: 14, background: PINK, color: "#FFFFFF", fontFamily: FONT, fontWeight: 800,
-          fontSize: 56, letterSpacing: -0.5, opacity: t < tPhoto + 0.12 ? 0 : Math.min(1, tr * 2), transform: `scale(${0.8 + 0.2 * tr}) rotate(-3deg)`, transformOrigin: "0 50%",
+          fontSize: 56, letterSpacing: -0.5, opacity: t < tPhoto ? 0 : Math.min(1, tr * 2), transform: `scale(${0.8 + 0.2 * tr}) rotate(-3deg)`, transformOrigin: "0 50%",
           boxShadow: "0 12px 30px rgba(0,0,0,.4)" }}>the truck they'd drive</div>
       </AbsoluteFill>
     </BrandDark>

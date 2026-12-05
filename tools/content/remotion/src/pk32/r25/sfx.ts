@@ -2,6 +2,14 @@
 // MUSIC by music_mix.py (bed RMS under the voice's speech RMS, lifted in pauses; played with ui31 EnvSfx)
 export const SFX = [
  {
+  "file": "whoosh.mp3",
+  "at": 2.21,
+  "from": 0.0,
+  "vol": 0.2978,
+  "why": "the real Figma title card swings in and lands (v4)",
+  "note": "event 2.95s voice peak -16.0 dBFS (+-0.5 s), sfx peak -> -26.0 dBFS (-10.5 dB)"
+ },
+ {
   "file": "shutter.mp3",
   "at": 15.76,
   "from": 0.0,
@@ -18,4 +26,4 @@ export const SFX = [
   "note": "event 28.56s voice peak -15.8 dBFS (+-0.5 s), sfx peak -> -25.8 dBFS (-24.2 dB)"
  }
 ] as const;
-export const MUSIC = [{"file": "music_bed.flac", "at": 0, "from": 0, "vol": 0.056, "dur": 29.8, "env": [[0.0, 0.0], [9.94, 0.0], [10.06, 2.0], [10.12, 2.0], [10.24, 0.0], [20.12, 0.0], [20.24, 2.0], [20.36, 2.0], [20.48, 0.0]], "why": "royalty-free bed, speech RMS 16 dB under the voice (300-4000 Hz band), +2 dB in pauses >= 0.3 s"}] as const;
+export const MUSIC = [{"file": "music_bed.flac", "at": 0, "from": 0, "vol": 0.0377, "dur": 29.8, "env": [[0.0, 0.0], [9.94, 0.0], [10.06, 2.0], [10.12, 2.0], [10.24, 0.0], [20.12, 0.0], [20.24, 2.0], [20.36, 2.0], [20.48, 0.0]], "why": "royalty-free bed, speech RMS 16 dB under the voice (300-4000 Hz band), +2 dB in pauses >= 0.3 s"}] as const;
