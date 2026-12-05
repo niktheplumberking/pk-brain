@@ -224,3 +224,4 @@ Library pass 30 Nov 2026 (sfx-library.md): fresh download of each library ID per
 | sfx32/r24/ding.mp3 | epidemic_sound:dbfce0fc desk bell | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Educational 24 |
 | sfx32/r24/pop.mp3 | epidemic_sound:b359f164 bubble pop | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Educational 24 |
 | sfx32/r19/music_bed.flac | epidemic_sound:4fb27a1b "Musical, Loop, Jazz, Simple Beat, Piano, Bass" (music_jazz_piano_beat.mp3 looped x2 -> music_loop2.flac -> trimmed) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 19 (file source for row above) |
+| sfx32/r24/music_bed.flac | epidemic_sound:33a7ef20 "Musical, Loop, Soul, Funk, Rock, Guitar" (from 9.2 s) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Educational 24 v2 (replaces jazz bed) |

@@ -2,35 +2,35 @@
 export const SFX = [
  {
   "file": "shutter.mp3",
-  "at": 0.2,
+  "at": 0.0,
   "from": 0.0,
   "vol": 0.143,
-  "why": "the two real homepage captures land above his head (screenshot = shutter)",
-  "note": "event 0.32s voice peak -12.7 dBFS (+-0.5 s), sfx peak -> -22.7 dBFS (-16.9 dB)"
+  "why": "the two real head-title captures land above his head (screenshot = shutter)",
+  "note": "event 0.12s voice peak -12.7 dBFS (+-0.5 s), sfx peak -> -22.7 dBFS (-16.9 dB)"
  },
  {
   "file": "swoosh.mp3",
-  "at": 9.78,
+  "at": 9.38,
   "from": 0.0,
   "vol": 0.0791,
   "why": "the camera whips from A's head title to B's",
-  "note": "event 10.04s voice peak -13.6 dBFS (+-0.5 s), sfx peak -> -23.6 dBFS (-22.0 dB)"
+  "note": "event 9.64s voice peak -13.6 dBFS (+-0.5 s), sfx peak -> -23.6 dBFS (-22.0 dB)"
  },
  {
   "file": "ding.mp3",
-  "at": 16.12,
+  "at": 15.72,
   "from": 0.0,
   "vol": 0.1102,
   "dur": 1.0,
   "why": "the answer: B wins (A falls away)",
-  "note": "event 16.15s voice peak -10.9 dBFS (+-0.5 s), sfx peak -> -20.9 dBFS (-19.2 dB)"
+  "note": "event 15.75s voice peak -10.9 dBFS (+-0.5 s), sfx peak -> -20.9 dBFS (-19.2 dB)"
  },
  {
   "file": "pop.mp3",
-  "at": 27.57,
+  "at": 27.17,
   "from": 0.0,
-  "vol": 0.1204,
+  "vol": 0.1276,
   "why": "the comment word TITLE lands",
-  "note": "event 27.60s voice peak -10.2 dBFS (+-0.5 s), sfx peak -> -20.2 dBFS (-16.4 dB)"
+  "note": "event 27.20s voice peak -10.2 dBFS (+-0.5 s), sfx peak -> -21.7 dBFS (-17.9 dB)"
  }
 ] as const;

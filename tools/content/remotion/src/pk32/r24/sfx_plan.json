@@ -1,6 +1,6 @@
 [
- {"t": 0.32, "file": "shutter.mp3", "under": 10, "why": "the two real homepage captures land above his head (screenshot = shutter)"},
- {"t": 10.04, "file": "swoosh.mp3", "under": 10, "why": "the camera whips from A's head title to B's"},
- {"t": 16.15, "file": "ding.mp3", "under": 10, "dur": 1.0, "why": "the answer: B wins (A falls away)"},
- {"t": 27.6, "file": "pop.mp3", "under": 10, "why": "the comment word TITLE lands"}
+ {"t": 0.12, "file": "shutter.mp3", "under": 10, "why": "the two real head-title captures land above his head (screenshot = shutter)"},
+ {"t": 9.64, "file": "swoosh.mp3", "under": 10, "why": "the camera whips from A's head title to B's"},
+ {"t": 15.75, "file": "ding.mp3", "under": 10, "dur": 1.0, "why": "the answer: B wins (A falls away)"},
+ {"t": 27.2, "file": "pop.mp3", "under": 11.5, "why": "the comment word TITLE lands"}
 ]

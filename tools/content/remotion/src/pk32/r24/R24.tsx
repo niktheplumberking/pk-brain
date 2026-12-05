@@ -1,11 +1,11 @@
-// Batch 2 reel #24 "Educational 2: which homepage gets the call, A or B" (EDU), v1. Built 5 Dec 2026 on pk31 (lib31 + brand31).
+// Batch 2 reel #24 "Educational 2: which homepage gets the call, A or B" (EDU), v2. Built 5 Dec 2026 on pk31 (lib31 + brand31).
 // Signature (this reel only): the A/B split with a pick. Two REAL plumbing homepages, captured with Playwright at 390 px mobile
-// (DPR 6) on 5 Dec 2026, names / logos / phone number blurred (they are not our clients):
+// (DPR 6) on 5 Dec 2026, names / logos / phone number covered by solid bars in each site's own colour (not our clients):
 //   A = a plumber (its copy says "greater Richmond area") whose H1 is "WELCOME TO <name>";  B = a Texas plumber whose H1 is "Quality Plumbers in Groves, TX and
 //   the Surrounding Areas". Every word and number visible on them is what the live sites show; nothing is added inside the UI.
-// One continuous object: the two phones land above his head (hook), grow into a full-screen split ("take a guess"), the camera
-// dives into A's head title, pans to B's, then the two head titles ride above his head while he gives the answer, B wins (A falls),
-// a zoom on "Groves, TX" for "Do you service?", the two titles side by side for the payoff, and the comment word on the face.
+// v2 (reviewer 5 Dec): head trimmed 0.40 s; the two head titles at 89% width above his head (hook + answer); full-screen site
+// scenes masked above y 1230 so captions never sit on a site; headline "Do you come to MY town?" on the mumbly line; new music
+// bed (funk guitar); no typed card on the CTA; clean colour bars instead of blur; "their name" box from the dive.
 import React from "react";
 import { AbsoluteFill, Audio, Img, staticFile } from "remotion";
 import { WORDS } from "./words";
@@ -18,9 +18,9 @@ import { interpolate } from "remotion";
 const CAM = "e32/r24/cam.mp4";
 const IMG_A = "e32/r24/a_m.jpg", IMG_B = "e32/r24/b_m.jpg";
 const OW = 1170; // capture basis width (390 css px x 3); the files are 2x that (DPR 6), the maths stays in this basis
-// footage cuts of the r24 cut (s): 4.2333 6.2333 7.3 11.0 12.1667 13.1333 14.3667 15.1 19.7 21.6 26.4667 27.5333 27.9333
-const C_SPLIT = 4.2333, C_FACE2 = 13.1333, C_J1 = 14.3667, C_J2 = 15.1, C_ZOOM = 19.7, C_PAY = 21.6, C_CTA = 26.4667, C_J3 = 27.5333, C_J4 = 27.9333;
-export const R24_FRAMES = 882; // 29.40 s: "website." ends 29.40 (audio already at -47 dB)
+// footage cuts of the v2 cut (head trimmed 12 frames; s): 3.8333 5.8333 6.9 10.6 11.7667 12.7333 13.9667 14.7 19.3 21.2 26.0667 27.1333 27.5333
+const C_SPLIT = 3.8333, C_FACE2 = 12.7333, C_J1 = 13.9667, C_J2 = 14.7, C_ZOOM = 19.3, C_PAY = 21.2, C_CTA = 26.0667, C_J3 = 27.1333, C_J4 = 27.5333;
+export const R24_FRAMES = 870; // 29.00 s: "website." ends 29.00 (audio already at -47 dB)
 const END = R24_FRAMES / FPS;
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
 const idx = (w: string, from = 0) => { const k = W.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
@@ -32,7 +32,7 @@ const SHOTS: Shot[] = [
   { a: 0, b: C_SPLIT, z: 1.0, x: 540, y: 960, push: { at: 0, d: C_SPLIT, z: 1.04, why: "gentle move from frame 1 on the question" } },
   { a: C_FACE2, b: C_J1, z: 1.0, x: 540, y: 960 },
   { a: C_J1, b: C_J2, z: 1.06, x: 560, y: 930 },
-  { a: C_J2, b: C_ZOOM, z: 1.0, x: 540, y: 960, push: { at: 16.1, d: 3.5, z: 1.04, why: "slow push from the answer 'B' to 'one thing'" } },
+  { a: C_J2, b: C_ZOOM, z: 1.0, x: 540, y: 960, push: { at: 15.7, d: 3.5, z: 1.04, why: "slow push from the answer 'B' to 'one thing'" } },
   { a: C_CTA, b: C_J3, z: 1.06, x: 560, y: 930 },
   { a: C_J3, b: C_J4, z: 1.0, x: 540, y: 960 },
   { a: C_J4, b: END + 1, z: 1.06, x: 560, y: 930 },
@@ -113,12 +113,13 @@ const Phone: React.FC<{ src: string; x: number; y: number; w: number; h: number;
 // ---------------------------------------------------------------- the A/B canvas (one continuous object, 0 - 13.13 s)
 const PW = 1080, PH = 2246, BX = 1140, S = PW / OW; // phone width/height in canvas px, B's x, capture -> canvas scale
 type CamS = { cx: number; cy: number; z: number };
-const SPLIT: CamS = { cx: 1110, cy: 1533, z: 0.463 };
+const SPLIT: CamS = { cx: 1110, cy: 1706, z: 0.463 }; // phones y 170-1210
 const A_VIEW: CamS = { cx: 540, cy: 947, z: 1.0 };
 const B_VIEW: CamS = { cx: BX + 540, cy: 1771, z: 1.0 };
 const rectOf = (c: CamS, x: number) => ({ x: 540 + (x - c.cx) * c.z, y: 960 + (0 - c.cy) * c.z, w: PW * c.z, h: PH * c.z });
-const HOOK_A = { x: 92, y: 112, w: 430, h: 690 }, HOOK_B = { x: 558, y: 112, w: 430, h: 690 };
-const T_MORPH = C_SPLIT, T_DIVE = 6.30, T_PAN = 9.74;
+/** site scenes never reach the caption line: everything below y 1150 fades out by y 1235 */
+const SITE_MASK: React.CSSProperties = { WebkitMaskImage: "linear-gradient(#000 0px, #000 1150px, transparent 1235px)", maskImage: "linear-gradient(#000 0px, #000 1150px, transparent 1235px)" };
+const T_DIVE = 5.90, T_PAN = 9.34;
 const mixCam = (a: CamS, b: CamS, p: number, dip = 0): CamS => ({ cx: a.cx + (b.cx - a.cx) * p, cy: a.cy + (b.cy - a.cy) * p, z: a.z + (b.z - a.z) * p - dip * Math.sin(Math.PI * p) });
 const canvasCam = (t: number): CamS => {
   if (t < T_DIVE) return SPLIT;
@@ -142,42 +143,36 @@ const Under: React.FC<{ a: number; x0: number; x1: number; y: number; h: number 
 const handText: React.CSSProperties = { fontFamily: HAND, fontWeight: 700, color: PINK, textShadow: `${ring(3, "#FFFFFF")}, 0 10px 30px rgba(0,0,0,.45)` };
 
 // capture-basis boxes (measured on the 1170-wide capture)
-const A_WELCOME = { x0: 247, x1: 924, y1: 494 }, A_NAME = { x0: 190, y0: 525, x1: 994, y1: 791 };
+const A_WELCOME = { x0: 247, x1: 924, y1: 494 }, A_NAME = { x0: 190, y0: 532, x1: 994, y1: 787 };
 const B_GROVES = { x0: 747, x1: 1083, y0: 1386, y1: 1469 };
 
 const ABCanvas: React.FC = () => {
   const t = useT();
-  const tWelcome = on("welcome"), tName = on("their", idx("and", idx("welcome"))), tGroves = on("Groves,");
+  const tWelcome = on("welcome"), tName = T_DIVE + 0.5, tGroves = on("Groves,"); // reviewer: "their name" box from the dive
   if (t < T_DIVE) {
-    // hook (on the face) -> split (charcoal): the same two phones grow into the split
-    const m = lerp(t, T_MORPH, T_MORPH + 0.4, 0, 1, easeInOut);
+    // the full-screen split (charcoal), masked above y 1230
     const sa = rectOf(SPLIT, 0), sb = rectOf(SPLIT, BX);
-    const mix = (h: typeof HOOK_A, s: typeof HOOK_A) => ({ x: h.x + (s.x - h.x) * m, y: h.y + (s.y - h.y) * m, w: h.w + (s.w - h.w) * m, h: h.h + (s.h - h.h) * m });
-    const ra = mix(HOOK_A, sa), rb = mix(HOOK_B, sb);
-    const land = (a: number) => sp(t, a, { damping: 15, stiffness: 190, mass: 0.6 });
-    const la = land(0.1), lb = land(0.24);
-    const tA = on("A"), tB = on("B?");
-    const aOn = t >= tA && t < tB, bOn = t >= tB && t < C_SPLIT;
-    const sA = 1 + (aOn ? 0.06 * sp(t, tA) : 0), sB = 1 + (bOn ? 0.06 * sp(t, tB) : 0);
-    const oA = bOn ? 0.5 : 1, oB = aOn ? 0.5 : 1;
+    const g = sp(t, C_SPLIT - 0.03, { damping: 16, stiffness: 220, mass: 0.6 });
     return (
-      <>
-        <Phone src={IMG_A} label="A" {...ra} glow={t >= tA && t < tB ? 0.8 : 0}
-          style={{ opacity: Math.min(1, la * 2), filter: oA < 1 ? "brightness(0.42) saturate(0.6)" : undefined, transform: `translateY(${(1 - la) * -160}px) rotate(${(1 - la) * -8 + (1 - m) * -2.5}deg) scale(${sA})` }} />
-        <Phone src={IMG_B} label="B" {...rb} glow={t >= tB && t < C_SPLIT ? 0.8 : 0}
-          style={{ opacity: Math.min(1, lb * 2), filter: oB < 1 ? "brightness(0.42) saturate(0.6)" : undefined, transform: `translateY(${(1 - lb) * -160}px) rotate(${(1 - lb) * 8 + (1 - m) * 2.5}deg) scale(${sB})` }} />
-        {t >= C_SPLIT + 0.35 ? <Cursor /> : null}
-      </>
+      <AbsoluteFill style={SITE_MASK}>
+        <AbsoluteFill style={{ transform: `scale(${0.94 + 0.06 * g})`, transformOrigin: "50% 40%" }}>
+          <Phone src={IMG_A} label="A" {...sa} />
+          <Phone src={IMG_B} label="B" {...sb} />
+          {t >= C_SPLIT + 0.35 ? <Cursor /> : null}
+        </AbsoluteFill>
+      </AbsoluteFill>
     );
   }
   const c = canvasCam(t);
   return (
+    <AbsoluteFill style={SITE_MASK}>
     <AbsoluteFill style={{ transformOrigin: "0 0", transform: `translate(${540 - c.cx * c.z}px, ${960 - c.cy * c.z}px) scale(${c.z})` }}>
       <Phone src={IMG_A} label="A" x={0} y={0} w={PW} h={PH} />
       <Phone src={IMG_B} label="B" x={BX} y={0} w={PW} h={PH} />
       <Under a={tWelcome} x0={A_WELCOME.x0 * S} x1={A_WELCOME.x1 * S} y={A_WELCOME.y1 * S + 6} h={16} />
       <NameBracket a={tName} />
       <Under a={tGroves} x0={BX + B_GROVES.x0 * S} x1={BX + B_GROVES.x1 * S} y={B_GROVES.y1 * S + 4} h={16} />
+    </AbsoluteFill>
     </AbsoluteFill>
   );
 };
@@ -226,21 +221,45 @@ const TitleCrop: React.FC<{ src: string; c: Crop; w: number; label: string; glow
   };
 
 // S4 + S5 (face): the titles above his head; "B" wins, A falls away
+const T_W = 960, T_X = 60, TA_Y = 70, TB_Y = 600; // 89% of the width: A 70-544, B 600-855 (head top ~886)
+const DIM = "brightness(0.42) saturate(0.6)";
+/** S0 hook: the two real head titles land above his head; each lights up on "A" / "B" */
+const HookTitles: React.FC = () => {
+  const t = useT();
+  const tA = on("A"), tB = on("B?");
+  const la = sp(t, 0.0, { damping: 15, stiffness: 190, mass: 0.6 }), lb = sp(t, 0.12, { damping: 15, stiffness: 190, mass: 0.6 });
+  const aOn = t >= tA && t < tB, bOn = t >= tB;
+  return (
+    <>
+      <div style={{ position: "absolute", left: T_X, top: TA_Y, opacity: Math.min(1, la * 2), filter: bOn ? DIM : undefined,
+        transform: `translateY(${(1 - la) * -120}px) rotate(${(1 - la) * -5}deg) scale(${1 + (aOn ? 0.04 * sp(t, tA) : 0)})` }}>
+        <TitleCrop src={IMG_A} c={CROP_A} w={T_W} label="A" glow={aOn ? 0.9 : 0} />
+      </div>
+      <div style={{ position: "absolute", left: T_X, top: TB_Y, opacity: Math.min(1, lb * 2), filter: aOn ? DIM : undefined,
+        transform: `translateY(${(1 - lb) * -120}px) rotate(${(1 - lb) * 5}deg) scale(${1 + (bOn ? 0.04 * sp(t, tB) : 0)})` }}>
+        <TitleCrop src={IMG_B} c={CROP_B} w={T_W} label="B" glow={bOn ? 0.9 : 0} />
+      </div>
+    </>
+  );
+};
+/** S4 + S5 (face): the same two titles; on "B" A falls away and B takes the top */
 const FaceTitles: React.FC = () => {
   const t = useT();
   const tB = on("B", idx("course")), tOne = on("one", idx("only"));
   const pin = sp(t, C_FACE2 - 0.05, { damping: 16, stiffness: 220, mass: 0.6 });
   const fall = t < tB ? 0 : lerp(t, tB, tB + 0.5, 0, 1, Easing2);
-  const win = sp(t, tB, { damping: 13, stiffness: 200, mass: 0.6 });
-  const wB = 760 + 180 * (t < tB ? 0 : win), xB = 160 - 90 * (t < tB ? 0 : win), yB = 520 - 250 * (t < tB ? 0 : win);
+  const win = t < tB ? 0 : sp(t, tB, { damping: 13, stiffness: 200, mass: 0.6 });
+  const wB = T_W + 40 * win, xB = T_X - 20 * win, yB = TB_Y - 330 * win;
   return (
     <>
-      <div style={{ position: "absolute", left: 160, top: 96, opacity: (1 - fall) * Math.min(1, pin * 2),
-        transform: `translate(${-fall * 700}px, ${fall * 120}px) rotate(${-fall * 14}deg) scale(${0.9 + 0.1 * pin})`, filter: t >= tB ? `grayscale(${fall})` : undefined }}>
-        <TitleCrop src={IMG_A} c={CROP_A} w={760} label="A" />
-      </div>
-      <div style={{ position: "absolute", left: xB, top: yB, opacity: Math.min(1, pin * 2), transform: `scale(${0.9 + 0.1 * pin})`, transformOrigin: "50% 50%" }}>
-        <TitleCrop src={IMG_B} c={CROP_B} w={wB} label="B" glow={t >= tB ? Math.min(1, win) : 0} under={tOne} />
+      {fall < 1 ? (
+        <div style={{ position: "absolute", left: T_X, top: TA_Y, opacity: (1 - fall) * Math.min(1, pin * 2),
+          transform: `translate(${-fall * 800}px, ${fall * 60}px) rotate(${-fall * 12}deg) scale(${0.95 + 0.05 * pin})`, filter: t >= tB ? `grayscale(${fall}) brightness(${1 - 0.5 * fall})` : undefined }}>
+          <TitleCrop src={IMG_A} c={CROP_A} w={T_W} label="A" />
+        </div>
+      ) : null}
+      <div style={{ position: "absolute", left: xB, top: yB, opacity: Math.min(1, pin * 2), transform: `scale(${0.95 + 0.05 * pin})`, transformOrigin: "50% 50%" }}>
+        <TitleCrop src={IMG_B} c={CROP_B} w={wB} label="B" glow={Math.min(1, win)} under={tOne} />
       </div>
     </>
   );
@@ -251,25 +270,27 @@ const Easing2 = easeInOut;
 const ServiceZoom: React.FC = () => {
   const t = useT();
   const z = lerp(t, C_ZOOM, C_PAY, 1.0, 1.05, easeInOut), cx = BX + 540, cy = 1066 + 530 / z; // hero card top at y 430
-  const tQ = on("Do"), tYes = on("Yes,");
-  const q = sp(t, tQ, { damping: 13, stiffness: 230, mass: 0.5 });
+  const tYes = on("Yes,");
+  const q = sp(t, C_ZOOM - 0.03, { damping: 15, stiffness: 230, mass: 0.5 }); // one headline held for the whole scene
   const ringP = t < tYes ? 0 : lerp(t, tYes, tYes + 0.45, 0, 1, easeOut);
   const gx = BX + ((B_GROVES.x0 + B_GROVES.x1) / 2) * S, gy = ((B_GROVES.y0 + B_GROVES.y1) / 2) * S;
   const L = 2 * Math.PI * 135; // approx perimeter of the ellipse
   return (
     <BrandDark>
+      <AbsoluteFill style={SITE_MASK}>
       <AbsoluteFill style={{ transformOrigin: "0 0", transform: `translate(${540 - cx * z}px, ${960 - cy * z}px) scale(${z})` }}>
         <Phone src={IMG_B} label="B" x={BX} y={0} w={PW} h={PH} />
         <Under a={-1} x0={BX + B_GROVES.x0 * S} x1={BX + B_GROVES.x1 * S} y={B_GROVES.y1 * S + 4} h={16} />
         <svg width={560} height={260} viewBox="-280 -130 560 260" style={{ position: "absolute", left: gx - 280, top: gy - 130, overflow: "visible" }}>
-          <ellipse cx={0} cy={0} rx={182} ry={78} fill="none" stroke={PINK} strokeWidth={11} strokeLinecap="round" transform="rotate(-4)"
+          <ellipse cx={-12} cy={0} rx={172} ry={78} fill="none" stroke={PINK} strokeWidth={11} strokeLinecap="round" transform="rotate(-4)"
             strokeDasharray={L} strokeDashoffset={L * (1 - ringP)} style={{ filter: "drop-shadow(0 0 14px rgba(255,61,139,.7))" }} />
         </svg>
       </AbsoluteFill>
+      </AbsoluteFill>
       <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 470, background: `linear-gradient(${CHARCOAL} 0%, ${CHARCOAL} 80%, rgba(20,20,20,0) 100%)` }} />
-      <div style={{ position: "absolute", left: 60, right: 60, top: 150, textAlign: "center", fontSize: 150, lineHeight: 1, ...handText, color: "#FFFFFF",
-        textShadow: `${ring(4, CHARCOAL)}, 0 12px 30px rgba(0,0,0,.5)`, opacity: t < tQ ? 0 : Math.min(1, q * 2), transform: `scale(${0.8 + 0.2 * q}) rotate(-3deg)` }}>
-        Do you service?</div>
+      <div style={{ position: "absolute", left: 50, right: 50, top: 120, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 112, lineHeight: 1.04,
+        letterSpacing: -2, color: "#FFFFFF", opacity: Math.min(1, q * 2), transform: `translateY(${(1 - q) * 24}px)` }}>
+        Do you come to<br /><span style={{ color: PINK }}>MY town?</span></div>
     </BrandDark>
   );
 };
@@ -309,12 +330,9 @@ const Payoff: React.FC = () => {
 // S8 (face): the comment word
 const CTA: React.FC = () => {
   const t = useT();
-  const tC = on("comment"), tT = on("title,"), tW = on("I'll");
+  const tC = on("comment"), tT = on("title,");
   const c = sp(t, tC, { damping: 14, stiffness: 240, mass: 0.5 });
   const k = sp(t, tT, { damping: 12, stiffness: 220, mass: 0.55 });
-  const line = "Plumbers in [your town]";
-  const n = t < tW ? 0 : Math.min(line.length, Math.floor(((t - tW) / 0.85) * line.length));
-  const card = sp(t, tW, { damping: 16, stiffness: 220, mass: 0.6 });
   return (
     <>
       <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 70, color: "#FFFFFF",
@@ -323,14 +341,6 @@ const CTA: React.FC = () => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 250, lineHeight: 1,
         color: PINK, letterSpacing: interpolate(k, [0, 1], [70, -6], clamp), textShadow: `${ring(5, "#FFFFFF")}, 0 18px 50px rgba(0,0,0,.45)`,
         opacity: t < tT ? 0 : Math.min(1, k * 2), transform: `scale(${0.85 + 0.15 * k})` }}>TITLE</div>
-      {t >= tW ? (
-        <div style={{ position: "absolute", left: 110, width: 860, top: 560, height: 150, borderRadius: 30, background: "rgba(20,20,20,.88)",
-          border: "3px solid rgba(255,255,255,.9)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: FONT, fontWeight: 800, fontSize: 62,
-          color: "#FFFFFF", opacity: Math.min(1, card * 2), transform: `translateY(${(1 - card) * 30}px)`, boxShadow: "0 24px 60px rgba(0,0,0,.4)" }}>
-          <span>{line.slice(0, n)}</span>
-          <span style={{ width: 6, height: 70, marginLeft: 6, background: PINK, opacity: Math.floor(t * 3) % 2 === 0 || n < line.length ? 1 : 0 }} />
-        </div>
-      ) : null}
     </>
   );
 };
@@ -338,17 +348,17 @@ const CTA: React.FC = () => {
 export const R24: React.FC = () => {
   const t = useT();
   const face = faceAt(t);
-  const bandOn = (t >= T_DIVE && t < C_FACE2) || (t >= C_ZOOM && t < C_PAY);
+
   return (
     <AbsoluteFill style={{ background: CHARCOAL }}>
       {face ? <Cam src={CAM} shots={SHOTS} /> : null}
       <Scene a={C_SPLIT} b={C_FACE2}><BrandDark>{null}</BrandDark></Scene>
-      <Scene a={0} b={C_FACE2}><ABCanvas /></Scene>
+      <Scene a={0} b={C_SPLIT}><HookTitles /></Scene>
+      <Scene a={C_SPLIT} b={C_FACE2}><ABCanvas /></Scene>
       <Scene a={C_FACE2} b={C_ZOOM}><FaceTitles /></Scene>
       <Scene a={C_ZOOM} b={C_PAY}><ServiceZoom /></Scene>
       <Scene a={C_PAY} b={C_CTA}><Payoff /></Scene>
       <Scene a={C_CTA} b={END + 1}><CTA /></Scene>
-      {bandOn ? <CapBand /> : null}
       <Captions />
       <Audio src={staticFile("e32/r24/voice.wav")} />
       <SfxTrack rows={SFX as any} dir="sfx32/r24" />
