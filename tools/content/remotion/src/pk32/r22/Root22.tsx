@@ -1,0 +1,7 @@
+import React from "react";
+import { Composition } from "remotion";
+import { R22, R22_FRAMES } from "./R22";
+// #22 only (isolated entry; src/Root.tsx untouched)
+export const Root22: React.FC = () => (
+  <Composition id="R22v1" component={R22} durationInFrames={R22_FRAMES} fps={30} width={1080} height={1920} />
+);
