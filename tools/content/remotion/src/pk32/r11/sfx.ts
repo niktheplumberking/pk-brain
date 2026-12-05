@@ -5,7 +5,7 @@ export const SFX = [
   "file": "whoosh.mp3",
   "at": 9.04,
   "from": 0.0,
-  "vol": 0.169,
+  "vol": 0.2,
   "why": "full-screen cut into the design canvas (chapter change: pitching -> designing)",
   "note": "event 9.80s voice peak -11.9 dBFS (+-0.5 s), sfx peak -> -21.9 dBFS (-12.5 dB)"
  },

@@ -27,11 +27,12 @@ const at = (w: string, from = 0) => W[idx(w, from)].s;
 const on = (w: string, from = 0) => at(w, from) - 0.03;
 
 // ---------------------------------------------------------------- scene windows (from the words + the cut list in cut3/edl3.json)
-const T_CARD = on("website");               // 2.05 whole Figma file lands above his head
+const T_CARD = on("plumber's");             // 1.45 the real header frame lands above his head (v2: one big readable thing)
+const T_CARD_END = 4.2;                     // rides 0.3 s over the next face shot so the headline holds >= 2.1 s
 const S2 = on("Most");                      // 3.89 face (footage cut at 3.80)
 const S3 = on("Since");                     // 6.57 TRUST ME behind him
-const S4 = on("decided");                   // 9.75 canvas (he says "I" at 9.72; scene cut lands on "decided")
-const S5 = on("With");                      // 12.37 zoom on the header
+const S4 = on("I", idx("me", 30));          // 9.69 canvas (v2: on "I" so NO PITCH holds 2.84 s)
+const S5 = on("the", idx("With"));          // 12.53 zoom on the header (headline swap)
 const S6 = on("And", idx("top."));          // 15.01 face
 const S7 = on("The", idx("me.", 60));       // 16.49 canvas scrolls
 const S8 = on("but", idx("me", 70));        // 19.09 face, 1 CALL -> YES
@@ -131,21 +132,26 @@ const Selection: React.FC<{ x: number; y: number; w: number; h: number; p: numbe
   );
 };
 
-// ---------------------------------------------------------------- S1: the whole Figma file lands above his head
-const OverviewCard: React.FC = () => {
+// ---------------------------------------------------------------- S1: the real homepage header (our Figma frame), big and readable
+// crop of "Home - Desktop 1440": design x 108-500, y 26-160 (logo covered by the pink HIS NAME bar + the nav menu)
+const HookCard: React.FC = () => {
   const t = useT();
-  if (t < T_CARD || t >= S2) return null;
+  if (t < T_CARD || t >= T_CARD_END) return null;
   const p = sp(t, T_CARD, { damping: 15, stiffness: 190, mass: 0.7 });
-  const drift = lerp(t, T_CARD, S2, 1.0, 1.06, easeInOut);
-  const W0 = 960, H0 = Math.round(W0 * 1627 / 5000);
+  const drift = lerp(t, T_CARD, T_CARD_END, 1.0, 1.05, easeInOut);
+  const X0 = 108, Y0 = 26, CW = 392, CH = 134, W0 = 1000, s = W0 / CW, H0 = Math.round(CH * s);
   return (
     <>
-      <div style={{ position: "absolute", left: 60, top: 170, width: W0, height: H0, borderRadius: 22, overflow: "hidden", background: "#F5F5F5",
+      <Headline a={on("website")} text="BEFORE HE *PAID" y={200} size={104} />
+      <div style={{ position: "absolute", left: 40, top: 350, width: W0, height: H0, borderRadius: 26, overflow: "hidden", background: "#FFFFFF",
         boxShadow: "0 30px 70px rgba(20,20,20,.35), 0 0 0 6px #FFFFFF", opacity: Math.min(1, p * 2),
-        transform: `translateY(${(1 - p) * -140}px) rotate(${(1 - p) * -3}deg)` }}>
-        <Img src={staticFile("e32/r11/overview.jpg")} style={{ width: W0, height: H0, transform: `scale(${drift})`, transformOrigin: "40% 30%" }} />
+        transform: `translateY(${(1 - p) * -120}px) rotate(${(1 - p) * -3}deg)` }}>
+        <div style={{ position: "absolute", inset: 0, transform: `scale(${drift})`, transformOrigin: "30% 50%" }}>
+          <Img src={staticFile("e32/r11/hero_masked.png")} style={{ position: "absolute", left: -X0 * s, top: -Y0 * s, width: 1440 * s, height: 1400 * s, maxWidth: "none" }} />
+          <div style={{ position: "absolute", left: (118 - X0) * s, top: (34 - Y0) * s, width: 128 * s, height: 120 * s, display: "flex", alignItems: "center",
+            justifyContent: "center", textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 72, lineHeight: 1, color: "#FFFFFF" }}>HIS NAME</div>
+        </div>
       </div>
-      <Headline a={on("before")} text="BEFORE HE *PAID" y={170 + H0 + 34} size={84} />
     </>
   );
 };
@@ -214,15 +220,17 @@ const canvasCam = (t: number): CamS => {
   return { ...c, z: c.z * lerp(t, a3 + 0.3, S8, 1, 1.05, easeInOut) };
 };
 const toScreen = (c: CamS, x: number, y: number) => ({ x: 540 + (x - c.cx) * c.z, y: YC + (y - c.cy) * c.z });
-const FrameBox: React.FC<{ y: number; h: number; label: string; fillAt: number; children: React.ReactNode }> = ({ y, h, label, fillAt, children }) => {
+// v2: a frame is never shown empty: it appears complete (content and box together) on its word; labels hide while zoomed in
+// (at z > 0.72 the left edge of the frames leaves the screen and the labels would be cut off).
+const FrameBox: React.FC<{ y: number; h: number; label: string; fillAt: number; z: number; children: React.ReactNode }> = ({ y, h, label, fillAt, z, children }) => {
   const t = useT();
-  const p = lerp(t, fillAt, fillAt + 0.3, 0, 1);
+  if (t < fillAt) return null;
+  const p = sp(t, fillAt, { damping: 16, stiffness: 260, mass: 0.5 });
+  const lab = interpolate(z, [0.7, 0.73], [1, 0], clamp);
   return (
-    <div style={{ position: "absolute", left: 0, top: y, width: 1440, height: h }}>
-      <div style={{ position: "absolute", left: 0, top: -44, fontFamily: FONT, fontWeight: 600, fontSize: 30, color: "#7A7A7A", whiteSpace: "nowrap" }}>{label}</div>
-      <div style={{ position: "absolute", inset: 0, background: "#FFFFFF", boxShadow: "0 2px 10px rgba(0,0,0,.08)", overflow: "hidden" }}>
-        <div style={{ position: "absolute", inset: 0, opacity: p, transform: `translateY(${(1 - p) * 30}px)` }}>{children}</div>
-      </div>
+    <div style={{ position: "absolute", left: 0, top: y, width: 1440, height: h, opacity: Math.min(1, p * 2.5), transform: `translateY(${(1 - p) * 40}px)` }}>
+      <div style={{ position: "absolute", left: 0, top: -44, fontFamily: FONT, fontWeight: 600, fontSize: 30, color: "#7A7A7A", whiteSpace: "nowrap", opacity: lab }}>{label}</div>
+      <div style={{ position: "absolute", inset: 0, background: "#FFFFFF", boxShadow: "0 2px 10px rgba(0,0,0,.08)", overflow: "hidden" }}>{children}</div>
     </div>
   );
 };
@@ -232,7 +240,7 @@ const Canvas: React.FC = () => {
   // cursor path (screen px): during the build it visits each frame as it fills, then rides to the logo and the phone
   const scr = (x: number, y: number) => toScreen(c, x, y);
   let cur = scr(1300, 900);
-  const path: [number, number, number][] = [[S4, 1300, 1500], [T_F1, 900, 60], [T_F2, 1000, 520], [T_F3, 1100, 1300], [T_IN, 1100, 1300],
+  const path: [number, number, number][] = [[S4, 1300, 100], [T_F1, 1000, 520], [T_F2, 1100, 1300], [T_IN, 1100, 1300],
     [T_SEL1 - 0.25, 182, 94], [T_PAN, 182, 94], [T_SEL2 - 0.12, 1200, 84], [S6, 1200, 84]];
   if (t < S6) {
     for (let k = 0; k < path.length - 1; k++) {
@@ -258,21 +266,21 @@ const Canvas: React.FC = () => {
         WebkitMaskImage: "linear-gradient(rgba(0,0,0,0) 315px, #000 370px, #000 1200px, rgba(0,0,0,0) 1262px)" }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: 1440, height: 1800, transformOrigin: "0 0",
           transform: `translate(${540 - c.cx * c.z}px, ${YC - c.cy * c.z}px) scale(${c.z})` }}>
-          <FrameBox y={F1.y} h={F1.h} label="Home - Desktop 1440" fillAt={T_F1}>
+          <FrameBox y={F1.y} h={F1.h} label="Home - Desktop 1440" fillAt={S4} z={c.z}>
             <div style={{ position: "absolute", left: 0, top: 0, width: 1440, height: 128, overflow: "hidden" }}>
               <Img src={staticFile("e32/r11/hero_masked.png")} style={{ width: 1440, height: 1400 }} />
             </div>
           </FrameBox>
-          <FrameBox y={F2.y} h={F2.h} label="H2 Router" fillAt={T_F2}>
+          <FrameBox y={F2.y} h={F2.h} label="H2 Router" fillAt={T_F1} z={c.z}>
             <Img src={staticFile("e32/r11/h2_router.png")} style={{ width: 1440, height: 530 }} />
           </FrameBox>
-          <FrameBox y={F3.y} h={F3.h} label="H5 Services" fillAt={T_F3}>
+          <FrameBox y={F3.y} h={F3.h} label="H5 Services" fillAt={T_F2} z={c.z}>
             <Img src={staticFile("e32/r11/h5_services.png")} style={{ width: 1440, height: 760 }} />
           </FrameBox>
         </div>
         {/* labels on the masks (screen px so they stay sharp) */}
-        {t >= T_F1 && t < S6 ? lab(L.x, L.y, 128 * c.z, 120 * c.z, "HIS NAME", Math.max(12, 30 * c.z)) : null}
-        {t >= T_F1 && t < S6 ? lab(P.x, P.y, 168 * c.z, 48 * c.z, "HIS NUMBER", Math.max(10, 25 * c.z)) : null}
+        {t >= S4 && t < S6 ? lab(L.x, L.y, 128 * c.z, 120 * c.z, "HIS NAME", Math.max(12, 30 * c.z)) : null}
+        {t >= S4 && t < S6 ? lab(P.x, P.y, 168 * c.z, 48 * c.z, "HIS NUMBER", Math.max(10, 25 * c.z)) : null}
         {t >= S7 ? lab(L.x, L.y, 128 * c.z, 120 * c.z, "HIS NAME", Math.max(12, 30 * c.z)) : null}
         {t >= S7 ? lab(P.x, P.y, 168 * c.z, 48 * c.z, "HIS NUMBER", Math.max(10, 25 * c.z)) : null}
         <Selection x={L.x} y={L.y} w={128 * c.z} h={120 * c.z} p={sel1} size="128 × 120" />
@@ -353,12 +361,12 @@ export const R11: React.FC = () => {
     <AbsoluteFill style={{ background: CHARCOAL }}>
       {faceAt(t) ? <Cam src={CAM} shots={SHOTS} /> : null}
       {t >= S3 && t < S4 ? <><TrustBehind /><MatteCam /></> : null}
-      <OverviewCard />
+      <HookCard />
       {t >= S4 && t < S6 ? <Canvas /> : null}
       {t >= S4 && t < S5 ? <Headline a={S4} text="NO PITCH. I *DESIGNED IT." y={150} size={78} /> : null}
       {t >= S5 && t < S6 ? <Headline a={S5} text="*NAME + *NUMBER ON TOP" y={150} size={74} /> : null}
       {t >= S7 && t < S8 ? <><Canvas /><Headline a={S7} text="THE *DESIGN STARTED IT" y={150} size={80} /></> : null}
-      {t >= S8 && t < S9 ? <OneCall /> : null}
+      {t >= S8 && t < at("yes.") + 1.55 ? <OneCall /> : null}
       {t >= S10 ? <Story /> : null}
       <Captions />
       <Audio src={staticFile("e32/r11/voice.wav")} />
