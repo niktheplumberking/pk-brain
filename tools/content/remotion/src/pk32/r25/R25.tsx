@@ -6,6 +6,8 @@
 // line "I stay because they treat us like family." being typed). The truck photo is the real photo already placed in his
 // 1st Choice Plumbing design (Figma node 1119:767). Nothing in the UI is redrawn or invented; the pay range was not on screen,
 // so it is only a handwritten note ("pay range here"), never a fake UI line.
+// v2 (5 Dec, coordinator): no client name/logo/phone/town readable: truck door logos under clean charcoal bars (baked into
+// truck.jpg), the site nav bar (logo + call button) cropped off the title still and the title clip.
 // Signature (this reel only): the careers page assembled section by section from those real pieces.
 import React from "react";
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile } from "remotion";
@@ -137,9 +139,9 @@ const TitleInsert: React.FC = () => {
   return (
     <>
       <div style={{ position: "absolute", left: x, top: y, transform: `scale(${s})`, transformOrigin: "0% 100%", opacity: Math.min(1, p * 3) }}>
-        <Card x={0} y={0} w={960} h={300} glow={t >= tC ? Math.min(1, lab) * 0.8 : 0}>
+        <Card x={0} y={0} w={960} h={250} glow={t >= tC ? Math.min(1, lab) * 0.8 : 0}>
           <Sequence from={Math.round(C_TITLE * FPS)} layout="none">
-            <OffthreadVideo src={staticFile("e32/r25/c_title.mp4")} muted style={{ width: 960, display: "block" }} />
+            <OffthreadVideo src={staticFile("e32/r25/c_title.mp4")} muted style={{ width: 960, display: "block", marginTop: -54 }} />
           </Sequence>
         </Card>
       </div>
@@ -150,7 +152,7 @@ const TitleInsert: React.FC = () => {
 };
 
 // S5 board 1: the page starts to come together (real title -> pay range note -> real truck photo)
-const TITLE_W = 900, TITLE_H = 216; // title_still.png is 1000x240
+const TITLE_W = 900, TITLE_H = 167; // title_still.png is 1000x185 (v2: site nav bar cropped off: logo/phone)
 const TRUCK_W = 820, TRUCK_H = Math.round(820 * 951 / 1440);
 const Board1: React.FC = () => {
   const t = useT();
@@ -235,21 +237,21 @@ const Board2: React.FC = () => {
     <BrandDark>
       <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: "50% 50%" }}>
         {/* the page: one white sheet holding the three real pieces */}
-        <div style={{ position: "absolute", left: PX - 20, top: PY - 20, width: PW + 40, height: 730, borderRadius: 34, background: "#FFFFFF",
+        <div style={{ position: "absolute", left: PX - 20, top: PY - 20, width: PW + 40, height: 690, borderRadius: 34, background: "#FFFFFF",
           boxShadow: `0 40px 90px rgba(0,0,0,.55), 0 0 0 ${12 * g}px rgba(255,61,139,${g}), 0 0 ${140 * g}px rgba(255,61,139,${0.7 * g})`,
           opacity: Math.min(1, k * 2), transform: `scale(${0.96 + 0.04 * k})` }} />
         <div style={{ position: "absolute", left: PX, top: PY, opacity: Math.min(1, k * 2) }}>
           <Img src={staticFile("e32/r25/title_still.png")} style={{ width: PW, display: "block", borderRadius: 18 }} />
         </div>
-        <div style={{ position: "absolute", left: PX + 380, top: PY + 236, opacity: Math.min(1, k * 2), transform: `translateX(${(1 - k) * 500}px)` }}>
+        <div style={{ position: "absolute", left: PX + 380, top: PY + 190, opacity: Math.min(1, k * 2), transform: `translateX(${(1 - k) * 500}px)` }}>
           <Img src={staticFile("e32/r25/truck.jpg")} style={{ width: 520, height: 344, objectFit: "cover", display: "block", borderRadius: 18 }} />
         </div>
-        <div style={{ position: "absolute", left: PX + 10, top: PY + 250, width: 340, fontFamily: FONT, fontWeight: 800, fontSize: 46, lineHeight: 1.05, color: CHARCOAL,
+        <div style={{ position: "absolute", left: PX + 10, top: PY + 205, width: 340, fontFamily: FONT, fontWeight: 800, fontSize: 46, lineHeight: 1.05, color: CHARCOAL,
           opacity: Math.min(1, k * 2) }}>
           <span style={{ ...handText, fontSize: 84, display: "block", textShadow: "none", transform: "rotate(-3deg)" }}>pay range</span>
           <span style={{ ...handText, fontSize: 64, display: "block", textShadow: "none", marginTop: 6, transform: "rotate(-3deg)" }}>goes here</span>
         </div>
-        <div style={{ position: "absolute", left: PX, top: PY + 610, width: PW, opacity: t < C_FINAL + 0.12 ? 0 : Math.min(1, q * 2), transform: `translateY(${(1 - q) * 300}px)` }}>
+        <div style={{ position: "absolute", left: PX, top: PY + 560, width: PW, opacity: t < C_FINAL + 0.12 ? 0 : Math.min(1, q * 2), transform: `translateY(${(1 - q) * 300}px)` }}>
           <div style={{ borderLeft: `10px solid ${PINK}`, paddingLeft: 10 }}>
             <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 46, lineHeight: 1.12, letterSpacing: -0.6, color: CHARCOAL }}>“I stay because they treat us like family.”</div>
           </div>
