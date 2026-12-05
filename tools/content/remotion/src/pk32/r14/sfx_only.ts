@@ -4,36 +4,36 @@ export const SFX = [
   "file": "whoosh.mp3",
   "at": 2.743,
   "from": 0.0,
-  "vol": 0.0436,
+  "vol": 0.0869,
   "dur": 1.2,
   "why": "white flash into the FTC clipping (the one chapter change)",
-  "note": "event 3.63s voice peak -15.1 dBFS (+-0.5 s), sfx peak -> -31.1 dBFS (-27.2 dB)"
+  "note": "event 3.63s voice peak -15.1 dBFS (+-0.5 s), sfx peak -> -25.1 dBFS (-21.2 dB)"
  },
  {
   "file": "coin.mp3",
   "at": 10.93,
   "from": 0.0,
-  "vol": 0.0103,
+  "vol": 0.0206,
   "dur": 1.6,
   "why": "a single coin spins on the table as $30 is written on the cheque",
-  "note": "event 11.12s voice peak -21.4 dBFS (+-0.5 s), sfx peak -> -37.4 dBFS (-39.7 dB)"
+  "note": "event 11.12s voice peak -21.4 dBFS (+-0.5 s), sfx peak -> -31.4 dBFS (-33.7 dB)"
  },
  {
   "file": "ring_a.wav",
   "at": 15.03,
   "from": 0.0,
-  "vol": 0.0701,
+  "vol": 0.157,
   "dur": 1.4,
   "why": "the 4 phones ring as the one lead splits to 4 plumbers",
-  "note": "event 15.20s voice peak -17.8 dBFS (+-0.5 s), sfx peak -> -34.8 dBFS (-23.1 dB)"
+  "note": "event 15.20s voice peak -17.8 dBFS (+-0.5 s), sfx peak -> -27.8 dBFS (-16.1 dB)"
  },
  {
   "file": "hangup.mp3",
   "at": 22.76,
   "from": 0.0,
-  "vol": 0.0275,
+  "vol": 0.0615,
   "dur": 1.3,
   "why": "the other 3 lines hang up on 'Nobody sells that call'",
-  "note": "event 22.96s voice peak -21.7 dBFS (+-0.5 s), sfx peak -> -38.7 dBFS (-31.2 dB)"
+  "note": "event 22.96s voice peak -21.7 dBFS (+-0.5 s), sfx peak -> -31.7 dBFS (-24.2 dB)"
  }
 ] as const;

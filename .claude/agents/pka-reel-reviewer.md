@@ -20,7 +20,8 @@ Check, with evidence (command output or a frame you looked at):
 5. Nothing from another client or a wrong brand appears.
 6. Sound credits: every effect/music used is in rules/content-ops/sound-credits.md (CC0, own, or Epidemic Sound via Higgsfield).
 7. flags.json (mind reader) exists in the work folder.
-8a. Sound effects (Nick 30 Nov): a reel with NO sfx FAILS. Every real graphic/scene entry or transition has one, never stacked;
+8a. Sound effects (skill pka-video-edit step 7 wins: seasoning, about one per 10 s, each meaning what is on screen; Nick 1 Dec:
+   "every scene entry gets an sfx" became sfx spam, so a silent scene entry is NOT a defect). A reel with NO sfx FAILS. Never stacked;
    each effect's peak sits 8-12 dB under the voice peak around it (too loud = FAIL, inaudible = FAIL). Measure on the final master, voice within ±0.5 s, L and R channels separately: no channel closer than 8 dB (too loud), the louder channel not more than 12 dB under (too quiet; a panned effect may be quieter on its other side); effect RMS under voice RMS.
 8. No black frames, frozen frames or audio gaps over 0.6 s (ffmpeg blackdetect, freezedetect, silencedetect).
 9. Nick's 30 Nov rules (pka-video-edit 13-24), each with evidence:

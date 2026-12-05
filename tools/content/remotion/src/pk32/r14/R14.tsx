@@ -2,7 +2,7 @@
 // Visual idea (plans/2026-12-05-batch2-ideas.md, reel 14): the evidence is laid on a dark desk: the FTC press-release clipping
 // (Jan 2023) with "ready to hire" circled, then the refund cheque that is filled in with $30 (max) -> SIGNATURE: the lead-split
 // diagram, one HomeAdvisor lead splitting to 4 plumber phones that all get CHARGED while another guy gets hired. The same
-// diagram comes back one state further (PsF device) after "my own website and my Google profile" (our real Plumbing by Paul
+// diagram comes back one state further (PsF device) after "my own website and my Google profile" (our real client
 // site in a phone + its Google profile card): the call now goes to ONE phone, the other 3 lines hang up.
 // Depth moments (N21): "BAD LEADS" behind his head in the hook, "RENT" -> "OWN" behind his head (RVM matte).
 // CTA: a DM composer on his chest typing "yourwebsite.com".
@@ -44,18 +44,20 @@ const SHOTS: Shot[] = [
 // (upcoming 45%, spoken 100%: one change per word), the 1 key word per sentence turns pink when spoken.
 const CAP_Y = 1350;
 const SPEC = [
-  "Did you know", "HomeAdvisor had", "to pay plumbers", "back for all", "the bad *leads?",
-  "Back in 2023,", "the government", "said a lot", "of their leads", "weren't even", "ready to hire.",
-  "And the craziest", "part is that", "the plumbers", "got only 30", "bucks back.",
-  "But why should", "you care *today?",
-  "Because one lead", "can go to", "4 plumbers,", "and you'd be", "still paying", "for that lead", "no matter what.",
-  "So what would", "I do *instead?",
-  "I'd simply put", "that money into", "my own website", "and my Google", "profile.", "Nobody sells", "that call.", "And now nobody", "is selling that",
-  "call to the", "other plumbers", "as well.",
+  "Did you know", "HomeAdvisor had to", "pay plumbers back for", "all the bad *leads?",
+  "Back in 2023,", "the government said", "a lot of their", "leads weren't", "even ready to hire.",
+  "And the craziest part", "is that the plumbers", "got only *30", "bucks back.",
+  "But why should you", "care *today?",
+  "Because one lead", "can go to 4", "plumbers, and you'd", "be still *paying", "for that lead", "no matter what.",
+  "So what would I", "do *instead?",
+  "I'd simply put that", "money into my own", "website and my", "Google profile.",
+  "Nobody sells that", "call. And now", "nobody is selling", "that call to", "the other plumbers", "as well.",
   "So stop *renting", "your leads and", "actually *own them.",
-  "And if you", "just *DM me", "your website,", "I can tell", "you immediately", "what's wrong and", "what to fix.",
+  "And if you just", "*DM me your website,", "I can tell you", "immediately", "what's wrong and", "what to fix.",
 ];
-const CHUNKS = buildChunks31(W, SPEC, SHOW);
+// captions run through EVERY scene at one y (reviewer 5 Dec); 4-word chunks allowed so each holds >= ~0.75 s where speech allows
+const ALL4 = SPEC.filter((l) => l.split(" ").length === 4);
+const CHUNKS = buildChunks31(W, SPEC, [[0, END]], ALL4);
 const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
 }).join(", ");
@@ -76,7 +78,19 @@ const Captions14: React.FC<{ chunks: Chunk[] }> = ({ chunks }) => {
   );
 };
 
-// ---- kinetic line on canvases: his words build in place as spoken (layout reserved, no reflow), key words pink ----
+// ---- ONE headline per canvas scene, held for the whole scene (reviewer 5 Dec); his words run in the captions ----
+const Headline: React.FC<{ a: number; children: React.ReactNode; dark?: boolean; top?: number; size?: number; sub?: string }> = ({ a, children, dark = true, top = 200, size = 84, sub }) => {
+  const t = useT();
+  const g = lerp(t, a, a + 0.3, 0, 1);
+  return (
+    <div style={{ position: "absolute", top, left: 60, right: 60, textAlign: "center", transform: `translateY(${16 * (1 - g)}px)` }}>
+      <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 1.08, letterSpacing: -size * 0.03, color: dark ? "#FFFFFF" : CHARCOAL }}>{children}</div>
+      {sub ? <div style={{ marginTop: 14, fontFamily: GFONT, fontSize: 30, color: dark ? "rgba(255,255,255,.62)" : "#6b6b6b", letterSpacing: 0.5 }}>{sub}</div> : null}
+    </div>
+  );
+};
+const Pk: React.FC<{ children: React.ReactNode }> = ({ children }) => <span style={{ color: PINK }}>{children}</span>;
+// ---- (unused since v2) kinetic line on canvases: his words build in place as spoken (layout reserved, no reflow), key words pink ----
 const KLine: React.FC<{ from: number; to: number; dark?: boolean; keys?: string[]; size?: number; top?: number }> = ({ from, to, dark = true, keys = [], size = 80, top = 200 }) => {
   const t = useT();
   return (
@@ -149,13 +163,13 @@ const News: React.FC = () => {
   // virtual camera: close on the date/headline -> whole clipping on "government" -> push onto the "ready to hire" line
   // virtual camera: the whole clipping drifts in slowly, then pushes onto the "ready to hire" line on "a lot of their leads"
   const z = t < tLot ? lerp(t, T_NEWS, tLot, 1.03, 1.08, Easing.linear) : lerp(t, tLot, tLot + 0.9, 1.08, 1.14, easeInOut);
-  const oy = 110;
+  const oy = 0;
   const circ = lerp(t, tWer, tReady + 0.25, 0, 1, Easing.inOut(Easing.quad));
   const settle = lerp(t, T_NEWS, T_NEWS + 0.35, 1, 0);
   return (
     <BrandDark>
-      <AbsoluteFill style={{ transform: `translateY(${oy}px) scale(${z})`, transformOrigin: "50% 62%" }}>
-        <div style={{ position: "absolute", left: 70, top: 440, width: 940, background: PAPER, padding: "52px 58px 44px", boxSizing: "border-box",
+      <AbsoluteFill style={{ transform: `translateY(${oy}px) scale(${z})`, transformOrigin: "50% 45%" }}>
+        <div style={{ position: "absolute", left: 70, top: 280, width: 940, background: PAPER, padding: "52px 58px 44px", boxSizing: "border-box",
           boxShadow: "0 50px 100px rgba(0,0,0,.6), 0 10px 24px rgba(0,0,0,.4)", transform: `rotate(-1.6deg) translateY(${40 * settle}px)`, borderRadius: 4 }}>
           <div style={{ display: "flex", justifyContent: "space-between", fontFamily: GFONT, fontSize: 30, letterSpacing: 3, color: "#55524C", fontWeight: 500 }}>
             <span>PRESS RELEASE</span>
@@ -201,9 +215,9 @@ const Cheque: React.FC = () => {
   );
   return (
     <BrandDark>
-      <KLine from={idx("And", idx("hire."))} to={idx("back.")} keys={["only", "30"]} top={210} />
-      <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 56%" }}>
-        <div style={{ position: "absolute", left: 50, top: 840, width: 980, height: 470, background: "linear-gradient(135deg, #EEF3EE 0%, #E3EBE5 100%)", borderRadius: 14,
+      <Headline a={T_CHEQUE} top={250}>What a plumber <Pk>got back</Pk></Headline>
+      <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 45%" }}>
+        <div style={{ position: "absolute", left: 50, top: 600, width: 980, height: 470, background: "linear-gradient(135deg, #EEF3EE 0%, #E3EBE5 100%)", borderRadius: 14,
           boxShadow: "0 50px 100px rgba(0,0,0,.6), 0 10px 24px rgba(0,0,0,.4)", transform: `rotate(1.8deg) translateY(${40 * lerp(t, T_CHEQUE, T_CHEQUE + 0.35, 1, 0)}px)`, padding: "36px 46px", boxSizing: "border-box",
           border: "10px solid #D5E0D8" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
@@ -235,8 +249,8 @@ const Cheque: React.FC = () => {
 
 // ============ SIGNATURE: the lead-split diagram (1 lead -> 4 plumber phones), two states ============
 const PH_X = [168, 412, 668, 912]; // phone centres
-const PH_TOP = 1010, PH_W = 190, PH_H = 300;
-const NODE = { x: 540, y: 690 }; // bottom centre of the lead card
+const PH_TOP = 880, PH_W = 190, PH_H = 290;
+const NODE = { x: 540, y: 640 }; // bottom centre of the lead card
 const Phone: React.FC<{ x: number; label: string; you?: boolean; lit: number; ringAt?: number; dim?: number; screen?: React.ReactNode }> = ({ x, label, you, lit, ringAt, dim = 0, screen }) => {
   const t = useT();
   const shake = ringAt !== undefined && t >= ringAt && t < ringAt + 1.2 ? Math.sin((t - ringAt) * 60) * 4 * (1 - (t - ringAt) / 1.2) : 0;
@@ -278,7 +292,7 @@ const Lines: React.FC<{ draw: number[]; keep?: number; cut?: number }> = ({ draw
   </svg>
 );
 const LeadCard: React.FC<{ title: string; sub: string; head: string; pink?: boolean; enter: number }> = ({ title, sub, head, pink, enter }) => (
-  <div style={{ position: "absolute", left: 140, width: 800, top: 470, height: 220, background: "#FFFFFF", borderRadius: 30, boxShadow: pink ? "0 0 60px rgba(255,61,139,.35), 0 30px 70px rgba(0,0,0,.5)" : "0 30px 70px rgba(0,0,0,.5)",
+  <div style={{ position: "absolute", left: 140, width: 800, top: 420, height: 220, background: "#FFFFFF", borderRadius: 30, boxShadow: pink ? "0 0 60px rgba(255,61,139,.35), 0 30px 70px rgba(0,0,0,.5)" : "0 30px 70px rgba(0,0,0,.5)",
     border: pink ? `5px solid ${PINK}` : "5px solid #FFFFFF", padding: "26px 40px", boxSizing: "border-box", transform: `translateY(${30 * (1 - enter)}px) scale(${0.94 + 0.06 * enter})`, opacity: Math.min(1, 0.4 + enter) }}>
     <div style={{ fontFamily: GFONT, fontSize: 28, color: pink ? PINK : "#6b6b6b", letterSpacing: 2, fontWeight: 500 }}>{head}</div>
     <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 60, color: CHARCOAL, letterSpacing: -1, marginTop: 6 }}>{title}</div>
@@ -293,10 +307,10 @@ const SplitPaid: React.FC = () => {
   const z = lerp(t, T_SPLIT, T_FACE3, 1.0, 1.05, Easing.linear);
   return (
     <BrandDark>
-      {t < on("and", idx("plumbers,")) ? <KLine from={idx("Because")} to={idx("plumbers,")} keys={["one", "4"]} /> : <KLine from={idx("and", idx("plumbers,"))} to={idx("what.", idx("matter"))} keys={["paying"]} size={76} />}
+      <Headline a={T_SPLIT} size={80} sub="Source: Angi pro help center">One lead. <Pk>Up to 5 pros.</Pk></Headline>
       <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 55%" }}>
         <Lines draw={draw} />
-        <LeadCard head="HOMEADVISOR LEAD" title="Water heater leak" sub="New request · 4 pros matched" enter={sp(t, Math.max(T_SPLIT, t1 - 0.4))} />
+        <LeadCard head="HOMEADVISOR LEAD" title="Water heater leak" sub="Shared with up to 5 pros" enter={sp(t, Math.max(T_SPLIT, t1 - 0.4))} />
         {PH_X.map((x, i) => (
           <Phone key={i} x={x} label={LABELS[i]} you={i === 0} lit={draw[i]} ringAt={t4 + i * 0.07 + 0.3}
             screen={<div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
@@ -315,7 +329,7 @@ const SplitOwn: React.FC = () => {
   const z = lerp(t, T_SPLIT2, T_FACE4, 1.0, 1.05, Easing.linear);
   return (
     <BrandDark>
-      {t < on("And", idx("call.")) ? <KLine from={idx("Nobody")} to={idx("call.")} keys={["Nobody"]} size={96} top={230} /> : <KLine from={idx("And", idx("call."))} to={idx("well.")} keys={["nobody"]} size={76} />}
+      <Headline a={T_SPLIT2} size={80} sub="Your website + Google profile">Your call. <Pk>Nobody else’s.</Pk></Headline>
       <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 55%" }}>
         <Lines draw={[1, 1, 1, 1]} keep={0} cut={cut} />
         <LeadCard head="YOUR GOOGLE PROFILE" title="Incoming call" sub="Straight to your phone" pink enter={1} />
@@ -336,24 +350,25 @@ const OwnSite: React.FC = () => {
   const z = lerp(t, T_OWNSITE, T_SPLIT2, 1.0, 0.96, Easing.bezier(0.33, 0, 0.2, 1));
   return (
     <BrandStage a={T_OWNSITE} b={T_SPLIT2} breathe={0}>
-      <KLine from={idx("I'd")} to={idx("profile.")} dark={false} keys={["own", "website", "Google", "profile"]} size={76} top={190} />
+      <Headline a={T_OWNSITE} dark={false} size={80}>Your <Pk>own</Pk> website<br />+ Google profile</Headline>
       <AbsoluteFill style={{ transform: `scale(${z})` }}>
-        {/* phone with the real Plumbing by Paul mobile capture (Playwright, sharp, no blur) */}
-        <div style={{ position: "absolute", left: 80, top: 500, width: 520, height: 1060, borderRadius: 64, background: "#0B0B0B", padding: 14, boxSizing: "border-box", boxShadow: CARD_SHADOW,
+        {/* phone with our real client site (mobile capture, sharp, no blur, name masked) */}
+        <div style={{ position: "absolute", left: 120, top: 420, width: 400, height: 840, borderRadius: 56, background: "#0B0B0B", padding: 14, boxSizing: "border-box", boxShadow: CARD_SHADOW,
           transform: `translateY(${30 * lerp(t, T_OWNSITE, T_OWNSITE + 0.3, 1, 0)}px) rotate(-3deg)` }}>
           <div style={{ width: "100%", height: "100%", borderRadius: 48, overflow: "hidden", background: "white", position: "relative" }}>
-            <OffthreadVideo src={staticFile("e32/r14/paul_mobile_scroll.mp4")} muted playbackRate={0.55} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%" }} />
+            {/* v2: our client shown with NO name: logo, phone number, rating and the van/family photo masked with the site's own colours (still of the capture, never blurred) */}
+            <Img src={staticFile("e32/r14/site_masked.png")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%",
+              transform: `scale(${lerp(t, T_OWNSITE, T_SPLIT2, 1.0, 1.08, Easing.linear)})`, transformOrigin: "50% 20%" }} />
           </div>
         </div>
         {/* its Google Business Profile, as Google shows it (business name, rating, category, actions) */}
         {t >= tG ? (
-          <div style={{ position: "absolute", left: 500, top: 960, width: 540, background: "white", borderRadius: 30, boxShadow: "0 40px 90px rgba(20,20,20,.25), 0 8px 20px rgba(20,20,20,.12)",
+          <div style={{ position: "absolute", left: 480, top: 760, width: 540, background: "white", borderRadius: 30, boxShadow: "0 40px 90px rgba(20,20,20,.25), 0 8px 20px rgba(20,20,20,.12)",
             padding: "30px 34px", boxSizing: "border-box", fontFamily: GFONT, transform: `translateY(${60 * (1 - g)}px) rotate(2deg)`, opacity: Math.min(1, g * 2.5), border: `4px solid ${PINK}` }}>
             <div style={{ fontSize: 26, color: "#5f6368", letterSpacing: 1 }}>Google</div>
-            <div style={{ fontSize: 44, color: "#202124", fontWeight: 500, marginTop: 6 }}>Plumbing by Paul</div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8, fontSize: 30, color: "#5f6368" }}>
-              <span style={{ color: "#202124" }}>4.9</span><Stars size={28} /></div>
-            <div style={{ fontSize: 28, color: "#5f6368", marginTop: 6 }}>Plumber in St. Petersburg, FL</div>
+            {/* v2: no client name, no rating: a neutral brand-colour bar where the name sits */}
+            <div style={{ width: 330, height: 40, borderRadius: 10, background: "#216D91", marginTop: 12 }} />
+            <div style={{ fontSize: 30, color: "#5f6368", marginTop: 14 }}>Plumber</div>
             <div style={{ display: "flex", gap: 14, marginTop: 20 }}>
               {["Call", "Website", "Directions"].map((b, i) => (
                 <span key={i} style={{ padding: "10px 18px", borderRadius: 99, border: "2px solid #DADCE0", color: "#1A73E8", fontSize: 26, fontWeight: 500, background: i === 0 ? "#E8F0FE" : "white" }}>{b}</span>

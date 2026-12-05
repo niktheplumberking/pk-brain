@@ -94,7 +94,7 @@ const Headline: React.FC<{ a: number; text: React.ReactNode; color?: string; top
   const p = lerp(t, a, a + 0.25, 0, 1);
   return (
     <div style={{ position: "absolute", top, left: 40, right: 40, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: size, lineHeight: 1.02,
-      letterSpacing: -size * 0.035, color, transform: `translateY(${14 * (1 - p)}px)`, opacity: 0.3 + 0.7 * Math.min(1, p * 2) }}>{text}</div>
+      letterSpacing: -size * 0.035, color, transform: `translateY(${14 * (1 - p)}px)` }}>{text}</div>
   );
 };
 const Pk: React.FC<{ children: React.ReactNode }> = ({ children }) => <span style={{ color: PINK }}>{children}</span>;
@@ -303,7 +303,7 @@ const MissedCall: React.FC = () => {
 };
 const Answered: React.FC = () => {
   const tUp = at("picks") - 0.03;
-  const secs = (t: number) => t < tUp ? interpolate(t, [S6, tUp], [0, 4], clamp) : 4;
+  const secs = (t: number) => t < tUp ? interpolate(t, [S6, tUp], [0, 4], clamp) : 4 + (t - tUp); // answered: the talk time keeps running
   return (
     <Meter a={S6} b={S7} secs={secs} ringing={(t) => t < tUp}
       status={(t) => t < tUp ? { text: "Ringing…", color: "rgba(255,255,255,.6)" } : { text: "Answered: you get the job", color: WHITE }}
