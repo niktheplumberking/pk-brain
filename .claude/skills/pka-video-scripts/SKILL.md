@@ -46,6 +46,10 @@ Lesson: 6 Dubai scripts written in ~8 minutes from old notes, no new research. N
   and flag it to Nick before researching or scripting it.
 - Audience = owners of plumbing companies (B2B), English-speaking US/Canada market. Every reel is about a
   plumber's calls, jobs, money, Google. No lifestyle, no agency inside talk.
+- Every story, case, example and number in a script is about a PLUMBING company (Nick, 5 Dec 2026: an HVAC suspension case was
+  rejected). Other trades and niches are for study only (formats, creators), never the content. No plumbing source = no named case.
+- Rules learned from data beat older rules (Nick, 5 Dec): when fresh research or his reel numbers say an old rule is wrong, recommend
+  the change with the evidence. An occasional bold, debatable stance that sparks comments is fine; never write a script only for that.
 
 ## 3. Formats (Nick, 23 Nov: approved plan section 9 + clash 1 and 5)
 The three original formats (audit, educational, B-roll) are three of eight. Mixing is allowed (for example a
