@@ -1,0 +1,90 @@
+{
+ "video": "reel 12 v1",
+ "length_s": 45.14,
+ "beats": [
+  {
+   "start": 0.0,
+   "end": 3.56,
+   "label": "hook",
+   "text": "How many jobs is this plumber losing just because of this website?"
+  },
+  {
+   "start": 3.56,
+   "end": 4.82,
+   "label": "setup",
+   "text": "Let's actually take a look."
+  },
+  {
+   "start": 4.82,
+   "end": 8.34,
+   "label": "demo",
+   "text": "This is what a homeowner sees when they open their website."
+  },
+  {
+   "start": 8.34,
+   "end": 14.41,
+   "label": "claim",
+   "text": "If I was a homeowner from this plumber's local area, I wouldn't be really convinced or sold by the looks of the"
+  },
+  {
+   "start": 14.41,
+   "end": 15.01,
+   "label": "claim",
+   "text": "website."
+  },
+  {
+   "start": 15.01,
+   "end": 18.79,
+   "label": "announce",
+   "text": "Now you must be wondering, why would an old website cost actual jobs?"
+  },
+  {
+   "start": 18.79,
+   "end": 25.11,
+   "label": "claim",
+   "text": "Well, it's simply because if your website looks old like this one, people can think that your plumbing is as old"
+  },
+  {
+   "start": 25.11,
+   "end": 26.05,
+   "label": "claim",
+   "text": "as this website."
+  },
+  {
+   "start": 26.05,
+   "end": 28.89,
+   "label": "claim",
+   "text": "So they will most probably call the next guy down the road."
+  },
+  {
+   "start": 28.89,
+   "end": 31.03,
+   "label": "announce",
+   "text": "But how much is this website costing the plumber?"
+  },
+  {
+   "start": 31.03,
+   "end": 34.63,
+   "label": "steps",
+   "text": "Let's say they lose two jobs a week at $300 each."
+  },
+  {
+   "start": 34.63,
+   "end": 38.3,
+   "label": "payoff",
+   "text": "That is a little over $30,000 a year."
+  },
+  {
+   "start": 38.3,
+   "end": 44.38,
+   "label": "cta",
+   "text": "And trust me, a brand new website like this one right here costs far less than the old website is currently losing on a"
+  },
+  {
+   "start": 44.38,
+   "end": 45.14,
+   "label": "cta",
+   "text": "yearly basis."
+  }
+ ]
+}

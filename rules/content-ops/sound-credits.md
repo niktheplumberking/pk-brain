@@ -228,3 +228,8 @@ Library pass 30 Nov 2026 (sfx-library.md): fresh download of each library ID per
 | sfx32/r11/whoosh.mp3 | epidemic_sound:36d506f7 "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Story 11 (cut to canvas) |
 | sfx32/r11/click.mp3 | epidemic_sound:081238b1 "Generic UI Click" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Story 11 (selects number) |
 | sfx32/r11/ding.mp3 | epidemic_sound:dbfce0fc "Reception Desk Bell" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Story 11 ("yes") |
+| sfx32/r12/ (music bed) | epidemic_sound:a8cfce28 "Musical, Loop, Synth Sequence, Soft, Mellow" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Audit 12 |
+| sfx32/r12/ (shutter) | epidemic_sound:a0d92bb8 shutter | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Audit 12 (homeowner view flash) |
+| sfx32/r12/ (whoosh) | epidemic_sound:36d506f7 "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Audit 12 |
+| sfx32/r12/ (cash register) | epidemic_sound:6caad476 cash register | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Audit 12 ($31,200 lands) |
+| sfx32/r12/ (sparkle) | epidemic_sound:caaa5d4f sparkle | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Audit 12 (Paul card lights up) |
