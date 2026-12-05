@@ -52,8 +52,9 @@ def build(items, out):
         if it.get("prep") and it["prep"] != "Nothing":
             p = d.add_paragraph(); label(p, "Prep: "); p.add_run(it["prep"])
         p = d.add_paragraph(); label(p, f'Hook ({it["move"]}): '); p.add_run(it["hook"])
-        p = d.add_paragraph(); label(p, "Hook ref: ")
-        _link(p, url(it["ref"]), it.get("reflabel") or f'Watch: {it["move"].lower()}')
+        if it.get("ref"):  # Nick may delete a ref line in the live Doc; keep his version
+            p = d.add_paragraph(); label(p, "Hook ref: ")
+            _link(p, url(it["ref"]), it.get("reflabel") or f'Watch: {it["move"].lower()}')
         if it.get("figma"):
             p = d.add_paragraph(); label(p, "Figma task: "); p.add_run(it["figma"])
         if it.get("edit"):
