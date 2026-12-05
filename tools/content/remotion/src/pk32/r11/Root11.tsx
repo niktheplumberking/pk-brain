@@ -1,0 +1,7 @@
+import React from "react";
+import { Composition } from "remotion";
+import { R11, R11_FRAMES } from "./R11";
+// own entry for batch-2 reel #11 (isolation from other agents: render with src/pk32/r11/index.ts)
+export const Root11: React.FC = () => (
+  <Composition id="R11v1" component={R11} durationInFrames={R11_FRAMES} fps={30} width={1080} height={1920} />
+);

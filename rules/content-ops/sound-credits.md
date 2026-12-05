@@ -225,3 +225,7 @@ Library pass 30 Nov 2026 (sfx-library.md): fresh download of each library ID per
 | sfx32/r24/pop.mp3 | epidemic_sound:b359f164 bubble pop | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Educational 24 |
 | sfx32/r19/music_bed.flac | epidemic_sound:4fb27a1b "Musical, Loop, Jazz, Simple Beat, Piano, Bass" (music_jazz_piano_beat.mp3 looped x2 -> music_loop2.flac -> trimmed) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 19 (file source for row above) |
 | sfx32/r24/music_bed.flac | epidemic_sound:33a7ef20 "Musical, Loop, Soul, Funk, Rock, Guitar" (from 9.2 s) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Educational 24 v2 (replaces jazz bed) |
+| sfx32/r11/music_bed.flac | epidemic_sound:cc0832bf "Musical, Loop, Thriller, Underscore, Strings 02" (looped, high-pass 90 Hz) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Story 11 |
+| sfx32/r11/whoosh.mp3 | epidemic_sound:36d506f7 "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Story 11 (cut to canvas) |
+| sfx32/r11/click.mp3 | epidemic_sound:081238b1 "Generic UI Click" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Story 11 (selects number) |
+| sfx32/r11/ding.mp3 | epidemic_sound:dbfce0fc "Reception Desk Bell" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Story 11 ("yes") |

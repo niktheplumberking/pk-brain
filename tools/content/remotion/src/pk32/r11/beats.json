@@ -1,0 +1,60 @@
+{
+ "video": "reel 11 v1",
+ "length_s": 29.97,
+ "beats": [
+  {
+   "start": 0.0,
+   "end": 3.92,
+   "label": "hook",
+   "text": "I designed the plumber's whole website before he even paid me."
+  },
+  {
+   "start": 3.92,
+   "end": 6.6,
+   "label": "setup",
+   "text": "Most people would call that dumb but here's why I did it."
+  },
+  {
+   "start": 6.6,
+   "end": 12.4,
+   "label": "announce",
+   "text": "Since pretty much every agency nowadays tells to the plumber trust me I decided to stop pitching and to design the website myself."
+  },
+  {
+   "start": 12.4,
+   "end": 15.04,
+   "label": "demo",
+   "text": "With the plumber's name and phone number right at the top."
+  },
+  {
+   "start": 15.04,
+   "end": 16.52,
+   "label": "announce",
+   "text": "And here's what it taught me."
+  },
+  {
+   "start": 16.52,
+   "end": 21.95,
+   "label": "claim",
+   "text": "The design and upfront value started the conversation for me but I still needed that one call to get a final yes."
+  },
+  {
+   "start": 21.95,
+   "end": 23.32,
+   "label": "setup",
+   "text": "And I guess the same goes for you."
+  },
+  {
+   "start": 23.32,
+   "end": 29.57,
+   "label": "payoff",
+   "text": "That estimate that you gave to your customer is gonna open the doors for you but you still have to give them a follow-up call in order to close"
+  },
+  {
+   "start": 29.57,
+   "end": 29.97,
+   "label": "payoff",
+   "text": "the job."
+  }
+ ]
+}

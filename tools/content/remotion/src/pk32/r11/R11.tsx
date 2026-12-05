@@ -1,0 +1,369 @@
+// Batch 2 reel #11 "My story 1: I designed his site before he paid" (STORY), v1. Built 5 Dec 2026 on pk31 (lib31 + brand31).
+// Signature (this reel only): a Figma-style design canvas with a cursor and selection boxes on OUR real design work.
+// Real work shown: Plumber King's approved Figma design for a client homepage (file QbPRX8MU5AA6peTerdP5gg, page 45:562; screenshots
+// taken read-only through the Figma MCP on 5 Dec 2026): the whole-file overview (13 page sections, unreadable at this size), the
+// top of "Home - Desktop 1440" (utility bar + header), and the frames "H2 Router" and "H5 Services" (first row only). Per the brief
+// only the header, "What's going on at your place?" and "What we fix" are shown. The client's name/logo, phone numbers and licence
+// line are covered by clean brand-colour bars baked into the image (pink = name / number, charcoal = other identifiers); nothing
+// is blurred. No faces, no staff names. It is never framed as a client review and no client result is claimed.
+// Beats: hook face (slide-in + sit-down, filming-doc note) with the whole Figma file above his head -> face -> "TRUST ME" behind his
+// head (person matte) -> canvas: frames fill in ("design it myself") -> zoom: cursor selects the name, then the number -> face ->
+// canvas scrolls down the sections ("the design started the conversation") -> face with "1 CALL -> YES." above his head ->
+// face -> dark stage: his story vs the viewer's (DESIGN / 1 CALL / YES  vs  ESTIMATE / FOLLOW-UP / THE JOB).
+import React from "react";
+import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile, interpolate } from "remotion";
+import { WORDS } from "./words";
+import { SFX, MUSIC } from "./sfx";
+import { Cam, FONT, FPS, HAND, Shot, SfxTrack, clamp, easeInOut, easeOut, lerp, shotTransform, sp, useT } from "../../pk31/lib31";
+import { BrandDark, CHARCOAL, PINK } from "../../pk31/brand31";
+import { EnvSfx } from "../../pk31/ui31";
+
+const CAM = "e32/r11/cam.mp4";
+export const R11_FRAMES = 902; // 30.07 s: "job." ends 29.97 (natural end), 3 frames of tail
+const END = R11_FRAMES / FPS;
+const W = WORDS as unknown as { w: string; s: number; e: number }[];
+const idx = (w: string, from = 0) => { const k = W.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
+const at = (w: string, from = 0) => W[idx(w, from)].s;
+const on = (w: string, from = 0) => at(w, from) - 0.03;
+
+// ---------------------------------------------------------------- scene windows (from the words + the cut list in cut3/edl3.json)
+const T_CARD = on("website");               // 2.05 whole Figma file lands above his head
+const S2 = on("Most");                      // 3.89 face (footage cut at 3.80)
+const S3 = on("Since");                     // 6.57 TRUST ME behind him
+const S4 = on("decided");                   // 9.75 canvas (he says "I" at 9.72; scene cut lands on "decided")
+const S5 = on("With");                      // 12.37 zoom on the header
+const S6 = on("And", idx("top."));          // 15.01 face
+const S7 = on("The", idx("me.", 60));       // 16.49 canvas scrolls
+const S8 = on("but", idx("me", 70));        // 19.09 face, 1 CALL -> YES
+const S9 = on("And", idx("yes."));          // 21.92 face
+const S10 = on("That", idx("you."));        // 23.29 dark stage
+
+// ---------------------------------------------------------------- camera on the face shots (face x ~540, eyes y ~1010 seated)
+const SHOTS: Shot[] = [
+  { a: 0, b: S2, z: 1.0, x: 540, y: 960, push: { at: 0.9, d: 2.9, z: 1.05, why: "slow push as he sits down into the hook" } },
+  { a: S2, b: S3, z: 1.14, x: 540, y: 1010 },
+  { a: S3, b: S4, z: 1.0, x: 540, y: 960, push: { at: S3, d: S4 - S3, z: 1.03, why: "breathing push under TRUST ME (matte moves with it)" } },
+  { a: S6, b: S7, z: 1.14, x: 540, y: 1010, push: { at: S6, d: S7 - S6, z: 1.18, why: "lean in on 'here's what it taught me'" } },
+  { a: S8, b: S9, z: 1.0, x: 540, y: 960, push: { at: S8, d: S9 - S8, z: 1.04, why: "slow push to the YES" } },
+  { a: S9, b: S10, z: 1.14, x: 540, y: 1010 },
+];
+const faceAt = (t: number) => t < S4 || (t >= S6 && t < S7) || (t >= S8 && t < S10);
+
+// ---------------------------------------------------------------- captions: word by word, ONE y (1330), x 150-890, every scene
+const CAP_Y = 1330, CAP_SIZE = 76, CAP_L = 150, CAP_W = 740;
+const SPEC = ["I designed the plumber's", "whole website", "before he even *paid me.", "Most people would call", "that *dumb but",
+  "here's why I did it.", "Since pretty much every", "agency nowadays", "tells to the plumber", "*trust *me I decided", "to stop *pitching",
+  "and to design the", "website *myself.", "With the plumber's name", "and phone number", "right at the *top.", "And here's what",
+  "it taught me.", "The *design and upfront", "value started the", "conversation for me", "but I still needed", "that *one *call",
+  "to get a final *yes.", "And I guess the same", "goes for you.", "That *estimate that", "you gave to your customer",
+  "is gonna open the doors", "for you but you", "still have to give them", "a *follow-up *call", "in order to close the *job."];
+type Cap = { a: number; b: number; words: { i: number; key: boolean }[]; len: number };
+const CAPS: Cap[] = (() => {
+  let i = 0;
+  const cs = SPEC.map((line) => ({ a: 0, b: 0, len: line.replace(/\*/g, "").length, words: line.split(" ").map((tok) => {
+    const c = tok.replace(/^\*/, ""); if (W[i].w !== c) throw new Error(`caption mismatch ${c} vs ${W[i].w}`);
+    return { i: i++, key: tok.startsWith("*") };
+  }) }));
+  if (i !== W.length) throw new Error("captions do not cover every word");
+  cs.forEach((c, k) => { c.a = W[c.words[0].i].s - 0.03; });
+  cs.forEach((c, k) => { c.b = k + 1 < cs.length ? cs[k + 1].a : END; });
+  return cs;
+})();
+const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
+  const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
+}).join(", ");
+const Captions: React.FC = () => {
+  const t = useT();
+  const c = CAPS.find((x) => t >= x.a && t < x.b);
+  if (!c) return null;
+  const fs = Math.min(CAP_SIZE, Math.floor(1400 / c.len)); // one line always (long chunks set a little smaller)
+  return (
+    <div style={{ position: "absolute", left: CAP_L, width: CAP_W, top: CAP_Y, transform: "translateY(-50%)", display: "flex", flexWrap: "nowrap",
+      justifyContent: "center", fontFamily: FONT, fontWeight: 800, fontSize: fs, letterSpacing: -1.2, lineHeight: 1.08, whiteSpace: "nowrap" }}>
+      {c.words.map((w) => {
+        const s = W[w.i].s - 0.03;
+        const p = sp(t, s, { damping: 14, stiffness: 320, mass: 0.45 });
+        return (
+          <span key={w.i} style={{ margin: `0 ${fs * 0.12}px`, color: w.key ? PINK : "#FFFFFF", opacity: t < s ? 0 : Math.min(1, p * 2.5),
+            display: "inline-block", transform: `translateY(${(1 - p) * 14}px) scale(${0.86 + 0.14 * p})`,
+            textShadow: `${ring(3.5, CHARCOAL)}, 0 6px 16px rgba(0,0,0,.45)` }}>{W[w.i].w}</span>
+        );
+      })}
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------- shared pieces
+/** one headline per scene, charcoal (or white on dark) Urbanist 900, the *word in pink; lands on its scene's first frame */
+const Headline: React.FC<{ a: number; text: string; y: number; size?: number; dark?: boolean }> = ({ a, text, y, size = 78, dark = false }) => {
+  const t = useT();
+  const p = sp(t, a, { damping: 16, stiffness: 240, mass: 0.6 });
+  return (
+    <div style={{ position: "absolute", left: 60, right: 60, top: y, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: size,
+      lineHeight: 1.02, letterSpacing: -2, color: dark ? "#FFFFFF" : CHARCOAL, opacity: Math.min(1, p * 2), transform: `translateY(${(1 - p) * 26}px)` }}>
+      {text.split(" ").map((w, k) => (
+        <span key={k} style={{ color: w.startsWith("*") ? PINK : undefined }}>{w.replace(/^\*/, "")}{" "}</span>
+      ))}
+    </div>
+  );
+};
+/** the OS arrow cursor, tip at (x, y) in screen px */
+const Cursor: React.FC<{ x: number; y: number; press?: number }> = ({ x, y, press = 0 }) => (
+  <svg width={54} height={74} viewBox="0 0 18 25" style={{ position: "absolute", left: x - 2, top: y - 2, transform: `scale(${1 - 0.12 * press})`, transformOrigin: "2px 2px",
+    filter: "drop-shadow(0 4px 6px rgba(0,0,0,.35))" }}>
+    <path d="M1 1 L1 19 L5.6 14.8 L8.6 22 L11.6 20.7 L8.7 13.7 L15 13.7 Z" fill="#111" stroke="#fff" strokeWidth={1.5} strokeLinejoin="round" />
+  </svg>
+);
+const FIG_BLUE = "#0D99FF"; // Figma's selection blue
+/** Figma selection: 2 px blue box, 4 white handles, the size pill under it (screen px) */
+const Selection: React.FC<{ x: number; y: number; w: number; h: number; p: number; size: string }> = ({ x, y, w, h, p, size }) => {
+  if (p <= 0) return null;
+  const hd = 14;
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, opacity: Math.min(1, p * 3) }}>
+      <div style={{ position: "absolute", inset: -3, border: `4px solid ${FIG_BLUE}` }} />
+      {[[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v], k) => (
+        <div key={k} style={{ position: "absolute", left: u * w - hd / 2 - 1, top: v * h - hd / 2 - 1, width: hd, height: hd, background: "#fff", border: `3px solid ${FIG_BLUE}` }} />
+      ))}
+      <div style={{ position: "absolute", left: "50%", top: h + 18, transform: "translateX(-50%)", background: FIG_BLUE, color: "#fff", fontFamily: FONT,
+        fontWeight: 700, fontSize: 30, padding: "4px 12px", borderRadius: 6, whiteSpace: "nowrap" }}>{size}</div>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------- S1: the whole Figma file lands above his head
+const OverviewCard: React.FC = () => {
+  const t = useT();
+  if (t < T_CARD || t >= S2) return null;
+  const p = sp(t, T_CARD, { damping: 15, stiffness: 190, mass: 0.7 });
+  const drift = lerp(t, T_CARD, S2, 1.0, 1.06, easeInOut);
+  const W0 = 960, H0 = Math.round(W0 * 1627 / 5000);
+  return (
+    <>
+      <div style={{ position: "absolute", left: 60, top: 170, width: W0, height: H0, borderRadius: 22, overflow: "hidden", background: "#F5F5F5",
+        boxShadow: "0 30px 70px rgba(20,20,20,.35), 0 0 0 6px #FFFFFF", opacity: Math.min(1, p * 2),
+        transform: `translateY(${(1 - p) * -140}px) rotate(${(1 - p) * -3}deg)` }}>
+        <Img src={staticFile("e32/r11/overview.jpg")} style={{ width: W0, height: H0, transform: `scale(${drift})`, transformOrigin: "40% 30%" }} />
+      </div>
+      <Headline a={on("before")} text="BEFORE HE *PAID" y={170 + H0 + 34} size={84} />
+    </>
+  );
+};
+
+// ---------------------------------------------------------------- S3: TRUST ME behind his head (person matte on top)
+const MATTE_F0 = 195; // matte webm = cam frames 195-296
+const TrustBehind: React.FC = () => {
+  const t = useT();
+  const a = on("agency"), fill = on("trust");
+  const p = sp(t, a, { damping: 17, stiffness: 160, mass: 0.8 });
+  const f = sp(t, fill, { damping: 12, stiffness: 300, mass: 0.5 });
+  const z = lerp(t, a, S4, 0.96, 1.04, easeInOut);
+  const line = (txt: string, top: number) => (
+    <div style={{ position: "absolute", left: 0, right: 0, top, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 300, lineHeight: 1,
+      letterSpacing: -10, color: f > 0 ? `rgba(255,61,139,${Math.min(1, f * 1.5)})` : "rgba(0,0,0,0)", WebkitTextStroke: `6px ${f > 0.5 ? PINK : CHARCOAL}` }}>{txt}</div>
+  );
+  return (
+    <AbsoluteFill style={{ opacity: Math.min(1, p * 2), transform: `scale(${z * (1 + 0.06 * Math.sin(Math.PI * Math.min(1, f)))})`, transformOrigin: "50% 40%" }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 250, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 92, color: CHARCOAL }}>
+        what every agency says:</div>
+      {line("TRUST", 370)}
+      {line("ME.", 650)}
+    </AbsoluteFill>
+  );
+};
+const MatteCam: React.FC = () => {
+  const t = useT();
+  const s = SHOTS.find((k) => t >= k.a && t < k.b);
+  if (!s) return null;
+  return (
+    <AbsoluteFill style={{ transformOrigin: "0 0", transform: shotTransform(s, t) }}>
+      <Sequence from={MATTE_F0} layout="none">
+        <OffthreadVideo src={staticFile("e32/r11/matte_trust.webm")} transparent muted style={{ width: 1080, height: 1920 }} />
+      </Sequence>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- the design canvas (one continuous object for S4, S5, S7)
+// canvas units = design px of the 1440 frame. Frames: F1 = top of "Home - Desktop 1440" (utility bar + header, 0-128),
+// F2 = "H2 Router" (0-530), F3 = "H5 Services" (0-760, heading + first row). Gaps of 160 between frames, as on a Figma page.
+const F1 = { y: 0, h: 128 }, F2 = { y: 288, h: 530 }, F3 = { y: 978, h: 760 };
+type CamS = { cx: number; cy: number; z: number };
+const YC = 800; // screen y of the camera centre (graphics live in y 285-1262; captions below)
+const V_ALL: CamS = { cx: 720, cy: 869, z: 0.54 };
+const V_LOGO: CamS = { cx: 330, cy: 92, z: 1.75 };
+const V_PHONE: CamS = { cx: 1060, cy: 86, z: 1.75 };
+const V_TOP: CamS = { cx: 720, cy: 150, z: 0.7 };
+const V_F2: CamS = { cx: 720, cy: F2.y + 265, z: 0.7 };
+const V_F3: CamS = { cx: 720, cy: F3.y + 400, z: 0.68 };
+const mix = (a: CamS, b: CamS, p: number, dip = 0): CamS => ({ cx: a.cx + (b.cx - a.cx) * p, cy: a.cy + (b.cy - a.cy) * p, z: (a.z + (b.z - a.z) * p) * (1 - dip * Math.sin(Math.PI * p)) });
+const T_F1 = on("pitching"), T_F2 = on("design", idx("and", idx("pitching"))), T_F3 = on("website", idx("pitching")), T_IN = on("myself.");
+const T_SEL1 = at("name") - 0.06, T_PAN = on("and", idx("name")), T_SEL2 = at("phone") + 0.04, T_OUT = on("right");
+const canvasCam = (t: number): CamS => {
+  if (t < S6) {
+    if (t < T_IN) return { ...V_ALL, z: V_ALL.z * lerp(t, S4, T_IN, 1, 1.04, easeInOut) };
+    if (t < T_PAN) return mix({ ...V_ALL, z: V_ALL.z * 1.04 }, V_LOGO, lerp(t, T_IN, T_IN + 0.62, 0, 1, easeInOut));
+    if (t < T_OUT) return mix(V_LOGO, V_PHONE, lerp(t, T_PAN, T_PAN + 0.4, 0, 1, easeInOut), 0.25);
+    const c = mix(V_PHONE, V_TOP, lerp(t, T_OUT, T_OUT + 0.55, 0, 1, easeInOut));
+    return { ...c, z: c.z * lerp(t, T_OUT + 0.55, S6, 1, 1.04, easeInOut) };
+  }
+  // S7: scroll down through the sections while he says the design started the conversation
+  const a1 = S7 + 0.25, a2 = on("started"), a3 = on("conversation");
+  if (t < a2) return mix(V_TOP, V_F2, lerp(t, a1, a1 + 0.7, 0, 1, easeInOut));
+  const c = mix(V_F2, V_F3, lerp(t, a2, a3 + 0.3, 0, 1, easeInOut));
+  return { ...c, z: c.z * lerp(t, a3 + 0.3, S8, 1, 1.05, easeInOut) };
+};
+const toScreen = (c: CamS, x: number, y: number) => ({ x: 540 + (x - c.cx) * c.z, y: YC + (y - c.cy) * c.z });
+const FrameBox: React.FC<{ y: number; h: number; label: string; fillAt: number; children: React.ReactNode }> = ({ y, h, label, fillAt, children }) => {
+  const t = useT();
+  const p = lerp(t, fillAt, fillAt + 0.3, 0, 1);
+  return (
+    <div style={{ position: "absolute", left: 0, top: y, width: 1440, height: h }}>
+      <div style={{ position: "absolute", left: 0, top: -44, fontFamily: FONT, fontWeight: 600, fontSize: 30, color: "#7A7A7A", whiteSpace: "nowrap" }}>{label}</div>
+      <div style={{ position: "absolute", inset: 0, background: "#FFFFFF", boxShadow: "0 2px 10px rgba(0,0,0,.08)", overflow: "hidden" }}>
+        <div style={{ position: "absolute", inset: 0, opacity: p, transform: `translateY(${(1 - p) * 30}px)` }}>{children}</div>
+      </div>
+    </div>
+  );
+};
+const Canvas: React.FC = () => {
+  const t = useT();
+  const c = canvasCam(t);
+  // cursor path (screen px): during the build it visits each frame as it fills, then rides to the logo and the phone
+  const scr = (x: number, y: number) => toScreen(c, x, y);
+  let cur = scr(1300, 900);
+  const path: [number, number, number][] = [[S4, 1300, 1500], [T_F1, 900, 60], [T_F2, 1000, 520], [T_F3, 1100, 1300], [T_IN, 1100, 1300],
+    [T_SEL1 - 0.25, 182, 94], [T_PAN, 182, 94], [T_SEL2 - 0.12, 1200, 84], [S6, 1200, 84]];
+  if (t < S6) {
+    for (let k = 0; k < path.length - 1; k++) {
+      const [a, x0, y0] = path[k], [b, x1, y1] = path[k + 1];
+      if (t >= a && t < b) {
+        const q = lerp(t, a, Math.min(b, a + 0.45), 0, 1, easeInOut);
+        cur = scr(x0 + (x1 - x0) * q, y0 + (y1 - y0) * q);
+      }
+    }
+  }
+  const press = (a: number) => (t >= a && t < a + 0.14 ? 1 : 0);
+  const sel1 = t >= T_SEL1 && t < S6 ? sp(t, T_SEL1, { damping: 20, stiffness: 400, mass: 0.4 }) : 0;
+  const sel2 = t >= T_SEL2 && t < S6 ? sp(t, T_SEL2, { damping: 20, stiffness: 400, mass: 0.4 }) : 0;
+  const L = toScreen(c, 118, 34), P = toScreen(c, 1142, 60);
+  const lab = (x: number, y: number, w: number, h: number, txt: string, fs: number) => (
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center",
+      fontFamily: FONT, fontWeight: 900, fontSize: fs, lineHeight: 1.0, color: "#FFFFFF", letterSpacing: 0.5 }}>{txt}</div>
+  );
+  return (
+    <AbsoluteFill style={{ background: "#F5F5F5" }}>
+      {/* the canvas lives in y 285-1262 so it never runs under the caption line */}
+      <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1262, overflow: "hidden",
+        WebkitMaskImage: "linear-gradient(rgba(0,0,0,0) 315px, #000 370px, #000 1200px, rgba(0,0,0,0) 1262px)" }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: 1440, height: 1800, transformOrigin: "0 0",
+          transform: `translate(${540 - c.cx * c.z}px, ${YC - c.cy * c.z}px) scale(${c.z})` }}>
+          <FrameBox y={F1.y} h={F1.h} label="Home - Desktop 1440" fillAt={T_F1}>
+            <div style={{ position: "absolute", left: 0, top: 0, width: 1440, height: 128, overflow: "hidden" }}>
+              <Img src={staticFile("e32/r11/hero_masked.png")} style={{ width: 1440, height: 1400 }} />
+            </div>
+          </FrameBox>
+          <FrameBox y={F2.y} h={F2.h} label="H2 Router" fillAt={T_F2}>
+            <Img src={staticFile("e32/r11/h2_router.png")} style={{ width: 1440, height: 530 }} />
+          </FrameBox>
+          <FrameBox y={F3.y} h={F3.h} label="H5 Services" fillAt={T_F3}>
+            <Img src={staticFile("e32/r11/h5_services.png")} style={{ width: 1440, height: 760 }} />
+          </FrameBox>
+        </div>
+        {/* labels on the masks (screen px so they stay sharp) */}
+        {t >= T_F1 && t < S6 ? lab(L.x, L.y, 128 * c.z, 120 * c.z, "HIS NAME", Math.max(12, 30 * c.z)) : null}
+        {t >= T_F1 && t < S6 ? lab(P.x, P.y, 168 * c.z, 48 * c.z, "HIS NUMBER", Math.max(10, 25 * c.z)) : null}
+        {t >= S7 ? lab(L.x, L.y, 128 * c.z, 120 * c.z, "HIS NAME", Math.max(12, 30 * c.z)) : null}
+        {t >= S7 ? lab(P.x, P.y, 168 * c.z, 48 * c.z, "HIS NUMBER", Math.max(10, 25 * c.z)) : null}
+        <Selection x={L.x} y={L.y} w={128 * c.z} h={120 * c.z} p={sel1} size="128 × 120" />
+        <Selection x={P.x} y={P.y} w={168 * c.z} h={48 * c.z} p={sel2} size="168 × 48" />
+        {t < S6 ? <Cursor x={cur.x} y={cur.y} press={press(T_SEL1) + press(T_SEL2)} /> : null}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+// ---------------------------------------------------------------- S8: 1 CALL -> YES. in the wall space above his head
+const OneCall: React.FC = () => {
+  const t = useT();
+  const a = S8, y = on("yes.");
+  const p = sp(t, a, { damping: 16, stiffness: 220, mass: 0.6 });
+  const q = sp(t, y, { damping: 11, stiffness: 320, mass: 0.5 });
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 300, textAlign: "center", fontFamily: FONT, fontWeight: 900, lineHeight: 0.95 }}>
+      <div style={{ fontSize: 190, letterSpacing: -6, color: CHARCOAL, opacity: Math.min(1, p * 2), transform: `translateY(${(1 - p) * 30}px)` }}>1 CALL</div>
+      <div style={{ fontSize: 210, letterSpacing: -6, color: PINK, opacity: t < y ? 0 : Math.min(1, q * 2), transform: `scale(${0.7 + 0.3 * q})`,
+        textShadow: "0 10px 40px rgba(255,61,139,.45)" }}>= YES.</div>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------- S10: his story vs the viewer's (dark stage)
+const Node: React.FC<{ x: number; y: number; text: string; a: number; dim?: boolean; hot?: boolean }> = ({ x, y, text, a, dim, hot }) => {
+  const t = useT();
+  const p = sp(t, a, { damping: 15, stiffness: 260, mass: 0.55 });
+  if (t < a) return null;
+  return (
+    <div style={{ position: "absolute", left: x - 260, width: 520, top: y, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 84,
+      letterSpacing: -2, color: hot ? PINK : "#FFFFFF", opacity: (dim ? 0.42 : 1) * Math.min(1, p * 2), transform: `translateY(${(1 - p) * 30}px) scale(${0.85 + 0.15 * p})`,
+      textShadow: hot ? "0 0 40px rgba(255,61,139,.6)" : undefined }}>{text}</div>
+  );
+};
+const Arrow: React.FC<{ x: number; y0: number; y1: number; a: number; dim?: boolean }> = ({ x, y0, y1, a, dim }) => {
+  const t = useT();
+  const p = lerp(t, a, a + 0.35, 0, 1);
+  if (p <= 0) return null;
+  const y = y0 + (y1 - y0) * p;
+  return (
+    <svg width={80} height={1920} style={{ position: "absolute", left: x - 40, top: 0, opacity: dim ? 0.42 : 1 }}>
+      <line x1={40} y1={y0} x2={40} y2={y} stroke={dim ? "#FFFFFF" : PINK} strokeWidth={8} strokeLinecap="round" />
+      {p > 0.95 ? <path d={`M18 ${y1 - 22} L40 ${y1} L62 ${y1 - 22}`} stroke={dim ? "#FFFFFF" : PINK} strokeWidth={8} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
+    </svg>
+  );
+};
+const Story: React.FC = () => {
+  const t = useT();
+  const z = lerp(t, S10, END, 1.0, 1.04, easeInOut);
+  const LX = 280, RX = 790, R1 = 470, R2 = 720, R3 = 970;
+  return (
+    <BrandDark>
+      <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 40%" }}>
+        <Headline a={S10} text="SAME FOR *YOU" y={150} size={96} dark />
+        <div style={{ position: "absolute", left: LX - 200, width: 400, top: 330, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 88, color: "rgba(255,255,255,.55)" }}>me</div>
+        <div style={{ position: "absolute", left: RX - 200, width: 400, top: 330, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 88, color: PINK }}>you</div>
+        <Node x={LX} y={R1} text="DESIGN" a={S10} dim />
+        <Arrow x={LX} y0={R1 + 105} y1={R2 - 15} a={S10} dim />
+        <Node x={LX} y={R2} text="1 CALL" a={S10} dim />
+        <Arrow x={LX} y0={R2 + 105} y1={R3 - 15} a={S10} dim />
+        <Node x={LX} y={R3} text="YES" a={S10} dim />
+        <Node x={RX} y={R1} text="ESTIMATE" a={on("estimate")} />
+        <Arrow x={RX} y0={R1 + 105} y1={R2 - 15} a={on("open")} />
+        <Node x={RX} y={R2} text="FOLLOW-UP" a={on("follow-up")} />
+        <Arrow x={RX} y0={R2 + 105} y1={R3 - 15} a={on("order")} />
+        <Node x={RX} y={R3} text="THE JOB" a={on("close")} hot />
+      </AbsoluteFill>
+    </BrandDark>
+  );
+};
+
+// ---------------------------------------------------------------- composition
+export const R11: React.FC = () => {
+  const t = useT();
+  return (
+    <AbsoluteFill style={{ background: CHARCOAL }}>
+      {faceAt(t) ? <Cam src={CAM} shots={SHOTS} /> : null}
+      {t >= S3 && t < S4 ? <><TrustBehind /><MatteCam /></> : null}
+      <OverviewCard />
+      {t >= S4 && t < S6 ? <Canvas /> : null}
+      {t >= S4 && t < S5 ? <Headline a={S4} text="NO PITCH. I *DESIGNED IT." y={150} size={78} /> : null}
+      {t >= S5 && t < S6 ? <Headline a={S5} text="*NAME + *NUMBER ON TOP" y={150} size={74} /> : null}
+      {t >= S7 && t < S8 ? <><Canvas /><Headline a={S7} text="THE *DESIGN STARTED IT" y={150} size={80} /></> : null}
+      {t >= S8 && t < S9 ? <OneCall /> : null}
+      {t >= S10 ? <Story /> : null}
+      <Captions />
+      <Audio src={staticFile("e32/r11/voice.wav")} />
+      <EnvSfx rows={MUSIC} dir="sfx32/r11" />
+      <SfxTrack rows={SFX} dir="sfx32/r11" />
+    </AbsoluteFill>
+  );
+};
