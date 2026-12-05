@@ -1,8 +1,8 @@
 [
- {"t": 2.40, "file": "boom_reveal.mp3", "under": 10, "dur": 0.79, "why": "the giant $130 lands behind his head (hook number)"},
- {"t": 6.47, "file": "whoosh_transition.mp3", "under": 10, "dur": 1.2, "why": "white flash into the math canvas (chapter change 1)"},
- {"t": 8.56, "file": "click_ui.mp3", "under": 10, "why": "the cursor clicks the plumbing ad on 'click'"},
- {"t": 16.40, "file": "cash_register.mp3", "under": 10, "why": "'~$130 per lead' lands (the money moment)"},
- {"t": 20.68, "file": "wrong_buzzer.mp3", "under": 10, "dur": 0.75, "why": "'booked job' gets struck out on 'booked': a lead is not a job"},
- {"t": 28.22, "file": "notify_message.mp3", "under": 10, "why": "the first incoming call pops by the Maps pin on 'continue'"}
+ {"t": 2.30, "file": "boom_reveal.mp3", "under": 10, "dur": 0.79, "why": "the giant $130 lands behind his head (hook number)"},
+ {"t": 6.42, "file": "whoosh_transition.mp3", "under": 10, "not_before": 6.25, "dur": 1.0, "why": "white flash into the math canvas (chapter change 1); v3 starts after 'single phone call'"},
+ {"t": 8.46, "file": "click_ui.mp3", "under": 10, "why": "the cursor clicks the plumbing ad on 'click'"},
+ {"t": 16.30, "file": "cash_register.mp3", "under": 10, "why": "'~$130 per lead' lands (the money moment)"},
+ {"t": 20.58, "file": "wrong_buzzer.mp3", "under": 10, "dur": 0.75, "why": "'booked job' gets struck out on 'booked': a lead is not a job"},
+ {"t": 28.12, "file": "notify_message.mp3", "under": 10, "why": "the first incoming call pops by the Maps pin on 'continue'"}
 ]

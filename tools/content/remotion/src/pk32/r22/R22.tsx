@@ -1,8 +1,8 @@
 // Batch 2 reel #22 "Money 1: what one Google Ads lead costs" (MONEY MATH), v1, built 5 Dec 2026.
 // Visual idea (plan 2026-12-05-batch2-ideas.md): the number is BUILT step by step on one dark canvas that a virtual camera
 // travels down (M8I continuous canvas): ad click -> $10 -> 8 leads / 100 clicks / $1,000 -> $1,000 / 8 = $125 ~ $130 per lead
-// -> 1 lead is not a booked job -> ads switched off, calls line drops to 0. Then the white chapter: our real work (United
-// Plumbing areas page, no people) and a Maps pin that keeps ringing. Hook: a giant "$130" BEHIND his head (N21, RVM matte).
+// -> 1 lead is not a booked job -> ads switched off, calls line drops to 0. Then the white chapter: our real work (v3: the
+// Plumbing by Paul homepage, no people, logo covered) and a Maps pin that keeps ringing. Hook: a giant "$130" BEHIND his head (N21, RVM matte).
 // CTA: "comment GOOGLE" above his head in the wall space. Every time comes from the word timings (words.ts) and the footage cuts
 // of the cut2 re-cut (frames 323, 501, 761, 951, 1001). Voice untouched (loudness.sh after render).
 import React from "react";
@@ -14,14 +14,13 @@ import {
   SfxTrack, FlashDip, PhoneGlyph,
 } from "../../pk31/lib31";
 import { BrandDark, BrandStage, CARD_SHADOW, CHARCOAL, PINK } from "../../pk31/brand31";
-import { BrowserWindowP } from "../../pk31/realsites31";
 import { EnvSfx } from "../../pk31/ui31";
 
 const W = WORDS as unknown as Word[];
 const CAM = "e32/r22/cam.mp4";
-export const R22_FRAMES = 1029; // v2 re-cut (cut3)
+export const R22_FRAMES = 1031; // v3 cut4 = cut3 minus 3 head frames (voice within 0.1 s of frame 0) plus 5 source frames after "situation." (natural tail)
 const END = R22_FRAMES / FPS; // 35.6
-const F = (f: number) => f / FPS;
+const F = (f: number) => (f - 3) / FPS; // frame numbers below are cut3 frames; cut4 starts 3 frames later
 const snap = (t: number) => Math.round(t * FPS) / FPS;
 const idx = (w: string, from = 0) => { const k = W.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => W[idx(w, from)].s;
@@ -51,12 +50,12 @@ const SHOTS: Shot[] = [
 // chapter and the dark canvas; a spoken word goes to full white ONCE (key words pink). Canvas content stays above y ~1250.
 // The CTA chunk "comment the word GOOGLE," is hidden: the big CTA graphic carries those words (GOOGLE shown once).
 const CAP_Y = 1350;
-const CHUNK_SPEC = [
+const CHUNK_SPEC = [ // v3: shorter chunks so every line stays inside x 180..900 (reviewer: right edge <= 900)
   "One Google Ads lead", "costs plumbers around", "*$130,", "and honestly,", "that is a lot", "of money for a", "single phone call.",
-  "So let's actually do", "the math here.", "One click on a plumbing", "ad costs about *$10,", "and only eight out", "of 100 clicks",
-  "turn into an actual lead,", "and trust me, that's", "not even the worst part.", "That *$130", "only gets you one", "lead and not even",
-  "a booked job,", "and the moment you stop", "paying for the ad spend,", "the calls stop coming", "in as well.", "But if you had your",
-  "own website to rank", "higher on Google,", "your Google Maps would", "continue getting you", "the calls organically.",
+  "So let's actually do", "the math here.", "One click on a", "plumbing ad costs", "about *$10,", "and only eight out", "of 100 clicks",
+  "turn into an", "actual lead,", "and trust me,", "that's not even", "the worst part.", "That *$130", "only gets you one", "lead and not even",
+  "a booked job,", "and the moment", "you stop paying", "for the ad spend,", "the calls stop coming", "in as well.", "But if you had your",
+  "own website to rank", "higher on Google,", "your Google Maps", "would continue", "getting you the calls", "organically.",
   "~Now if you comment the word GOOGLE,", "I'll check your Google", "Maps situation.",
 ];
 type Chk = { a: number; b: number; ids: number[]; keys: boolean[]; hide: boolean };
@@ -73,7 +72,9 @@ const CHUNKS: Chk[] = (() => {
   out.forEach((c, k) => { c.b = k + 1 < out.length ? out[k + 1].a : END; });
   return out;
 })();
-const CAP_SIZE = 74;
+const CAP_SIZE = 68; // v3: every chunk <= 720 px wide (x 180..900), measured with the R22caps sheet
+export const CAP_SIZE_PX = CAP_SIZE;
+export const CAP_CHUNK_TEXT = CHUNK_SPEC.filter((l) => !l.startsWith("~")).map((l) => l.replace(/\*/g, ""));
 const outline = (px: number) => Array.from({ length: 16 }, (_, k) => { const an = (k / 16) * Math.PI * 2; return `${(Math.cos(an) * px).toFixed(2)}px ${(Math.sin(an) * px).toFixed(2)}px 0 #141414`; }).join(", ");
 const CAP_SHADOW = `${outline(3.5)}, 0 6px 16px rgba(0,0,0,.55)`;
 const Captions: React.FC = () => {
@@ -132,7 +133,7 @@ const FaceLayer: React.FC = () => {
         <>
           <HookNumber />
           {/* person matte (RVM, cam frames 0-201) on top of the number = the number sits behind his head */}
-          <Sequence from={0} durationInFrames={202} layout="none">
+          <Sequence from={-3} durationInFrames={202} layout="none">
             <AbsoluteFill><OffthreadVideo src={staticFile("e32/r22/person_hook.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
           </Sequence>
         </>
@@ -256,8 +257,9 @@ const MathCanvas: React.FC = () => {
   );
   return (
     <BrandDark>
-      {/* the canvas fades out under the IG top band, so rows that scroll away never sit cut at the top edge */}
-      <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(180deg, transparent 0px, transparent 200px, #000 320px)", maskImage: "linear-gradient(180deg, transparent 0px, transparent 200px, #000 320px)" }}>
+      {/* the canvas fades out under the IG top band (rows that scroll away never sit cut at the top edge) and, v3, above the caption
+          band (y 1240+): nothing on the canvas ever passes behind or through the captions, even mid-pan */}
+      <AbsoluteFill style={{ WebkitMaskImage: "linear-gradient(180deg, transparent 0px, transparent 200px, #000 320px, #000 1180px, transparent 1240px)", maskImage: "linear-gradient(180deg, transparent 0px, transparent 200px, #000 320px, #000 1180px, transparent 1240px)" }}>
       <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 4800, transform: `translateY(${-y}px)`, filter: blur > 0.3 ? `blur(${blur.toFixed(2)}px)` : undefined }}>
         {/* station 0: the title + the ad click + "1 click = $10" */}
         <div style={{ position: "absolute", top: 330, left: 0, right: 0, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 130, color: "white", lineHeight: 1 }}>
@@ -295,20 +297,23 @@ const MathCanvas: React.FC = () => {
         </div>
 
         {/* station 2: the division, written by hand, then the rounded answer lands on "That $130" */}
-        <div style={{ position: "absolute", top: 2080, left: 0, right: 0, textAlign: "center" }}>
-          <div style={{ display: "inline-block", fontFamily: HAND, fontWeight: 700, fontSize: 104, color: "white", clipPath: `inset(-20% ${(1 - write) * 100}% -20% 0)` }}>
-            $1,000 ÷ 8 leads = $125
+        {/* v3 (reviewer): ONE honest route to his spoken "$130": the published plumbing cost per lead (LocaliQ 2025 benchmarks,
+            median $129.02), rounded. No "$1,000 / 8 = $125" line (it contradicted the $130). */}
+        <div style={{ position: "absolute", top: 2030, left: 0, right: 0, textAlign: "center" }}>
+          <div style={{ display: "inline-block", fontFamily: HAND, fontWeight: 700, fontSize: 96, color: "white", lineHeight: 1.15, clipPath: `inset(-20% ${(1 - write) * 100}% -20% 0)` }}>
+            plumbers pay $129.02
           </div>
-          <div style={{ marginTop: 40, fontFamily: FONT, fontWeight: 900, color: PINK, lineHeight: 1, opacity: t >= t130 ? 1 : 0,
+          <div style={{ marginTop: 18, fontFamily: FONT, fontWeight: 900, color: PINK, lineHeight: 1, opacity: t >= t130 ? 1 : 0,
             transform: `scale(${0.7 + 0.3 * p130})`, textShadow: `0 0 ${46 * p130}px rgba(255,61,139,.42)` }}>
-            <span style={{ fontSize: 180, verticalAlign: "top", position: "relative", top: 40, marginRight: 18, fontWeight: 800 }}>≈</span>
-            <span style={{ fontSize: 300, letterSpacing: -12 }}>$130</span>
+            <span style={{ fontSize: 160, verticalAlign: "top", position: "relative", top: 34, marginRight: 16, fontWeight: 800 }}>≈</span>
+            <span style={{ fontSize: 260, letterSpacing: -10 }}>$130</span>
           </div>
-          <div style={{ marginTop: 6, fontFamily: FONT, fontWeight: 800, fontSize: 92, color: "white", letterSpacing: -2, opacity: t >= t130 + 0.45 ? 1 : 0, transform: `translateY(${20 * (1 - lerp(t, t130 + 0.45, t130 + 0.75, 0, 1))}px)` }}>per lead</div>
+          <div style={{ marginTop: 4, fontFamily: FONT, fontWeight: 800, fontSize: 80, color: "white", letterSpacing: -2, lineHeight: 1.1, opacity: t >= t130 + 0.45 ? 1 : 0, transform: `translateY(${20 * (1 - lerp(t, t130 + 0.45, t130 + 0.75, 0, 1))}px)` }}>per lead</div>
+          <div style={{ marginTop: 12, fontFamily: FONT, fontWeight: 600, fontSize: 30, color: "#8A8A8A", letterSpacing: 1, opacity: write >= 1 ? 1 : 0 }}>Source: LocaliQ 2025 plumbing search ads benchmarks</div>
         </div>
 
         {/* station 3: one lead is not a booked job */}
-        <div style={{ position: "absolute", top: 3100, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 92, color: "white", letterSpacing: -2, opacity: t >= STATIONS[3][0] ? 1 : 0 }}>
+        <div style={{ position: "absolute", top: 3100, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 92, color: "white", letterSpacing: -2, opacity: lerp(t, STATIONS[3][0] + PAN * 0.55, STATIONS[3][0] + PAN, 0, 1) }}>
           <span style={{ color: PINK }}>$130</span> gets you
         </div>
         <div style={{ position: "absolute", top: 3270, left: 60, width: 960, height: 360 }}>
@@ -368,12 +373,12 @@ const MathCanvas: React.FC = () => {
 };
 
 // ============ the white chapter: our real work, then the Maps pin that keeps ringing ============
-const PAGE_W = 920, SRC_X0 = 70, SRC_X1 = 1380; // show capture x 70..1380 (the page's side margins trimmed, form card kept whole)
+const PAGE_W = 920, SRC_X0 = 90, SRC_X1 = 1350; // show capture x 90..1350 (the page's side margins trimmed, cards kept whole)
 const Website: React.FC = () => {
   const t = useT();
   const tOwn = on("own", idx("had")), tRank = on("rank");
   const k = PAGE_W / (SRC_X1 - SRC_X0);
-  const scroll = interpolate(t, [tRank, T_MAPS - 0.1], [0, 330], { ...clamp, easing: easeInOut });
+  const scroll = interpolate(t, [tRank, T_MAPS - 0.1], [0, 1170 * k - 680], { ...clamp, easing: easeInOut });
   const p = lerp(t, T_SOL, T_SOL + 0.3, 0, 1);
   return (
     <BrandStage a={T_SOL} b={T_MAPS} breathe={0.03}>
@@ -381,10 +386,12 @@ const Website: React.FC = () => {
         your <span style={{ color: PINK, opacity: t >= tOwn ? 1 : 0.15 }}>own</span> website
       </div>
       <div style={{ position: "absolute", top: 450, left: 80, transform: `translateY(${50 * (1 - p)}px)` }}>
-        {/* OUR real work: the United Plumbing areas page we built (Playwright 1440 px capture 5 Dec, sharp, no people) */}
-        <BrowserWindowP w={PAGE_W} url="united-plumbing-pomona.vercel.app/areas" tab="Plumber Near Pomona | United Plumbing" pageH={640}>
-          <Img src={staticFile("e32/r22/united_areas.jpg")} style={{ position: "absolute", left: -SRC_X0 * k, top: -scroll, width: 1440 * k, height: 2200 * k }} />
-        </BrowserWindowP>
+        {/* OUR real work (v3, reviewer): the Plumbing by Paul homepage we built, real Playwright 1440 px capture of
+            plumbing-by-paul.vercel.app (5 Dec): header + "What's going on at your place?" + "What we fix" (no faces, no names).
+            No browser chrome, logo covered by a clean navy (Paul brand colour) block, nothing blurred. */}
+        <div style={{ position: "relative", width: PAGE_W, height: 680, borderRadius: 30, overflow: "hidden", background: "white", boxShadow: CARD_SHADOW }}>
+          <Img src={staticFile("e32/r22/paul_home.jpg")} style={{ position: "absolute", left: -SRC_X0 * k, top: -scroll, width: 1440 * k, height: 1170 * k }} />
+        </div>
       </div>
     </BrandStage>
   );

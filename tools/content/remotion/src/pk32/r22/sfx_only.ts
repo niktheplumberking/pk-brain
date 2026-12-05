@@ -2,53 +2,53 @@
 export const SFX = [
  {
   "file": "boom_reveal.mp3",
-  "at": 2.27,
+  "at": 2.17,
   "from": 0.0,
   "vol": 0.0323,
   "dur": 0.79,
   "why": "the giant $130 lands behind his head (hook number)",
-  "note": "event 2.40s voice peak -18.8 dBFS (+-0.5 s), sfx peak -> -28.8 dBFS (-29.8 dB)"
+  "note": "event 2.30s voice peak -18.8 dBFS (+-0.5 s), sfx peak -> -28.8 dBFS (-29.8 dB)"
  },
  {
   "file": "whoosh_transition.mp3",
-  "at": 5.71,
-  "from": 0.0,
+  "at": 6.25,
+  "from": 0.59,
   "vol": 0.1326,
-  "dur": 1.2,
-  "why": "white flash into the math canvas (chapter change 1)",
-  "note": "event 6.47s voice peak -17.0 dBFS (+-0.5 s), sfx peak -> -27.0 dBFS (-17.5 dB)"
+  "dur": 1.0,
+  "why": "white flash into the math canvas (chapter change 1); v3 starts after 'single phone call'",
+  "note": "event 6.42s voice peak -17.0 dBFS (+-0.5 s), sfx peak -> -27.0 dBFS (-17.5 dB)"
  },
  {
   "file": "click_ui.mp3",
-  "at": 8.55,
+  "at": 8.45,
   "from": 0.0,
   "vol": 0.0651,
   "why": "the cursor clicks the plumbing ad on 'click'",
-  "note": "event 8.56s voice peak -13.1 dBFS (+-0.5 s), sfx peak -> -23.1 dBFS (-23.7 dB)"
+  "note": "event 8.46s voice peak -13.1 dBFS (+-0.5 s), sfx peak -> -23.1 dBFS (-23.7 dB)"
  },
  {
   "file": "cash_register.mp3",
-  "at": 16.02,
+  "at": 15.92,
   "from": 0.0,
   "vol": 0.1092,
   "why": "'~$130 per lead' lands (the money moment)",
-  "note": "event 16.40s voice peak -15.6 dBFS (+-0.5 s), sfx peak -> -25.6 dBFS (-19.2 dB)"
+  "note": "event 16.30s voice peak -15.6 dBFS (+-0.5 s), sfx peak -> -25.6 dBFS (-19.2 dB)"
  },
  {
   "file": "wrong_buzzer.mp3",
-  "at": 19.99,
+  "at": 19.89,
   "from": 0.0,
   "vol": 0.146,
   "dur": 0.75,
   "why": "'booked job' gets struck out on 'booked': a lead is not a job",
-  "note": "event 20.68s voice peak -18.2 dBFS (+-0.5 s), sfx peak -> -28.2 dBFS (-16.7 dB)"
+  "note": "event 20.58s voice peak -18.2 dBFS (+-0.5 s), sfx peak -> -28.2 dBFS (-16.7 dB)"
  },
  {
   "file": "notify_message.mp3",
-  "at": 28.16,
+  "at": 28.06,
   "from": 0.0,
   "vol": 0.1213,
   "why": "the first incoming call pops by the Maps pin on 'continue'",
-  "note": "event 28.22s voice peak -13.7 dBFS (+-0.5 s), sfx peak -> -23.7 dBFS (-18.3 dB)"
+  "note": "event 28.12s voice peak -13.7 dBFS (+-0.5 s), sfx peak -> -23.7 dBFS (-18.3 dB)"
  }
 ] as const;
