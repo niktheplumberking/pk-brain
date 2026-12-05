@@ -1,0 +1,412 @@
+// Batch 2 reel #14 "Opinion 1: HomeAdvisor leads" (OPINION), v1, built 5 Dec 2026.
+// Visual idea (plans/2026-12-05-batch2-ideas.md, reel 14): the evidence is laid on a dark desk: the FTC press-release clipping
+// (Jan 2023) with "ready to hire" circled, then the refund cheque that is filled in with $30 (max) -> SIGNATURE: the lead-split
+// diagram, one HomeAdvisor lead splitting to 4 plumber phones that all get CHARGED while another guy gets hired. The same
+// diagram comes back one state further (PsF device) after "my own website and my Google profile" (our real Plumbing by Paul
+// site in a phone + its Google profile card): the call now goes to ONE phone, the other 3 lines hang up.
+// Depth moments (N21): "BAD LEADS" behind his head in the hook, "RENT" -> "OWN" behind his head (RVM matte).
+// CTA: a DM composer on his chest typing "yourwebsite.com".
+// Every time comes from the word timings (words.ts, cut2 re-cut) and the footage cut list. Voice untouched (loudness.sh after render).
+import React from "react";
+import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { WORDS } from "./words";
+import { SFX, MUSIC } from "./sfx";
+import { Chunk, FONT, FPS, GFONT, HAND, Shot, Word, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, shotTransform, sp, useT, SfxTrack, FlashDip, Stars, PhoneGlyph } from "../../pk31/lib31";
+import { BrandDark, BrandStage, CARD_SHADOW, CHARCOAL, PINK } from "../../pk31/brand31";
+import { EnvSfx } from "../../pk31/ui31";
+
+const W = WORDS as unknown as Word[];
+const CAM = "e32/r14/cam.mp4";
+export const R14_FRAMES = 1034;
+const END = R14_FRAMES / FPS; // 34.467
+const F = (f: number) => f / FPS;
+const idx = (w: string, from = 0) => { const k = W.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
+const at = (w: string, from = 0) => W[idx(w, from)].s;
+const on = (w: string, from = 0) => at(w, from) - 0.03;
+
+// ---- footage cuts (frames of the cut2 re-cut): 109 250 361 414 535 546 586 651 686 724 824 900 957 ----
+const T_NEWS = F(109), T_CHEQUE = F(250), T_FACE2 = F(361), T_SPLIT = F(414), T_FACE3 = F(546), T_OWNSITE = F(586), T_SPLIT2 = F(686);
+const T_FACE4 = F(824), T_CTA = F(900), T_CTA2 = F(957);
+const SHOW: [number, number][] = [[0, T_NEWS], [T_FACE2, T_SPLIT], [T_FACE3, T_OWNSITE], [T_FACE4, END]];
+
+// ---- camera: face centre in cam.mp4 (Haar every 15 f) x 500-575 (median ~540), y 610-700, chin ~830-900, head top ~365.
+// Matte windows (hook, RENT/OWN) start at 1.0 so the wall above his head holds the giant word; pushes only on a reason word.
+const SHOTS: Shot[] = [
+  { a: 0, b: T_NEWS, z: 1.0, x: 540, y: 960, push: { at: on("bad"), d: 0.6, z: 1.06, why: "BAD LEADS lands behind him" } },
+  { a: T_FACE2, b: T_SPLIT, z: 1.1, x: 540, y: 880, push: { at: on("today?"), d: 0.4, z: 1.2, why: "why should you care TODAY" } },
+  { a: T_FACE3, b: T_OWNSITE, z: 1.14, x: 540, y: 860 },
+  { a: T_FACE4, b: T_CTA, z: 1.0, x: 540, y: 960, push: { at: on("own"), d: 0.5, z: 1.05, why: "OWN lands behind him" } },
+  { a: T_CTA, b: T_CTA2, z: 1.06, x: 540, y: 910 },
+  { a: T_CTA2, b: END, z: 1.14, x: 540, y: 860 }, // N21 scale jump on the footage cut
+];
+
+// ---- captions: ONE line of 1-3 words at ONE fixed y, only on face shots. Grey shirt: white words with a charcoal ring
+// (upcoming 45%, spoken 100%: one change per word), the 1 key word per sentence turns pink when spoken.
+const CAP_Y = 1350;
+const SPEC = [
+  "Did you know", "HomeAdvisor had", "to pay plumbers", "back for all", "the bad *leads?",
+  "Back in 2023,", "the government", "said a lot", "of their leads", "weren't even", "ready to hire.",
+  "And the craziest", "part is that", "the plumbers", "got only 30", "bucks back.",
+  "But why should", "you care *today?",
+  "Because one lead", "can go to", "4 plumbers,", "and you'd be", "still paying", "for that lead", "no matter what.",
+  "So what would", "I do *instead?",
+  "I'd simply put", "that money into", "my own website", "and my Google", "profile.", "Nobody sells", "that call.", "And now nobody", "is selling that",
+  "call to the", "other plumbers", "as well.",
+  "So stop *renting", "your leads and", "actually *own them.",
+  "And if you", "just *DM me", "your website,", "I can tell", "you immediately", "what's wrong and", "what to fix.",
+];
+const CHUNKS = buildChunks31(W, SPEC, SHOW);
+const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
+  const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
+}).join(", ");
+const CAP_SHADOW = `${ring(3.5, CHARCOAL)}, 0 6px 14px rgba(0,0,0,.5)`;
+const Captions14: React.FC<{ chunks: Chunk[] }> = ({ chunks }) => {
+  const t = useT();
+  const c = chunks.find((x) => t >= x.a && t < x.b);
+  if (!c) return null;
+  const op = interpolate(t, [c.a, c.a + 2 / FPS, c.b - 2 / FPS, c.b], [0, 1, 1, 0], clamp);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: CAP_Y, transform: "translateY(-50%)", display: "flex", justifyContent: "center",
+      fontFamily: FONT, fontWeight: 800, fontSize: 84, letterSpacing: -1.6, lineHeight: 1.1, whiteSpace: "nowrap", opacity: op }}>
+      {c.words.map((w) => {
+        const spoken = t >= W[w.i].s;
+        return <span key={w.i} style={{ margin: "0 10px", color: spoken ? (w.key ? PINK : "#FFFFFF") : "rgba(255,255,255,.45)", textShadow: CAP_SHADOW }}>{W[w.i].w}</span>;
+      })}
+    </div>
+  );
+};
+
+// ---- kinetic line on canvases: his words build in place as spoken (layout reserved, no reflow), key words pink ----
+const KLine: React.FC<{ from: number; to: number; dark?: boolean; keys?: string[]; size?: number; top?: number }> = ({ from, to, dark = true, keys = [], size = 80, top = 200 }) => {
+  const t = useT();
+  return (
+    <div style={{ position: "absolute", top, left: 60, right: 60, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 1.08, letterSpacing: -size * 0.03 }}>
+      {W.slice(from, to + 1).map((w, k) => {
+        const g = lerp(t, w.s - 0.03, w.s + 0.09, 0, 1);
+        const key = keys.includes(w.w.replace(/[.,?!]/g, ""));
+        return <span key={k} style={{ display: "inline-block", margin: `0 ${size * 0.12}px`, opacity: g, transform: `translateY(${10 * (1 - g)}px)`,
+          color: key ? PINK : dark ? "#FFFFFF" : CHARCOAL, textShadow: key && dark ? "0 0 26px rgba(255,61,139,.45)" : undefined }}>{w.w}</span>;
+      })}
+    </div>
+  );
+};
+
+// ============ face layer: video + giant words behind his head + person matte (all in one camera transform) ============
+const BehindWord: React.FC<{ text: string; a: number; color: string; size?: number; strike?: number }> = ({ text, a, color, size = 250, strike }) => {
+  const t = useT();
+  if (t < a - 0.01) return null;
+  const drift = lerp(t, a, a + 3, 1, 1.04, Easing.linear);
+  const st = strike === undefined ? 0 : lerp(t, strike, strike + 0.2, 0, 1);
+  return (
+    // head top ~ y 365 (matte, x 482-603 at y 375, 396-676 at y 425): the head covers the lower middle of the word
+    <div style={{ position: "absolute", left: -60, right: -60, top: 175, height: 300, display: "flex", justifyContent: "center", alignItems: "center",
+      transform: `scale(${drift})`, fontFamily: FONT, fontWeight: 900, fontSize: size, letterSpacing: -size * 0.03, lineHeight: 1 }}>
+      {text.split("").map((g, k) => {
+        const p = lerp(t, a + k * 1.5 / FPS, a + k * 1.5 / FPS + 7 / FPS, 0, 1, easeOut);
+        return <span key={k} style={{ display: "inline-block", whiteSpace: "pre", opacity: p, color, transform: `scale(${1.3 - 0.3 * p}) translateY(${(1 - p) * -24}px)`,
+          filter: `blur(${(1 - p) * 12}px) drop-shadow(0 12px 34px rgba(0,0,0,.35))` }}>{g}</span>;
+      })}
+      {st > 0 ? <div style={{ position: "absolute", left: "50%", top: "50%", width: 640 * st, height: 26, marginLeft: -320, background: PINK, borderRadius: 8, transform: "rotate(-4deg)", transformOrigin: "0 50%" }} /> : null}
+    </div>
+  );
+};
+const FaceLayer: React.FC = () => {
+  const t = useT();
+  const s = SHOTS.find((k) => t >= k.a && t < k.b);
+  if (!s) return null;
+  const hook = t < T_NEWS, own = t >= T_FACE4 && t < T_CTA;
+  const tOwn = on("own", idx("actually"));
+  return (
+    <AbsoluteFill style={{ transformOrigin: "0 0", transform: shotTransform(s, t) }}>
+      <OffthreadVideo src={staticFile(CAM)} muted style={{ width: 1080, height: 1920 }} />
+      {hook ? (
+        <>
+          {t < on("bad") ? <BehindWord text="HOMEADVISOR" a={on("HomeAdvisor")} color="#FFFFFF" size={128} /> : <BehindWord text="BAD LEADS" a={on("bad")} color={PINK} size={230} />}
+          <Sequence from={0} durationInFrames={109} layout="none">
+            <AbsoluteFill><OffthreadVideo src={staticFile("e32/r14/matte_hook.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
+          </Sequence>
+        </>
+      ) : null}
+      {own ? (
+        <>
+          {t < tOwn ? <BehindWord text="RENT" a={on("renting")} color="#FFFFFF" size={260} strike={on("actually")} /> : <BehindWord text="OWN" a={tOwn} color={PINK} size={300} />}
+          <Sequence from={824} durationInFrames={76} layout="none">
+            <AbsoluteFill><OffthreadVideo src={staticFile("e32/r14/matte_own.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
+          </Sequence>
+        </>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+// ============ S1: the FTC press release clipping (Jan 23, 2023) on the dark desk ============
+const PAPER = "#F4F0E8";
+const SERIF = "Georgia, 'Times New Roman', serif";
+const News: React.FC = () => {
+  const t = useT();
+  const t23 = on("2023,"), tLot = on("lot"), tWer = on("weren't"), tReady = on("ready");
+  // virtual camera: close on the date/headline -> whole clipping on "government" -> push onto the "ready to hire" line
+  // virtual camera: the whole clipping drifts in slowly, then pushes onto the "ready to hire" line on "a lot of their leads"
+  const z = t < tLot ? lerp(t, T_NEWS, tLot, 1.0, 1.05, Easing.linear) : lerp(t, tLot, tLot + 0.9, 1.05, 1.28, easeInOut);
+  const oy = 60;
+  const circ = lerp(t, tWer, tReady + 0.25, 0, 1, Easing.inOut(Easing.quad));
+  const settle = lerp(t, T_NEWS, T_NEWS + 0.35, 1, 0);
+  return (
+    <BrandDark>
+      <AbsoluteFill style={{ transform: `translateY(${oy}px) scale(${z})`, transformOrigin: "50% 62%" }}>
+        <div style={{ position: "absolute", left: 70, top: 440, width: 940, background: PAPER, padding: "52px 58px 44px", boxSizing: "border-box",
+          boxShadow: "0 50px 100px rgba(0,0,0,.6), 0 10px 24px rgba(0,0,0,.4)", transform: `rotate(-1.6deg) translateY(${40 * settle}px)`, borderRadius: 4 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", fontFamily: GFONT, fontSize: 30, letterSpacing: 3, color: "#55524C", fontWeight: 500 }}>
+            <span>PRESS RELEASE</span>
+            <span>JANUARY 23, <span style={{ color: t >= t23 ? "#FFFFFF" : "#55524C", background: t >= t23 ? PINK : "transparent", padding: "0 8px", borderRadius: 4 }}>2023</span></span>
+          </div>
+          <div style={{ height: 3, background: "#1d1d1d", margin: "18px 0 26px" }} />
+          <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 62, lineHeight: 1.12, color: "#151515", letterSpacing: -0.5 }}>
+            FTC Order Requires HomeAdvisor to Pay Up To $7.2 Million and Stop Deceptively Marketing its Leads
+          </div>
+          <div style={{ fontFamily: SERIF, fontSize: 40, lineHeight: 1.4, color: "#2b2b2b", marginTop: 30 }}>
+            The order bans false or misleading claims that its leads are people who are{" "}
+            <span style={{ position: "relative", display: "inline-block", fontWeight: 700 }}>
+              “ready to hire”
+              {circ > 0 ? (
+                <svg width={380} height={120} viewBox="0 0 380 120" style={{ position: "absolute", left: -32, top: -28, overflow: "visible" }}>
+                  <path d="M190 12 C 320 8, 372 40, 358 70 C 342 104, 120 112, 40 92 C -6 80, 8 30, 80 18 C 120 12, 170 10, 214 14"
+                    fill="none" stroke={PINK} strokeWidth={7} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - circ} />
+                </svg>
+              ) : null}
+            </span>{" "}a service provider.
+          </div>
+          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 30 }}>
+            <span style={{ fontFamily: GFONT, fontSize: 30, color: "#55524C", border: "2px solid #B9B3A8", borderRadius: 99, padding: "8px 22px" }}>Source: FTC, 2023</span>
+          </div>
+        </div>
+</AbsoluteFill>
+    </BrandDark>
+  );
+};
+
+// ============ S2: the refund cheque, filled in with $30 (the most a pro got back for the lead claims) ============
+const Cheque: React.FC = () => {
+  const t = useT();
+  const tPl = on("plumbers", idx("the", idx("that"))), tOnly = on("only"), t30 = on("30"), tBucks = on("bucks");
+  const z = lerp(t, T_CHEQUE, T_FACE2, 1.0, 1.1, Easing.linear);
+  const stamp = sp(t, tOnly, { damping: 13, stiffness: 260, mass: 0.7 });
+  const amt = sp(t, t30, { damping: 12, stiffness: 220, mass: 0.6 });
+  const field = (label: string, child: React.ReactNode, w: number) => (
+    <div style={{ display: "flex", alignItems: "flex-end", gap: 16 }}>
+      <span style={{ fontFamily: GFONT, fontSize: 26, color: "#6B6659", letterSpacing: 1, whiteSpace: "nowrap", paddingBottom: 10 }}>{label}</span>
+      <div style={{ width: w, borderBottom: "2px solid #8E887A", minHeight: 74, display: "flex", alignItems: "flex-end", paddingLeft: 10 }}>{child}</div>
+    </div>
+  );
+  return (
+    <BrandDark>
+      <KLine from={idx("And", idx("hire."))} to={idx("back.")} keys={["only", "30"]} top={210} />
+      <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 56%" }}>
+        <div style={{ position: "absolute", left: 50, top: 840, width: 980, height: 470, background: "linear-gradient(135deg, #EEF3EE 0%, #E3EBE5 100%)", borderRadius: 14,
+          boxShadow: "0 50px 100px rgba(0,0,0,.6), 0 10px 24px rgba(0,0,0,.4)", transform: `rotate(1.8deg) translateY(${40 * lerp(t, T_CHEQUE, T_CHEQUE + 0.35, 1, 0)}px)`, padding: "36px 46px", boxSizing: "border-box",
+          border: "10px solid #D5E0D8" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+            <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 40, color: CHARCOAL, letterSpacing: -0.5 }}>REFUND CHECK<div style={{ fontFamily: GFONT, fontWeight: 400, fontSize: 24, color: "#6B6659", letterSpacing: 1 }}>HOMEADVISOR SETTLEMENT · FTC 2023</div></div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <span style={{ fontFamily: GFONT, fontSize: 44, color: CHARCOAL, fontWeight: 500 }}>$</span>
+              <div style={{ width: 250, height: 92, background: "white", border: "2px solid #8E887A", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center",
+                fontFamily: HAND, fontWeight: 700, fontSize: 84, color: PINK }}>
+                {t >= t30 ? <span style={{ display: "inline-block", transform: `scale(${0.6 + 0.4 * amt})`, opacity: Math.min(1, amt * 2) }}>30.00</span> : null}
+              </div>
+            </div>
+          </div>
+          <div style={{ marginTop: 30 }}>
+            {field("PAY TO THE ORDER OF", t >= tPl ? <span style={{ fontFamily: HAND, fontWeight: 700, fontSize: 70, color: CHARCOAL, opacity: lerp(t, tPl, tPl + 0.2, 0, 1) }}>Plumber</span> : null, 640)}
+          </div>
+          <div style={{ marginTop: 18 }}>
+            {field("", t >= tBucks ? <span style={{ fontFamily: HAND, fontWeight: 700, fontSize: 64, color: CHARCOAL, opacity: lerp(t, tBucks, tBucks + 0.2, 0, 1) }}>Thirty and 00/100</span> : null, 640)}
+          </div>
+          <div style={{ position: "absolute", left: 46, bottom: 30 }}>{field("MEMO", <span style={{ fontFamily: HAND, fontWeight: 700, fontSize: 52, color: "#4a463e" }}>bad leads</span>, 340)}</div>
+          {t >= tOnly ? (
+            <div style={{ position: "absolute", right: 60, bottom: 40, border: `8px solid ${PINK}`, color: PINK, fontFamily: FONT, fontWeight: 900, fontSize: 70, letterSpacing: 2,
+              padding: "6px 24px", borderRadius: 12, transform: `rotate(-12deg) scale(${2.2 - 1.2 * stamp})`, opacity: Math.min(1, stamp * 2.5), background: "rgba(255,61,139,.06)" }}>MAX REFUND</div>
+          ) : null}
+        </div>
+      </AbsoluteFill>
+    </BrandDark>
+  );
+};
+
+// ============ SIGNATURE: the lead-split diagram (1 lead -> 4 plumber phones), two states ============
+const PH_X = [168, 412, 668, 912]; // phone centres
+const PH_TOP = 1010, PH_W = 190, PH_H = 300;
+const NODE = { x: 540, y: 690 }; // bottom centre of the lead card
+const Phone: React.FC<{ x: number; label: string; you?: boolean; lit: number; ringAt?: number; dim?: number; screen?: React.ReactNode }> = ({ x, label, you, lit, ringAt, dim = 0, screen }) => {
+  const t = useT();
+  const shake = ringAt !== undefined && t >= ringAt && t < ringAt + 1.2 ? Math.sin((t - ringAt) * 60) * 4 * (1 - (t - ringAt) / 1.2) : 0;
+  return (
+    <div style={{ position: "absolute", left: x - PH_W / 2, top: PH_TOP, width: PH_W, opacity: 1 - 0.72 * dim, transform: `rotate(${shake}deg)` }}>
+      <div style={{ width: PH_W, height: PH_H, borderRadius: 34, background: "#0B0B0B", border: `4px solid ${you ? PINK : "#3a3a3a"}`, padding: 10, boxSizing: "border-box",
+        boxShadow: lit > 0 ? `0 0 ${50 * lit}px rgba(255,61,139,${you ? 0.45 : 0.18 * lit})` : "none" }}>
+        <div style={{ width: "100%", height: "100%", borderRadius: 24, background: lit > 0 ? `rgba(255,255,255,${0.08 + 0.1 * lit})` : "#151515", display: "flex", flexDirection: "column",
+          alignItems: "center", justifyContent: "center", gap: 14, overflow: "hidden" }}>
+          <div style={{ width: 70, height: 70, borderRadius: 99, background: lit > 0 ? PINK : "#2a2a2a", display: "flex", alignItems: "center", justifyContent: "center", transform: `scale(${0.9 + 0.1 * lit})` }}>
+            <PhoneGlyph size={38} color="#FFFFFF" />
+          </div>
+          {screen}
+        </div>
+      </div>
+      <div style={{ marginTop: 16, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: you ? 52 : 40, color: you ? PINK : "#FFFFFF", letterSpacing: -0.5 }}>{label}</div>
+    </div>
+  );
+};
+const Pill: React.FC<{ text: string; a: number; pink?: boolean }> = ({ text, a, pink = true }) => {
+  const t = useT();
+  if (t < a) return null;
+  const s = sp(t, a, { damping: 12, stiffness: 260, mass: 0.6 });
+  return <div style={{ padding: "6px 14px", borderRadius: 99, background: pink ? PINK : "#FFFFFF", color: pink ? "#FFFFFF" : CHARCOAL, fontFamily: FONT, fontWeight: 900, fontSize: 25,
+    letterSpacing: 0.5, transform: `scale(${0.5 + 0.5 * s})`, opacity: Math.min(1, s * 2) }}>{text}</div>;
+};
+const Lines: React.FC<{ draw: number[]; keep?: number; cut?: number }> = ({ draw, keep = -1, cut = 0 }) => (
+  <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+    {PH_X.map((x, i) => {
+      const d = `M${NODE.x} ${NODE.y} C ${NODE.x} ${NODE.y + 170}, ${x} ${PH_TOP - 200}, ${x} ${PH_TOP - 8}`;
+      const gone = i !== keep ? cut : 0;
+      return (
+        <g key={i} opacity={1 - gone}>
+          <path d={d} fill="none" stroke={i === keep ? PINK : "rgba(255,255,255,.55)"} strokeWidth={i === keep ? 9 : 6} strokeLinecap="round" pathLength={1}
+            strokeDasharray={gone > 0 ? "0.04 0.05" : 1} strokeDashoffset={gone > 0 ? 0 : 1 - draw[i]} />
+        </g>
+      );
+    })}
+  </svg>
+);
+const LeadCard: React.FC<{ title: string; sub: string; head: string; pink?: boolean; enter: number }> = ({ title, sub, head, pink, enter }) => (
+  <div style={{ position: "absolute", left: 140, width: 800, top: 470, height: 220, background: "#FFFFFF", borderRadius: 30, boxShadow: pink ? "0 0 60px rgba(255,61,139,.35), 0 30px 70px rgba(0,0,0,.5)" : "0 30px 70px rgba(0,0,0,.5)",
+    border: pink ? `5px solid ${PINK}` : "5px solid #FFFFFF", padding: "26px 40px", boxSizing: "border-box", transform: `translateY(${30 * (1 - enter)}px) scale(${0.94 + 0.06 * enter})`, opacity: Math.min(1, 0.4 + enter) }}>
+    <div style={{ fontFamily: GFONT, fontSize: 28, color: pink ? PINK : "#6b6b6b", letterSpacing: 2, fontWeight: 500 }}>{head}</div>
+    <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: 60, color: CHARCOAL, letterSpacing: -1, marginTop: 6 }}>{title}</div>
+    <div style={{ fontFamily: GFONT, fontSize: 32, color: "#5f6368", marginTop: 4 }}>{sub}</div>
+  </div>
+);
+const LABELS = ["You", "Plumber B", "Plumber C", "Plumber D"];
+const SplitPaid: React.FC = () => {
+  const t = useT();
+  const t1 = on("one", idx("Because")), t4 = on("4"), tPay = on("paying"), tWhat = on("what.", idx("matter"));
+  const draw = PH_X.map((_, i) => lerp(t, t4 + i * 0.07, t4 + i * 0.07 + 0.35, 0, 1, easeOut));
+  const z = lerp(t, T_SPLIT, T_FACE3, 1.0, 1.05, Easing.linear);
+  return (
+    <BrandDark>
+      {t < on("and", idx("plumbers,")) ? <KLine from={idx("Because")} to={idx("plumbers,")} keys={["one", "4"]} /> : <KLine from={idx("and", idx("plumbers,"))} to={idx("what.", idx("matter"))} keys={["paying"]} size={76} />}
+      <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 55%" }}>
+        <Lines draw={draw} />
+        <LeadCard head="HOMEADVISOR LEAD" title="Water heater leak" sub="New request · 4 pros matched" enter={sp(t, Math.max(T_SPLIT, t1 - 0.4))} />
+        {PH_X.map((x, i) => (
+          <Phone key={i} x={x} label={LABELS[i]} you={i === 0} lit={draw[i]} ringAt={t4 + i * 0.07 + 0.3}
+            screen={<div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+              <Pill text="CHARGED" a={tPay + i * 0.12} />
+              {i === 2 ? <Pill text="HIRED" a={tWhat} pink={false} /> : null}
+            </div>} />
+        ))}
+      </AbsoluteFill>
+    </BrandDark>
+  );
+};
+const SplitOwn: React.FC = () => {
+  const t = useT();
+  const tNo = on("Nobody"), tOther = on("other");
+  const cut = lerp(t, tNo, tNo + 0.25, 0, 1);
+  const z = lerp(t, T_SPLIT2, T_FACE4, 1.0, 1.05, Easing.linear);
+  return (
+    <BrandDark>
+      {t < on("And", idx("call.")) ? <KLine from={idx("Nobody")} to={idx("call.")} keys={["Nobody"]} size={96} top={230} /> : <KLine from={idx("And", idx("call."))} to={idx("well.")} keys={["nobody"]} size={76} />}
+      <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 55%" }}>
+        <Lines draw={[1, 1, 1, 1]} keep={0} cut={cut} />
+        <LeadCard head="YOUR GOOGLE PROFILE" title="Incoming call" sub="Straight to your phone" pink enter={1} />
+        {PH_X.map((x, i) => (
+          <Phone key={i} x={x} label={LABELS[i]} you={i === 0} lit={i === 0 ? 1 : 1 - cut} ringAt={i === 0 ? tNo + 0.1 : undefined} dim={i === 0 ? 0 : lerp(t, tOther, tOther + 0.3, cut * 0.4, 1)}
+            screen={i === 0 ? <Pill text="YOUR CALL" a={tNo + 0.2} /> : null} />
+        ))}
+      </AbsoluteFill>
+    </BrandDark>
+  );
+};
+
+// ============ S6: our real work: Plumbing by Paul (site we built) in a phone + its Google profile ============
+const OwnSite: React.FC = () => {
+  const t = useT();
+  const tG = on("and", idx("website", idx("own")));
+  const g = sp(t, tG, { damping: 16, stiffness: 220, mass: 0.6 });
+  const z = lerp(t, T_OWNSITE, T_SPLIT2, 1.0, 0.96, Easing.bezier(0.33, 0, 0.2, 1));
+  return (
+    <BrandStage a={T_OWNSITE} b={T_SPLIT2} breathe={0}>
+      <KLine from={idx("I'd")} to={idx("profile.")} dark={false} keys={["own", "website", "Google", "profile"]} size={76} top={190} />
+      <AbsoluteFill style={{ transform: `scale(${z})` }}>
+        {/* phone with the real Plumbing by Paul mobile capture (Playwright, sharp, no blur) */}
+        <div style={{ position: "absolute", left: 80, top: 500, width: 520, height: 1060, borderRadius: 64, background: "#0B0B0B", padding: 14, boxSizing: "border-box", boxShadow: CARD_SHADOW,
+          transform: `translateY(${30 * lerp(t, T_OWNSITE, T_OWNSITE + 0.3, 1, 0)}px) rotate(-3deg)` }}>
+          <div style={{ width: "100%", height: "100%", borderRadius: 48, overflow: "hidden", background: "white", position: "relative" }}>
+            <OffthreadVideo src={staticFile("e32/r14/paul_mobile_scroll.mp4")} muted playbackRate={0.55} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%" }} />
+          </div>
+        </div>
+        {/* its Google Business Profile, as Google shows it (business name, rating, category, actions) */}
+        {t >= tG ? (
+          <div style={{ position: "absolute", left: 500, top: 960, width: 540, background: "white", borderRadius: 30, boxShadow: "0 40px 90px rgba(20,20,20,.25), 0 8px 20px rgba(20,20,20,.12)",
+            padding: "30px 34px", boxSizing: "border-box", fontFamily: GFONT, transform: `translateY(${60 * (1 - g)}px) rotate(2deg)`, opacity: Math.min(1, g * 2.5), border: `4px solid ${PINK}` }}>
+            <div style={{ fontSize: 26, color: "#5f6368", letterSpacing: 1 }}>Google</div>
+            <div style={{ fontSize: 44, color: "#202124", fontWeight: 500, marginTop: 6 }}>Plumbing by Paul</div>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 8, fontSize: 30, color: "#5f6368" }}>
+              <span style={{ color: "#202124" }}>4.9</span><Stars size={28} /></div>
+            <div style={{ fontSize: 28, color: "#5f6368", marginTop: 6 }}>Plumber in St. Petersburg, FL</div>
+            <div style={{ display: "flex", gap: 14, marginTop: 20 }}>
+              {["Call", "Website", "Directions"].map((b, i) => (
+                <span key={i} style={{ padding: "10px 18px", borderRadius: 99, border: "2px solid #DADCE0", color: "#1A73E8", fontSize: 26, fontWeight: 500, background: i === 0 ? "#E8F0FE" : "white" }}>{b}</span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </AbsoluteFill>
+    </BrandStage>
+  );
+};
+
+// ============ CTA: a DM composer on his chest types "yourwebsite.com" ============
+const IGF = "-apple-system, 'Helvetica Neue', Roboto, Arial, sans-serif";
+const DmBar: React.FC = () => {
+  const t = useT();
+  const tDm = on("DM"), tWeb = on("your", idx("me")), tSend = on("I", idx("website,"));
+  if (t < tDm) return null;
+  const e = sp(t, tDm, { damping: 16, stiffness: 240, mass: 0.6 });
+  const text = "yourwebsite.com";
+  const n = Math.round(lerp(t, tWeb, tWeb + 0.55, 0, text.length, Easing.linear));
+  const sent = t >= tSend;
+  const sb = sp(t, tSend, { damping: 15, stiffness: 240, mass: 0.6 });
+  return (
+    <div style={{ position: "absolute", left: 100, right: 100, top: 1030, transform: `translateY(${50 * (1 - e)}px)`, opacity: Math.min(1, e * 2.5) }}>
+      {sent ? <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16, transform: `translateY(${30 * (1 - sb)}px)`, opacity: Math.min(1, sb * 2.5) }}>
+        <span style={{ padding: "16px 30px", borderRadius: 40, background: "#3797F0", color: "white", fontFamily: IGF, fontSize: 40 }}>{text}</span></div> : null}
+      <div style={{ display: "flex", alignItems: "center", gap: 18, background: "rgba(255,255,255,.96)", borderRadius: 99, padding: "18px 22px 18px 34px", boxShadow: "0 24px 60px rgba(0,0,0,.35)" }}>
+        <span style={{ flex: 1, fontFamily: IGF, fontSize: 38, color: !sent && n > 0 ? "#000" : "#8E8E8E", whiteSpace: "nowrap" }}>{!sent && n > 0 ? text.slice(0, n) : "Message..."}</span>
+        <span style={{ padding: "10px 28px", borderRadius: 99, background: !sent && n >= text.length ? PINK : "#E8E8E8", color: !sent && n >= text.length ? "white" : "#9a9a9a", fontFamily: IGF, fontWeight: 700, fontSize: 32 }}>Send</span>
+      </div>
+    </div>
+  );
+};
+
+const MUSIC_ON = true;
+export const R14: React.FC = () => {
+  const t = useT();
+  const faceOn = SHOW.some(([a, b]) => t >= a && t < b);
+  return (
+    <AbsoluteFill style={{ background: "#000" }}>
+      {faceOn ? <FaceLayer /> : null}
+      {t >= T_NEWS && t < T_CHEQUE ? <News /> : null}
+      {t >= T_CHEQUE && t < T_FACE2 ? <Cheque /> : null}
+      {t >= T_SPLIT && t < T_FACE3 ? <SplitPaid /> : null}
+      {t >= T_OWNSITE && t < T_SPLIT2 ? <OwnSite /> : null}
+      {t >= T_SPLIT2 && t < T_FACE4 ? <SplitOwn /> : null}
+      {t >= T_CTA ? <DmBar /> : null}
+      <FlashDip at={T_NEWS} />
+      <Captions14 chunks={CHUNKS} />
+      <Audio src={staticFile("e32/r14/voice.wav")} />
+      <SfxTrack rows={SFX} dir="sfx32/r14" />
+      {MUSIC_ON ? <EnvSfx rows={MUSIC} dir="sfx32/r14" /> : null}
+    </AbsoluteFill>
+  );
+};
+export const R14_TIMELINE = { T_NEWS, T_CHEQUE, T_FACE2, T_SPLIT, T_FACE3, T_OWNSITE, T_SPLIT2, T_FACE4, T_CTA, T_CTA2, END, SHOW, CHUNKS: chunkReport(W, CHUNKS) };

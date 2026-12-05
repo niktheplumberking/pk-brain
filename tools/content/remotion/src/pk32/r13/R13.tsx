@@ -9,17 +9,17 @@
 // Brand: charcoal, white, PK pink #FF3D8B as the accent; iOS UI colours only inside the phone replica.
 import React from "react";
 import "@fontsource/roboto/700.css";
-import { AbsoluteFill, Audio, Easing, OffthreadVideo, interpolate, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, interpolate, staticFile } from "remotion";
 import { WORDS } from "./words";
 import { SFX, MUSIC } from "./sfx";
-import { Cam, Captions31, FONT, FPS, HAND, Shot, SfxTrack, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, sp, useT } from "../../pk31/lib31";
+import { Cam, FONT, FPS, Shot, SfxTrack, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, shotTransform, sp, useT } from "../../pk31/lib31";
 import { EnvSfx } from "../../pk31/ui31";
 
 const CHAR = "#141414", PINK = "#FF3D8B";
 const IOS = "-apple-system, 'Helvetica Neue', Roboto, Arial, sans-serif";
 const SMS_GREEN = "#34C759";
 const CAM = "e32/r13/cam.mp4";
-export const R13_FRAMES = 848;
+export const R13_FRAMES = 835;
 const END = R13_FRAMES / FPS;
 const F = (f: number) => f / FPS;
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
@@ -27,16 +27,19 @@ const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
 const en = (w: string, from = 0) => WORDS[idx(w, from)].e;
 const snap = (t: number) => Math.round(t * FPS) / FPS;
 
-// ---- footage cuts of cut2 (frames): 70 112 165 224 322 390 433 505 584 687 789
+// ---- footage cuts of cut3 (frames): 70 112 163 222 320 388 431 503 571 674 776
 // ---- scene boundaries
 const P1 = F(70); // phone rises on the footage cut right before "Next time, just send this message" (2.40)
 const F2 = snap(at("matters") - 0.03); // face: "matters more than the words do"
-const T1 = F(390); // timer from "Try to reply within a minute" (footage cut 13.0)
-const P2 = snap(at("then") - 0.03); // business-line settings from "then just let your business line handle it"
+const T1 = F(388); // v2: the 60-second ring lives BEHIND HIS HEAD on a face shot (person matte), from "Try to reply" (footage cut)
+const P2 = snap(at("then") - 0.03); // business-phone app from "then just let your business line handle it"
 const P3 = snap(at("Congrats,") - 0.03); // the homeowner replies
 const F3 = snap(at("So") - 0.03); // face, the last line
-const JC = F(789); // footage jump cut inside the last face shot (26.30), scale jump on it
-const SHOW: [number, number][] = [[0, P1], [F2, T1], [F3, END]];
+const JC = F(776); // footage jump cut inside the last face shot, scale jump on it
+const SHOW: [number, number][] = [[0, P1], [F2, T1], [F3, END]]; // plain face shots (lib31 Cam)
+const PHONE: [number, number][] = [[P1, F2], [P2, F3]]; // phone scenes: captions sit on the charcoal band under the phone
+// captions run through every scene except while the message is being typed (the typing IS his words)
+const CAP_SHOW: [number, number][] = [[0, at("Hey,") - 0.03], [at("But", idx("job.")) - 0.03, at("what's") - 0.03], [at("But", idx("address.")) - 0.03, END]];
 
 // ---- camera (source flipped; face centre x ~515, eyes ~760, head top ~540). Opening <= 1.08, face <= 1.30, static framings.
 const SHOTS: Shot[] = [
@@ -45,21 +48,39 @@ const SHOTS: Shot[] = [
   { a: F3, b: JC, z: 1.0, x: 540, y: 960 },
   { a: JC, b: END, z: 1.1, x: 520, y: 880 },
 ];
+const TIMER_SHOT: Shot = { a: T1, b: P2, z: 1.0, x: 540, y: 960, push: { at: T1, d: P2 - T1, z: 1.05, why: "the clock is running: slow push through the whole minute" } };
 
-// ---- captions: one line, one y, face shots only
+// ---- captions: one line, one fixed y, every scene (v2: 3-4 words, >= ~0.75 s where his pace allows)
 const CAP_Y = 1340;
-const SPEC = [
-  "Plumbers, have you", "ever *missed a *call", "while on a job?",
-  "Next time,", "just send", "this message.",
-  "Hey, it's", "Dave from", "Dave's Plumbing.", "I'm sorry", "I missed", "your call,", "I'm on", "a job.",
-  "But make sure", "you add", "what's going on", "and what is", "your address.",
-  "But the time", "here", "*matters more than", "the words do.",
-  "Try to reply", "within a", "minute,", "but if it's", "not possible", "since you're", "under a sink,",
-  "then just", "let your", "business line", "handle it", "for you.",
-  "Congrats, now", "you've got the", "customer", "texting you", "instead of", "calling the", "next guy.",
-  "So please, always", "try to reply", "to your customers", "as soon as possible", "and watch your", "*close *rate", "*spike *up.",
-];
-const CHUNKS = buildChunks31(WORDS, SPEC, SHOW, ["ever *missed a *call", "while on a job?", "as soon as possible"]);
+const SPEC = ["Plumbers, have you", "ever *missed a *call", "while on a job?", "Next time, just", "send this message.", "Hey, it's Dave", "from Dave's Plumbing.", "I'm sorry I", "missed your call,", "I'm on a", "job.", "But make sure", "you add", "what's going on", "and what is", "your address.", "But the time here", "*matters more than", "the words do.", "Try to reply", "within a *minute,", "but if it's not", "possible since you're", "under a *sink,", "then just let", "your business line", "*handle it for you.", "Congrats, now you've", "got the customer", "*texting you", "instead of calling", "the next guy.", "So please,", "always try to reply", "to your customers", "as soon as possible", "and watch your", "*close *rate", "*spike *up."];
+const CHUNKS = buildChunks31(WORDS, SPEC, CAP_SHOW, ["ever *missed a *call", "while on a job?", "But the time here", "but if it's not", "*handle it for you.", "always try to reply", "as soon as possible"]);
+const inPhone = (t: number) => PHONE.some(([a, b]) => t >= a && t < b);
+/** Captions31 logic (sync wins, one change per word, 2-frame cut) with a second look for the phone scenes: there they sit on
+ *  the charcoal band under the phone, so upcoming words are white 45% and spoken words white (keywords pink). */
+const CAP_SIZE = 80;
+const Captions13: React.FC = () => {
+  const t = useT();
+  const c = CHUNKS.find((x) => t >= x.a && t < x.b);
+  if (!c) return null;
+  const dark = inPhone(t);
+  const op = interpolate(t, [c.a, c.a + 2 / FPS, c.b - 2 / FPS, c.b], [0, 1, 1, 0], clamp);
+  if (c.text.length * CAP_SIZE * 0.55 > 1010) throw new Error(`caption "${c.text}" too wide`);
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: CAP_Y, transform: "translateY(-50%)", display: "flex", justifyContent: "center",
+      fontFamily: FONT, fontWeight: 800, fontSize: CAP_SIZE, letterSpacing: -1.5, lineHeight: 1.1, whiteSpace: "nowrap", opacity: op }}>
+      {c.words.map((w) => {
+        const spoken = t >= WORDS[w.i].s;
+        const col = dark ? (spoken ? (w.key ? PINK : "#FFFFFF") : "rgba(255,255,255,.42)") : (spoken ? (w.key ? PINK : "#111111") : "rgba(255,255,255,.55)");
+        const sh = dark ? "0 3px 14px rgba(0,0,0,.5)" : spoken ? "0 0 16px rgba(255,255,255,.95), 0 0 5px rgba(255,255,255,.95)" : "0 2px 10px rgba(0,0,0,.45), 0 0 3px rgba(0,0,0,.35)";
+        return <span key={w.i} style={{ margin: `0 ${CAP_SIZE * 0.12}px`, color: col, textShadow: sh }}>{WORDS[w.i].w}</span>;
+      })}
+    </div>
+  );
+};
+/** charcoal band under the phone so the captions never sit on the phone UI */
+const CapBand: React.FC = () => (
+  <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(20,20,20,0) 0px, rgba(20,20,20,0) 1228px, rgba(20,20,20,.97) 1282px, #141414 1920px)" }} />
+);
 
 // ======================================================================= shared pieces
 /** Headline for the phone scenes: one line of his key words. Plain words cut in; the ONE keyword arrives on its spoken onset
@@ -117,8 +138,8 @@ const StatusBar: React.FC<{ time: string }> = ({ time }) => (
 );
 
 /** iPhone body. Screen is authored in iOS points (390 x 844) and scaled by K. */
-const K = 1.9;
-const PH = { left: 1080 / 2 - (390 * K) / 2 - 16, top: 330 };
+const K = 1.8;
+const PH = { left: 1080 / 2 - (390 * K) / 2 - 16, top: 300 }; // v2: composer bottom at ~1230, clear of the caption band
 const Phone: React.FC<{ children: React.ReactNode; style?: React.CSSProperties }> = ({ children, style }) => (
   <div style={{ position: "absolute", left: PH.left, top: PH.top, width: 390 * K + 32, height: 844 * K + 32, borderRadius: 66 * K * 0.9, background: "#0B0B0C",
     boxShadow: "0 0 0 3px #3A3A3C, 0 60px 120px rgba(0,0,0,.6), 0 10px 30px rgba(0,0,0,.45)", ...style }}>
@@ -258,7 +279,7 @@ const ThreadScreen: React.FC<{ t: number; mode: "typing" | "reply" }> = ({ t, mo
   const tDots = P3 + 0.12, tReply = at("customer") - 0.03;
   return (
     <>
-      <MsgHeader time="2:14" />
+      <MsgHeader time={mode === "reply" ? "2:17" : "2:14"} />
       <div style={{ position: "absolute", left: 0, right: 0, top: 144, bottom: 336 + 54, display: "flex", flexDirection: "column", justifyContent: "flex-end", paddingBottom: 10, overflow: "hidden" }}>
         <div style={{ textAlign: "center", fontFamily: IOS, fontSize: 12, color: "#8A8A8E", marginBottom: 10, lineHeight: 1.3 }}><b>Text Message</b><br />Today 2:14 PM</div>
         {sent ? (
@@ -284,19 +305,16 @@ const ThreadScreen: React.FC<{ t: number; mode: "typing" | "reply" }> = ({ t, mo
 const PhoneOne: React.FC = () => {
   const t = useT();
   const rise = sp(t, P1, { damping: 17, stiffness: 120, mass: 0.9 }); // the phone comes up to the lens
-  const drift = lerp(t, P1 + 0.4, F2, 1, 1.035, Easing.bezier(0.33, 0, 0.2, 1));
+  const drift = lerp(t, P1 + 0.4, F2, 1, 1.05, Easing.linear);
   const bannerOut = lerp(t, P1, P1 + 0.14, 1, 0);
   return (
     <AbsoluteFill>
       <BlurRoom />
-      <Headline rows={[
-        { a: P1 + 0.14, b: at("But", idx("job.")) - 0.03, text: "Just send *this* message", key: "this", keyAt: at("this") },
-        { a: at("But", idx("job.")) - 0.03, b: at("But", idx("address.")) - 0.03, text: "Make sure you *add*", keyAt: at("add") },
-        { a: at("But", idx("address.")) - 0.03, b: F2, text: "But the *time* here", keyAt: at("time") },
-      ]} />
+      <Headline rows={[{ a: P1 + 0.14, b: F2, text: "Just send *this* message", keyAt: at("this") }]} />
       <AbsoluteFill style={{ transform: `translateY(${(1 - rise) * 1500}px) scale(${drift})`, transformOrigin: "50% 30%" }}>
         <Phone><ThreadScreen t={t} mode="typing" /></Phone>
       </AbsoluteFill>
+      <CapBand />
       {bannerOut > 0 ? <div style={{ opacity: bannerOut }}><MissedBanner t={t} a={-10} /></div> : null}
     </AbsoluteFill>
   );
@@ -304,39 +322,40 @@ const PhoneOne: React.FC = () => {
 
 // ---- S2 reply within a minute: the 60-second ring
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const MATTE_F0 = 388; // matte_rvm.py frames [388, 507) of the flipped cam
+const RC = { x: 515, y: 590 }; // ring centre in source pixels: around his head, the top half in the wall space above it
 const Timer: React.FC = () => {
   const t = useT();
-  const tMin = at("minute,") - 0.03, tBut = at("but", idx("minute,")) - 0.03, tUnder = at("under") - 0.03;
-  // 0:00 -> 1:00 between the cut and "minute" (sped up), then the clock runs on past the minute
+  const tMin = at("minute,") - 0.03, tBut = at("but", idx("minute,")) - 0.03;
+  // 0:00 -> 1:00 between the cut and "minute" (sped up), then the clock runs on past the minute while he is "under a sink"
   const sec = t < tMin ? 60 * Math.pow(lerp(t, T1 + 0.1, tMin, 0, 1, Easing.linear), 1.6) : 60 + Math.max(0, t - tBut) * 38;
   const over = sec > 60.5;
   const land = sp(t, tMin, { damping: 10, stiffness: 220, mass: 0.6 });
-  const R = 300, C = 2 * Math.PI * R;
+  const R = 250, C = 2 * Math.PI * R;
   const lap1 = Math.min(1, sec / 60), lap2 = Math.max(0, Math.min(1, (sec - 60) / 60));
-  const zoom = lerp(t, T1, P2, 1, 1.06, Easing.bezier(0.33, 0, 0.2, 1));
+  const enterS = sp(t, T1, { damping: 16, stiffness: 200, mass: 0.6 });
   return (
     <AbsoluteFill>
-      <BlurRoom dim={0.3} />
-      <Headline rows={[
-        { a: T1, b: tBut, text: "Reply within *a minute*", keyAt: at("minute,") },
-        { a: tBut, b: tUnder, text: "*Not* possible?", keyAt: at("not", idx("minute,")) },
-        { a: tUnder, b: P2, text: "Under a *sink*?", keyAt: at("sink,") },
-      ]} />
-      <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: "50% 48%" }}>
-        <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-          <circle cx={540} cy={900} r={R} fill="rgba(20,20,20,.55)" stroke="rgba(255,255,255,.14)" strokeWidth={34} />
-          <circle cx={540} cy={900} r={R} fill="none" stroke={PINK} strokeWidth={34} strokeLinecap="round" strokeDasharray={`${C * lap1} ${C}`}
-            transform="rotate(-90 540 900)" style={{ filter: `drop-shadow(0 0 ${18 + 22 * land}px rgba(255,61,139,.55))` }} />
-          {lap2 > 0 ? <circle cx={540} cy={900} r={R - 46} fill="none" stroke="rgba(255,255,255,.55)" strokeWidth={14} strokeLinecap="round" strokeDasharray={`${C * (R - 46) / R * lap2} ${C}`}
-            transform="rotate(-90 540 900)" /> : null}
-        </svg>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 900, transform: `translateY(-55%) scale(${t >= tMin ? 1 + 0.14 * (1 - land) : 1})`, textAlign: "center", fontFamily: FONT,
-          fontWeight: 900, fontSize: 210, letterSpacing: -6, fontVariantNumeric: "tabular-nums", color: !over && t >= tMin ? PINK : "white",
-          textShadow: !over && t >= tMin ? "0 0 40px rgba(255,61,139,.5)" : "0 6px 30px rgba(0,0,0,.4)" }}>{fmt(Math.min(sec, 599))}</div>
-        <div style={{ position: "absolute", left: 0, right: 0, top: 1236, textAlign: "center", fontFamily: HAND, fontWeight: 700, fontSize: 72, color: "rgba(255,255,255,.9)" }}>
-          {over ? "still under the sink..." : "since the missed call"}
+      <AbsoluteFill style={{ transformOrigin: "0 0", transform: shotTransform(TIMER_SHOT, t) }}>
+        <OffthreadVideo src={staticFile(CAM)} muted style={{ width: 1080, height: 1920 }} />
+        {/* the ring and clock: behind his head (depth), the clock in the wall space above it */}
+        <div style={{ position: "absolute", left: RC.x - R - 40, top: RC.y - R - 40, width: 2 * R + 80, height: 2 * R + 80, transform: `scale(${0.85 + 0.15 * enterS})`, opacity: Math.min(1, enterS * 3) }}>
+          <svg width={2 * R + 80} height={2 * R + 80} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+            <circle cx={R + 40} cy={R + 40} r={R} fill="rgba(20,20,20,.86)" stroke="rgba(255,255,255,.16)" strokeWidth={30} />
+            <circle cx={R + 40} cy={R + 40} r={R} fill="none" stroke={PINK} strokeWidth={30} strokeLinecap="round" strokeDasharray={`${C * lap1} ${C}`}
+              transform={`rotate(-90 ${R + 40} ${R + 40})`} style={{ filter: `drop-shadow(0 0 ${14 + 20 * land}px rgba(255,61,139,.6))` }} />
+            {lap2 > 0 ? <circle cx={R + 40} cy={R + 40} r={R - 40} fill="none" stroke="rgba(255,255,255,.6)" strokeWidth={12} strokeLinecap="round" strokeDasharray={`${C * (R - 40) / R * lap2} ${C}`}
+              transform={`rotate(-90 ${R + 40} ${R + 40})`} /> : null}
+          </svg>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 118, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 124, letterSpacing: -4,
+            fontVariantNumeric: "tabular-nums", color: !over && t >= tMin ? PINK : "white", transform: `scale(${t >= tMin ? 1 + 0.14 * (1 - land) : 1})`,
+            textShadow: !over && t >= tMin ? "0 0 34px rgba(255,61,139,.55)" : "0 4px 20px rgba(0,0,0,.4)" }}>{fmt(Math.min(sec, 599))}</div>
         </div>
+        <Sequence from={MATTE_F0} durationInFrames={119} layout="none">
+          <AbsoluteFill><OffthreadVideo src={staticFile("e32/r13/matte_timer.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
+        </Sequence>
       </AbsoluteFill>
+      <Headline rows={[{ a: T1, b: P2, text: "Reply within *a minute*", keyAt: at("minute,") }]} />
     </AbsoluteFill>
   );
 };
@@ -352,41 +371,66 @@ const SRow: React.FC<{ label: string; right?: React.ReactNode; first?: boolean }
     <span>{label}</span>{right}
   </div>
 );
-const Settings: React.FC = () => {
+const AppGlyph: React.FC<{ size: number }> = ({ size }) => (
+  <div style={{ width: size, height: size, borderRadius: size * 0.26, background: CHAR, display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
+    <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" fill={PINK} /></svg>
+  </div>
+);
+/** v2: a generic business-phone app (not iPhone Settings): app header with logo + business number, tabs, an automation card. */
+const BizApp: React.FC = () => {
   const t = useT();
   const tOn = at("handle") - 0.03;
   const on = lerp(t, tOn, tOn + 0.2, 0, 1, easeInOut);
   const reveal = lerp(t, tOn + 0.15, tOn + 0.45, 0, 1);
   const rise = lerp(t, P2, P2 + 0.3, 0, 1);
+  const tabs = ["Calls", "Texts", "Automations"];
   return (
     <AbsoluteFill>
       <BlurRoom />
       <Headline rows={[{ a: P2, b: P3, text: "Let your line *handle it*", keyAt: at("handle"), size: 68 }]} />
-      <AbsoluteFill style={{ transform: `translateY(${60 * (1 - rise)}px) scale(${lerp(t, P2, P3, 1, 1.03)})`, transformOrigin: "50% 40%" }}>
+      {/* slow continuous push through the whole scene, incl. the hold after the toggle (no frozen frames) */}
+      <AbsoluteFill style={{ transform: `translateY(${60 * (1 - rise)}px) scale(${lerp(t, P2, P3, 1, 1.09, Easing.linear)})`, transformOrigin: "50% 30%" }}>
         <Phone>
-          <div style={{ position: "absolute", inset: 0, background: "#F2F2F7", fontFamily: IOS }}>
-            <StatusBar time="2:15" />
-            <div style={{ padding: "4px 8px", display: "flex", alignItems: "center", gap: 4, color: "#007AFF", fontSize: 19 }}>
-              <svg width={14} height={24} viewBox="0 0 14 24"><path d="M12 2L3 12l9 10" fill="none" stroke="#007AFF" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" /></svg>Settings
+          <div style={{ position: "absolute", inset: 0, background: "#F4F4F6", fontFamily: IOS }}>
+            <div style={{ background: "white", borderBottom: "1px solid #E6E6EA" }}>
+              <StatusBar time="2:16" />
+              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "6px 18px 12px" }}>
+                <AppGlyph size={42} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: FONT, fontSize: 22, fontWeight: 800, color: CHAR, letterSpacing: -0.4 }}>Dave's Plumbing</div>
+                  <div style={{ fontSize: 14, color: "#7A7A80" }}>Business line · (512) 555-0100</div>
+                </div>
+                <div style={{ width: 34, height: 34, borderRadius: 99, background: "#EDEDF0", display: "flex", alignItems: "center", justifyContent: "center", color: "#55555B", fontSize: 18 }}>⋯</div>
+              </div>
+              <div style={{ display: "flex", padding: "0 10px" }}>
+                {tabs.map((x, i) => (
+                  <div key={x} style={{ flex: 1, textAlign: "center", padding: "10px 0 11px", fontSize: 15, fontWeight: i === 2 ? 700 : 500, color: i === 2 ? CHAR : "#8A8A90",
+                    borderBottom: i === 2 ? `3px solid ${PINK}` : "3px solid transparent" }}>{x}</div>
+                ))}
+              </div>
             </div>
-            <div style={{ fontSize: 36, fontWeight: 700, color: "#000", padding: "8px 18px 18px" }}>Business Line</div>
-            <div style={{ margin: "0 16px", background: "white", borderRadius: 12 }}>
-              <SRow first label="Call forwarding" right={<span style={{ color: "#8A8A8E" }}>On ›</span>} />
-              <SRow label="Voicemail greeting" right={<span style={{ color: "#C4C4C7" }}>›</span>} />
-            </div>
-            <div style={{ margin: "30px 16px 0", background: "white", borderRadius: 12, boxShadow: on > 0 ? `0 0 0 ${3 * on}px rgba(255,61,139,${0.9 * on})` : "none" }}>
-              <SRow first label="Text back missed calls" right={<Toggle on={on} />} />
-              <div style={{ overflow: "hidden", maxHeight: 190 * reveal }}>
-                <div style={{ borderTop: "0.5px solid #E2E2E6", padding: "12px 16px 16px" }}>
-                  <div style={{ fontSize: 14, color: "#8A8A8E", marginBottom: 8 }}>AUTO-REPLY</div>
-                  <div style={{ fontSize: 18, lineHeight: 1.3, color: "#000" }}>{FULL_MSG}</div>
+            <div style={{ margin: "18px 14px 0", background: "white", borderRadius: 16, boxShadow: on > 0 ? `0 0 0 ${3 * on}px rgba(255,61,139,${0.9 * on}), 0 2px 8px rgba(0,0,0,.05)` : "0 2px 8px rgba(0,0,0,.05)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 16px" }}>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 19, fontWeight: 700, color: "#111" }}>Missed-call text back</div>
+                  <div style={{ fontSize: 14, color: "#7A7A80", marginTop: 2 }}>{on > 0.5 ? "On · texts every missed caller" : "Off"}</div>
+                </div>
+                <Toggle on={on} />
+              </div>
+              <div style={{ overflow: "hidden", maxHeight: 210 * reveal }}>
+                <div style={{ borderTop: "1px solid #EEEEF1", padding: "12px 16px 16px" }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: "#7A7A80", letterSpacing: 0.6, marginBottom: 8 }}>AUTO-REPLY</div>
+                  <div style={{ fontSize: 18, lineHeight: 1.3, color: "#111", background: "#F4F4F6", borderRadius: 12, padding: "10px 12px" }}>{FULL_MSG}</div>
                 </div>
               </div>
             </div>
-            <div style={{ fontSize: 14, color: "#8A8A8E", padding: "8px 32px", lineHeight: 1.35 }}>Sends this text to every caller you miss, within seconds.</div>
+            <div style={{ margin: "14px 14px 0", background: "white", borderRadius: 16, padding: "14px 16px", display: "flex", justifyContent: "space-between", fontSize: 17, color: "#111" }}>
+              <span>After-hours greeting</span><span style={{ color: "#8A8A90" }}>Off</span>
+            </div>
           </div>
         </Phone>
       </AbsoluteFill>
+      <CapBand />
     </AbsoluteFill>
   );
 };
@@ -396,24 +440,21 @@ const PhoneReply: React.FC = () => {
   const t = useT();
   const rise = lerp(t, P3, P3 + 0.3, 0, 1);
   const tReply = at("customer") - 0.03;
-  const push = lerp(t, tReply, tReply + 0.6, 1, 1.07, easeInOut);
+  const push = lerp(t, P3, F3, 1, 1.1, Easing.linear); // continuous slow push: no frozen holds before or after the reply
   return (
     <AbsoluteFill>
       <BlurRoom />
-      <Headline rows={[
-        { a: P3, b: at("texting") - 0.03, text: "*Congrats*", keyAt: at("Congrats,") },
-        { a: at("texting") - 0.03, b: at("instead") - 0.03, text: "He's *texting you*", keyAt: at("texting") },
-        { a: at("instead") - 0.03, b: F3, text: "Not *the next guy*", keyAt: at("next", idx("instead")) },
-      ]} />
+      <Headline rows={[{ a: P3, b: F3, text: "He's *texting you*, not the next guy", keyAt: at("texting"), size: 54 }]} />
       <AbsoluteFill style={{ transform: `translateY(${60 * (1 - rise)}px) scale(${push})`, transformOrigin: "50% 22%" }}>
         <Phone><ThreadScreen t={t} mode="reply" /></Phone>
       </AbsoluteFill>
+      <CapBand />
     </AbsoluteFill>
   );
 };
 
 // ---- S5 last line: a close-rate widget spikes in the wall space above his head
-const T_CLOSE = at("close") - 0.03, T_SPIKE = at("spike") - 0.03;
+const T_CLOSE = at("watch") - 0.03, T_SPIKE = at("spike") - 0.03; // v2: in on "watch your"
 const CloseWidget: React.FC = () => {
   const t = useT();
   if (t < T_CLOSE) return null;
@@ -426,12 +467,12 @@ const CloseWidget: React.FC = () => {
   const path = pts.slice(0, n + 1).map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`).join(" ");
   const tip = up > 0 ? ` L${450 + (peak[0] - 450) * up},${130 + (peak[1] - 130) * up}` : "";
   return (
-    <div style={{ position: "absolute", left: 150, top: 222, width: 780, height: 290, borderRadius: 52, background: "rgba(246,246,248,.88)", backdropFilter: "blur(24px)",
-      boxShadow: "0 30px 70px rgba(0,0,0,.28), 0 6px 18px rgba(0,0,0,.16)", padding: "30px 44px", boxSizing: "border-box", opacity: Math.min(1, s * 2.5),
+    <div style={{ position: "absolute", left: 150, top: 222, width: 780, height: 290, borderRadius: 52, background: CHAR, border: "2px solid rgba(255,255,255,.08)",
+      boxShadow: "0 30px 70px rgba(0,0,0,.35), 0 6px 18px rgba(0,0,0,.2)", padding: "30px 44px", boxSizing: "border-box", opacity: Math.min(1, s * 2.5),
       transform: `translateY(${-40 * (1 - s)}px) scale(${0.94 + 0.06 * s})`, fontFamily: FONT }}>
-      <div style={{ fontWeight: 800, fontSize: 52, color: CHAR, letterSpacing: -1.2 }}>Close rate</div>
+      <div style={{ fontWeight: 800, fontSize: 52, color: "white", letterSpacing: -1.2 }}>Close rate</div>
       <svg width={640} height={170} viewBox="-10 -10 600 175" style={{ position: "absolute", left: 100, top: 100, overflow: "visible" }}>
-        <path d={path + tip} fill="none" stroke={up > 0 ? PINK : CHAR} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round"
+        <path d={path + tip} fill="none" stroke={PINK} strokeWidth={9} strokeLinecap="round" strokeLinejoin="round"
           style={{ filter: up > 0 ? "drop-shadow(0 0 10px rgba(255,61,139,.55))" : "none" }} />
         {up > 0.95 ? <circle cx={peak[0]} cy={peak[1]} r={13} fill={PINK} /> : null}
       </svg>
@@ -449,13 +490,13 @@ export const R13: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: CHAR }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
+      <Scene a={T1} b={P2}><Timer /></Scene>
       <Scene a={0} b={P1}><MissedBanner t={t} a={T_MISS} /></Scene>
       <Scene a={P1} b={F2}><PhoneOne /></Scene>
-      <Scene a={T1} b={P2}><Timer /></Scene>
-      <Scene a={P2} b={P3}><Settings /></Scene>
+      <Scene a={P2} b={P3}><BizApp /></Scene>
       <Scene a={P3} b={F3}><PhoneReply /></Scene>
       <Scene a={F3} b={END}><CloseWidget /></Scene>
-      <Captions31 W={WORDS} chunks={CHUNKS} y={CAP_Y} accent={PINK} />
+      <Captions13 />
       <Audio src={staticFile("e32/r13/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx32/r13" />
       <EnvSfx rows={MUSIC} dir="sfx32/r13" />
