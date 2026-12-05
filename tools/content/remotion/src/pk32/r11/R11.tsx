@@ -133,13 +133,13 @@ const Selection: React.FC<{ x: number; y: number; w: number; h: number; p: numbe
 };
 
 // ---------------------------------------------------------------- S1: the real homepage header (our Figma frame), big and readable
-// crop of "Home - Desktop 1440": design x 108-500, y 26-160 (logo covered by the pink HIS NAME bar + the nav menu)
+// crop of "Home - Desktop 1440": design x 108-530, y 26-160 (ends after "Service areas", before "Our work": no cut words) (logo covered by the pink HIS NAME bar + the nav menu)
 const HookCard: React.FC = () => {
   const t = useT();
   if (t < T_CARD || t >= T_CARD_END) return null;
   const p = sp(t, T_CARD, { damping: 15, stiffness: 190, mass: 0.7 });
   const drift = lerp(t, T_CARD, T_CARD_END, 1.0, 1.05, easeInOut);
-  const X0 = 108, Y0 = 26, CW = 392, CH = 134, W0 = 1000, s = W0 / CW, H0 = Math.round(CH * s);
+  const X0 = 108, Y0 = 26, CW = 422, CH = 134, W0 = 1000, s = W0 / CW, H0 = Math.round(CH * s);
   return (
     <>
       <Headline a={on("website")} text="BEFORE HE *PAID" y={200} size={104} />
@@ -149,7 +149,7 @@ const HookCard: React.FC = () => {
         <div style={{ position: "absolute", inset: 0, transform: `scale(${drift})`, transformOrigin: "30% 50%" }}>
           <Img src={staticFile("e32/r11/hero_masked.png")} style={{ position: "absolute", left: -X0 * s, top: -Y0 * s, width: 1440 * s, height: 1400 * s, maxWidth: "none" }} />
           <div style={{ position: "absolute", left: (118 - X0) * s, top: (34 - Y0) * s, width: 128 * s, height: 120 * s, display: "flex", alignItems: "center",
-            justifyContent: "center", textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 72, lineHeight: 1, color: "#FFFFFF" }}>HIS NAME</div>
+            justifyContent: "center", textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 66, lineHeight: 1, color: "#FFFFFF" }}>HIS NAME</div>
         </div>
       </div>
     </>
@@ -197,6 +197,7 @@ const F1 = { y: 0, h: 128 }, F2 = { y: 288, h: 530 }, F3 = { y: 978, h: 760 };
 type CamS = { cx: number; cy: number; z: number };
 const YC = 800; // screen y of the camera centre (graphics live in y 285-1262; captions below)
 const V_ALL: CamS = { cx: 720, cy: 869, z: 0.54 };
+const V_OPEN: CamS = { cx: 720, cy: 409, z: 0.7 }; // v3: the canvas opens on header + "What's going on", full width
 const V_LOGO: CamS = { cx: 330, cy: 92, z: 1.75 };
 const V_PHONE: CamS = { cx: 1060, cy: 86, z: 1.75 };
 const V_TOP: CamS = { cx: 720, cy: 150, z: 0.7 };
@@ -207,8 +208,9 @@ const T_F1 = on("pitching"), T_F2 = on("design", idx("and", idx("pitching"))), T
 const T_SEL1 = at("name") - 0.06, T_PAN = on("and", idx("name")), T_SEL2 = at("phone") + 0.04, T_OUT = on("right");
 const canvasCam = (t: number): CamS => {
   if (t < S6) {
-    if (t < T_IN) return { ...V_ALL, z: V_ALL.z * lerp(t, S4, T_IN, 1, 1.04, easeInOut) };
-    if (t < T_PAN) return mix({ ...V_ALL, z: V_ALL.z * 1.04 }, V_LOGO, lerp(t, T_IN, T_IN + 0.62, 0, 1, easeInOut));
+    if (t < T_F2) return { ...V_OPEN, z: V_OPEN.z * lerp(t, S4, T_F2, 1, 1.04, easeInOut) };
+    if (t < T_IN) return mix({ ...V_OPEN, z: V_OPEN.z * 1.04 }, V_ALL, lerp(t, T_F2, T_F2 + 0.45, 0, 1, easeInOut)); // zooms out as H5 lands
+    if (t < T_PAN) return mix(V_ALL, V_LOGO, lerp(t, T_IN, T_IN + 0.62, 0, 1, easeInOut));
     if (t < T_OUT) return mix(V_LOGO, V_PHONE, lerp(t, T_PAN, T_PAN + 0.4, 0, 1, easeInOut), 0.25);
     const c = mix(V_PHONE, V_TOP, lerp(t, T_OUT, T_OUT + 0.55, 0, 1, easeInOut));
     return { ...c, z: c.z * lerp(t, T_OUT + 0.55, S6, 1, 1.04, easeInOut) };
@@ -271,7 +273,7 @@ const Canvas: React.FC = () => {
               <Img src={staticFile("e32/r11/hero_masked.png")} style={{ width: 1440, height: 1400 }} />
             </div>
           </FrameBox>
-          <FrameBox y={F2.y} h={F2.h} label="H2 Router" fillAt={T_F1} z={c.z}>
+          <FrameBox y={F2.y} h={F2.h} label="H2 Router" fillAt={S4} z={c.z}>
             <Img src={staticFile("e32/r11/h2_router.png")} style={{ width: 1440, height: 530 }} />
           </FrameBox>
           <FrameBox y={F3.y} h={F3.h} label="H5 Services" fillAt={T_F2} z={c.z}>
