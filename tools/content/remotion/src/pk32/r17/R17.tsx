@@ -36,16 +36,17 @@ const snap = (t: number) => Math.round(t * FPS) / FPS;
 const S2 = F(113); // "Since October 1st" (footage cut right before it)
 const S2B = F(149); // "a missed call on Local Services Ads ..." (footage cut)
 const S3 = F(247); // "So when exactly do you pay for it?" (footage cut)
-const S4 = snap(at("for", idx("call", idx("paid"))) - 0.03); // v2: the meter holds "charged as a lead" 2.5 s, face from "for that lead"
+const S4 = F(506); // v3: the meter holds "charged as a lead" ~3.2 s and PAID 1.7 s, up to the footage cut before "So what actually"
 const S5 = F(506); // "So what actually can you do about it?" (footage cut)
 const S6 = F(559); // "Make sure somebody always picks up ..." (footage cut)
-const S7 = snap(at("answer") - 0.03); // v2: the fix holds >= 1.8 s each; face from "answer the phone, and trust me,"
+const S7 = snap(at("phone,") + 0.05); // v3: "or an answering service" holds 2.35 s; face from "phone, and trust me,"
 const S8 = F(742); // "the more calls you get from your own Google Maps spot, the less you need these ads." (footage cut)
 const FACE: [number, number][] = [[0, S2], [S4, S6], [S7, S8]];
 
 // ---- camera: one static framing per shot within the caps (opening <= 1.08, face <= 1.30). Face centre x ~495, eyes y 660-740.
 const SHOTS: Shot[] = [
-  { a: 0, b: S2, z: 1.0, x: 540, y: 960, push: { at: 0, d: S2, z: 1.05, why: "gentle move from frame 1 (rule 6) under the hook" } },
+  // v3: hook reframed so his face sits at x ~520-530 (source face x 486-498): z 1.07 -> 1.08 (opening cap), x 505 (fill limit 504.7)
+  { a: 0, b: S2, z: 1.07, x: 505, y: 898, push: { at: 0, d: S2, z: 1.08, why: "gentle move from frame 1 (rule 6) under the hook" } },
   { a: S4, b: S5, z: 1.12, x: 520, y: 900 },
   { a: S5, b: S6, z: 1.18, x: 520, y: 900 }, // scale jump on the jump cut into the turn question
   { a: S7, b: S8, z: 1.0, x: 540, y: 960, push: { at: S7, d: S8 - S7, z: 1.08, why: "v2: one slow push through answer the phone / trust me (no static face)" } },
@@ -128,7 +129,7 @@ const GS = { src: "e32/r17/gs_page.jpg", w: 1290, h: 7200,
   pay: [207.3, 115, 163.3, 20], head: [24, 1933.3, 227.2, 30], bullet: [40, 2206.3, 364.4, 68] } as const;
 
 // card geometry in S1 (behind his head) and the panel in S2 it grows into
-const CARD = { x: 110, y: 176, w: 860, h: 360 }; // shows the top 540 px of the page (logo, headline, date); y = resting top
+const CARD = { x: 110, y: 200, w: 860, h: 360 }; // shows the top 540 px of the page (logo, headline, date); y = resting top
 const PANEL = { x: 40, y: 330, w: 1000, h: 900 };
 
 const CardBehind: React.FC = () => {
@@ -198,11 +199,11 @@ const SerPage: React.FC = () => {
 const GsPage: React.FC = () => {
   const t = useT();
   const k = 1080 / GS.w;
-  const TOP = 190; // page starts under IG's top band
+  const TOP = 330; // v3: the page sits under a charcoal band that keeps the "Since Oct 1, 2026" headline (held 4.2 s)
   const tPay = at("missed", idx("a", idx("1st,"))) - 0.03;
   const tScroll = at("Ads") - 0.05;
   const tSpot = at("count") - 0.03;
-  const off = GS.head[1] * 3 * k - 150; // "What are valid leads?" ends ~150 px under the page top
+  const off = GS.head[1] * 3 * k - 8; // "What are valid leads?" lands just under the band
   const sc = lerp(t, tScroll, tScroll + 0.55, 0, off, Easing.bezier(0.7, 0, 0.25, 1));
   const v = Math.abs(sc - lerp(t, tScroll - 1 / FPS, tScroll + 0.55 - 1 / FPS, 0, off, Easing.bezier(0.7, 0, 0.25, 1)));
   const blur = Math.min(14, v / 30); // motion blur while it flies
@@ -230,7 +231,8 @@ const GsPage: React.FC = () => {
         </> : null}
       </AbsoluteFill>
       {/* caption band: the page fades into charcoal under it */}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1170, bottom: 0, background: `linear-gradient(rgba(20,20,20,0) 0px, rgba(20,20,20,.92) 90px, ${CHAR} 160px)` }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1215, bottom: 0, background: `linear-gradient(rgba(20,20,20,0) 0px, rgba(20,20,20,.92) 60px, ${CHAR} 80px)` }} />
+      <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: TOP, background: CHAR }}><Headline a={S2 + 0.3} text={<>Since <Pk>Oct 1</Pk>, 2026</>} /></div>
     </AbsoluteFill>
   );
 };
@@ -339,7 +341,8 @@ const Pin: React.FC<{ size: number }> = ({ size }) => (
 const MapsVsAds: React.FC = () => {
   const t = useT();
   const tMore = at("more", idx("me,")) - 0.03, tSpot = at("spot,") + 0.2, tLess = at("less") - 0.03, tAds = at("ads.") + 0.1;
-  const up = lerp(t, tMore, tSpot, 0, 1, easeInOut), down = lerp(t, tLess, tAds, 0, 1, easeInOut);
+  const tDn = at("spot,") - 0.2; // v3: the "ads you need" line and label start at ~26.6 s
+  const up = lerp(t, tMore, tSpot, 0, 1, easeInOut), down = lerp(t, tDn, tAds, 0, 1, easeInOut);
   const push = lerp(t, S8, END, 1, 1.05, Easing.linear);
   const X0 = 110, X1 = 960, Y0 = 1130, Y1 = 470; // chart box
   const upPath = `M ${X0} 1060 C 380 1040, 560 900, 700 760 S 900 540, ${X1} 500`;
@@ -352,19 +355,20 @@ const MapsVsAds: React.FC = () => {
         <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0 }}>
           <line x1={X0} y1={Y1 - 20} x2={X0} y2={Y0} stroke="#E4E4E4" strokeWidth={4} />
           <line x1={X0} y1={Y0} x2={X1 + 20} y2={Y0} stroke="#E4E4E4" strokeWidth={4} />
-          <path d={dnPath} fill="none" stroke={CHAR} strokeWidth={14} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - down} opacity={t >= tLess - 0.03 ? 1 : 0} />
+          <path d={dnPath} fill="none" stroke={CHAR} strokeWidth={14} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - down} opacity={t >= tDn ? 1 : 0} />
           <path d={upPath} fill="none" stroke={PINK} strokeWidth={16} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - up} />
         </svg>
         {up > 0.97 ? <div style={{ position: "absolute", left: X1 - 34, top: 500 - 100, transform: `scale(${sp(t, tSpot - 0.1)})`, transformOrigin: "50% 100%" }}><Pin size={68} /></div> : null}
         <div style={{ position: "absolute", left: 380, width: 520, top: 372, textAlign: "right", fontFamily: HAND, fontWeight: 700, fontSize: 66, color: PINK, lineHeight: 1, ...lab(tMore + 0.2) }}>calls from your<br />Google Maps spot</div>
-        <div style={{ position: "absolute", left: 470, top: 1060, fontFamily: HAND, fontWeight: 700, fontSize: 70, color: CHAR, lineHeight: 1, ...lab(tLess + 0.1) }}>ads you need</div>
+        <div style={{ position: "absolute", left: 470, top: 1060, fontFamily: HAND, fontWeight: 700, fontSize: 70, color: CHAR, lineHeight: 1, ...lab(tDn) }}>ads you need</div>
       </AbsoluteFill>
       <div style={{ position: "absolute", left: 0, right: 0, top: 1200, bottom: 0, background: `linear-gradient(rgba(255,255,255,0), rgba(255,255,255,1) 60px)` }} />
     </AbsoluteFill>
   );
 };
 
-export const R17: React.FC = () => {
+// stem: audio-only check renders (voice alone / effects alone, same gains as the full mix)
+export const R17: React.FC<{ stem?: "voice" | "sfx" }> = ({ stem }) => {
   const t = useT();
   const faceOn = FACE.some(([a, b]) => t >= a && t < b);
   return (
@@ -378,9 +382,9 @@ export const R17: React.FC = () => {
       {t >= S6 && t < S7 ? <Answered /> : null}
       {t >= S8 ? <MapsVsAds /> : null}
       <Caps17 />
-      <Audio src={staticFile("e32/r17/voice.wav")} />
-      <SfxTrack rows={SFX} dir="sfx32/r17" />
-      <EnvSfx rows={MUSIC} dir="sfx32/r17" />
+      {stem !== "sfx" ? <Audio src={staticFile("e32/r17/voice.wav")} /> : null}
+      {stem !== "voice" ? <SfxTrack rows={SFX} dir="sfx32/r17" /> : null}
+      {!stem ? <EnvSfx rows={MUSIC} dir="sfx32/r17" /> : null}
     </AbsoluteFill>
   );
 };

@@ -45,9 +45,9 @@ const CAP_SHOW: [number, number][] = [[0, at("Hey,") - 0.03], [at("But", idx("jo
 // ---- camera (source flipped; face centre x ~515, eyes ~760, head top ~540). Opening <= 1.08, face <= 1.30, static framings.
 const SHOTS: Shot[] = [
   { a: 0, b: P1, z: 1.0, x: 540, y: 960, push: { at: 0, d: P1, z: 1.04, why: "gentle move from frame 1 (rule 6)" } },
-  { a: F2, b: T1, z: 1.12, x: 520, y: 880 },
-  { a: F3, b: JC, z: 1.0, x: 540, y: 960 },
-  { a: JC, b: END, z: 1.1, x: 520, y: 880 },
+  { a: F2, b: T1, z: 1.12, x: 520, y: 880, push: { at: F2, d: T1 - F2, z: 1.17, why: "v5: gentle push through 'matters more than the words do'" } },
+  { a: F3, b: JC, z: 1.0, x: 540, y: 960, push: { at: F3, d: JC - F3, z: 1.08, why: "v5: slow push through the 3.3 s last line, no static hold" } },
+  { a: JC, b: END, z: 1.2, x: 520, y: 880 },
 ];
 const TIMER_SHOT: Shot = { a: T1, b: P2, z: 1.0, x: 540, y: 960, push: { at: T1, d: P2 - T1, z: 1.05, why: "the clock is running: slow push through the whole minute" } };
 
@@ -336,7 +336,7 @@ const ThreadScreen: React.FC<{ t: number; mode: "typing" | "reply" }> = ({ t, mo
 const PhoneOne: React.FC = () => {
   const t = useT();
   const rise = sp(t, P1, { damping: 17, stiffness: 120, mass: 0.9 }); // the phone comes up to the lens
-  const drift = lerp(t, P1 + 0.4, F2, 1, 1.05, Easing.linear);
+  const drift = lerp(t, P1 + 0.4, F2, 1, 1.05, Easing.linear) + lerp(t, T_SEND, F2, 0, 0.04, easeInOut); // v5: a bit more push after the send
   const bannerOut = lerp(t, P1, P1 + 0.14, 1, 0);
   return (
     <AbsoluteFill>

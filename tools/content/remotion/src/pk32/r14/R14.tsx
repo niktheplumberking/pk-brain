@@ -62,31 +62,33 @@ const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
 }).join(", ");
 const CAP_SHADOW = `${ring(3, CHARCOAL)}, 0 6px 14px rgba(0,0,0,.5), 0 0 22px rgba(0,0,0,.55), 0 0 44px rgba(0,0,0,.35)`;
+const CAP_SHADOW_LIGHT = `${ring(3, "#FFFFFF")}, 0 4px 14px rgba(255,255,255,.7)`; // v4 house rule for bright screens
 const CAP_CX = 495; // v3: caption centre x; right edge measured <= 900 on every chunk (captions-only render)
 const Captions14: React.FC<{ chunks: Chunk[] }> = ({ chunks }) => {
   const t = useT();
   const c = chunks.find((x) => t >= x.a && t < x.b);
   if (!c) return null;
   const op = interpolate(t, [c.a, c.a + 2 / FPS, c.b - 2 / FPS, c.b], [0, 1, 1, 0], clamp);
+  const bright = t >= T_OWNSITE && t < T_SPLIT2; // v4: white site scene -> charcoal #141414 with a white edge
   return (
     <div style={{ position: "absolute", left: CAP_CX - 540, width: 1080, top: CAP_Y, transform: "translateY(-50%)", display: "flex", justifyContent: "center",
       fontFamily: FONT, fontWeight: 800, fontSize: 74, letterSpacing: -1.6, lineHeight: 1.1, whiteSpace: "nowrap", opacity: op }}>
       {c.words.map((w) => {
         const spoken = t >= W[w.i].s;
-        return <span key={w.i} style={{ margin: "0 8px", color: spoken ? (w.key ? PINK : "#FFFFFF") : "rgba(255,255,255,.45)", textShadow: CAP_SHADOW }}>{W[w.i].w}</span>;
+        return <span key={w.i} style={{ margin: "0 8px", color: spoken ? (w.key ? PINK : bright ? "#141414" : "#FFFFFF") : bright ? "#8C8C8C" : "rgba(255,255,255,.45)", textShadow: bright ? CAP_SHADOW_LIGHT : CAP_SHADOW }}>{W[w.i].w}</span>;
       })}
     </div>
   );
 };
 
 // ---- ONE headline per canvas scene, held for the whole scene (reviewer 5 Dec); his words run in the captions ----
-const Headline: React.FC<{ a: number; children: React.ReactNode; dark?: boolean; top?: number; size?: number; sub?: string }> = ({ a, children, dark = true, top = 200, size = 84, sub }) => {
+const Headline: React.FC<{ a: number; children: React.ReactNode; dark?: boolean; top?: number; size?: number; sub?: React.ReactNode }> = ({ a, children, dark = true, top = 200, size = 84, sub }) => {
   const t = useT();
   const g = lerp(t, a, a + 0.3, 0, 1);
   return (
     <div style={{ position: "absolute", top, left: 60, right: 60, textAlign: "center", transform: `translateY(${16 * (1 - g)}px)` }}>
       <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 1.08, letterSpacing: -size * 0.03, color: dark ? "#FFFFFF" : CHARCOAL }}>{children}</div>
-      {sub ? <div style={{ marginTop: 14, fontFamily: GFONT, fontSize: 40, lineHeight: 1.25, color: dark ? "rgba(255,255,255,.8)" : "#555", letterSpacing: 0.3 }}>{sub}</div> : null}
+      {sub ? <div style={{ marginTop: 14, fontFamily: GFONT, fontSize: 52, lineHeight: 1.25, color: dark ? "rgba(255,255,255,.8)" : "#555", letterSpacing: 0.3 }}>{sub}</div> : null}
     </div>
   );
 };
@@ -193,11 +195,11 @@ const News: React.FC = () => {
               ) : null}
             </span>{" "}a service provider.”
           </div>
-          <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 30 }}>
-            <span style={{ fontFamily: GFONT, fontSize: 34, color: "#55524C", border: "2px solid #B9B3A8", borderRadius: 99, padding: "8px 22px" }}>Source: FTC press release, Jan 23, 2023</span>
-          </div>
         </div>
 </AbsoluteFill>
+      {/* v4: source line in the top band at 52 px (was a 34 px pill in the card) */}
+      <div style={{ position: "absolute", top: 110, left: 60, right: 60, textAlign: "center", fontFamily: GFONT, fontSize: 52, color: "rgba(255,255,255,.85)", letterSpacing: 0.3,
+        whiteSpace: "nowrap", opacity: lerp(t, T_NEWS, T_NEWS + 0.25, 0, 1) }}>Source: FTC release, Jan 23, 2023</div>
     </BrandDark>
   );
 };
@@ -217,7 +219,7 @@ const Cheque: React.FC = () => {
   );
   return (
     <BrandDark>
-      <Headline a={T_CHEQUE} top={230} sub="Source: FTC press release, Jan 23, 2023 (“up to $30”)">The <Pk>most</Pk> a plumber<br />got back</Headline>
+      <Headline a={T_CHEQUE} top={230} sub={<>Source: FTC release, Jan 23, 2023<br />(“up to $30”)</>}>The <Pk>most</Pk> a plumber<br />got back</Headline>
       <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 45%" }}>
         <div style={{ position: "absolute", left: 50, top: 640, width: 980, height: 470, background: "linear-gradient(135deg, #EEF3EE 0%, #E3EBE5 100%)", borderRadius: 14,
           boxShadow: "0 50px 100px rgba(0,0,0,.6), 0 10px 24px rgba(0,0,0,.4)", transform: `rotate(1.8deg) translateY(${40 * lerp(t, T_CHEQUE, T_CHEQUE + 0.35, 1, 0)}px)`, padding: "36px 46px", boxSizing: "border-box",
@@ -354,19 +356,16 @@ const OwnSite: React.FC = () => {
     <BrandStage a={T_OWNSITE} b={T_SPLIT2} breathe={0}>
       <Headline a={T_OWNSITE} dark={false} size={80} top={180}>Your <Pk>own</Pk> website<br />+ Google profile</Headline>
       <AbsoluteFill style={{ transform: `scale(${z})` }}>
-        {/* phone with our real client site (mobile capture, sharp, no blur, name masked) */}
-        <div style={{ position: "absolute", left: 60, top: 410, width: 680, height: 740, borderRadius: 56, background: "#0B0B0B", padding: 14, boxSizing: "border-box", boxShadow: CARD_SHADOW,
-          transform: `translateY(${30 * lerp(t, T_OWNSITE, T_OWNSITE + 0.3, 1, 0)}px) rotate(-2deg)` }}>
-          <div style={{ width: "100%", height: "100%", borderRadius: 44, overflow: "hidden", background: "white", position: "relative" }}>
-            {/* v3: our client shown with NO name: logo, phone number, rating, tagline, town lines and the van/family photo covered with the site's own colours
-                (still of the mobile capture, rows re-stacked, never blurred) */}
-            <Img src={staticFile("e32/r14/site_clean.png")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%",
-              transform: `scale(${lerp(t, T_OWNSITE, T_SPLIT2, 1.0, 1.08, Easing.linear)})`, transformOrigin: "50% 20%" }} />
-          </div>
+        {/* v4: our real client site, "What we fix" section only (Playwright 1440 px capture of the site we built, 5 Dec; no header,
+            hero, phone, licence, name or town; no faces; nothing blurred; no browser chrome) */}
+        <div style={{ position: "absolute", left: 60, top: 420, width: 960, height: 495, borderRadius: 30, overflow: "hidden", background: "white", boxShadow: CARD_SHADOW,
+          transform: `translateY(${30 * lerp(t, T_OWNSITE, T_OWNSITE + 0.3, 1, 0)}px) rotate(-1.5deg)` }}>
+          <Img src={staticFile("e32/r14/site_fix.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover",
+            transform: `scale(${lerp(t, T_OWNSITE, T_SPLIT2, 1.0, 1.06, Easing.linear)})`, transformOrigin: "30% 40%" }} />
         </div>
         {/* its Google Business Profile, as Google shows it (business name, rating, category, actions) */}
         {t >= tG ? (
-          <div style={{ position: "absolute", left: 500, top: 860, width: 540, background: "white", borderRadius: 30, boxShadow: "0 40px 90px rgba(20,20,20,.25), 0 8px 20px rgba(20,20,20,.12)",
+          <div style={{ position: "absolute", left: 480, top: 950, width: 540, background: "white", borderRadius: 30, boxShadow: "0 40px 90px rgba(20,20,20,.25), 0 8px 20px rgba(20,20,20,.12)",
             padding: "30px 34px", boxSizing: "border-box", fontFamily: GFONT, transform: `translateY(${60 * (1 - g)}px) rotate(2deg)`, opacity: Math.min(1, g * 2.5), border: `4px solid ${PINK}` }}>
             <div style={{ fontSize: 26, color: "#5f6368", letterSpacing: 1 }}>Google</div>
             {/* v2: no client name, no rating: a neutral brand-colour bar where the name sits */}

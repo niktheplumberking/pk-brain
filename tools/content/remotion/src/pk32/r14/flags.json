@@ -1,5 +1,5 @@
 {
- "video": "reel 14 v2",
+ "video": "reel 14 v4",
  "built_from_profile": null,
  "flags": [],
  "notes": [],
@@ -16,7 +16,7 @@
    "status": "verified 5 Dec, same release"
   },
   {
-   "on_screen": "$30.00 refund cheque, headline 'The most a plumber got back', source line 'up to $30'",
+   "on_screen": "$30.00 refund cheque, headline 'The most a plumber got back', source line 'Source: FTC release, Jan 23, 2023 (up to $30)', cheque tagged ILLUSTRATION",
    "status": "verified: up to $30 per provider for lead-quality claims; cheque tagged ILLUSTRATION; he says 'only 30 bucks' (max, not what all got)"
   },
   {
@@ -25,8 +25,8 @@
    "source": "https://intercom.help/angi/en/articles/6221545-leads-frequently-asked-questions"
   },
   {
-   "on_screen": "client site (Plumbing by Paul mobile capture)",
-   "status": "name, logo, phone, rating, tagline, town lines and van/family photo covered with site colours; Google card has no name and no rating"
+   "on_screen": "our client site (Plumbing by Paul): 'What we fix' section only, from a 1440 px capture of the site we built",
+   "status": "no header, hero, H1 or CTA copy, name, logo, phone, licence or town; no faces; nothing blurred; Google card has no name and no rating"
   }
  ]
 }

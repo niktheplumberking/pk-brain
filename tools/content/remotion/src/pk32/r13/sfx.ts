@@ -13,7 +13,7 @@ export const SFX = [
   "file": "typing_a.wav",
   "at": 3.882,
   "from": 0.5,
-  "vol": 0.4057,
+  "vol": 0.4552,
   "why": "thumb typing as the text is typed live",
   "note": "event 4.42s voice peak -9.6 dBFS (+-0.5 s), sfx peak -> -20.6 dBFS (-2.3 dB)"
  },
