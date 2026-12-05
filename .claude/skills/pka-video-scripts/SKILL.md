@@ -22,6 +22,16 @@ reference files below.
 If a file is unreadable, say so; never guess.
 Where a reference file disagrees with this skill, this skill wins (it holds the newer rule).
 
+## 0. No script without fresh research (Nick, 5 Dec 2026, permanent)
+Lesson: 6 Dubai scripts written in ~8 minutes from old notes, no new research. Nick: superficial, "this cannot repeat".
+- Every batch (even one script) starts with NEW research: what is going viral now, plumber pain points now, competitors.
+- Track 2-3 core creators who go viral with B2B content for LOCAL-SERVICE businesses (his exact lane). Every batch: check
+  their newest outliers, study script, video and edit, and recreate the format our own way (never copy). Keep the list and
+  notes in `rules/content-ops/research/core-creators.md`.
+- Every script names its source (creator reel / pain point / trend) and why it should work.
+- A fast delivery is a red flag: check depth before sending. Partner, not worker: hold the ball until it's ready to shoot,
+  push for better, help lead (applies to all work, not only scripts).
+
 ## 1. Timing and scope
 - Friday (whole day): write ALL scripts for the weekend, plus prep. Nick films ~14 videos on Sat+Sun.
 - Every script is FULLY ready the night before filming. Never the morning he records.
