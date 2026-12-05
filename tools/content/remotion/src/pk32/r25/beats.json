@@ -1,0 +1,48 @@
+{
+ "video": "reel 25 v1",
+ "length_s": 29.76,
+ "beats": [
+  {
+   "start": 0.0,
+   "end": 4.46,
+   "label": "hook",
+   "text": "A lot of plumber websites forget to add this one page, which is careers page."
+  },
+  {
+   "start": 4.46,
+   "end": 10.24,
+   "label": "setup",
+   "text": "And honestly, finding good technicians is one of the hardest parts of running a plumbing company right now."
+  },
+  {
+   "start": 10.24,
+   "end": 12.84,
+   "label": "announce",
+   "text": "So here's the page and how I would build it."
+  },
+  {
+   "start": 12.84,
+   "end": 18.24,
+   "label": "steps",
+   "text": "First I would put the pay range right on top, next to a photo of the truck they'd actually drive."
+  },
+  {
+   "start": 18.24,
+   "end": 20.48,
+   "label": "announce",
+   "text": "And then comes my favorite part."
+  },
+  {
+   "start": 20.48,
+   "end": 25.68,
+   "label": "steps",
+   "text": "I add a short line from a technician who already works there about why he stays."
+  },
+  {
+   "start": 25.68,
+   "end": 29.76,
+   "label": "payoff",
+   "text": "Because good technicians Google you too, so give them a real reason to apply."
+  }
+ ]
+}
