@@ -218,3 +218,9 @@ Library pass 30 Nov 2026 (sfx-library.md): fresh download of each library ID per
 | sfx32/r17/ring.mp3 | Epidemic "Two Tones Ringing 10" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | News 17 (call rings) |
 | sfx32/r17/kaching.mp3 | Epidemic "Cash Register, Kaching, Money" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | News 17 (charged at 0:20) |
 | sfx32/r17/whoosh.mp3 | Epidemic "Designed, Whoosh, Medium Transition" | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | News 17 (card to article) |
+| sfx32/r24/music_bed.flac | epidemic_sound:4fb27a1b "Musical, Loop, Jazz, Simple Beat, Piano, Bass" (looped to 29.4 s) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Educational 24 |
+| sfx32/r24/shutter.mp3 | epidemic_sound:a0d92bb8 camera shutter | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Educational 24 |
+| sfx32/r24/swoosh.mp3 | epidemic_sound:93505bfe swoosh quick | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Educational 24 |
+| sfx32/r24/ding.mp3 | epidemic_sound:dbfce0fc desk bell | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Educational 24 |
+| sfx32/r24/pop.mp3 | epidemic_sound:b359f164 bubble pop | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Educational 24 |
+| sfx32/r19/music_bed.flac | epidemic_sound:4fb27a1b "Musical, Loop, Jazz, Simple Beat, Piano, Bass" (music_jazz_piano_beat.mp3 looped x2 -> music_loop2.flac -> trimmed) | Epidemic Sound via Higgsfield | Epidemic Sound | 2026-12-05 | Tip 19 (file source for row above) |
