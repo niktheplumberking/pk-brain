@@ -147,6 +147,16 @@ B-roll rules:
   exception where the silence itself builds tension (example he approved: #11 the dramatic sit-down). Max 1-2 per batch.
 - Talk-to-camera hooks still need a visual: a move WHILE talking (raise a paper, lean in) or the edit adds it.
 
+## 4a. Nick's own numbers (read `rules/content-ops/research/reel-performance.md` before every batch)
+Evidence 5 Dec 2026 (32 reels, small sample, patterns only): every reel got 0 shares and 0 follows; reels whose line 1 was a
+topic label stalled at 34-101 views; the winners opened on what the plumber or his caller loses, with an odd concrete detail.
+- Line 1 = the stake: calls or money lost, with a number or concrete detail. Never a topic label ("Working on a plumber's X
+  today", "Checking this site's X", "Ask for the review..."). An odd detail alone is not enough; tie it to a cost.
+- Proof on screen inside 3 s of the first word.
+- Every reach/follow reel ends with ONE of: a specific reason to follow (what he keeps showing, never "follow for more") or a
+  debate question (Roofing Insights device). Client reels keep their comment word. Test; regrade on the next Insights read.
+- After each Insights read, update the performance file and change this section if the data says so.
+
 ## 5. Nick's voice
 Read `rules/nick-voice-persona.md` first. If a line would not come out of his mouth naturally, rewrite it.
 - Nick's own edits of batch 1 (25 Nov, scripts 1-4; his text is in the live Doc and the batch cards `nick_script`): he
