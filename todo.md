@@ -56,15 +56,19 @@ time zone; the daily brief reads them in Europe/Belgrade). Owner = who must act.
 | 54 | now (Nick: comes first) | MindXBridge SEO+GEO retainer: apply the 2 Dec audit fixes. Blocked until Nick gets access: Shopify, Hostinger, Search Console, and where the academy code lives (NOT a plumber; Rizm clients "maybe later") | Nick gets access, then Claude | none yet | 3 Dec | Nick, 3 Dec handoff + pk-pc-backup STATE-2026-12-03.md |
 | 55 | Sat 3 Jan 2027 (expiry) | MindXBridge academy domain expires; flag to Nick/Atif before then (who renews: don't know) | Nick | none yet | 3 Dec | pk-pc-backup STATE-2026-12-03.md |
 | 56 | when Nick says so | Mike's contract: Dropbox Sign request is a DRAFT (section 5 fixed); send only on Nick's OK | Nick | Client - Mike's Plumbing Services | 3 Dec | Nick, 3 Dec |
-| 57 | now (asked 4 Dec) | Yes or no: may Claude upload finished reels to 07 DONE through Nick's private Dropbox upload link (PC route is off) | Nick | Claude Editor | 5 Dec | thread 'Check what works without the desktop' 4 Dec 14:31 UTC |
 | 58 | now | Move the MindXBridge audit from PC OneDrive to Dropbox (onedrive.com) so cloud threads can read it | Nick | MindXBridge | 5 Dec | same thread 4 Dec 14:31 UTC |
 | 59 | when Nick wants IG research on the Mac | Sign in to the sukunda02 IG research account in Chrome on the MacBook | Nick | Claude Editor | 5 Dec | same thread 4 Dec 14:31 UTC |
 | 60 | when Nick has sorted his gallery | Thailand trip film: Nick puts keeper videos in a Dropbox folder and sends its name; Claude picks landscape clips with film potential | Nick, then Claude | Claude Editor | 5 Dec | project chat 3 Dec 07:21-07:30 UTC |
+| 61 | when Nick chooses (he said the morning of 6 Dec) | Review all 19 Bangkok reels in 07 DONE in one pass; Claude sorts notes into general + per-reel fixes | Nick, then Claude | Claude Editor | 6 Dec | project chat 5 Dec 09:44 + 15:13 UTC |
+| 62 | now | Yes or no: may #25 show the 1st Choice truck photo with its logos covered | Nick | Claude Editor | 6 Dec | project chat 5 Dec 15:13 UTC |
+| 63 | when free | Phone screenshots of the retention graphs for the 10 reels listed in the Claude Editor thread | Nick | Claude Editor | 6 Dec | project chat 5 Dec 10:56 UTC |
+| 64 | in Dubai (Nick's plan) | Film Dubai scripts #29-#34 (2 hotel window, 2 car, 2 coffee shop; PK Reel Scripts Doc), raw to 01 RAW SHORT | Nick films, Claude edits | Claude Editor | 6 Dec | project chat 5 Dec 09:51-10:56 UTC |
 
 ## Done (date + proof)
 
 | Done | Item | Main thread | Proof |
 |---|---|---|---|
+| 5 Dec | 10 new Bangkok reels (#11-14, 17, 19, 22, 24, 25, 26) edited, reviewed and delivered to 07 DONE (19 there in total), via the Dropbox upload link Nick approved 09:44 UTC (#57); Skit 7 deleted at his word; 6 Dubai scripts #29-#34 rebuilt from research + IG stats | Claude Editor | commits 02f3012..f8f5a4f, 1fb3cc8 (upload proven, content-hash match); project chat 15:13 UTC |
 | 3 Dec | 3 Dec handoff saved (PC off 8+ days, Mike postponed, MindXBridge first, contract draft rule); 9 talking reels (#11-14, 17, 19, 22, 24, 26) cut to Nick's last good takes and checked word by word | Claude Editor / general | commits c03cc15, 38c9ecf, fab0e8c; Claude Editor thread 3 Dec 05:49 UTC |
 | 3 Dec | #52 done: Nick uploaded the 10 filmed reels (2 Dec), the #12 Herr screen recording and the #25 voiceover (3 Dec); all matched to scripts | Claude Editor | /mnt/project-files/claude-editor/batches/2026-12-02-raw-map.md; Claude Editor thread 2 Dec 19:46 + 3 Dec 03:50 UTC |
 | 1 Dec | Build in public 3 v4 + Edu 10 v4 delivered to 07 DONE (review PASS, md5 matched on PC); filming Doc rebuilt in Nick's layout; scripts 12 + 14 rewritten | Claude Editor | commits c1aa551, 454f744, 93af4fb; Claude Editor thread 06:03-06:52 UTC |
