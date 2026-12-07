@@ -1,0 +1,24 @@
+[
+ {
+  "t": 4.25,
+  "file": "whoosh.mp3",
+  "under": 12.5,
+  "dur": 1.0
+ },
+ {
+  "t": 16.88,
+  "file": "shutter.mp3",
+  "under": 10
+ },
+ {
+  "t": 21.7,
+  "file": "whoosh.mp3",
+  "under": 10,
+  "dur": 1.0
+ },
+ {
+  "t": 25.35,
+  "file": "pop.mp3",
+  "under": 10
+ }
+]
