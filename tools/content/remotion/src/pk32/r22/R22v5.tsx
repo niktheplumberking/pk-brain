@@ -18,7 +18,8 @@ import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile } from "remotion";
 import { WORDS } from "./words_v5";
 import { SFX } from "./sfx_v5";
-import { HouseCaptions, HWord } from "../../house/Captions";
+import { HWord } from "../../house/Captions";
+import { WrapCaptions } from "../house7/WrapCaptions";
 import { specChunks } from "../../house/chunks";
 import {
   Captions31, FONT, FPS, GFONT, HAND, Shot, Word, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, shotTransform, sp, useT,
@@ -28,7 +29,7 @@ import { BrandDark, BrandStage, CARD_SHADOW, CHARCOAL, PINK } from "../../pk31/b
 
 const W = WORDS as unknown as Word[];
 const CAM = "e32/r22/cam_v5.mp4";
-export const R22V5_FRAMES = 1026; // cut5: 912 frames of cut4 + 114 frames of the new CTA take (he holds still to the end)
+export const R22V5_FRAMES = 1019; // cut5: 912 frames of cut4 + the new CTA take; review 7 Dec: end tail ~0.15 s after "situation." (ends 33.82)
 const R22_FRAMES = R22V5_FRAMES; // v4 was 1031; // v3 cut4 = cut3 minus 3 head frames (voice within 0.1 s of frame 0) plus 5 source frames after "situation." (natural tail)
 const END = R22_FRAMES / FPS; // 35.6
 const F = (f: number) => (f - 3) / FPS; // frame numbers below are cut3 frames; cut4 starts 3 frames later
@@ -61,26 +62,31 @@ const WD: HWord[] = W.map((x) => ({ ...x, w: x.w.replace(/[.,]$/, "") }));
 const CHUNK_SPEC = [
   "One Google Ads lead", "costs plumbers around", "*$130", "and honestly", "that is a lot of money", "for a single phone call",
   "So let's actually do", "the math here", "One click on a", "plumbing ad costs", "about *$10", "and only eight out", "of 100 clicks",
-  "turn into an", "actual lead", "and trust me that's", "not even the *worst part", "That *$130", "only gets you one", "lead and not even",
+  "turn into an", "actual lead", "and trust me that's not even the *worst part", "That *$130", "only gets you one", "lead and not even",
   "a booked job", "and the moment", "you stop paying", "for the ad spend", "the calls stop coming", "in as well", "But if you had your *own",
   "website to rank higher", "on *Google", "your Google Maps", "would continue", "getting you the calls", "organically",
-  "Now if you comment", "the word GOOGLE", "I'll check your Google", "Maps situation",
+  "Now if you comment", "the word GOOGLE", "I'll check your Google Maps situation",
 ];
 const CHUNKS = specChunks(WD, CHUNK_SPEC, { cuts: [T_MATH, FACE2_A, FACE2_B, T_SOL, T_MAPS, T_CTA] });
 export const CAP_SIZE_PX = CAP_SIZE;
 export const CAP_CHUNK_TEXT = CHUNKS.map((c) => c.text);
 // one attention block: captions off while a graphic with its own text tells the line
 const HOOK_OUT = at("and"); // the hook $130 has left when "and honestly" starts (captions take over on that word)
-const CTA_OUT = at("I'll"); // the comment-GOOGLE graphic has left when "I'll" starts
+const CTA_OUT = at("I'll") + 0.2; // review 7 Dec: the comment-GOOGLE graphic holds through "I'll" (fade ends 0.2 s after its onset)
+// review 7 Dec: "a lot of money | for a single phone call" has the only take's pause cut at 5.40 s and his eyes go down from ~5.0 s:
+// a "$130 = 1 phone call" card covers his face from "money" to the math canvas (the audio join is no longer on his face)
+const P_A = on("money");
 const HIDE: [number, number][] = [
   [0, HOOK_OUT],          // the $130 builds behind his head and lands (it IS the line)
+  [P_A, T_MATH],               // review 7 Dec: the "$130 = 1 phone call" card tells "money for a single phone call"
   [T_MATH, FACE2_A],            // math canvas part 1 (title, ad click, 1 click = $10, leads/clicks/ad spend)
   [FACE2_B, T_SOL],             // math canvas part 2 ($130 per lead, 1 lead != booked job, ads off -> 0 calls)
   [T_MAPS, T_CTA],              // the Maps graphic (title, pin, incoming calls, Ad spend $0)
   [T_CTA, CTA_OUT],             // "comment the word GOOGLE" graphic
 ];
 const capTheme = (t: number) => (t >= T_SOL && t < T_CTA ? "light" : "dark") as "light" | "dark";
-const Captions: React.FC = () => <HouseCaptions W={WD} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} theme={capTheme} hide={HIDE} />;
+// review 7 Dec: WrapCaptions (balanced two lines only when a chunk is wider than one line; "and trust me that's not even the worst part")
+const Captions: React.FC = () => <WrapCaptions W={WD} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} theme={capTheme} hide={HIDE} />;
 
 // ============ face layer: video + (hook) giant "$130" behind his head + person matte, all in one camera transform ============
 const HookNumber: React.FC = () => {
@@ -447,13 +453,15 @@ const Maps: React.FC = () => {
 // ============ CTA: "comment GOOGLE" in the wall space above his head ============
 const Cta: React.FC = () => {
   const t = useT();
-  const tCom = on("Now", idx("organically.")), tG = on("GOOGLE,"); // v2: the graphic carries "comment the word GOOGLE" (captions hidden there)
+  // review 7 Dec: "comment the word" in on "Now", GOOGLE lands on "comment" (earliest the words allow), both hold through "I'll";
+  // set higher (top 200) so his raised finger (up to y ~640 on screen) stays below the text
+  const tCom = on("Now", idx("organically.")), tG = on("comment");
   if (t < tCom || t >= CTA_OUT) return null;
   const pc = lerp(t, tCom, tCom + 0.25, 0, 1);
-  const fade = lerp(t, CTA_OUT - 0.25, CTA_OUT, 1, 0, easeInOut); // v5: the graphic leaves on "I'll" (captions take over)
+  const fade = lerp(t, CTA_OUT - 0.2, CTA_OUT, 1, 0, easeInOut); // leaves during "I'll" (captions take over)
   const letters = "GOOGLE".split("");
   return (
-    <div style={{ position: "absolute", top: 300, left: 0, right: 0, textAlign: "center", opacity: fade }}>
+    <div style={{ position: "absolute", top: 200, left: 0, right: 0, textAlign: "center", opacity: fade }}>
       <div style={{ fontFamily: HAND, fontWeight: 700, fontSize: 104, color: "white", lineHeight: 1, opacity: pc, transform: `translateY(${20 * (1 - pc)}px)`,
         textShadow: "0 4px 24px rgba(0,0,0,.55)" }}>comment the word</div>
       <div style={{ marginTop: 6, fontFamily: FONT, fontWeight: 900, fontSize: 190, letterSpacing: -4, lineHeight: 1 }}>
@@ -464,6 +472,31 @@ const Cta: React.FC = () => {
         })}
       </div>
     </div>
+  );
+};
+
+// ============ review 7 Dec: "$130 = 1 phone call" card over the spliced, eyes-down end of line 2 ============
+const PhoneCard: React.FC = () => {
+  const t = useT();
+  const tPhone = on("phone", idx("single"));
+  const p = pop(t, P_A, { damping: 14, stiffness: 220, mass: 0.6 });
+  const q = t >= tPhone ? pop(t, tPhone, { damping: 12, stiffness: 240, mass: 0.5 }) : 0;
+  const ring = t >= tPhone ? Math.sin((t - tPhone) * 2 * Math.PI * 5) * Math.max(0, 1 - (t - tPhone) / 0.6) * 10 : 0;
+  const z = lerp(t, P_A, T_MATH, 1, 1.05, Easing.linear); // slow push, no frozen hold
+  return (
+    <BrandDark>
+      <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 40%" }}>
+        <div style={{ position: "absolute", top: 470, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 300, letterSpacing: -10,
+          color: PINK, lineHeight: 1, opacity: Math.min(1, p * 2), transform: `scale(${0.7 + 0.3 * p})`, textShadow: "0 0 50px rgba(255,61,139,.45)" }}>$130</div>
+        <div style={{ position: "absolute", top: 830, left: 0, right: 0, display: "flex", justifyContent: "center", alignItems: "center", gap: 30,
+          opacity: Math.min(1, q * 2), transform: `translateY(${(1 - q) * 40}px)` }}>
+          <span style={{ fontFamily: FONT, fontWeight: 800, fontSize: 110, color: "white", letterSpacing: -3 }}>= 1</span>
+          <span style={{ width: 130, height: 130, borderRadius: 99, background: PINK, display: "flex", alignItems: "center", justifyContent: "center",
+            transform: `rotate(${ring}deg)` }}><PhoneGlyph size={70} color="white" /></span>
+          <span style={{ fontFamily: FONT, fontWeight: 800, fontSize: 110, color: "white", letterSpacing: -3 }}>call</span>
+        </div>
+      </AbsoluteFill>
+    </BrandDark>
   );
 };
 
@@ -482,6 +515,7 @@ export const R22v5: React.FC = () => {
       <Scene a={FACE2_B} b={T_SOL}><MathCanvas /></Scene>
       <Scene a={T_SOL} b={T_MAPS}><Website /></Scene>
       <Scene a={T_MAPS} b={T_CTA}><Maps /></Scene>
+      <Scene a={P_A} b={T_MATH}><PhoneCard /></Scene>
       <Scene a={T_CTA} b={END}><Cta /></Scene>
       <FlashDip at={T_MATH} />
       <FlashDip at={T_SOL} />

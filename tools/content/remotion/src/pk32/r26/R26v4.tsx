@@ -24,14 +24,15 @@ import React from "react";
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { WORDS } from "./words_v2";
 import { SFX } from "./sfx_v4";
-import { HouseCaptions, HWord } from "../../house/Captions";
+import { HWord } from "../../house/Captions";
+import { WrapCaptions } from "../house7/WrapCaptions";
 import { specChunks } from "../../house/chunks";
 import { Cam, FONT, FPS, HAND, Shot, SfxTrack, easeInOut, lerp, shotTransform, sp, useT } from "../../pk31/lib31";
 import { CHARCOAL, PINK } from "../../pk31/brand31";
 
 const CAM = "e32/r26/cam_v3.mp4"; // cut4 = cut3 + 8 still frames at the end (he holds the look)
 const MATTE = "e32/r26/matte_v3.webm"; // RVM person matte of cam_v3 (frames 0-829), original pixels + alpha
-export const R26V4_FRAMES = 830; // 27.67 s = cut4 (work/cut4/edl.json); "button." ends 27.26, then he holds still
+export const R26V4_FRAMES = 822; // review 7 Dec: end tail ~0.15 s after "button." (27.26) // 27.67 s = cut4 (work/cut4/edl.json); "button." ends 27.26, then he holds still
 const END = R26V4_FRAMES / FPS;
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
 const clean = (s: string) => s.replace(/[.,?!]/g, "");
@@ -63,21 +64,22 @@ const faceAt = (t: number) => t < L1 || (t >= COVER && t < C7) || t >= COVER2;
 // ---------------------------------------------------------------- captions v4: house component, ONE y (1366), x 160-900
 const CAP_Y = 1366, CAP_SIZE = 60;
 const WD: HWord[] = W.map((x) => ({ ...x, w: x.w.replace(/[.,]$/, "") }));
-const SPEC = ["People usually ask me why", "do you build websites", "for *plumbers *only", "and the answer is", "really *simple",
-  "You see when you do", "*one *thing *every *day", "you get really *good at it", "But what does this", "actually mean for *you?",
+const SPEC = ["People usually ask me why", "do you build websites", "for *plumbers *only", "and the answer is really *simple",
+  "You see when you do *one *thing *every *day", "you get really *good at it", "But what does this", "actually mean for *you?",
   "I already know what", "a homeowner with a", "*leak looks for *first", "so I put it right", "on *top of your website",
-  "But there is one", "more *reason", "My *family also", "runs a local *plumbing", "business", "So I guess the goal is",
-  "to become that *one", "*plumber that everybody", "knows for *one *thing", "and the *calls", "they will start", "coming in *automatically",
+  "But there is one", "more *reason", "My *family also", "runs a local *plumbing", "business", "So I guess the goal is to become that *one",
+  "*plumber that everybody", "knows for *one *thing", "and the *calls", "they will start", "coming in *automatically",
   "And if you are a *plumber", "make sure to hit", "that *follow button"];
 // cuts for captions = picture cuts (C5 is an audio-only join under the website cutaway, so a chunk may run across it)
 const CAPS = specChunks(WD, SPEC, { cuts: [C1, C2, L1, C6, C7, C9] });
 const HIDE: [number, number][] = [
   [0, at("and")],                       // hook: "WHY?" -> "PLUMBERS ONLY" tells "people ask me why ... plumbers only"
   [at("But", idx("it")) - 0.03, L1],    // "FOR YOU?" tells "But what does this actually mean for you?"
-  [C6, at("So", idx("business"))],      // "2" + FAMILY / PLUMBING / BUSINESS: one more reason, my family runs a plumbing business
+  [C6, FS_B0],                          // "2" + FAMILY / PLUMBING / BUSINESS (held to the cut back to his face, review 7 Dec)
   [C8B, END + 1],                       // "CALLS / AUTOMATICALLY" then "PLUMBER? / FOLLOW"
 ];
-const Captions: React.FC = () => <HouseCaptions W={WD} chunks={CAPS} y={CAP_Y} size={CAP_SIZE} theme="dark" hide={HIDE} />;
+// review 7 Dec: WrapCaptions = house style + balanced two-line break only when a chunk is wider than one line (chunks >= 0.8 s)
+const Captions: React.FC = () => <WrapCaptions W={WD} chunks={CAPS} y={CAP_Y} size={CAP_SIZE} theme="dark" hide={HIDE} />;
 export const R26V4_TIMELINE = { CAPS, HIDE, END };
 
 // ---------------------------------------------------------------- the signature: kinetic lines behind him
@@ -182,13 +184,23 @@ const FamilyStage: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: CHARCOAL }}>
      <AbsoluteFill style={{ transform: `scale(${lerp(t, FS_A, FS_B, 1, 1.08, (x) => x)})`, transformOrigin: "50% 25%",
-       opacity: lerp(t, at("So", idx("business")) - 0.2, at("So", idx("business")), 1, 0, easeInOut) /* v4: leaves before "So" */ }}>
+       /* review 7 Dec: the words hold to the cut back to his face (no empty charcoal) */ }}>
       <KLine l={{ text: "FAMILY", a: FAM_A - 0.1, y: 130, size: 230 }} />
       <KLine l={{ text: "PLUMBING", a: FS_A - 0.1, y: 400, size: 200, color: PINK }} />
       <KLine l={{ text: "BUSINESS", a: FS_A + 0.15, y: 610, size: 200, mode: "track" }} />
      </AbsoluteFill>
     </AbsoluteFill>
   );
+};
+
+// review 7 Dec: charcoal cover stages carrying the SAME kinetic line, so the cut to his face is seamless (the word stays put):
+// - opening 0-0.633 s: his lids are down at the head of the only full hook take ("People" starts 0.08 s); eyes on the lens from 0.63
+// - 7.84-8.267 s: the head of take 2 ("But what does this") has his eyes rolled up/aside until ~8.27
+const OPEN_B = 19 / FPS, FY_A = at("But", idx("it")) - 0.03, FY_B = 8.2667;
+const CoverStage: React.FC<{ a: number; b: number; l: Line }> = ({ a, b, l }) => {
+  const t = useT();
+  if (t < a || t >= b) return null;
+  return <AbsoluteFill style={{ background: CHARCOAL }}><KLine l={l} /></AbsoluteFill>;
 };
 
 // ---------------------------------------------------------------- composition
@@ -219,6 +231,8 @@ export const R26v4: React.FC = () => {
       ]} />
       {face ? <MatteCam /> : null}
       <FamilyStage />
+      <CoverStage a={0} b={OPEN_B} l={{ text: "WHY?", a: -0.12, y: 130, size: 260, mode: "track" }} />
+      <CoverStage a={FY_A} b={FY_B} l={{ text: "FOR YOU?", a: FY_A, y: 150, size: 230, color: PINK }} />
       <Section />
       <Captions />
       <Audio src={staticFile("e32/r26/voice_v3.wav")} />
