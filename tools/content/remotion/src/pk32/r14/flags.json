@@ -1,11 +1,17 @@
 {
- "video": "reel 14 v4",
+ "video": "reel 14 v6 (HomeAdvisor leads, 7 Dec review fixes)",
  "built_from_profile": null,
  "flags": [],
- "notes": [],
+ "notes": [
+  "v6 captions: Caps2 one-line chunks, 6 visible chunks, none under 0.8 s, max 26 chars/s; y 1560 (below the lav mic and fist)"
+ ],
  "beat_flags": [],
- "beat_flags_note": "flag_cut.mjs with profile 'none': no beat flags in this cut (pauses >= 0.6 s: none)",
+ "beat_flags_note": "cut3 (7 Dec): inner breath cuts at 17.37/21.70/27.47/31.90 restored; every sentence edge >= 0.16 s; no pauses >= 0.6 s",
  "facts_to_check": [
+  {
+   "on_screen": "hook (0-3.1 s): small FTC press-release clipping above his head, headline truncated with '\u2026' ('FTC Order Requires HomeAdvisor to Pay Up To $7.2 Million \u2026'), 'HomeAdvisor' marked pink, 'Pay Up To $7.2 Million' underlined",
+   "status": "same verified headline as the full clipping (ftc.gov, Jan 23, 2023); captions hidden while it is on screen"
+  },
   {
    "on_screen": "FTC press release headline 'FTC Order Requires HomeAdvisor to Pay Up To $7.2 Million and Stop Deceptively Marketing its Leads for Home Improvement Projects', Jan 23, 2023",
    "status": "verified 5 Dec on ftc.gov",
@@ -25,8 +31,8 @@
    "source": "https://intercom.help/angi/en/articles/6221545-leads-frequently-asked-questions"
   },
   {
-   "on_screen": "our client site (Plumbing by Paul): 'What we fix' section only, from a 1440 px capture of the site we built",
-   "status": "no header, hero, H1 or CTA copy, name, logo, phone, licence or town; no faces; nothing blurred; Google card has no name and no rating"
+   "on_screen": "our client site (Plumbing by Paul): the HERO, uncovered (1440x900 capture of the site we built): business name, logo, phone (727) 709-2552, licence CFC1430367, St. Pete / Pinellas, family photo with name caption, van signs",
+   "status": "shown uncovered on Nick's decision 7 Dec 13:09 UTC (our clients' names and logos may be shown on the hero). The mock Google profile card is removed."
   }
  ]
 }

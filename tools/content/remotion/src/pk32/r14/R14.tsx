@@ -11,27 +11,33 @@
 // captions hide while BAD LEADS / RENT-OWN sit behind his head, while the clipping, cheque and split diagrams tell the point,
 // and while the DM composer types (it leaves after the send); our client site opens on its hero (name/logo/phone under charcoal
 // bars, the r12 capture); house + situational sfx (v5/).
+// v6 (7 Dec review): cut3 re-cut (the inner breath cuts at 17.37 / 21.70 / 27.47 / 31.90 are restored, so takes 4, 6, 7 and 8
+// run unbroken; every sentence edge keeps >= 0.15 s); no punch-in at the old 31.90 cut (one slow push through the CTA); the hook
+// gets an image cue (a small FTC clipping above his head from the first frame, "HomeAdvisor" marked) with captions hidden; the big
+// clipping keeps moving (slow push to the cut, circle starts on "leads"); the mock Google card is gone; the Plumbing by Paul hero is
+// shown uncovered (Nick 7 Dec: our clients' names and logos may be shown); captions: Caps2 one-line chunks >= ~0.8 s.
 // Every time comes from the word timings (words.ts, cut2 re-cut) and the footage cut list. Voice untouched (loudness.sh after render).
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
-import { WORDS } from "./words";
-import { SFX } from "./sfx_v5";
+import { WORDS } from "./words_v6";
+import { SFX } from "./sfx_v6";
+import { Caps2, buildChunks2 } from "../r25/Caps2";
 import { HouseCaptions } from "../../house/Captions";
 import { Chunk, FONT, FPS, GFONT, HAND, Shot, Word, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, shotTransform, sp, useT, SfxTrack, FlashDip, Stars, PhoneGlyph } from "../../pk31/lib31";
 import { BrandDark, BrandStage, CARD_SHADOW, CHARCOAL, PINK } from "../../pk31/brand31";
 
 const W = WORDS as unknown as Word[];
-const CAM = "e32/r14/cam.mp4";
-export const R14_FRAMES = 1034;
-const END = R14_FRAMES / FPS; // 34.467
+const CAM = "e32/r14/cam_v6.mp4";
+export const R14_FRAMES = 1063;
+const END = R14_FRAMES / FPS; // 35.433
 const F = (f: number) => f / FPS;
 const idx = (w: string, from = 0) => { const k = W.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => W[idx(w, from)].s;
 const on = (w: string, from = 0) => at(w, from) - 0.03;
 
-// ---- footage cuts (frames of the cut2 re-cut): 109 250 361 414 535 546 586 651 686 724 824 900 957 ----
-const T_NEWS = F(109), T_CHEQUE = F(250), T_FACE2 = F(361), T_SPLIT = F(414), T_FACE3 = F(546), T_OWNSITE = F(586), T_SPLIT2 = F(686);
-const T_FACE4 = F(824), T_CTA = F(900), T_CTA2 = F(957);
+// ---- footage cuts (frames of the cut3 re-cut, 7 Dec): 109 253 364 417 554 594 699 740 923; T_FACE4 (847) is no longer a cut ----
+const T_NEWS = F(109), T_CHEQUE = F(253), T_FACE2 = F(364), T_SPLIT = F(417), T_FACE3 = F(554), T_OWNSITE = F(594), T_SPLIT2 = F(699);
+const T_FACE4 = F(847), T_CTA = F(923);
 const SHOW: [number, number][] = [[0, T_NEWS], [T_FACE2, T_SPLIT], [T_FACE3, T_OWNSITE], [T_FACE4, END]];
 
 // ---- camera: face centre in cam.mp4 (Haar every 15 f) x 500-575 (median ~540), y 610-700, chin ~830-900, head top ~365.
@@ -41,13 +47,12 @@ const SHOTS: Shot[] = [
   { a: T_FACE2, b: T_SPLIT, z: 1.1, x: 540, y: 880, push: { at: on("today?"), d: 0.4, z: 1.2, why: "why should you care TODAY" } },
   { a: T_FACE3, b: T_OWNSITE, z: 1.14, x: 540, y: 860 },
   { a: T_FACE4, b: T_CTA, z: 1.0, x: 540, y: 960, push: { at: on("own"), d: 0.5, z: 1.05, why: "OWN lands behind him" } },
-  { a: T_CTA, b: T_CTA2, z: 1.06, x: 540, y: 910 },
-  { a: T_CTA2, b: END, z: 1.14, x: 540, y: 860 }, // N21 scale jump on the footage cut
+  { a: T_CTA, b: END, z: 1.06, x: 540, y: 910, push: { at: T_CTA, d: END - T_CTA, z: 1.12, why: "v6: one slow push through the CTA (no punch-in; the take runs unbroken)" } },
 ];
 
 // ---- captions: ONE line of 1-3 words at ONE fixed y, only on face shots. Grey shirt: white words with a charcoal ring
 // (upcoming 45%, spoken 100%: one change per word), the 1 key word per sentence turns pink when spoken.
-const CAP_Y = 1350;
+const CAP_Y = 1560; // v6: below his fist and lav mic (mic ~1150-1250, knuckles to ~1500 at full res on the face shots)
 const SPEC = [
   "Did you know", "HomeAdvisor had to", "pay plumbers back for", "all the bad *leads?",
   "Back in 2023,", "the government said", "a lot of their", "leads weren't", "even ready to hire.",
@@ -61,13 +66,11 @@ const SPEC = [
   "And if you just", "*DM me your website,", "I can tell you", "immediately", "what's wrong and", "what to fix.",
 ];
 // captions run through EVERY scene at one y (reviewer 5 Dec); 4-word chunks allowed so each holds >= ~0.75 s where speech allows
-const ALL4 = SPEC.filter((l) => l.split(" ").length === 4);
-const CHUNKS = buildChunks31(W, SPEC, [[0, END]], ALL4);
 const T_DM_END = on("I", idx("website,")) + 0.6; // the DM composer leaves 0.6 s after the send; captions come back
-// one attention block: no captions while another text block is on screen
-const HIDE: [number, number][] = [[on("bad"), T_CHEQUE], [T_CHEQUE, T_FACE2], [T_SPLIT, T_FACE3], [T_SPLIT2, T_FACE4], [on("renting"), T_CTA], [on("DM"), T_DM_END]];
-// a chunk that starts inside a hide window ends with it (no leftover flash of an old line when the graphic leaves)
-CHUNKS.forEach((c) => { const h = HIDE.find(([a, b]) => c.a >= a - 0.05 && c.a < b); if (h) c.b = Math.min(c.b, h[1]); });
+// one attention block: no captions while another text block is on screen (v6: the whole hook, where the clipping card sits)
+const HIDE: [number, number][] = [[0, T_CHEQUE], [T_CHEQUE, T_FACE2], [T_SPLIT, T_FACE3], [T_SPLIT2, T_CTA], [T_CTA, T_DM_END]]; // v6: RENT/OWN and the DM composer own their whole shots (no 0.5 s caption stubs)
+// v6: Caps2 chunks (>= ~0.8 s each, one line, never inside a hide window)
+const CHUNKS = buildChunks2(W as any, END, HIDE, { keys: ["30", "today?", "paying", "instead?", "DM"], softChars: 14, maxChars: 26, mergeChars: 30 });
 
 const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
@@ -159,7 +162,7 @@ const FaceLayer: React.FC = () => {
       {own ? (
         <>
           {t < tOwn ? <BehindWord text="RENT" a={on("renting")} color="#FFFFFF" size={260} strike={on("actually")} /> : <BehindWord text="OWN" a={tOwn} color={PINK} size={300} />}
-          <Sequence from={824} durationInFrames={76} layout="none">
+          <Sequence from={847} durationInFrames={76} layout="none">
             <AbsoluteFill style={{ transform: "scaleX(-1)" }}><OffthreadVideo src={staticFile("e32/r14/matte_own.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
           </Sequence>
         </>
@@ -176,9 +179,10 @@ const News: React.FC = () => {
   const t23 = on("2023,"), tLot = on("lot"), tWer = on("weren't"), tReady = on("ready");
   // virtual camera: close on the date/headline -> whole clipping on "government" -> push onto the "ready to hire" line
   // virtual camera: the whole clipping drifts in slowly, then pushes onto the "ready to hire" line on "a lot of their leads"
-  const z = t < tLot ? lerp(t, T_NEWS, tLot, 1.03, 1.08, Easing.linear) : lerp(t, tLot, tLot + 0.9, 1.08, 1.14, easeInOut);
+  // v6: never still: after the push onto the line it keeps creeping in until the cut (review: frozen 6.70-7.40)
+  const z = t < tLot ? lerp(t, T_NEWS, tLot, 1.03, 1.08, Easing.linear) : t < tLot + 0.9 ? lerp(t, tLot, tLot + 0.9, 1.08, 1.14, easeInOut) : lerp(t, tLot + 0.9, T_CHEQUE, 1.14, 1.19, Easing.linear);
   const oy = 0;
-  const circ = lerp(t, tWer, tReady + 0.25, 0, 1, Easing.inOut(Easing.quad));
+  const circ = lerp(t, on("leads", idx("their")), tReady + 0.25, 0, 1, Easing.inOut(Easing.quad)); // v6: starts on "leads"
   const settle = lerp(t, T_NEWS, T_NEWS + 0.35, 1, 0);
   return (
     <BrandDark>
@@ -360,36 +364,49 @@ const SplitOwn: React.FC = () => {
 // ============ S6: our real work: Plumbing by Paul (site we built) in a phone + its Google profile ============
 const OwnSite: React.FC = () => {
   const t = useT();
-  const tG = on("and", idx("website", idx("own")));
-  const g = sp(t, tG, { damping: 16, stiffness: 220, mass: 0.6 });
   const z = lerp(t, T_OWNSITE, T_SPLIT2, 1.0, 0.96, Easing.bezier(0.33, 0, 0.2, 1));
   return (
     <BrandStage a={T_OWNSITE} b={T_SPLIT2} breathe={0}>
             <AbsoluteFill style={{ transform: `scale(${z})` }}>
-        {/* v4: our real client site, "What we fix" section only (Playwright 1440 px capture of the site we built, 5 Dec; no header,
+        {/* v6: the hero UNCOVERED (Nick 7 Dec: our clients' names and logos may be shown; no charcoal bars). v4 note: "What we fix" section only (Playwright 1440 px capture of the site we built, 5 Dec; no header,
             hero, phone, licence, name or town; no faces; nothing blurred; no browser chrome) */}
         <div style={{ position: "absolute", left: 60, top: 400, width: 960, height: 600, borderRadius: 30, overflow: "hidden", background: "white", boxShadow: CARD_SHADOW,
           transform: `translateY(${30 * lerp(t, T_OWNSITE, T_OWNSITE + 0.3, 1, 0)}px) rotate(-1.5deg)` }}>
-          <Img src={staticFile("e32/r12/paul_hero_cov.png")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%",
+          <Img src={staticFile("e32/r14/paul_hero.png")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%",
             transform: `scale(${lerp(t, T_OWNSITE, T_SPLIT2, 1.0, 1.06, Easing.linear)})`, transformOrigin: "30% 40%" }} />
         </div>
-        {/* its Google Business Profile, as Google shows it (business name, rating, category, actions) */}
-        {t >= tG ? (
-          <div style={{ position: "absolute", left: 480, top: 1030, width: 540, background: "white", borderRadius: 30, boxShadow: "0 40px 90px rgba(20,20,20,.25), 0 8px 20px rgba(20,20,20,.12)",
-            padding: "30px 34px", boxSizing: "border-box", fontFamily: GFONT, transform: `translateY(${60 * (1 - g)}px) rotate(2deg)`, opacity: Math.min(1, g * 2.5), border: `4px solid ${PINK}` }}>
-            <div style={{ fontSize: 26, color: "#5f6368", letterSpacing: 1 }}>Google</div>
-            {/* v2: no client name, no rating: a neutral brand-colour bar where the name sits */}
-            <div style={{ width: 330, height: 40, borderRadius: 10, background: "#216D91", marginTop: 12 }} />
-            <div style={{ fontSize: 30, color: "#5f6368", marginTop: 14 }}>Plumber</div>
-            <div style={{ display: "flex", gap: 14, marginTop: 20 }}>
-              {["Call", "Website", "Directions"].map((b, i) => (
-                <span key={i} style={{ padding: "10px 18px", borderRadius: 99, border: "2px solid #DADCE0", color: "#1A73E8", fontSize: 26, fontWeight: 500, background: i === 0 ? "#E8F0FE" : "white" }}>{b}</span>
-              ))}
-            </div>
-          </div>
-        ) : null}
+        {/* v6: the mock Google profile card is removed (review 7 Dec) */}
       </AbsoluteFill>
     </BrandStage>
+  );
+};
+
+// ============ v6 hook image cue: a small FTC clipping in the wall space above his head from the first frame ============
+// (head top ~y 340 in the hook; the card sits at y 70-320). "HomeAdvisor" is marked as he says it; the card leaves as BAD LEADS lands.
+const HookClip: React.FC = () => {
+  const t = useT();
+  const tOut = on("bad");
+  if (t >= tOut + 0.3) return null;
+  const e = sp(t, 0, { damping: 15, stiffness: 200, mass: 0.6 });
+  const out = lerp(t, tOut, tOut + 0.25, 0, 1, easeInOut);
+  const drift = lerp(t, 0, tOut, 1.0, 1.05, Easing.linear);
+  const mark = lerp(t, on("HomeAdvisor"), on("HomeAdvisor") + 0.35, 0, 1, easeOut);
+  const pay = lerp(t, on("pay"), on("pay") + 0.4, 0, 1, easeOut);
+  return (
+    <div style={{ position: "absolute", left: 90, width: 900, top: 70, background: PAPER, borderRadius: 6, padding: "24px 34px 26px", boxSizing: "border-box",
+      boxShadow: "0 30px 70px rgba(0,0,0,.45), 0 8px 18px rgba(0,0,0,.3)", transformOrigin: "50% 0%",
+      transform: `translateY(${-60 * (1 - e) - 80 * out}px) rotate(${-2.2 + 0.6 * drift}deg) scale(${drift})`, opacity: Math.min(1, e * 2) * (1 - out) }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontFamily: GFONT, fontSize: 24, letterSpacing: 3, color: "#55524C", fontWeight: 500 }}>
+        <span>FTC PRESS RELEASE</span><span>JANUARY 23, 2023</span>
+      </div>
+      <div style={{ height: 3, background: "#1d1d1d", margin: "12px 0 14px" }} />
+      <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 46, lineHeight: 1.14, color: "#151515", letterSpacing: -0.4 }}>
+        FTC Order Requires{" "}
+        <span style={{ background: `linear-gradient(90deg, rgba(255,61,139,.85) ${mark * 100}%, transparent ${mark * 100}%)`, color: mark > 0.9 ? "#FFFFFF" : "#151515", padding: "0 6px", borderRadius: 4 }}>HomeAdvisor</span>{" "}
+        to <span style={{ backgroundImage: `linear-gradient(${PINK}, ${PINK})`, backgroundRepeat: "no-repeat", backgroundPosition: "0 100%",
+          backgroundSize: `${pay * 100}% 6px`, paddingBottom: 4 }}>Pay Up To $7.2 Million</span> …
+      </div>
+    </div>
   );
 };
 
@@ -422,8 +439,8 @@ export const R14: React.FC<{ stem?: string }> = ({ stem = "all" }) => {
   const faceOn = SHOW.some(([a, b]) => t >= a && t < b);
   if (stem !== "all") return (
     <AbsoluteFill style={{ background: "#000" }}>
-      {stem === "caps" ? <HouseCaptions W={W} chunks={CHUNKS as any} y={CAP_Y} hide={HIDE} /> : null}
-      {stem === "voice" ? <Audio src={staticFile("e32/r14/voice.wav")} /> : null}
+      {stem === "caps" ? <Caps2 W={W as any} chunks={CHUNKS} y={CAP_Y} size={64} oneLine fitW={720} /> : null}
+      {stem === "voice" ? <Audio src={staticFile("e32/r14/voice_v6.wav")} /> : null}
       {stem === "sfx" ? <SfxTrack rows={SFX as any} dir="sfx32/r14/v5" /> : null}
     </AbsoluteFill>
   );
@@ -437,10 +454,11 @@ export const R14: React.FC<{ stem?: string }> = ({ stem = "all" }) => {
       {t >= T_SPLIT2 && t < T_FACE4 ? <SplitOwn /> : null}
       {t >= T_CTA && t < T_DM_END ? <DmBar /> : null}
       <FlashDip at={T_NEWS} />
-      <HouseCaptions W={W} chunks={CHUNKS as any} y={CAP_Y} theme={(t) => (t >= T_OWNSITE && t < T_SPLIT2 ? "light" : "dark")} size={68} hide={HIDE} />
-      <Audio src={staticFile("e32/r14/voice.wav")} />
+      {t < T_NEWS ? <HookClip /> : null}
+      <Caps2 W={W as any} chunks={CHUNKS} y={CAP_Y} size={64} oneLine fitW={720} theme={(t) => (t >= T_OWNSITE && t < T_SPLIT2 ? "light" : "dark")} />
+      <Audio src={staticFile("e32/r14/voice_v6.wav")} />
       <SfxTrack rows={SFX as any} dir="sfx32/r14/v5" />
     </AbsoluteFill>
   );
 };
-export const R14_TIMELINE = { T_NEWS, T_CHEQUE, T_FACE2, T_SPLIT, T_FACE3, T_OWNSITE, T_SPLIT2, T_FACE4, T_CTA, T_CTA2, END, SHOW, CHUNKS: chunkReport(W, CHUNKS) };
+export const R14_TIMELINE = { T_NEWS, T_CHEQUE, T_FACE2, T_SPLIT, T_FACE3, T_OWNSITE, T_SPLIT2, T_FACE4, T_CTA, END, SHOW, CHUNKS };
