@@ -77,14 +77,15 @@ export const chunkStats = (cs: HChunk[]) => {
   return { n: cs.length, short, maxCps: +cps.toFixed(1) };
 };
 
-/** One line when the chunk fits `cap` characters; otherwise TWO balanced lines (never one word alone on line 2).
- *  grow "down": line 1 on y, line 2 below (sky captions); "up": the last line on y, line 1 above (keeps line 2 off mic/hands). */
-export const splitLines = (words: string[], cap: number): number => {
-  const total = words.join(" ").length; if (total <= cap || words.length < 3) return words.length;
-  let best = 1, bd = 1e9;
-  for (let k = 1; k < words.length - 1; k++) { // line 2 keeps >= 2 words
-    const a = words.slice(0, k).join(" ").length, b = words.slice(k).join(" ").length;
-    const d = Math.abs(a - b); if (d < bd) { bd = d; best = k; }
+/** v7 (re-review 7 Dec, same rule as house7/WrapCaptions): the break is set per chunk up front from the estimated width (Urbanist
+ *  800: ~0.49 em per character + word margins) and locked; words still appear only as said. A chunk that fits `maxW` px stays on one
+ *  line; otherwise it splits where the two lines are most equal, ONLY when each line keeps >= 2 words (3-word chunks stay on one line). */
+export const splitLines = (words: string[], size: number, maxW = 700): number => {
+  const est = (ws: string[]) => ws.reduce((a, w) => a + w.length * 0.49 * size + 0.38 * size, 0);
+  if (words.length < 4 || est(words) <= maxW) return words.length;
+  let best = 2, bd = 1e9;
+  for (let k = 2; k <= words.length - 2; k++) {
+    const d = Math.abs(est(words.slice(0, k)) - est(words.slice(k))); if (d < bd) { bd = d; best = k; }
   }
   return best;
 };
@@ -98,18 +99,18 @@ const lineWidth = (words: string[], size: number): number => {
   return words.join("").length * size * 0.56 + ls;
 };
 /** oneLine: never wrap; a chunk wider than fitW px is drawn at a smaller size so it fits (review 7 Dec: line 2 sat on his mic). */
-export const Caps2: React.FC<{ W: HWord[]; chunks: HChunk[]; y: number; size?: number; cap?: number; grow?: "down" | "up"; theme?: (t: number) => "dark" | "light"; oneLine?: boolean; fitW?: number }> =
-  ({ W, chunks, y, size: size0 = 62, cap = 22, grow = "down", theme, oneLine = false, fitW = 720 }) => {
+export const Caps2: React.FC<{ W: HWord[]; chunks: HChunk[]; y: number; size?: number; cap?: number; grow?: "down" | "up"; theme?: (t: number) => "dark" | "light"; oneLine?: boolean; fitW?: number; plate?: boolean }> =
+  ({ W, chunks, y, size: size0 = 62, cap = 22, grow = "down", theme, oneLine = false, fitW = 720, plate = false }) => {
     const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = (f + 0.002) / fps;
     const c = chunks.find((x) => t >= x.a && t < x.b);
     if (!c) return null;
-    const th = theme ? theme(t) : "dark";
+    const th = plate ? "light" : theme ? theme(t) : "dark";
     const base = th === "dark" ? WHITE : CHAR;
-    const shadow = th === "dark" ? `${ring(3.5, CHAR)}, 0 4px 14px rgba(0,0,0,.55)` : `${ring(3.5, WHITE)}, 0 3px 10px rgba(0,0,0,.18)`;
+    const shadow = plate ? "none" : th === "dark" ? `${ring(3.5, CHAR)}, 0 4px 14px rgba(0,0,0,.55)` : `${ring(3.5, WHITE)}, 0 3px 10px rgba(0,0,0,.18)`;
     let curI = -1; c.words.forEach((w) => { if (t >= W[w.i].s) curI = w.i; });
     const size = oneLine ? Math.min(size0, Math.floor(size0 * fitW / Math.max(1, lineWidth(c.words.map((w) => W[w.i].w), size0)))) : size0;
     const lh = size * 1.15;
-    const k = oneLine ? c.words.length : splitLines(c.words.map((w) => W[w.i].w), cap);
+    const k = oneLine ? c.words.length : splitLines(c.words.map((w) => W[w.i].w), size);
     const lines = k >= c.words.length ? [c.words] : [c.words.slice(0, k), c.words.slice(k)];
     const top = grow === "down" || lines.length === 1 ? y - lh / 2 : y - lh / 2 - lh;
     const word = (w: { i: number; key: boolean }) => {
@@ -120,9 +121,18 @@ export const Caps2: React.FC<{ W: HWord[]; chunks: HChunk[]; y: number; size?: n
       return <span key={w.i} style={{ display: "inline-block", whiteSpace: "nowrap", margin: `0 ${size * 0.19}px`, color: isCur || w.key ? PINK : base,
         opacity: op, transform: `scale(${scale})`, transformOrigin: "50% 80%", textShadow: shadow }}>{W[w.i].w}</span>;
     };
+    const body = lines.map((ln, j) => <div key={j} style={{ display: "flex", justifyContent: "center", whiteSpace: "nowrap" }}>{ln.map(word)}</div>);
+    if (plate) { // v7 (r14): the caption sits on a small white card (one block), centred on y
+      const pIn = interpolate(t, [c.a, c.a + 0.12], [0, 1], { extrapolateRight: "clamp" });
+      return (
+        <div style={{ position: "absolute", left: 160, width: 740, top: y, transform: "translateY(-50%)", display: "flex", justifyContent: "center", fontFamily: "Urbanist, sans-serif", fontWeight: 800, fontSize: size, letterSpacing: -1.2, lineHeight: 1.15 }}>
+          <div style={{ background: "#FFFFFF", borderRadius: size * 0.45, padding: `${size * 0.2}px ${size * 0.3}px`, boxShadow: "0 14px 34px rgba(0,0,0,.28)", opacity: pIn, transform: `scale(${0.96 + 0.04 * pIn})` }}>{body}</div>
+        </div>
+      );
+    }
     return (
       <div style={{ position: "absolute", left: 160, width: 740, top: oneLine ? y - (size0 * 1.15) / 2 : top, height: oneLine ? size0 * 1.15 : undefined, display: oneLine ? "flex" : undefined, flexDirection: "column", justifyContent: "center", fontFamily: "Urbanist, sans-serif", fontWeight: 800, fontSize: size, letterSpacing: -1.2, lineHeight: 1.15 }}>
-        {lines.map((ln, j) => <div key={j} style={{ display: "flex", justifyContent: "center", whiteSpace: "nowrap" }}>{ln.map(word)}</div>)}
+        {body}
       </div>
     );
   };

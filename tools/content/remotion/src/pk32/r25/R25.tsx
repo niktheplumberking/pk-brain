@@ -33,7 +33,8 @@ const CAM = "e32/r25/v5/cam.mp4";
 // v5 cuts of cam.mp4 (frames 0 130 303 367 528 593 751 878), every one in a pause between sentences:
 // A wide raw 214.0 | B 4K medium raw 228.0 | C wide raw 296.0 (push) | board | E 4K medium raw 312.5 | F 4K medium raw 298.6 | G wide raw 318.0
 const F = (f: number) => f / FPS;
-const P_B = 5.15, P_G = 27.16; // v6 punch-ins inside a shot, in comma pauses ("honestly, | finding", "too, | so")
+// v7 (re-review 7 Dec): the two punch-ins at 5.15 / 27.16 are gone (a visible jump inside a sentence); each long shot gets ONE
+// slow continuous push from its first frame instead (no step, max 1.08)
 const C_TITLE = 2.8, C_B = F(130), C_PUSH = F(303), C_BOARD = F(367), C_E = F(528), C_QUOTE = F(593), C_G = F(751);
 export const R25_FRAMES = 878; // 29.27 s: "apply." decays by ~29.11, ends ~0.15 s after it
 const END = R25_FRAMES / FPS;
@@ -46,14 +47,12 @@ const on = (w: string, from = 0) => at(w, from) - 0.03;
 // wide shot: monitor centre ~ (270, 1240), his head top ~ y 820; captions sit in the sky above his head
 const SHOTS: Shot[] = [
   { a: 0, b: C_B, z: 1.0, x: 540, y: 960, push: { at: 0, d: C_B, z: 1.05, why: "slow move in from frame 1 on the hook" } },
-  { a: C_B, b: P_B, z: 1.0, x: 540, y: 960, push: { at: C_B, d: P_B - C_B, z: 1.04, why: "slow drift on the 4K medium crop" } },
-  { a: P_B, b: C_PUSH, z: 1.2, x: 600, y: 1100, push: { at: P_B, d: C_PUSH - P_B, z: 1.28, why: "v6: punch-in at the comma pause 'And honestly, | finding good technicians' onto his hands + monitor, then a slow push" } },
+  { a: C_B, b: C_PUSH, z: 1.0, x: 540, y: 960, push: { at: C_B, d: C_PUSH - C_B, z: 1.08, why: "v7: one slow continuous push through the whole shot (no punch-in)" } },
   { a: C_PUSH, b: C_BOARD, z: 1.0, x: 540, y: 960, push: { at: C_PUSH, d: C_BOARD - C_PUSH, z: 1.12, why: "'here's the page': the camera moves toward his screen" } },
   { a: C_BOARD, b: C_E, z: 1.0, x: 540, y: 960 },
   { a: C_E, b: C_QUOTE, z: 1.0, x: 540, y: 960, push: { at: C_E, d: C_QUOTE - C_E, z: 1.05, why: "'my favorite part': slow move in" } },
   { a: C_QUOTE, b: C_G, z: 1.0, x: 540, y: 960, push: { at: C_QUOTE, d: C_G - C_QUOTE, z: 1.08, why: "the tech's line: slow push on him at the keyboard" } },
-  { a: C_G, b: P_G, z: 1.0, x: 540, y: 960, push: { at: C_G, d: P_G - C_G, z: 1.04, why: "payoff: slow move in" } },
-  { a: P_G, b: END + 1, z: 1.2, x: 600, y: 1100, push: { at: P_G, d: END - P_G, z: 1.27, why: "v6: punch-in at the comma pause 'Google you too, | so give them' onto his hands + monitor" } },
+  { a: C_G, b: END + 1, z: 1.0, x: 540, y: 960, push: { at: C_G, d: END - C_G, z: 1.08, why: "v7: payoff, one slow continuous push through the whole shot (no punch-in)" } },
 ];
 // the push in S4 aims at the screen (bottom-left): shift the focus point while zooming, frame always filled
 const pushShot = (t: number): Shot => {
@@ -219,7 +218,7 @@ export const R25: React.FC = () => (
     <Scene a={C_TITLE} b={C_B}><TitleInsert /></Scene>
     <Scene a={C_BOARD} b={C_E}><Board1 /></Scene>
     <Scene a={C_QUOTE} b={C_G}><QuoteOver /></Scene>
-    <Caps2 W={W} chunks={CHUNKS} y={CAP_Y} size={62} cap={22} grow="down" />
+    <Caps2 W={W} chunks={CHUNKS} y={CAP_Y} size={62} grow="down" /> {/* v7: breaks set per chunk up front (house7 rule), >= 2 words per line */}
     <Audio src={staticFile("e32/r25/v5/voice.wav")} />
     <SfxTrack rows={SFX as any} dir="sfx32/r25/v5" />
   </AbsoluteFill>
