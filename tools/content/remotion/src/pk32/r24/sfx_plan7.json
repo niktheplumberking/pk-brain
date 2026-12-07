@@ -1,0 +1,6 @@
+[
+ {"t": 0.12, "file": "pop_text.mp3", "under": 10, "why": "the two real homepages land above his head (B left, A right)"},
+ {"t": 3.83, "file": "whoosh_transition.mp3", "under": 10, "why": "full-screen change: face -> the A/B split"},
+ {"t": 15.6, "file": "ding_key.mp3", "under": 11, "dur": 1.0, "why": "the answer: B (A falls away)"},
+ {"t": 26.25, "file": "thump_text.mp3", "under": 14.5, "dur": 0.6, "why": "the comment word TITLE lands"}
+]
