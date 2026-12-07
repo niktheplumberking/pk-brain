@@ -196,7 +196,7 @@ const FamilyStage: React.FC = () => {
 // review 7 Dec: charcoal cover stages carrying the SAME kinetic line, so the cut to his face is seamless (the word stays put):
 // - opening 0-0.633 s: his lids are down at the head of the only full hook take ("People" starts 0.08 s); eyes on the lens from 0.63
 // - 7.84-8.267 s: the head of take 2 ("But what does this") has his eyes rolled up/aside until ~8.27
-const OPEN_B = 19 / FPS, FY_A = at("But", idx("it")) - 0.03, FY_B = 8.2667;
+const FY_A = at("But", idx("it")) - 0.03, FY_B = 8.2667;
 const CoverStage: React.FC<{ a: number; b: number; l: Line }> = ({ a, b, l }) => {
   const t = useT();
   if (t < a || t >= b) return null;
@@ -231,7 +231,6 @@ export const R26v4: React.FC = () => {
       ]} />
       {face ? <MatteCam /> : null}
       <FamilyStage />
-      <CoverStage a={0} b={OPEN_B} l={{ text: "WHY?", a: -0.12, y: 130, size: 260, mode: "track" }} />
       <CoverStage a={FY_A} b={FY_B} l={{ text: "FOR YOU?", a: FY_A, y: 150, size: 230, color: PINK }} />
       <Section />
       <Captions />
