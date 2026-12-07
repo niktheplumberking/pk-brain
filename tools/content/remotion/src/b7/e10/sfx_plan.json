@@ -1,0 +1,7 @@
+[
+ {"t": 2.067, "file": "whoosh_transition.mp3", "under": 10, "dur": 0.9, "why": "whoosh_transition: full-screen cut from his face to the browser with the site"},
+ {"t": 5.18, "file": "wrong_buzzer.mp3", "under": 10, "why": "wrong_buzzer (situational, rare): the site is gone, 'This site can't be reached'"},
+ {"t": 9.45, "file": "typing_keys.mp3", "under": 10, "not_before": 9.234, "dur": 0.6, "why": "typing_keys (situational): the domain is typed into the lookup on 'Look up'"},
+ {"t": 27.4, "file": "thump_text.mp3", "under": 10, "dur": 0.8, "why": "thump_text: '24' lands (the key number)"},
+ {"t": 30.224, "file": "notify_message.mp3", "under": 10, "why": "notify_message (situational): the checklist DM arrives ('I'll send you')"}
+]

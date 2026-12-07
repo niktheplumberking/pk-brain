@@ -1,0 +1,7 @@
+[
+ {"t": 3.433, "file": "whoosh_transition.mp3", "under": 10, "dur": 1.2, "why": "whoosh_transition: full-screen cut to the customer reading her phone"},
+ {"t": 10.733, "file": "whoosh_transition.mp3", "under": 10, "dur": 1.0, "why": "whoosh_transition: full-screen cut to the review canvas (7.3 s after the first)"},
+ {"t": 14.173, "file": "typing_keys.mp3", "under": 10, "why": "typing_keys (situational): 'sorry this happened to you.' is typed in the reply box"},
+ {"t": 21.4, "file": "wrong_buzzer.mp3", "under": 10, "dur": 0.72, "why": "wrong_buzzer (situational, rare): the red strike crosses out the arguing line"},
+ {"t": 26.972, "file": "ding_key.mp3", "under": 10, "dur": 1.0, "why": "ding_key (situational): the answer, 'Response from the owner' marked on 'owner who cares'"}
+]

@@ -1,0 +1,7 @@
+[
+ {"t": 2.773, "file": "boom_reveal.mp3", "dur": 0.7, "under": 10, "why": "boom_reveal (the one boom, kept from the approved v3): 'zero photos', the Meet the Team block gets its pink outline"},
+ {"t": 18.6, "file": "whoosh_transition.mp3", "dur": 1.2, "under": 10, "why": "whoosh_transition: full-screen cut to the door photo"},
+ {"t": 26.067, "file": "whoosh_transition.mp3", "dur": 1.2, "under": 10, "why": "whoosh_transition: full-screen cut to the job-site photo (7.5 s after the first)"},
+ {"t": 27.715, "file": "camera_shutter.mp3", "dur": 0.6, "under": 10, "why": "camera_shutter (situational): 'take a couple of photos', with the white flash"},
+ {"t": 29.045, "file": "pop_text.mp3", "under": 10, "why": "pop_text: 'use': the Meet Our Team page pops in around the photo"}
+]

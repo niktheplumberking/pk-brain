@@ -1,0 +1,7 @@
+[
+ {"t": 1.833, "file": "whoosh_transition.mp3", "under": 10, "dur": 1.0, "why": "whoosh_transition: full-screen cut from his face to the goal canvas (5 plumber clients)"},
+ {"t": 12.28, "file": "thump_text.mp3", "under": 10, "dur": 0.8, "why": "thump_text: 600+ lands (big number)"},
+ {"t": 15.03, "file": "wrong_buzzer.mp3", "under": 10, "why": "wrong_buzzer (situational, rare): one meeting turns into a No-show"},
+ {"t": 24.1, "file": "pop_text.mp3", "under": 10, "why": "pop_text: the browser with our Mike's Plumbing hero appears"},
+ {"t": 37.8, "file": "click_ui.mp3", "under": 10, "why": "click_ui (situational): the finger taps Follow (Follow -> Following)"}
+]
