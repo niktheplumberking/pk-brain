@@ -86,12 +86,13 @@ const PATTY: Rev = { letter: "P", color: "#00897B", name: "Patty P.", meta: "12 
 const DORI: Rev = { letter: "D", color: "#C2185B", name: "Doriana A.", meta: "Local Guide · 75 reviews · 795 photos", when: "Edited a month ago", tag: "PHOTO",
   photos: ["e32/r19/dori_heater.jpg", "e32/r19/dori_welding.jpg"] };
 const NEVER = 1e9;
-/** client name masked with a neutral bar (house rule: our client work is shown with no names); the review text is otherwise exact */
+/** v7b (7 Dec, Nick allows client names): the business name is shown; M now masks only the staff first names in the text.
+ *  was: client name masked with a neutral bar (house rule: our client work is shown with no names); the review text is otherwise exact */
 const M: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <span style={{ color: "transparent", background: "#D5D8DC", borderRadius: "0.25em", WebkitBoxDecorationBreak: "clone", boxDecorationBreak: "clone" }}>{children}</span>
 );
-const lukeText = (town = NEVER) => <><M>Plumbing by Paul</M> Came to my home in <U a={town}>St. Petersburg</U> same day and fixed the leak at my meter box in just a few short hours. Very happy with service provided by <M>Alycia &amp; Phil</M></>;
-const pattyText = (job = NEVER) => <><M>Plumbing by Paul</M> <U a={job}>replaced our hot water heater</U> today. Outstanding service and professionally installed. Removed old unit and left installation immaculate. Thanks to the excellent customer service and crew!</>;
+const lukeText = (town = NEVER) => <>Plumbing by Paul Came to my home in <U a={town}>St. Petersburg</U> same day and fixed the leak at my meter box in just a few short hours. Very happy with service provided by <M>Alycia &amp; Phil</M></>;
+const pattyText = (job = NEVER) => <>Plumbing by Paul <U a={job}>replaced our hot water heater</U> today. Outstanding service and professionally installed. Removed old unit and left installation immaculate. Thanks to the excellent customer service and crew!</>;
 const doriText = (ph = NEVER) => <><M>Chris &amp; Alex</M> did absolutely incredible job, <U a={ph}>look at the welding!</U> Beautiful 😍 From calling in to schedule the appointment to them cleaning up - everything was perfect!</>;
 
 const Card: React.FC<{ r: Rev; text: React.ReactNode; lines?: number; tagAt?: number; photoH?: number; photoAt?: number; glow?: number; shadow?: boolean }> =
