@@ -59,10 +59,10 @@ time zone; the daily brief reads them in Europe/Belgrade). Owner = who must act.
 | 58 | now | Move the MindXBridge audit from PC OneDrive to Dropbox (onedrive.com) so cloud threads can read it | Nick | MindXBridge | 5 Dec | same thread 4 Dec 14:31 UTC |
 | 59 | when Nick wants IG research on the Mac | Sign in to the sukunda02 IG research account in Chrome on the MacBook | Nick | Claude Editor | 5 Dec | same thread 4 Dec 14:31 UTC |
 | 60 | when Nick has sorted his gallery | Thailand trip film: Nick puts keeper videos in a Dropbox folder and sends its name; Claude picks landscape clips with film potential | Nick, then Claude | Claude Editor | 5 Dec | project chat 3 Dec 07:21-07:30 UTC |
-| 61 | when Nick chooses (he said the morning of 6 Dec) | Review all 19 Bangkok reels in 07 DONE in one pass; Claude sorts notes into general + per-reel fixes | Nick, then Claude | Claude Editor | 6 Dec | project chat 5 Dec 09:44 + 15:13 UTC |
+| 61 | when Nick chooses (he said the morning of 6 Dec) | Review all 19 Bangkok reels in 07 DONE in one pass; Claude sorts notes into general + per-reel fixes | Nick, then Claude | Claude Editor | 6 Dec | project chat 5 Dec 09:44 + 15:13 UTC 7 Dec brief: no review received yet. |
 | 62 | now | Yes or no: may #25 show the 1st Choice truck photo with its logos covered | Nick | Claude Editor | 6 Dec | project chat 5 Dec 15:13 UTC |
 | 63 | when free | Phone screenshots of the retention graphs for the 10 reels listed in the Claude Editor thread | Nick | Claude Editor | 6 Dec | project chat 5 Dec 10:56 UTC |
-| 64 | in Dubai (Nick's plan) | Film Dubai scripts #29-#34 (2 hotel window, 2 car, 2 coffee shop; PK Reel Scripts Doc), raw to 01 RAW SHORT | Nick films, Claude edits | Claude Editor | 6 Dec | project chat 5 Dec 09:51-10:56 UTC |
+| 64 | in Dubai (Nick's plan) | Film Dubai scripts #29-#34 (2 hotel window, 2 car, 2 coffee shop; PK Reel Scripts Doc), raw to 01 RAW SHORT | Nick films, Claude edits | Claude Editor | 6 Dec | project chat 5 Dec 09:51-10:56 UTC 7 Dec brief: no Dubai raws in records yet (don't know if filmed). |
 
 ## Done (date + proof)
 
