@@ -13,6 +13,16 @@ files in `sfxlib/` are the approved picks, kept to audition and time the sounds.
 (`mcp__Higgsfield__download_sound_effect`, quality normal), apply the trim below, save it in `public/sfx31/<reel>/<same name>.mp3`,
 and add a row in `sound-credits.md` with the reel name. Never rip audio from a reel.
 
+## House set (Nick, 7 Dec 2026: "2-3 main effects" across all reels, plus situational ones)
+Picked from the ref analysis below (the refs mostly use low thumps, pops/clicks and whooshes).
+- MAIN 1 `whoosh_transition`: a full-screen change (face -> screen/graphic and back). Never the same whoosh again within ~6 s.
+- MAIN 2 `pop_text`: an on-screen element/graphic appears.
+- MAIN 3 `thump_text`: a big number or card lands.
+- Situational only when the words match: `cash_register` (money said), `camera_shutter` (screenshot), `typing_keys` (visible
+  typing), `notify_message` (a call/text/lead arrives), `ding_key` (the answer). Rare: `click_ui`, `boom_reveal`, `wrong_buzzer`.
+- Do not use `sparkle_success` (Nick 7 Dec disliked it in the Herr audit at 38 s).
+- Total about 3-4 effects in a 30 s reel; never 5 of the same (Edu 5 v3 spam: whoosh at 5, 9, 12, 16, 22, 25 s).
+
 ## The library
 
 | File | Job: when to use | Viral sound it matches | Where the refs use it (s) | Epidemic ID, title; trim | Align | Level note |

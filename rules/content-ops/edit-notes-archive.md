@@ -238,3 +238,25 @@ Highlights, markers and key numbers use Plumber King hot pink #FF3D8B wherever i
 - Start every clip from a still of HIS real footage (same room, clothes, light) and keep HIS recorded voice as the final audio;
   never an AI voice unless he picks it. Check each clip frame by frame (faces, hands, laptop, lip-sync, warping, plastic skin);
   any clip that looks AI is regenerated or dropped. Runs over 30 credits need his OK (memory accounts-and-services).
+
+## Nick's review, 7 Dec 2026 (10 of 19 Bangkok reels; examples and intent, hard rules are in the skill)
+- Approved: Audit 1, Audit 8, Edu 10 ("you're starting to actually edit videos").
+- Herr audit (#12): must use the Audit 1 layout (his webcam + desktop screen recording split), never open without his face.
+  The "homeowner sees" take was him rehearsing; a better take exists. No black/grey glow text: brand colours only.
+  "Not convinced, not sold" above his head with captions below = two attention blocks (now a hard rule). Money calculation
+  graphic praised ("so proud"): hide captions while it runs. The sparkle at 38 s disliked; the cash register at 36 s perfect.
+- Captions: pink + white or pink + black, glow/stroke can vary; show each word only when said (no grey preview), current word
+  pops in slightly bigger and settles. Test variations.
+- Sound: 2-3 main effects reused across reels + situational ones that match the words (house set in sfx-library.md). Edu 5 and
+  Edu 4 repeated the same whoosh every 3-5 s: too much.
+- Music: none for now, any kind, until Nick says otherwise (note, not a law).
+- B-roll 25: type clean titles ourselves (e.g. "Join our crew") instead of cropping his monitor. Cut shots between sentences,
+  not while he speaks. The ~0.5-1 s quiet at 12 s: our call.
+- Contrarian 2: the cut inside "4.2 to 4.5 stars" sounds unnatural; never cut mid-phrase.
+- Edu 4: a zoom/jump at 7-8 s while he keeps talking looks like a fake cut; the reply-comment profile picture showed his face
+  zoomed in: use his real nick.bennettx profile icon or fit his whole head in the circle (check all reels).
+- Educational 24: he points left/right on "which plumber gets the call first", so A and B sit left and right, as real homepage
+  designs (names may show for this site, no cover boxes). Bad takes at ~19-21 s (mumbled) and 26-27 s (looking at the laptop):
+  replace with the best takes. Check the "homeowner" take (he stumbled, later said it right).
+- Our sites: start with the hero section (our best-looking part), a suggestion.
+- Names: short, no versions (hard rule).

@@ -39,4 +39,10 @@ Check, with evidence (command output or a frame you looked at):
       lands on a reason word.
    f. In/out: first frame <= 0.1 s before the first voice rise; last frame <= 0.15 s after the last word decays; no visible
       stop or settle-in.
+10. Nick's 7 Dec hard rules (skill "Hard rules"), each with evidence: (a) ONE attention block at a time: FAIL any frame with
+   captions plus a separate text block (headline above his head, a text graphic) on screen together; (b) transcript of the
+   export vs the script card, sentence by sentence: FAIL a missing/cut sentence; (c) takes: FAIL a take where he reads,
+   rehearses, mumbles or looks at the laptop; FAIL a cut inside a phrase; (d) captions pink + white or pink + black only,
+   words appear as spoken (no grey upcoming words); (e) no music in the mix for now (FAIL if any); same effect repeated
+   within ~6 s = FAIL; (f) gestures match the layout (pointing left/right = things left/right).
 Reply: PASS, or the defects with timestamps and how you saw them.
