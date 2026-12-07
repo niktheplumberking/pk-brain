@@ -32,6 +32,8 @@ const F = (f: number) => f / FPS;
 // footage cuts (frames) of the re-cut: 77, 103, 242, 324, 496, 588, 717, 859; final pass: frames 242-243 (silence after the
 // 8.07 cut) removed, so every cut after C3 is 2 frames earlier
 const C1 = F(77), C2 = F(103), C3 = F(242), C4 = F(322), C5 = F(494), C6 = F(586), C7 = F(715), C8 = F(857), END = REPLY_SECONDS;
+// 7 Dec review: the last face shot opens with his eyes down to 29.0 (checked frame by frame): the review card holds to FACE_L
+const FACE_L = F(871);
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
 const end = (w: string, from = 0) => WORDS[idx(w, from)].e;
@@ -39,10 +41,10 @@ const end = (w: string, from = 0) => WORDS[idx(w, from)].e;
 // ---- face windows: full screen only where the take is centred (face x 475-580 in the 1080 layer, face ~600 px wide at 1.0x,
 // so no zoom is needed). The opening (he leans back, face very close and left) is covered by the review scene.
 // final pass: the hook is full screen on his face too (captions on), see FaceHook
-const SHOW: [number, number][] = [[0, C1], [C1, C2], [C3, C4], [C8, END]];
+const SHOW: [number, number][] = [[0, C1], [C1, C2], [C3, C4], [FACE_L, END]];
 const SHOTS: Shot[] = SHOW.filter(([a]) => a > 0).map(([a, b]) => ({ a, b, z: 1.0, x: 540, y: 960 }));
 
-const CAP_Y = 1580; // 7 Dec: ONE y for the whole reel, below his chin in the 1.15x hook too (was 1640 for the first chunk, 1350 after)
+const CAP_Y = 165; // 7 Dec review: ONE y above his head (hair top >= ~260 px in every face shot after frame 7), clear of his hands, mic and the IG bottom zone
 
 // 7 Dec (coordinator): the lavender/grey LightStage canvas is off-brand; same zoom on brand charcoal #141414, white headline
 // text (Kinetic dark), pink accents as before; the white review card keeps its contrast.
@@ -147,12 +149,10 @@ export const Hook: React.FC = () => {
 // ============ C why: the next customer reads your reply (N21 photoreal still) ============
 const Reader: React.FC = () => {
   const t = useT();
-  const tMore = at("more") - 0.03;
   return (
     <BrollStill a={C2} b={C3} src="img31/r6/homeowner.jpg" from={1.0} to={1.06} origin="60% 45%">
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 42%, rgba(0,0,0,.62) 66%, rgba(0,0,0,.72) 100%)" }} />
-      {t < tMore ? kin("Because", "reply", { dark: true, gold: ["reply"], size: 92, style: { top: 1080 } }, idx("why?"), idx("why?"))
-        : kin("more", "will.", { dark: true, gold: ["carefully"], size: 92, style: { top: 1080 } })}
+      {/* 7 Dec review: no kinetic text here any more; the reel's captions run on the B-roll at their one place (top) */}
     </BrollStill>
   );
 };
@@ -221,7 +221,7 @@ const Seen: React.FC = () => {
   const t = useT();
   const tThat = at("that", idx("see")) - 0.03;
   return (
-    <CharStage a={C7} b={C8} breathe={0.03}>
+    <CharStage a={C7} b={FACE_L} breathe={0.03}>
       {t < tThat ? kin("Now", "see", { size: 88, hideUnspoken: false }, idx("directly.")) : kin("that", "work.", { size: 88, mark: ["owner", "who", "cares"] }, idx("see"))}
       <ReviewCard style={{ top: 600, ...slide(t, C7) }} headMark={at("owner", idx("you're")) - 0.03}
         reply={<>{NAME}{L1}{L2}<div style={{ marginTop: 8 }}>{L3}</div></>} />
@@ -240,8 +240,8 @@ export const OneStarReply: React.FC = () => {
       <Scene a={C4} b={C5}><Build /></Scene>
       <Scene a={C5} b={C6}><Wrong /></Scene>
       <Scene a={C6} b={C7}><Fix /></Scene>
-      <Scene a={C7} b={C8}><Seen /></Scene>
-      <Caps W={WORDS} chunks={CHUNKS} y={CAP_Y} hide={[[C2, C3], [C4, C8]]} size={58} x0={90} x1={640} />{/* 7 Dec: left column, keeps captions off his mic hand (right of centre) */}
+      <Scene a={C7} b={FACE_L}><Seen /></Scene>
+      <Caps W={WORDS} chunks={CHUNKS} y={CAP_Y} hide={[[0, F(7)], [C4, FACE_L]]} size={58} />{/* 7 Dec review: one place above his head (x 160-900); off for the first 7 frames, where the close hook frame fills the top */}
       <Audio src={staticFile("e31/r6/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx33/s6" />
     </AbsoluteFill>

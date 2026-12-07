@@ -20,7 +20,7 @@
 // Nick's #3 notes: captions never move (ONE y), the old stickers / "SO FAR" box / "HOTTEST PROSPECT" pills / grey
 // wireframe "FREE" browser are replaced by things SHOWN big, a real Follow -> Following click with sfx, calm camera.
 import React from "react";
-import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Freeze, Img, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { WORDS } from "../../pk31/r3v4_words31";
 import { SFX } from "./sfx";
 import { Caps } from "../b1/Caps";
@@ -48,12 +48,18 @@ const GOAL_B = snap(at("hi,") - 0.04); // goal canvas: "that was my goal. For th
 const SITE1_A = snap(at("I", idx("and", idx("Nick"))) - 0.03); // "I build websites for plumbers and" -> phone with a plumber site
 const CALLS_A = snap(at("600") - 0.03); // "600 cold calls, I've managed to book"
 const CAL_A = snap(at("four") - 0.03); // "four meetings, one was no show,"
-const IG_A = C6; // "I got restricted by Instagram couple of times." (scene starts on the footage cut)
+// 7 Dec review: "and to make things worse" holds until just before "restricted" (1.6 s; the next line starts there, so 2 s does not fit)
+const IG_A = snap(at("restricted") - 0.03); // "I got restricted by Instagram couple of times."
 const SITE2_A = snap(at("after", idx("in")) - 0.03); // "after I offered to build their website completely free of charge."
 const STILL_B = snap(at("and", idx("first,")) - 0.03); // still: "Show the work and value first,"
 const FOLLOW_A = snap(at("make", idx("year,")) - 0.03); // round 2 review: the IG card enters on "make" so Follow -> Following gets ~1.9 s
+// 7 Dec review: no face shot may open with his eyes off the lens (checked frame by frame on cam.mp4): the graphic before each
+// such shot holds until his eyes are on the lens. SITE1 phone holds to 7.433 (eyes down 7.07-7.40), the IG scene to 20.433
+// (looking aside/down 19.60-20.40), the Paul phone still to 30.967 (eyes down 30.68-30.93). The 21.63 shot (eyes closed/down
+// to 22.47) is replaced by a scoreboard card "2 hottest prospects" up to "after" (SITE2_A).
+const FACE1_A = F(223), FACE3_A = F(613), FACE5_A = F(929);
 // face windows (captions on); neighbouring face shots across a footage cut share one caption window
-const SHOW: [number, number][] = [[0, C0], [GOAL_B, SITE1_A], [C2, CALLS_A], [C7, SITE2_A], [C10, C11], [STILL_B, C12]];
+const SHOW: [number, number][] = [[0, C0], [GOAL_B, SITE1_A], [FACE1_A, CALLS_A], [FACE3_A, C8], [C10, C11], [FACE5_A, C12]];
 
 // ---- camera: static framing per shot inside the caps (opening <= 1.08x, face <= 1.30x); face measured per segment
 // (Haar, 5 fps): x 452-495 except the walk-in. Nick is centred (x 540) on every shot except the hook walk-in. ----
@@ -103,7 +109,7 @@ const SiteOnPhone: React.FC = () => {
   const s = sp(t, SITE1_A, { damping: 18, stiffness: 200, mass: 0.7 });
   const SB = 54 * (616 / 400); // the page sits under the status bar, as in mobile Safari
   return (
-    <BrandStage a={SITE1_A} b={C2} breathe={0.03}>
+    <BrandStage a={SITE1_A} b={FACE1_A} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("I", idx("and", idx("Nick")))} to={idx("plumbers", idx("for"))} size={100} mark={["plumbers"]}
         style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 450, left: (1080 - 640) / 2, transform: `translateY(${(1 - s) * 260}px)`, opacity: Math.min(1, s * 2) }}>
@@ -114,6 +120,9 @@ const SiteOnPhone: React.FC = () => {
           <div style={{ position: "absolute", top: SB, left: 0, width: 616, height: 616 * 2.1 - SB, overflow: "hidden", background: "#fff" }}>
             <Sequence from={Math.round(SITE1_A * FPS)} durationInFrames={53} layout="none">
               <OffthreadVideo src={staticFile("real31/r3v4/pka_mobile_scroll.mp4")} muted style={{ width: 616, height: 616 * (1532 / 780), display: "block" }} />
+            </Sequence>
+            <Sequence from={Math.round(SITE1_A * FPS) + 53} layout="none">{/* 7 Dec: the scroll's last frame holds to FACE1_A */}
+              <Freeze frame={52}><OffthreadVideo src={staticFile("real31/r3v4/pka_mobile_scroll.mp4")} muted style={{ width: 616, height: 616 * (1532 / 780), display: "block" }} /></Freeze>
             </Sequence>
           </div>
         </PhoneShell>
@@ -166,7 +175,7 @@ const CalScene: React.FC = () => {
   const tM = at("four") - 0.03, tNo = at("no", idx("was")) - 0.03, tAnd = at("and", idx("show,")) - 0.03;
   const card = sp(t, CAL_A, { damping: 18, stiffness: 220, mass: 0.6 });
   return (
-    <BrandStage a={CAL_A} b={C6} breathe={0.03}>
+    <BrandStage a={CAL_A} b={IG_A} breathe={0.03}>
       {t >= tAnd ? <Kinetic W={WORDS} from={idx("and", idx("show,"))} to={idx("worse")} size={104} mark={["worse"]} style={{ position: "absolute", top: 210, left: 60, right: 60 }} /> : null}
       <div style={{ position: "absolute", top: 200, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK, fontWeight: 900, opacity: t >= tAnd ? 0 : 1 }}>
         <span style={{ ...land(t, tM), fontSize: 210, letterSpacing: -10, lineHeight: 1 }}>4</span>
@@ -211,6 +220,22 @@ const IgScene: React.FC = () => {
 // map footer note and the pale space below it; both resting
 // frames start and end in white space (no letters cut by the window edge). No Jim anywhere: no face, name, number or handle (Nick: Jim's
 // consent; every frame DOM-checked at capture, 0 of 93 hits). The browser is bigger than v2 (1000 x 860) so the site is the hero.
+// ============ 7 Dec review: "Both of my hottest prospects actually came in" - scoreboard card (replaces the eyes-closed face shot) ============
+const Hottest: React.FC = () => {
+  const t = useT();
+  return (
+    <BrandStage a={C8} b={SITE2_A} breathe={0.03}>
+      <div style={{ position: "absolute", top: 640, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK, fontWeight: 900 }}>
+        <div style={{ ...land(t, C8 - 2 / FPS), fontSize: 420, letterSpacing: -20, lineHeight: 1 }}>2</div>
+        <div style={{ marginTop: 10, fontSize: 110, letterSpacing: -3 }}>
+          <span style={{ ...land(t, at("hottest") - 0.03), background: PINK, color: "white", padding: "0 18px", borderRadius: 14 }}>hottest</span>{" "}
+          <span style={land(t, at("prospects") - 0.03)}>prospects</span>
+        </div>
+      </div>
+    </BrandStage>
+  );
+};
+
 // 7 Dec (coordinator): Mike hasn't signed and his site isn't live, so until Nick says otherwise his name/logo, phone numbers and
 // owner name stay under clean charcoal bars (never blur). Boxes in the 1440 x 970 capture's px. Paul stays uncovered.
 const MIKE_BARS: [number, number, number, number][] = [
@@ -262,7 +287,7 @@ const Still: React.FC = () => {
   const s = sp(t, C11, { damping: 18, stiffness: 200, mass: 0.7 });
   const SB = 54 * (616 / 400);
   return (
-    <BrandStage a={C11} b={STILL_B} breathe={0.03}>
+    <BrandStage a={C11} b={FACE5_A} breathe={0.03}>
       <Kinetic W={WORDS} from={idx("Show")} to={idx("first,")} size={104} mark={["work", "value"]}
         style={{ position: "absolute", top: 170, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 450, left: (1080 - 640) / 2, transform: `translateY(${(1 - s) * 60}px)` }}>
@@ -270,6 +295,9 @@ const Still: React.FC = () => {
           <div style={{ position: "absolute", top: SB, left: 0, width: 616, height: 616 * 2.1 - SB, overflow: "hidden", background: "#fff" }}>
             <Sequence from={Math.round(C11 * FPS)} durationInFrames={56} layout="none">
               <OffthreadVideo src={staticFile("real31/r3/paul_mobile_scroll.mp4")} muted style={{ width: 616, height: 616 * (1638 / 780), display: "block" }} />{/* 7 Dec: Plumbing by Paul mobile hero scroll (our work) replaces United (never shown) */}
+            </Sequence>
+            <Sequence from={Math.round(C11 * FPS) + 56} layout="none">{/* 7 Dec: the scroll's last frame holds to FACE5_A */}
+              <Freeze frame={55}><OffthreadVideo src={staticFile("real31/r3/paul_mobile_scroll.mp4")} muted style={{ width: 616, height: 616 * (1638 / 780), display: "block" }} /></Freeze>
             </Sequence>
           </div>
         </PhoneShell>
@@ -332,15 +360,16 @@ export const Scoreboard: React.FC = () => {
     <AbsoluteFill style={{ background: BRAND_WHITE }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
       <Scene a={C0} b={GOAL_B}><GoalCanvas /></Scene>
-      <Scene a={SITE1_A} b={C2}><SiteOnPhone /></Scene>
+      <Scene a={SITE1_A} b={FACE1_A}><SiteOnPhone /></Scene>
       <Scene a={CALLS_A} b={CAL_A}><CallsScene /></Scene>
-      <Scene a={CAL_A} b={C6}><CalScene /></Scene>
-      <Scene a={IG_A} b={C7}><IgScene /></Scene>
+      <Scene a={CAL_A} b={IG_A}><CalScene /></Scene>
+      <Scene a={IG_A} b={FACE3_A}><IgScene /></Scene>
+      <Scene a={C8} b={SITE2_A}><Hottest /></Scene>
       <Scene a={SITE2_A} b={C10}><SiteBuild /></Scene>
-      <Scene a={C11} b={STILL_B}><Still /><FlashDip at={C11} /></Scene>
+      <Scene a={C11} b={FACE5_A}><Still /><FlashDip at={C11} /></Scene>
       <Scene a={C12} b={FOLLOW_A}><GoalAgain /></Scene>
       <Scene a={FOLLOW_A} b={END}><FollowScene /></Scene>
-      <Caps W={WORDS} chunks={CHUNKS} y={CAP_Y} hide={HIDE} />
+      <Caps W={WORDS} chunks={CHUNKS} y={CAP_Y} hide={HIDE} size={58} />{/* 7 Dec review: 58 px */}
       <Audio src={staticFile("e31/r3/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx33/b3" />
     </AbsoluteFill>

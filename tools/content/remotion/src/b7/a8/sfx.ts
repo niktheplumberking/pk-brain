@@ -4,7 +4,7 @@ export const SFX = [
   "file": "boom_reveal.mp3",
   "at": 2.643,
   "from": 0.0,
-  "vol": 0.0459,
+  "vol": 0.0325,
   "dur": 0.7,
   "why": "boom_reveal (the one boom, kept from the approved v3): 'zero photos', the Meet the Team block gets its pink outline",
   "note": "event 2.77s voice peak -15.6 dBFS (+-0.5 s), sfx peak -> -25.6 dBFS (-26.8 dB)"

@@ -45,7 +45,9 @@ const ADMIN = C5; // canvas from "Ask the agency who has the admin logins"
 const C2 = F(272); // "Look up …": the lookup canvas
 const FEND = snap(at("secure") - 0.03); // closing face shot from "secure your website as a plumber business owner." (restored to ~32.98, the ending Nick liked)
 const BOTH_E = snap(at("24") - 0.03 + 1.8); // "24 hours" holds 1.8 s (reading rule), into the comment line
-const SHOW: [number, number][] = [[0, C0], [C1, C2], [C4, C5], [FEND, END]]; // face windows (captions on)
+// 7 Dec review: the 7.10 face shot opens with his eyes off the lens (checked frame by frame): the setup canvas holds to 7.467
+const FACE2_A = F(224);
+const SHOW: [number, number][] = [[0, C0], [FACE2_A, C2], [C4, C5], [FEND, END]]; // face windows (captions on)
 // entries never start empty: a scene's main card is fully opaque on the cut frame and only settles upward
 const slide = (t: number, a: number, dy = 40): React.CSSProperties => ({ transform: `translateY(${dy * (1 - lerp(t, a, a + 0.3, 0, 1))}px)` });
 
@@ -60,7 +62,7 @@ const SHOTS: Shot[] = [
 ];
 
 // ---- captions: ONE line of 1-3 words at ONE fixed y (1240), only on face shots ----
-const CAP_Y = 1350; // per-reel y (pk31 §1): clear of his hands at chest height, line bottom above IG UI
+const CAP_Y = 470; // 7 Dec review: one y above his head (hair top >= ~570 in every face shot), off his hands at chest height; was 1350 // per-reel y (pk31 §1): clear of his hands at chest height, line bottom above IG UI
 
 const KIN_TOP = 236; // kinetic line block on canvases (below the IG top band)
 const kin = (from: string, to: string, opts: Partial<React.ComponentProps<typeof Kinetic>> = {}, fromAfter = 0, toAfter = 0) =>
@@ -96,9 +98,9 @@ const Setup: React.FC = () => {
   const gone = t >= tGo;
   const glitch = gone ? lerp(t, tGo, tGo + 0.18, 1, 0) : 0;
   return (
-    <BrandStage a={SETUP} b={C1}>
+    <BrandStage a={SETUP} b={FACE2_A}>
       {t < tYour ? kin("If", "domain,", { mark: ["domain"] }) : t < tMom ? kin("your", "them", { mark: ["go"] }, idx("domain,")) : kin("the", "paying.", { mark: ["stop", "paying"] }, idx("them"))}
-      <div style={{ position: "absolute", top: 500, left: 80, ...slide(t, SETUP, 50) }}>{/* review 1 Dec: 30 px lower so the pink headline markers clear the window */}
+      <div style={{ position: "absolute", top: 500, left: 80, ...slide(t, SETUP, 50), transform: `${slide(t, SETUP, 50).transform ?? ""} scale(${lerp(t, tMom, FACE2_A, 1, 1.07, (x) => x)})`, transformOrigin: "50% 30%" }}>{/* review 1 Dec: 30 px lower so the pink headline markers clear the window; 7 Dec review: linear push from "moment" so the longer hold never freezes */}
         <BrowserWindowP w={920} url="yourplumbing.com" tab={gone ? "yourplumbing.com" : "Plumber in Riverside, CA"} pageH={620} urlMark={at("domain,") - 0.03}>
           {/* v4: OUR real work, the Mike's Plumbing preview we built (Playwright 1440 x 970 desktop -> 920 x 620, sharp, no blur) */}
           {gone ? <ChromeError w={920} domain="yourplumbing.com" /> : <MikesHero />}
@@ -186,10 +188,13 @@ const Admin: React.FC = () => {
     <BrandStage a={ADMIN} b={C7} breathe={0.04}>
       {t < tBec ? kin("Ask", "logins", { mark: ["admin", "logins"] }) : t < tIts ? kin("Because", "them,", { mark: ["not"] })
         : kin("it's", "website.", { mark: ["not"], size: 110 }, idx("them,"), idx("them,"))}
+      {/* 7 Dec review: after "it's not your website" the cards push in slowly (linear), so the scene never sits still (was a 1.1 s near-freeze) */}
+      <AbsoluteFill style={{ transform: `scale(${lerp(t, tIts, C7, 1, 1.06, (x) => x)})`, transformOrigin: "50% 55%" }}>
       <AccessCard title="Google Business Profile" sub="People and access" icon={<Store />} who={["A", "Your Agency LLC", "Primary owner"]} fillAt={tG} youAt={tNot}
         style={{ top: 520, ...slide(t, ADMIN, 60) }} />
       <AccessCard title="yourplumbing.com" sub="Website admin · Users" icon={<Globe />} who={["A", "Your Agency LLC", "Administrator"]} fillAt={tW} youAt={tNot + 0.1}
         style={{ top: 920, ...slide(t, ADMIN, 60) }} />
+      </AbsoluteFill>
     </BrandStage>
   );
 };
@@ -310,13 +315,13 @@ export const WhoOwns: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: "#000" }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
-      <Scene a={SETUP} b={C1}><Setup /></Scene>
+      <Scene a={SETUP} b={FACE2_A}><Setup /></Scene>
       <Scene a={C2} b={C4}><Lookup /></Scene>
       <Scene a={ADMIN} b={C7}><Admin /></Scene>
       <Scene a={C7} b={BOTH_E}><Both /></Scene>
       <Scene a={BOTH_E} b={C9}><Comment /></Scene>
       <Scene a={C9} b={FEND}><Dm /></Scene>
-      <Caps W={WORDS} chunks={CHUNKS} y={CAP_Y} hide={[[SETUP, C1], [C2, C4], [ADMIN, FEND]]} />
+      <Caps W={WORDS} chunks={CHUNKS} y={CAP_Y} size={58} hide={[[SETUP, FACE2_A], [C2, C4], [ADMIN, FEND]]} />
       <Audio src={staticFile("e31/r10/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx33/e10" />
     </AbsoluteFill>

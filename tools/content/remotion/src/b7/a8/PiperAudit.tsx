@@ -142,7 +142,7 @@ const Panel: React.FC = () => {
 
 // ---- captions: one line of 1-3 words at ONE y for the whole reel (1350): above his hair in the split (hair ~1410), on his
 // chest under the chin in the face shots (chin ~1240) ----
-const CAP_Y = 1330; // 7 Dec: 2 lines (1263-1397) between the panel (ends 1250) and his hair (~1410)
+const CAP_Y = 1312; // 7 Dec review: 18 px up so "family" / "plumbers," clear his hair; // 7 Dec: 2 lines (1263-1397) between the panel (ends 1250) and his hair (~1410)
 // ============ the door: who is coming through their door (N21 photoreal still) ============
 const Door: React.FC = () => {
   const t = useT();
@@ -168,7 +168,7 @@ const Fix: React.FC = () => {
   const flash = interpolate(t, [tTake, tTake + 0.05, tTake + 0.35], [0, 1, 0], clamp);
   const ph = lerp(t, C7, C7 + 0.3, 0, 1); // settles 40 px upward; fully opaque on the cut frame
   const win = sp(t, tUse, { damping: 18, stiffness: 220, mass: 0.6 });
-  const push = lerp(t, C7, C9, 1, 1.05);
+  const push = lerp(t, C7, C9, 1, 1.09, (x) => x); // 7 Dec review: linear and a bit stronger, so the scene never sits still (was eased 1 -> 1.05: 0.70 s freeze at the end)
   return (
     <LightStage a={C7} b={C9} breathe={0.02}>
       {t < tTake ? kin("next", "site,", 0) : t < tUse ? kin("take", "photos", idx("site,")) : kin("and", "section.", idx("take"), ["Meet", "Our", "Team"])}

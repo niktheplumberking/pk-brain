@@ -7,16 +7,38 @@
 // Every time below is derived from the word timings (r9_words31.ts, the 30 Nov re-cut) and the footage cut list, so a re-cut only needs new
 // WORDS + CUTS. Voice untouched (loudness.sh after render). No component from snap_AQNt0.
 import React from "react";
-import { AbsoluteFill, Audio, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Easing, staticFile, useCurrentFrame } from "remotion";
 import { WORDS } from "../../pk31/r9_words31";
 import { SFX } from "./sfx";
 import { Caps } from "../b1/Caps";
 import { CHUNKS } from "./chunks";
 import {
-  BrollStill, Cam, DarkStage, FramedCam, FONT, FPS, GFONT, GOLD, HAND, INK, Kinetic as Kinetic0, LightStage, LsaCard,
+  BrollStill, Cam, FramedCam, FONT, FPS, GFONT, GOLD, Grain, INK, Kinetic as Kinetic0, LsaCard,
   MARKER, PersonIcon, Polaroid, Scene, Shot, SfxTrack, clamp, easeInOut, easeOut, lerp, sp, useT,
 } from "../../pk31/lib31";
 import { interpolate } from "remotion";
+
+// 7 Dec review: brand canvases only. Light canvas = white #FFFFFF (was lavender), dark canvas = charcoal #141414 (was #0A0806)
+// with the same subtle pink glow from the bottom edge; same zoom / grain as the lib31 stages they replace.
+const LightStage: React.FC<{ a: number; b: number; children: React.ReactNode; breathe?: number }> = ({ a, b, children, breathe = 0.06 }) => {
+  const t = useT();
+  const z = lerp(t, a, b, 1.0, 1 - breathe, Easing.bezier(0.33, 0, 0.2, 1));
+  return (
+    <AbsoluteFill style={{ background: "#FFFFFF" }}>
+      <AbsoluteFill style={{ transform: `scale(${z})` }}>{children}</AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+const DarkStage: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const seed = Math.floor(useCurrentFrame() / 4);
+  return (
+    <AbsoluteFill style={{ background: "#141414" }}>
+      <AbsoluteFill style={{ background: "radial-gradient(120% 38% at 50% 104%, rgba(255,61,139,.30) 0%, rgba(200,30,100,.12) 38%, rgba(20,20,20,0) 70%)" }} />
+      <Grain seed={seed} opacity={0.07} />
+      {children}
+    </AbsoluteFill>
+  );
+};
 
 // 7 Dec: no grey upcoming words anywhere (a word shows only once he says it)
 const Kinetic: React.FC<React.ComponentProps<typeof Kinetic0>> = (p) => <Kinetic0 {...p} hideUnspoken />;
@@ -58,7 +80,7 @@ const FRAMED = {
 };
 
 // ---- captions: ONE line of 1-3 words at ONE fixed y, only on full-screen face shots (sync wins: see lib31) ----
-const CAP_Y = 1380; // 7 Dec: 2-line chunks (1310-1450) clear the hook paper; was 1350 one line. 70.3% H: clears the hook paper (bottom edge ~1295) and stays above IG's bottom UI (line bottom ~1396)
+const CAP_Y = 1420; // 7 Dec review: 58 px, below the sign and his hands // 7 Dec: 2-line chunks (1310-1450) clear the hook paper; was 1350 one line. 70.3% H: clears the hook paper (bottom edge ~1295) and stays above IG's bottom UI (line bottom ~1396)
 
 // ---- helpers ----
 // review 30 Nov: no half-transparent first frames. An element is fully opaque from its first frame and lands by scale/position only.
@@ -95,7 +117,7 @@ const LeadCanvas: React.FC = () => {
   return (
     <LightStage a={C0} b={LEAD_END}>
       {/* review 30 Nov: label >= 80 px and below the top 25% band (y 480) */}
-      <div style={{ position: "absolute", top: 496, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 84, color: "#8B8790", letterSpacing: -1.8,
+      <div style={{ position: "absolute", top: 496, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 600, fontSize: 84, color: "#141414", letterSpacing: -1.8,
         opacity: t < at("SearchLight's") - 0.03 ? 0 : 1 }}>
         <span style={land(t, at("SearchLight's") - 0.03)}>SearchLight's average</span>
       </div>
@@ -141,7 +163,7 @@ const DarkMath: React.FC = () => {
               );
             })}
           </div>
-          <div style={{ marginTop: 40, display: "flex", alignItems: "baseline", gap: 28, fontFamily: HAND, color: GOLD, textShadow: "0 0 40px rgba(255,61,139,.6)" }}>
+          <div style={{ marginTop: 40, display: "flex", alignItems: "baseline", gap: 28, fontFamily: FONT, color: GOLD, textShadow: "0 0 40px rgba(255,61,139,.6)" }}>
             <span style={{ ...land(t, t45 - 0.03), fontSize: 250, fontWeight: 700, lineHeight: 0.9 }}>~45%</span>
             <span style={{ ...land(t, t45 + 0.12), fontSize: 90, fontWeight: 700, color: "rgba(255,255,255,.85)" }}>closed</span>
           </div>
@@ -165,7 +187,7 @@ const DarkMath: React.FC = () => {
           <span style={{ fontWeight: 900, fontSize: 330, letterSpacing: -16, lineHeight: 0.95, color: GOLD, textShadow: `0 0 ${60 * g155}px rgba(255,61,139,.7)`,
             ...land(t, t155, { damping: 12, stiffness: 200, mass: 0.7 }) }}>$155</span>
         </div>
-        <div><span style={{ fontFamily: HAND, fontWeight: 700, fontSize: 96, color: "white", ...land(t, t155 + 0.25) }}>per booked job</span></div>
+        <div><span style={{ fontFamily: FONT, fontWeight: 700, fontSize: 76, letterSpacing: -1.5, color: "white", ...land(t, t155 + 0.25) }}>per booked job</span></div>{/* 7 Dec: Urbanist (was handwritten), sized to clear the polaroid */}
       </div>
       {pip}
     </DarkStage>
@@ -246,7 +268,7 @@ const Compare: React.FC = () => {
       <div style={{ position: "absolute", top: 210, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK }}>
         <div style={{ fontWeight: 900, fontSize: 260, letterSpacing: -13, lineHeight: 0.95, transform: `translateY(${30 * (1 - s155)}px) scale(${0.92 + 0.08 * s155})` }}>$155</div>
         <div style={{ fontWeight: 800, fontSize: 84, letterSpacing: -2, marginTop: 4, lineHeight: 1.1, opacity: t < tPer ? 0 : 1 }}>
-          <span style={land(t, tPer)}>per booked job</span><br /><span style={{ ...land(t, tPer + 0.25), color: "#8B8790" }}>from ads</span>
+          <span style={land(t, tPer)}>per booked job</span><br /><span style={{ ...land(t, tPer + 0.25), color: "#141414", fontWeight: 600 }}>from ads</span>
         </div>
         <div style={{ marginTop: 34, fontWeight: 800, fontSize: 80, letterSpacing: -2, lineHeight: 1.1 }}>
           <span style={land(t, tCard)}><span style={{ color: GOLD_DARK }}>vs</span> ranking on Google</span>
@@ -304,7 +326,7 @@ export const LeadCost: React.FC = () => {
       <Scene a={S77} b={CMP}><SevenSeven /></Scene>
       <Scene a={CMP} b={C7}><Compare /></Scene>
       <Scene a={C7} b={END}><Framed a={C7} b={END} k="payoff" from={idx("where")} to={idx("organic.")} size={96} mark={["completely", "organic"]} /></Scene>
-      <Caps W={WORDS} chunks={CHUNKS} y={CAP_Y} hide={[[C0, 999]]} />
+      <Caps W={WORDS} chunks={CHUNKS} y={CAP_Y} hide={[[C0, 999]]} size={58} />{/* 7 Dec review: captions 58 px (was 62) */}
       <Audio src={staticFile("e31/r9/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx33/m9" />
     </AbsoluteFill>

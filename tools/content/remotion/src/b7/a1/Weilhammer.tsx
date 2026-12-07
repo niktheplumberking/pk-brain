@@ -183,7 +183,7 @@ export const Weilhammer: React.FC = () => {
       <CardAbove />
       <Overlays />
       <CanvasCutSpoken a={8.7667} b={10.4333} WORDS={WORDS} from={gi0} to={gi1} img="e29/glove.png" imgW={820} imgRatio={410 / 570} keyWords={["glove", "thumbs", "up"]} />
-      <Caps W={WORDS} chunks={CHUNKS} y={1420} hide={[[8.7667, 13.3333]]} />
+      <Caps W={WORDS} chunks={CHUNKS} y={1420} size={58} hide={[[8.7667, 13.3333]]} />{/* 7 Dec review: 58 px */}
       <Audio src={staticFile("e29/a1voice.wav")} />
     </AbsoluteFill>
   );
