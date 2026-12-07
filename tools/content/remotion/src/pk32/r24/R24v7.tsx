@@ -8,47 +8,55 @@
 // 2+3. New take for "Of course it's a B ... only one thing. Do you cover his service area?" (raw 301.9-308.6 s): one
 //    continuous eyes-on-camera take replaces the stumbled "homeowner" take and the mumbled "Do you service?" line.
 // 4. CTA: the second attempt (raw 365.2-368.3 s, eyes on camera, pointing) replaces the first one where he turned away.
+// v7 review fixes (independent review 7 Dec, same file/composition): new eyes-on-camera take of "So which one gets the call?"
+// (raw 249.8-251.67) with no inner cut (the v3 one had a punch-in over a cut inside the phrase); the canvas holds over "So"
+// (he turns into the lens) and the face starts on "which"; the H take keeps its pause after "B," (no inner jump) and the
+// split holds over "Of course it's a" (eyes down while smiling) until he is back on the lens at "B"; 0.067 s of the real
+// pause restored before "quality"; payoff graphic held until "comment" ("what area you cover" ~2.3 s), comment card from
+// there to the end (captions hidden); B window clear of his crown; merged caption chunks; tail 0.13 s.
 // General: no music; house captions (one y); one attention block (captions hidden while the payoff and TITLE graphics
 // talk; no hand-written labels / headline over captions); house sfx (4 in 29 s, fresh downloads).
 import React from "react";
 import { AbsoluteFill, Audio, Img, staticFile, interpolate } from "remotion";
-import { WORDS7 } from "./words7";
-import { SFX7 } from "./sfx7";
+import { WORDS8 } from "./words8";
+import { SFX8 } from "./sfx8";
 import { Cam, FONT, FPS, HAND, Scene, Shot, SfxTrack, clamp, easeInOut, easeOut, lerp, sp, useT } from "../../pk31/lib31";
 import { BrandDark, CHARCOAL, PINK } from "../../pk31/brand31";
 import { HouseCaptions, HChunk, HWord } from "../../house/Captions";
 
-const DIR = "e32/r24/v7";
+const DIR = "e32/r24/v8";
 const CAM = `${DIR}/cam.mp4`;
 const IMG_A = `${DIR}/a.jpg`, IMG_B = `${DIR}/b.jpg`;
 const OW = 1170; // capture basis width (390 css px x 3); the files are 2x that (DPR 6), the maths stays in this basis
-// v7 cut (s): v3 0-14.70 | new take 14.70-21.00 (inner cuts 15.833, 19.30) | v3 payoff 21.00-25.867 | CTA 25.867-28.967
-const C_SPLIT = 3.8333, C_FACE2 = 12.7333, C_J1 = 13.9667, C_H = 14.7, C_HJ = 15.8333, C_ZOOM = 19.3, C_PAY = 21.0, C_CTA = 25.8667;
-export const R24_FRAMES = 869; // 28.97 s: "website." ends 28.77
+// v8 cut (s): v3 0-12.80 | "So which one gets the call?" take 12.80-14.667 | H take 14.667-19.467 | 19.467-21.167 (cut at the
+// sentence end "thing. | Do you", under the screen change) | payoff 21.167-26.033 | CTA footage 26.033-29.00
+const C_SPLIT = 3.8333, C_FACE2 = 13.50, C_H = 14.6667, C_FACE3 = 15.50, C_ZOOM = 19.4667;
+export const R24_FRAMES = 870; // 29.00 s: "website." decays to the floor at 28.87 (tail 0.13 s)
 const END = R24_FRAMES / FPS;
-const W = WORDS7 as unknown as HWord[];
+const W = WORDS8 as unknown as HWord[];
 const idx = (w: string, from = 0) => { const k = W.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => W[idx(w, from)].s;
 const on = (w: string, from = 0) => at(w, from) - 0.03;
+const C_PAY = on("Your"); // the payoff graphic starts on "Your" (both sides are graphics, so the scene change needs no footage cut)
+const C_CTA = on("comment"); // payoff graphic holds over "Now if you"; the face + comment card start on "comment" (eyes on lens)
 
 // ---------------------------------------------------------------- camera on the face shots (face x ~572, head top ~886, chin ~1231)
 const SHOTS: Shot[] = [
   { a: 0, b: C_SPLIT, z: 1.0, x: 540, y: 960, push: { at: 0, d: C_SPLIT, z: 1.04, why: "gentle move from frame 1 on the question" } },
-  { a: C_FACE2, b: C_J1, z: 1.0, x: 540, y: 960 },
-  { a: C_J1, b: C_H, z: 1.06, x: 560, y: 930 },
-  { a: C_H, b: C_HJ, z: 1.0, x: 540, y: 960 },
-  { a: C_HJ, b: C_ZOOM, z: 1.06, x: 560, y: 930, push: { at: C_HJ, d: C_ZOOM - C_HJ, z: 1.09, why: "punch-in hides the pause cut after 'B,'; slow push to 'one thing'" } },
+  { a: C_FACE2, b: C_H, z: 1.0, x: 540, y: 960 },
+  { a: C_FACE3, b: C_ZOOM, z: 1.0, x: 540, y: 960, push: { at: C_FACE3, d: C_ZOOM - C_FACE3, z: 1.04, why: "slow push from the answer 'B' to 'one thing'" } },
   { a: C_CTA, b: END + 1, z: 1.0, x: 540, y: 960, push: { at: C_CTA, d: END - C_CTA, z: 1.04, why: "slow push on the ask" } },
 ];
-const faceAt = (t: number) => (t < C_SPLIT) || (t >= C_FACE2 && t < C_ZOOM) || t >= C_CTA;
+const faceAt = (t: number) => (t < C_SPLIT) || (t >= C_FACE2 && t < C_H) || (t >= C_FACE3 && t < C_ZOOM) || t >= C_CTA;
 
 // ---------------------------------------------------------------- captions: house component, one y for the whole reel
-const CAP_Y = 1350, CAP_SIZE = 60; // 60: the longest chunk ("Which plumber's home page") stays inside x 160-900
-const SPEC = ["Which plumber's home page", "gets the call first?", "Is it *A", "or perhaps *B?",
-  "Take a guess", "and try to be real.", "What does each one say?", "The first one says", "*welcome *to", "and their *name,",
-  "while the second one", "has quality plumbers", "in *Groves, *Texas.", "So which one", "gets the call?",
-  "Of course it's a *B", "because a homeowner", "in a hurry", "wants to know", "only one thing.",
-  "Do you cover", "his *service *area?", "Your name tells them", "who you are,", "but your head title", "has to say",
+const CAP_Y = 1350, CAP_SIZE = 56; // 56: the longest chunk ("So which one gets the call?", 27 chars) stays inside x 160-900
+// merged chunks (review): >= 0.8 s where speech allows; he speaks ~18-23 chars/s in places, so a few stay above 17 cps
+const SPEC = ["Which plumber's home page", "gets the call first?", "Is it *A or perhaps *B?",
+  "Take a guess and", "try to be real.", "What does each one say?", "The first one says", "*welcome *to and their *name,",
+  "while the second one has", "quality plumbers", "in *Groves, *Texas.", "So which one gets the call?",
+  "Of course it's a *B", "because a homeowner", "in a hurry wants to know", "only one thing.",
+  "Do you cover his", "*service *area?", "Your name tells them", "who you are,", "but your head title", "has to say",
   "what area you cover.", "Now if you comment", "the word title,", "I'll write one", "for your website."];
 const CHUNKS: HChunk[] = (() => {
   let i = 0;
@@ -58,12 +66,11 @@ const CHUNKS: HChunk[] = (() => {
   }) }));
   if (i !== W.length) throw new Error("captions do not cover every word");
   cs.forEach((c, k) => { c.a = k === 0 ? 0 : W[c.words[0].i].s - 0.03; });
-  cs.forEach((c, k) => { const last = W[c.words[c.words.length - 1].i]; c.b = k + 1 < cs.length ? cs[k + 1].a : END; c.b = Math.min(c.b, Math.max(last.e + 0.6, c.a + 0.75)); });
+  cs.forEach((c, k) => { const last = W[c.words[c.words.length - 1].i]; c.b = k + 1 < cs.length ? cs[k + 1].a : END; c.b = Math.min(c.b, Math.max(last.e + 0.6, c.a + 0.8)); });
   return cs;
 })();
-// one attention block: the payoff graphic (its own words) and the TITLE card replace the captions while they show
-const T_CTA_OUT = on("I'll");
-const HIDE: [number, number][] = [[C_PAY, T_CTA_OUT]];
+// one attention block: the payoff graphic (its own words) and then the comment card replace the captions to the end
+const HIDE: [number, number][] = [[C_PAY, END + 1]];
 
 // ---------------------------------------------------------------- pieces
 const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
@@ -124,17 +131,18 @@ const HookPair: React.FC = () => {
   );
 };
 /** S4/S5 (face): same pair; on "B" A falls away to the right, then B moves to the centre and grows; "Groves" underlined on "one" */
-const FacePair: React.FC = () => {
+const FacePair: React.FC<{ from: number }> = ({ from }) => {
   const t = useT();
   const tB = on("B", idx("course")), tOne = on("one", idx("only"));
-  const pin = sp(t, C_FACE2 - 0.05, { damping: 16, stiffness: 220, mass: 0.6 });
+  const pin = sp(t, from - 0.05, { damping: 16, stiffness: 220, mass: 0.6 });
   const fall = t < tB ? 0 : lerp(t, tB, tB + 0.3, 0, 1, easeInOut);
   const tMove = tB + 0.32;
   const glow = t < tB ? 0 : Math.min(1, sp(t, tB, { damping: 13, stiffness: 200, mass: 0.6 }));
   const win = t < tMove ? 0 : sp(t, tMove, { damping: 15, stiffness: 190, mass: 0.6 });
   const tHurry = on("hurry");
   const pulse = t < tHurry ? 0 : Math.sin(Math.min(1, (t - tHurry) / 0.5) * Math.PI);
-  const w = HW + 90 * win, h = HH + 135 * win, x = XB_L + ((1080 - (HW + 90)) / 2 - XB_L) * win, y = HY - 40 * win;
+  // grown B: 500 x 748 at y 55 -> bottom 803 (814 with the pulse); his crown sits at >= ~845 on screen (src ~850-872 at z <= 1.04)
+  const w = HW + 30 * win, h = HH + 45 * win, x = XB_L + ((1080 - (HW + 30)) / 2 - XB_L) * win, y = HY - 35 * win;
   const kk = w / OW;
   return (
     <>
@@ -230,6 +238,24 @@ const ABCanvas: React.FC = () => {
   );
 };
 
+// ---------------------------------------------------------------- S5a: the split again over "Of course it's a" (his eyes are down while he smiles; face returns on "B")
+const PairSplit: React.FC = () => {
+  const t = useT();
+  const g = sp(t, C_H - 0.03, { damping: 16, stiffness: 220, mass: 0.6 });
+  const z = lerp(t, C_H, C_FACE3, 1.0, 1.03, easeInOut);
+  const sa = rectOf(SPLIT, XA), sb = rectOf(SPLIT, XB);
+  return (
+    <BrandDark>
+      <AbsoluteFill style={SITE_MASK}>
+        <AbsoluteFill style={{ transform: `scale(${(0.96 + 0.04 * g) * z})`, transformOrigin: "50% 40%" }}>
+          <Phone src={IMG_B} label="B" {...sb} />
+          <Phone src={IMG_A} label="A" {...sa} />
+        </AbsoluteFill>
+      </AbsoluteFill>
+    </BrandDark>
+  );
+};
+
 // ---------------------------------------------------------------- S6: "Do you cover his service area?" - B's head title, a hand-drawn ring on "Groves, TX"
 const ServiceZoom: React.FC = () => {
   const t = useT();
@@ -273,7 +299,7 @@ const TitleCrop: React.FC<{ src: string; c: Crop; w: number; label: string; glow
 const handText: React.CSSProperties = { fontFamily: HAND, fontWeight: 700, color: PINK, textShadow: `${ring(3, "#FFFFFF")}, 0 10px 30px rgba(0,0,0,.45)` };
 const Payoff: React.FC = () => {
   const t = useT();
-  const tWho = on("who"), tBut = on("but", idx("are,")), tHead = on("head"), tArea = on("area", idx("what"));
+  const tWho = on("who"), tBut = on("but", idx("are,")), tHead = on("head"), tArea = on("has", idx("title")); // "what area you cover" from "has to say" so it reads >= 2 s
   const a0 = sp(t, C_PAY - 0.05, { damping: 16, stiffness: 220, mass: 0.6 });
   const bIn = sp(t, tBut, { damping: 15, stiffness: 200, mass: 0.6 });
   const who = sp(t, tWho, { damping: 13, stiffness: 240, mass: 0.5 });
@@ -302,18 +328,15 @@ const Payoff: React.FC = () => {
   );
 };
 
-// ---------------------------------------------------------------- S8 (face): the comment word; captions hidden until it leaves on "I'll"
+// ---------------------------------------------------------------- S8 (face): the comment word, from "comment" to the end; captions hidden
 const CTA: React.FC = () => {
   const t = useT();
   const tC = on("comment"), tT = on("title,");
-  const tOut = T_CTA_OUT - 0.2; // fully gone before the captions return on "I'll" (one attention block, no overlap)
-  if (t >= T_CTA_OUT) return null;
   const c = sp(t, C_CTA, { damping: 14, stiffness: 240, mass: 0.5 });
   const k = sp(t, tC, { damping: 12, stiffness: 220, mass: 0.55 });
   const hit = t < tT ? 0 : Math.sin(Math.min(1, (t - tT) / 0.4) * Math.PI);
-  const out = t < tOut ? 0 : lerp(t, tOut, T_CTA_OUT - 0.02, 0, 1, easeInOut);
-  return (
-    <div style={{ position: "absolute", inset: 0, opacity: 1 - out, transform: `translateY(${-out * 80}px)` }}>
+  return ( // up from "comment" to the end (~2.6 s); captions hidden
+    <div style={{ position: "absolute", inset: 0 }}>
       <div style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 70, color: "#FFFFFF",
         letterSpacing: 2, textShadow: `${ring(3, CHARCOAL)}, 0 8px 22px rgba(0,0,0,.45)`, opacity: Math.min(1, c * 2), transform: `translateY(${(1 - c) * 20}px)` }}>
         comment the word</div>
@@ -333,15 +356,17 @@ export const R24v7: React.FC = () => {
       <Scene a={C_SPLIT} b={C_FACE2}><BrandDark>{null}</BrandDark></Scene>
       <Scene a={0} b={C_SPLIT}><HookPair /></Scene>
       <Scene a={C_SPLIT} b={C_FACE2}><ABCanvas /></Scene>
-      <Scene a={C_FACE2} b={C_ZOOM}><FacePair /></Scene>
+      <Scene a={C_FACE2} b={C_H}><FacePair from={C_FACE2} /></Scene>
+      <Scene a={C_H} b={C_FACE3}><PairSplit /></Scene>
+      <Scene a={C_FACE3} b={C_ZOOM}><FacePair from={C_FACE3} /></Scene>
       <Scene a={C_ZOOM} b={C_PAY}><ServiceZoom /></Scene>
       <Scene a={C_PAY} b={C_CTA}><Payoff /></Scene>
       <Scene a={C_CTA} b={END + 1}><CTA /></Scene>
       <HouseCaptions W={W} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} theme="dark" hide={HIDE} />
       <Audio src={staticFile(`${DIR}/voice.wav`)} />
-      <SfxTrack rows={SFX7 as any} dir="sfx32/r24/v7" />
+      <SfxTrack rows={SFX8 as any} dir="sfx32/r24/v7" />
     </AbsoluteFill>
   );
 };
-export const R24v7_TIMELINE = { C_SPLIT, T_DIVE, T_PAN, C_FACE2, C_H, C_HJ, C_ZOOM, C_PAY, C_CTA, END, HIDE,
+export const R24v7_TIMELINE = { C_SPLIT, T_DIVE, T_PAN, C_FACE2, C_H, C_FACE3, C_ZOOM, C_PAY, C_CTA, END, HIDE,
   CAPS: CHUNKS.map((c) => ({ a: +c.a.toFixed(2), d: +(c.b - c.a).toFixed(2), text: c.text })) };
