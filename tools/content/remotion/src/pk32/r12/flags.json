@@ -2,12 +2,40 @@
   "video": "reel 12 v3 (Herr audit, composition R12v3, 7 Dec 2026)",
   "built_from_profile": null,
   "flags": [
-    {"t": "0.0-41.4", "flag": "layout", "note": "Audit 1 split (screen card on top, webcam below); face-only shots 7.80-10.13 s and 22.13-25.03 s; money graphic 25.03-34.33 s; Paul hero 35.07 s to the end"},
-    {"t": "4.70", "flag": "removed_take", "note": "\"This is what a homeowner sees when they open their website\" cut: the only take in the raw is read off the laptop, whispered (Nick 7 Dec: bad take). Script lock-in sentence missing on purpose; re-record if Nick wants it"},
-    {"t": "4.70-4.90", "flag": "room_tone", "note": "6 raw frames (152.20-152.40) inserted before \"If\" so the two sentences do not run together"},
-    {"t": "6.2-6.9", "flag": "gesture", "note": "he points up-right: split layout kept so the gesture lands on the Herr site card"},
-    {"t": "25.03-34.40", "flag": "captions_hidden", "note": "one attention block: captions hidden while the money graphic runs"},
-    {"t": "35.07-41.4", "flag": "client_cover", "note": "Plumbing by Paul hero: logo, phones, yard signs, van side and the names caption under tidy charcoal bars until Nick decides on client names; slogan and family photo left as they are (waiting on Nick)"}
+    {
+      "t": "0.0-41.4",
+      "flag": "layout",
+      "note": "Audit 1 split (screen card on top, webcam below); face-only shots 7.80-10.13 s and 22.13-25.03 s; money graphic 25.03-34.33 s; Paul hero 35.07 s to the end"
+    },
+    {
+      "t": "4.70",
+      "flag": "removed_take",
+      "note": "\"This is what a homeowner sees when they open their website\" cut: the only take in the raw is read off the laptop, whispered (Nick 7 Dec: bad take). Script lock-in sentence missing on purpose; re-record if Nick wants it"
+    },
+    {
+      "t": "4.70-4.90",
+      "flag": "room_tone",
+      "note": "6 raw frames (152.20-152.40) inserted before \"If\" so the two sentences do not run together"
+    },
+    {
+      "t": "6.2-6.9",
+      "flag": "gesture",
+      "note": "he points up-right: split layout kept so the gesture lands on the Herr site card"
+    },
+    {
+      "t": "25.03-34.40",
+      "flag": "captions_hidden",
+      "note": "one attention block: captions hidden while the money graphic runs"
+    },
+    {
+      "t": "35.07-41.4",
+      "flag": "client_cover",
+      "note": "Plumbing by Paul hero: logo, phones, yard signs, van side and the names caption under tidy charcoal bars until Nick decides on client names; slogan and family photo left as they are (waiting on Nick)"
+    }
   ],
-  "notes": ["no music (Nick 7 Dec)", "sfx: whoosh 25.03, pop 27.13, cash 33.48 (v2 level), pop 35.07; no sparkle", "captions: house style, two-line chunks allowed, line 1 at y 1400"]
+  "notes": [
+    "no music (Nick 7 Dec)",
+    "sfx: whoosh 25.03, pop 27.13, cash 33.48 (v2 level), pop 35.07; no sparkle",
+    "captions: house style, one line per chunk at 50 px on y 1400 (two-line chunks touched the lav mic), every visible chunk >= 0.8 s"
+  ]
 }

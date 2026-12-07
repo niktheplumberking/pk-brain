@@ -34,20 +34,25 @@ const modeAt = (t: number) => { let m: Mode = "split"; for (const [a, mm] of MOD
 const M_A = F(751), M_B = F(1030), PAUL = F(1052);
 
 // ---- captions (house): one y for the whole reel, x 160-900; hidden while the money graphic tells the point
-const CAP_Y = 1400, CAP_SIZE = 60;
-const SPEC = ["How many jobs is this plumber losing",
-  "just because of this website?",
+const CAP_Y = 1400, CAP_SIZE = 50; // v3 re-review: ONE line per chunk (a 2nd line sat on his lav mic); 50 px is the largest size where every chunk fits x 160-900 and lasts >= 0.8 s
+const SPEC = ["How many jobs is this",
+  "plumber losing just",
+  "because of this website?",
   "Let's actually take a look.",
-  "If I was a homeowner",
-  "from this plumber's local area,",
+  "If I was a homeowner from",
+  "this plumber's local area,",
   "I wouldn't be really *convinced",
-  "or *sold by the looks of the website.",
+  "or *sold by the looks",
+  "of the website.",
   "Now you must be wondering,",
-  "why would an *old website cost actual *jobs?",
-  "Well, it's simply because if your website",
-  "looks *old like this one,",
-  "people can think that your plumbing is",
-  "as *old as this website.",
+  "why would an *old website",
+  "cost actual *jobs?",
+  "Well, it's simply because",
+  "if your website looks *old",
+  "like this one,",
+  "people can think that",
+  "your plumbing is as *old",
+  "as this website.",
   "So they will most probably call",
   "the *next guy down the road.",
   "But how much is this website",
@@ -56,10 +61,12 @@ const SPEC = ["How many jobs is this plumber losing",
   "at $300 each.",
   "That is a little over",
   "$30,000 a year.",
-  "And trust me, a brand *new website",
-  "like this one right here",
-  "costs far *less than the old website",
-  "is currently *losing on a yearly basis."];
+  "And trust me, a brand *new",
+  "website like this one right here",
+  "costs far *less",
+  "than the old website",
+  "is currently *losing",
+  "on a yearly basis."];
 const CHUNKS: HChunk[] = (() => {
   let i = 0;
   const raw = SPEC.map((line) => {
@@ -81,7 +88,7 @@ const CHUNKS: HChunk[] = (() => {
 
 
 // ---- house caption style (src/house/Captions.tsx: white words, current word pink + pop, key words pink, charcoal ring), but a
-// chunk may wrap to TWO lines (v3 review: longer, slower chunks). Line 1 sits on the reel's one caption y; line 2 below it.
+// chunk is ONE line (re-review: a 2nd line sat on the lav mic), centred on the reel's one caption y.
 const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
 }).join(", ");
@@ -94,7 +101,7 @@ const Caps2: React.FC<{ W: HWord[]; chunks: HChunk[]; y: number; size: number; h
   let curI = -1; c.words.forEach((w) => { if (t >= W[w.i].s) curI = w.i; });
   const lh = size * 1.15;
   return (
-    <div style={{ position: "absolute", left: 160, width: 740, top: y - lh / 2, display: "flex", flexWrap: "wrap", justifyContent: "center",
+    <div style={{ position: "absolute", left: 160, width: 740, top: y - lh / 2, display: "flex", flexWrap: "nowrap", justifyContent: "center",
       fontFamily: "Urbanist, sans-serif", fontWeight: 800, fontSize: size, letterSpacing: -1.2, lineHeight: 1.15 }}>
       {c.words.map((w) => {
         const s0 = W[w.i].s; const shown = t >= s0; const isCur = w.i === curI;
