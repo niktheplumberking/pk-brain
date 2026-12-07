@@ -7,13 +7,13 @@
 // Every time below is derived from the word timings (r9_words31.ts, the 30 Nov re-cut) and the footage cut list, so a re-cut only needs new
 // WORDS + CUTS. Voice untouched (loudness.sh after render). No component from snap_AQNt0.
 import React from "react";
-import { AbsoluteFill, Audio, Easing, staticFile, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, staticFile, useCurrentFrame } from "remotion";
 import { WORDS } from "../../pk31/r9_words31";
 import { SFX } from "./sfx";
 import { Caps } from "../b1/Caps";
 import { CHUNKS } from "./chunks";
 import {
-  BrollStill, Cam, FramedCam, FONT, FPS, GFONT, GOLD, Grain, INK, Kinetic as Kinetic0, LsaCard,
+  BrollStill, Cam, FramedCam, FONT, FPS, GFONT, GOLD, Grain, INK, Kinetic as Kinetic0, LsaCard, PhoneGlyph,
   MARKER, PersonIcon, Polaroid, Scene, Shot, SfxTrack, clamp, easeInOut, easeOut, lerp, sp, useT,
 } from "../../pk31/lib31";
 import { interpolate } from "remotion";
@@ -22,20 +22,23 @@ import { interpolate } from "remotion";
 // with the same subtle pink glow from the bottom edge; same zoom / grain as the lib31 stages they replace.
 const LightStage: React.FC<{ a: number; b: number; children: React.ReactNode; breathe?: number }> = ({ a, b, children, breathe = 0.06 }) => {
   const t = useT();
-  const z = lerp(t, a, b, 1.0, 1 - breathe, Easing.bezier(0.33, 0, 0.2, 1));
+  const z = lerp(t, a, b, 1.0, 1 - breathe * 1.5, (x) => x); // 7 Dec review: linear and a bit stronger, so no canvas sits still >= 0.6 s
   return (
     <AbsoluteFill style={{ background: "#FFFFFF" }}>
       <AbsoluteFill style={{ transform: `scale(${z})` }}>{children}</AbsoluteFill>
     </AbsoluteFill>
   );
 };
-const DarkStage: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const DarkStage: React.FC<{ children: React.ReactNode; a?: number; b?: number; z1?: number; origin?: string }> = ({ children, a = 0, b = 1, z1 = 1.06, origin = "50% 45%" }) => {
   const seed = Math.floor(useCurrentFrame() / 4);
+  const t = useT();
+  const z = lerp(t, a, b, 1, z1, (x) => x); // 7 Dec review: slow linear push, no still canvas
+  const gh = lerp(t, a, b, 38, 58, (x) => x); // 7 Dec re-review: the pink glow rises slowly (a push alone still read as a freeze on the math card)
   return (
     <AbsoluteFill style={{ background: "#141414" }}>
-      <AbsoluteFill style={{ background: "radial-gradient(120% 38% at 50% 104%, rgba(255,61,139,.30) 0%, rgba(200,30,100,.12) 38%, rgba(20,20,20,0) 70%)" }} />
+      <AbsoluteFill style={{ background: `radial-gradient(120% ${gh}% at 50% 104%, rgba(255,61,139,.30) 0%, rgba(200,30,100,.12) 38%, rgba(20,20,20,0) 70%)` }} />
       <Grain seed={seed} opacity={0.07} />
-      {children}
+      <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: origin }}>{children}</AbsoluteFill>
     </AbsoluteFill>
   );
 };
@@ -110,6 +113,22 @@ const pipFocus = (t: number) => ({
   z: PIP_Z,
 });
 
+// 7 Dec review: the ad card in brand colours (name charcoal, phone glyph pink) instead of Google blue
+const LsaCardBrand: React.FC<{ w: number; photo: string; name: string }> = ({ w, photo, name }) => {
+  const k = w / 860;
+  return (
+    <div style={{ width: w, background: "white", borderRadius: 34 * k, boxShadow: "0 40px 90px rgba(20,20,20,.18), 0 8px 20px rgba(20,20,20,.10)", position: "relative", fontFamily: FONT }}>
+      <div style={{ height: 520 * k, borderRadius: `${34 * k}px ${34 * k}px 0 0`, overflow: "hidden" }}>
+        <Img src={staticFile(photo)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 30%" }} />
+      </div>
+      <div style={{ padding: `${46 * k}px ${50 * k}px ${44 * k}px ${50 * k}px`, position: "relative" }}>
+        <div style={{ color: "#141414", fontSize: 50 * k, fontWeight: 700, letterSpacing: -0.3 }}>{name}</div>
+        <div style={{ position: "absolute", right: 56 * k, bottom: 40 * k }}><PhoneGlyph size={64 * k} color={GOLD} /></div>
+      </div>
+    </div>
+  );
+};
+
 // ============ S1 lead: light canvas (Db): "SearchLight's average / $69 per lead / and not the real numbers" ============
 const LeadCanvas: React.FC = () => {
   const t = useT();
@@ -145,10 +164,10 @@ const DarkMath: React.FC = () => {
   const g155 = sp(t, t155, { damping: 12, stiffness: 200, mass: 0.7 });
   // the polaroid stays through both phases (same element and props, so the hard cut to phase B does not re-animate it)
   // no entry animation (review 30 Nov: no blank first frames): the polaroid is there from the cut
-  const pip = <Polaroid src={CAM} x={64} y={1228} w={PIP_W} h={PIP_H} rot={-4} focus={pipFocus} />;
+  const pip = null; // 7 Dec review: the small "Nick" polaroid sticker is gone
   if (t < tSo) {
     return (
-      <DarkStage>
+      <DarkStage a={C1} b={C3}>
         <div style={{ position: "absolute", left: 0, right: 0, top: 330, display: "flex", flexDirection: "column", alignItems: "center" }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 132px)", gap: 30 }}>
             {Array.from({ length: 20 }).map((_, i) => {
@@ -173,7 +192,7 @@ const DarkMath: React.FC = () => {
     );
   }
   return (
-    <DarkStage>
+    <DarkStage a={C1} b={C3} z1={1.14} origin="50% 20%">{/* 7 Dec re-review: stronger push from above the equation so it visibly moves */}
       <div style={{ position: "absolute", top: 600, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: "white" }}>
         <div style={{ display: "flex", justifyContent: "center", alignItems: "baseline", gap: 30, fontWeight: 900, fontSize: 160, letterSpacing: -7, lineHeight: 1 }}>
           {/* "$69" is on screen from the hard cut (review 30 Nov: the equation opened on the polaroid alone); "~45%" (review) */}
@@ -185,7 +204,7 @@ const DarkMath: React.FC = () => {
         <div style={{ marginTop: 30, display: "flex", justifyContent: "center", alignItems: "center", gap: 34 }}>
           <span style={{ ...land(t, tAb), fontWeight: 900, fontSize: 170, color: "rgba(255,255,255,.85)" }}>≈</span>
           <span style={{ fontWeight: 900, fontSize: 330, letterSpacing: -16, lineHeight: 0.95, color: GOLD, textShadow: `0 0 ${60 * g155}px rgba(255,61,139,.7)`,
-            ...land(t, t155, { damping: 12, stiffness: 200, mass: 0.7 }) }}>$155</span>
+            ...land(t, t155, { damping: 12, stiffness: 200, mass: 0.7 }) }}>$153</span>
         </div>
         <div><span style={{ fontFamily: FONT, fontWeight: 700, fontSize: 76, letterSpacing: -1.5, color: "white", ...land(t, t155 + 0.25) }}>per booked job</span></div>{/* 7 Dec: Urbanist (was handwritten), sized to clear the polaroid */}
       </div>
@@ -199,7 +218,7 @@ const Broll: React.FC = () => {
   const t = useT();
   const tB = at("before") - 0.03, tT = at("touch") - 0.03;
   return (
-    <BrollStill a={C3} b={C4} src="img31/r9/toolbox.jpg" from={1.0} to={1.08} origin="50% 75%">
+    <BrollStill a={C3} b={C4} src="img31/r9/toolbox.jpg" from={1.0} to={1.16} origin="50% 75%">{/* 7 Dec review: stronger push (was 1.08), no still frames */}
       <div style={{ position: "absolute", top: 250, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 210, letterSpacing: -10,
         color: GOLD, textShadow: "0 0 50px rgba(255,61,139,.5)" }}>$155</div>
       <div style={{ position: "absolute", top: 510, left: 60, right: 60, textAlign: "center", fontFamily: FONT, fontWeight: 800, fontSize: 92, letterSpacing: -3, lineHeight: 1.08, color: "white" }}>
@@ -217,7 +236,7 @@ const AdsCanvas: React.FC = () => {
     <LightStage a={C5} b={S77}>
       <Kinetic W={WORDS} from={idx("Plumbers")} to={idx("ads")} size={100} mark={["ads"]} style={{ position: "absolute", top: 200, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: 470, left: 110, transform: `translateY(${50 * (1 - card)}px)` }}>
-        <LsaCard w={860} photo="img31/r9/plumber.jpg" name="Rapid Flow Plumbing" badge={false} stars={false} />
+        <LsaCardBrand w={860} photo="img31/r9/plumber.jpg" name="Rapid Flow Plumbing" />
       </div>
       <Kinetic W={WORDS} from={idx("last")} to={idx("October")} size={110} hideUnspoken style={{ position: "absolute", top: 1240, left: 60, right: 60 }} />
     </LightStage>
@@ -229,13 +248,12 @@ const SevenSeven: React.FC = () => {
   const t = useT();
   const s = sp(t, S77, { damping: 11, stiffness: 190, mass: 0.7 }); // lands from the cut, opaque on its first frame (review 30 Nov)
   return (
-    <DarkStage>
+    <DarkStage a={S77} b={CMP}>
       <div style={{ position: "absolute", top: 560, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 380, letterSpacing: -20, lineHeight: 1,
         color: GOLD, textShadow: `0 0 ${80 * s}px rgba(255,61,139,.65)`, transform: `scale(${0.7 + 0.3 * s})` }}>
         +7.7%
       </div>
-      <div style={{ position: "absolute", top: 945, left: 0, right: 0, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 100, letterSpacing: -3,
-        color: "white" }}>per lead</div>
+      {/* 7 Dec review: "per lead" removed (he doesn't say it) */}
       <Kinetic W={WORDS} from={idx("more")} to={idx("year.")} size={120} dark gold={["this", "year"]} weight={900} faint={0.2}
         style={{ position: "absolute", top: 1090, left: 60, right: 60 }} />
     </DarkStage>
@@ -303,7 +321,7 @@ const Compare: React.FC = () => {
 const Framed: React.FC<{ a: number; b: number; k: keyof typeof FRAMED; from: number; to: number; size: number; mark: string[] }> = ({ a, b, k, from, to, size, mark }) => {
   const f: { face: { x: number; eyes: number }; z: number; w?: number } = FRAMED[k];
   return (
-  <LightStage a={a} b={b} breathe={0.015}>
+  <LightStage a={a} b={b} breathe={0.04}>
     <Kinetic W={WORDS} from={from} to={to} size={size} mark={mark} faint={0.14} style={{ position: "absolute", top: 190, left: 60, right: 60 }} />
     <FramedCam src={CAM} a={a} b={b} face={f.face} z={f.z} w={f.w} top={510} solid />
   </LightStage>

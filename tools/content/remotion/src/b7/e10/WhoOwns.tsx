@@ -47,7 +47,9 @@ const FEND = snap(at("secure") - 0.03); // closing face shot from "secure your w
 const BOTH_E = snap(at("24") - 0.03 + 1.8); // "24 hours" holds 1.8 s (reading rule), into the comment line
 // 7 Dec review: the 7.10 face shot opens with his eyes off the lens (checked frame by frame): the setup canvas holds to 7.467
 const FACE2_A = F(224);
-const SHOW: [number, number][] = [[0, C0], [FACE2_A, C2], [C4, C5], [FEND, END]]; // face windows (captions on)
+// 7 Dec re-review: the 13.87 shot blinks and looks down to 14.57: the lookup canvas holds to 14.60 (eyes on the lens)
+const FACE4_A = F(438);
+const SHOW: [number, number][] = [[0, C0], [FACE2_A, C2], [FACE4_A, C5], [FEND, END]]; // face windows (captions on)
 // entries never start empty: a scene's main card is fully opaque on the cut frame and only settles upward
 const slide = (t: number, a: number, dy = 40): React.CSSProperties => ({ transform: `translateY(${dy * (1 - lerp(t, a, a + 0.3, 0, 1))}px)` });
 
@@ -124,12 +126,12 @@ const Lookup: React.FC = () => {
   const tLook = at("Look") - 0.03, tReg = at("registered") - 0.03, tTheir = at("their") - 0.03, tProb = at("problem.") - 0.03, tThat = at("that", idx("name,")) - 0.03, tAnd = at("and", idx("to,")) - 0.03;
   const card = lerp(t, C2, C2 + 0.3, 0, 1); // opaque on the cut frame, settles upward
   return (
-    <BrandStage a={C2} b={C4} breathe={0.04}>
+    <BrandStage a={C2} b={FACE4_A} breathe={0.04}>
       {t < tAnd ? kin("Look", "to,", { mark: ["domain"], size: 90, style: { left: 30, right: 30 } })
         : t < tThat ? kin("and", "name,", { mark: ["their"] }, idx("to,"), idx("to,"))
         : kin("that", "problem.", { mark: ["problem"] }, idx("name,"))}
       <div style={{ position: "absolute", top: 610, left: 80, width: 920, background: "white", borderRadius: 34, padding: "40px 46px 26px", boxSizing: "border-box", fontFamily: GFONT,
-        boxShadow: CARD_SHADOW, transformOrigin: "50% 0", transform: `translateY(${50 * (1 - card)}px) scale(1.1)` }}>
+        boxShadow: CARD_SHADOW, transformOrigin: "50% 0", transform: `translateY(${50 * (1 - card)}px) scale(${1.1 * lerp(t, tProb, FACE4_A, 1, 1.05, (x) => x)})` }}>{/* 7 Dec re-review: linear push after "problem." so the longer hold never sits still */}
         <div style={{ fontSize: 44, fontWeight: 500, color: "#202124" }}>Domain lookup</div>
         <div style={{ display: "flex", gap: 18, marginTop: 26 }}>
           <div style={{ flex: 1, height: 96, borderRadius: 12, border: `3px solid ${t >= tLook ? "#1A73E8" : "#DADCE0"}`, display: "flex", alignItems: "center", padding: "0 26px", fontSize: 42, color: "#202124" }}>
@@ -316,12 +318,12 @@ export const WhoOwns: React.FC = () => {
     <AbsoluteFill style={{ background: "#000" }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
       <Scene a={SETUP} b={FACE2_A}><Setup /></Scene>
-      <Scene a={C2} b={C4}><Lookup /></Scene>
+      <Scene a={C2} b={FACE4_A}><Lookup /></Scene>
       <Scene a={ADMIN} b={C7}><Admin /></Scene>
       <Scene a={C7} b={BOTH_E}><Both /></Scene>
       <Scene a={BOTH_E} b={C9}><Comment /></Scene>
       <Scene a={C9} b={FEND}><Dm /></Scene>
-      <Caps W={WORDS} chunks={CHUNKS} y={CAP_Y} size={58} hide={[[SETUP, FACE2_A], [C2, C4], [ADMIN, FEND]]} />
+      <Caps W={WORDS} chunks={CHUNKS} y={CAP_Y} size={58} hide={[[SETUP, FACE2_A], [C2, FACE4_A], [ADMIN, FEND]]} />
       <Audio src={staticFile("e31/r10/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx33/e10" />
     </AbsoluteFill>

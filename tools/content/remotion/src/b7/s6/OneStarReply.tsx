@@ -17,7 +17,7 @@
 // type in the light band above (no empty or black space). The review card now first appears at "Start by writing".
 // Pink accent (Nick 30 Nov): highlights are white text on PK pink (pink31.tsx).
 import React from "react";
-import { AbsoluteFill, Audio, Easing, OffthreadVideo, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, staticFile } from "remotion";
 import { WORDS } from "../../pk31/r6_words31";
 import { SFX } from "./sfx";
 import { Caps } from "../b1/Caps";
@@ -120,7 +120,7 @@ const HOOK_FILL = 1920 / 1556;
 const FaceHook: React.FC = () => {
   const t = useT();
   const p = lerp(t, 0, C1, 0, 1, Easing.bezier(0.33, 0, 0.25, 1));
-  const s0 = HOOK_FILL * 1.15, s1 = HOOK_FILL;
+  const s0 = HOOK_FILL * 1.08, s1 = HOOK_FILL; // 7 Dec review: opening at most 1.08x (was 1.15x)
   const sc = s0 + (s1 - s0) * p;
   const L0 = 540 - 490 * s0, T0 = 560 - 440 * s0;   // start: face centred, eyes at y 560
   const L1 = 540 - 490 * s1, T1 = 0;                // end: full height, top edge at 0
@@ -147,13 +147,31 @@ export const Hook: React.FC = () => {
 };
 
 // ============ C why: the next customer reads your reply (N21 photoreal still) ============
+// 7 Dec review: the B-roll photo sits 250 px lower on brand charcoal, so the caption band at the top (y 165) is clear of her hair
+const BROLL_DY = 250;
+const BrollLow: React.FC<{ a: number; b: number; src: string; from?: number; to?: number; origin?: string; children?: React.ReactNode }> =
+  ({ a, b, src, from = 1.0, to = 1.07, origin = "50% 70%", children }) => {
+    const t = useT();
+    if (t < a || t >= b) return null;
+    const z = lerp(t, a, b, from, to, Easing.linear);
+    return (
+      <AbsoluteFill style={{ background: "#141414" }}>
+        <AbsoluteFill style={{ top: BROLL_DY, overflow: "hidden" }}>
+          <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: origin }}>
+            <Img src={staticFile(src)} style={{ width: 1080, height: 1920, objectFit: "cover" }} />
+          </AbsoluteFill>
+        </AbsoluteFill>
+        {children}
+      </AbsoluteFill>
+    );
+  };
 const Reader: React.FC = () => {
   const t = useT();
   return (
-    <BrollStill a={C2} b={C3} src="img31/r6/homeowner.jpg" from={1.0} to={1.06} origin="60% 45%">
+    <BrollLow a={C2} b={C3} src="img31/r6/homeowner.jpg" from={1.0} to={1.06} origin="60% 45%">
       <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(0,0,0,0) 42%, rgba(0,0,0,.62) 66%, rgba(0,0,0,.72) 100%)" }} />
       {/* 7 Dec review: no kinetic text here any more; the reel's captions run on the B-roll at their one place (top) */}
-    </BrollStill>
+    </BrollLow>
   );
 };
 

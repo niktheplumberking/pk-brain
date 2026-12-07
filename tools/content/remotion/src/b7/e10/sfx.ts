@@ -4,7 +4,7 @@ export const SFX = [
   "file": "whoosh_transition.mp3",
   "at": 1.307,
   "from": 0.0,
-  "vol": 0.2266,
+  "vol": 0.2821,
   "dur": 0.9,
   "why": "whoosh_transition: full-screen cut from his face to the browser with the site",
   "note": "event 2.07s voice peak -8.0 dBFS (+-0.5 s), sfx peak -> -18.0 dBFS (-8.3 dB)"

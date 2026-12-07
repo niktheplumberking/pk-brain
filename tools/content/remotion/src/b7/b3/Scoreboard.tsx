@@ -30,7 +30,8 @@ import {
   easeInOut, lerp, sp, useT,
 } from "../../pk31/lib31";
 import { BrandStage, BRAND_WHITE, CHARCOAL, PINK } from "../../pk31/brand31";
-import { BrowserShell, CalendarWeek, CallLog, CallRow, IgProfile, IgRestrict, PhoneShell, SlotGlyph, Tap } from "../../pk31/ui31";
+import { CalendarBrand } from "./CalendarBrand";
+import { BrowserShell, CallLog, CallRow, IgProfile, IgRestrict, PhoneShell, SlotGlyph, Tap } from "../../pk31/ui31";
 
 // 7 Dec: no grey upcoming words anywhere (a word shows only once he says it)
 const Kinetic: React.FC<React.ComponentProps<typeof Kinetic0>> = (p) => <Kinetic0 {...p} hideUnspoken />;
@@ -182,7 +183,7 @@ const CalScene: React.FC = () => {
         <span style={{ ...land(t, at("meetings,") - 0.03), fontSize: 110, letterSpacing: -3, marginLeft: 26 }}>meetings</span>
       </div>
       <div style={{ position: "absolute", top: 520, left: 50, transform: `translateY(${(1 - card) * 60}px)`, opacity: Math.min(1, card * 2) }}>
-        <CalendarWeek w={980} h={820} month="November 2026" days={["MON", "TUE", "WED", "THU", "FRI"]} dates={[16, 17, 18, 19, 20]} events={EVENTS} hours={[9, 17]}
+        <CalendarBrand w={980} h={820} month="November 2026" days={["MON", "TUE", "WED", "THU", "FRI"]} dates={[16, 17, 18, 19, 20]} events={EVENTS} hours={[9, 17]}
           pop={(i) => sp(t, tM + 0.05 + i * 0.08, { damping: 13, stiffness: 280, mass: 0.5 })} dead={(i) => (i === 2 && t >= tNo ? 1 : 0)} />
       </div>
     </BrandStage>
@@ -200,6 +201,8 @@ const IgScene: React.FC = () => {
       <AbsoluteFill style={{ background: "radial-gradient(90% 50% at 50% 55%, #242424 0%, #141414 70%)" }} />
       <Kinetic W={WORDS} from={idx("I", idx("worse"))} to={idx("times.")} size={96} dark gold={["restricted", "couple"]} faint={0.22}
         style={{ position: "absolute", top: 200, left: 70, right: 70 }} />
+      {/* 7 Dec review: slow linear push on the dialogs so the longer hold never sits still */}
+      <AbsoluteFill style={{ transform: `scale(${lerp(t, IG_A, FACE3_A, 1, 1.08, (x) => x)})`, transformOrigin: "50% 45%" }}>
       <div style={{ position: "absolute", top: 620, left: 140, opacity: Math.min(1, d1 * 2), transform: `scale(${0.88 + 0.12 * d1})` }}>
         <IgRestrict w={800} />
       </div>
@@ -208,6 +211,7 @@ const IgScene: React.FC = () => {
           <IgRestrict w={800} />
         </div>
       ) : null}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
@@ -225,7 +229,8 @@ const Hottest: React.FC = () => {
   const t = useT();
   return (
     <BrandStage a={C8} b={SITE2_A} breathe={0.03}>
-      <div style={{ position: "absolute", top: 640, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK, fontWeight: 900 }}>
+      <div style={{ position: "absolute", top: 640, left: 0, right: 0, textAlign: "center", fontFamily: FONT, color: INK, fontWeight: 900,
+        transform: `scale(${lerp(t, C8, C8 + 0.9, 0.88, 1, (x) => x) * lerp(t, C8, SITE2_A, 1, 1.12, (x) => x)})`, transformOrigin: "50% 40%" }}>{/* 7 Dec review: linear grow on the lone "2" (0.88->1 in 0.9 s, the slow push alone read as a 0.63 s freeze) + slow linear push */}
         <div style={{ ...land(t, C8 - 2 / FPS), fontSize: 420, letterSpacing: -20, lineHeight: 1 }}>2</div>
         <div style={{ marginTop: 10, fontSize: 110, letterSpacing: -3 }}>
           <span style={{ ...land(t, at("hottest") - 0.03), background: PINK, color: "white", padding: "0 18px", borderRadius: 14 }}>hottest</span>{" "}

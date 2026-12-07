@@ -21,7 +21,7 @@ export const SFX = [
   "file": "whoosh_transition.mp3",
   "at": 22.807,
   "from": 0.0,
-  "vol": 0.3361,
+  "vol": 0.4134,
   "dur": 1.0,
   "why": "whoosh_transition: full-screen cut to the ads canvas",
   "note": "event 23.57s voice peak -6.6 dBFS (+-0.5 s), sfx peak -> -16.6 dBFS (-6.9 dB)"
