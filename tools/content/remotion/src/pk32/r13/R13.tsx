@@ -6,15 +6,18 @@
 // instead of calling the next guy"); last line on his face with a close-rate widget spiking in the wall space.
 // Footage: cut2 (false start "Try to use..." removed from the given cut), mirrored source flipped back (his shirt text read
 // backwards). Every time comes from the aligned words (words.ts) and the footage cut list. Voice untouched (loudness.sh after).
+// v6 (7 Dec, Nick's general notes): music bed removed; house captions (HouseCaptions, one y); ONE attention block: the
+// headlines above the phone / over his head are gone, captions hide while the Missed Call banner, the phone screens (their own
+// text) and the Close rate card show; the timer ring keeps no digits so it can sit with captions; house + situational sfx (v6/).
 // Brand: charcoal, white, PK pink #FF3D8B as the accent; iOS UI colours only inside the phone replica.
 import React from "react";
 import "@fontsource/roboto/700.css";
 import { AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, interpolate, staticFile } from "remotion";
 import { WORDS } from "./words";
-import { SFX, MUSIC } from "./sfx";
+import { SFX } from "./sfx_v6";
+import { HouseCaptions } from "../../house/Captions";
 import type { Chunk, Word } from "../../pk31/lib31";
 import { CAP_MIN, Cam, FONT, FPS, Shot, SfxTrack, chunkReport, clamp, easeInOut, easeOut, lerp, shotTransform, sp, useT } from "../../pk31/lib31";
-import { EnvSfx } from "../../pk31/ui31";
 
 const CHAR = "#141414", PINK = "#FF3D8B";
 const IOS = "-apple-system, 'Helvetica Neue', Roboto, Arial, sans-serif";
@@ -40,7 +43,8 @@ const JC = F(776); // footage jump cut inside the last face shot, scale jump on 
 const SHOW: [number, number][] = [[0, P1], [F2, T1], [F3, END]]; // plain face shots (lib31 Cam)
 const PHONE: [number, number][] = [[P1, F2], [P2, F3]]; // phone scenes: captions sit on the charcoal band under the phone
 // captions run through every scene except while the message is being typed (the typing IS his words)
-const CAP_SHOW: [number, number][] = [[0, at("Hey,") - 0.03], [at("But", idx("job.")) - 0.03, at("what's") - 0.03], [at("But", idx("address.")) - 0.03, END]];
+// v6 one attention block: captions only on his face shots, never with the banner, the phone screens or the Close rate card
+const CAP_SHOW: [number, number][] = [[0, at("ever")], [snap(at("matters") - 0.03), snap(at("then") - 0.03), ], [snap(at("So") - 0.03), at("watch") - 0.03]];
 
 // ---- camera (source flipped; face centre x ~515, eyes ~760, head top ~540). Opening <= 1.08, face <= 1.30, static framings.
 const SHOTS: Shot[] = [
@@ -53,7 +57,7 @@ const TIMER_SHOT: Shot = { a: T1, b: P2, z: 1.0, x: 540, y: 960, push: { at: T1,
 
 // ---- captions: one line, one fixed y, every scene (v2: 3-4 words, >= ~0.75 s where his pace allows)
 const CAP_Y = 1340;
-const SPEC = ["Plumbers, have you", "ever *missed a *call", "while on a job?", "Next time, just send", "this message.", "Hey, it's Dave", "from Dave's Plumbing.", "I'm sorry I", "missed your call,", "I'm on a", "job.", "But make sure you add", "what's going on", "and what is", "your address.", "But the time here", "*matters more than", "the words do.", "Try to reply within", "a *minute, but if it's", "not possible since", "you're under a *sink,", "then just let your", "business line", "*handle it for you.", "Congrats, now you've", "got the customer", "*texting you instead of", "calling the next guy.", "So please, always try", "to reply to your", "customers as soon as", "possible and watch", "your *close *rate", "*spike *up."];
+const SPEC = ["Plumbers, have you", "ever *missed a *call", "while on a job?", "Next time, just send", "this message.", "Hey, it's Dave", "from Dave's Plumbing.", "I'm sorry I", "missed your call,", "I'm on a", "job.", "But make sure you add", "what's going on", "and what is", "your address.", "But the time here", "*matters more than", "the words do.", "Try to reply within", "a *minute, but if it's", "not possible since", "you're under a *sink,", "then just let your", "business line", "*handle it for you.", "Congrats, now you've", "got the customer", "*texting you instead of", "calling the next guy.", "So please, always try", "to reply to your", "customers as soon", "as possible and", "watch your *close *rate", "*spike *up."];
 // v3: 4-5 word chunks where the width allows (lib31's builder caps at 4 words, so this local copy allows 5; same timing logic)
 const buildChunks13 = (W: Word[], spec: string[], show: [number, number][]): Chunk[] => {
   let i = 0;
@@ -341,11 +345,9 @@ const PhoneOne: React.FC = () => {
   return (
     <AbsoluteFill>
       <BlurRoom />
-      <Headline rows={[{ a: P1 + 0.14, b: F2, text: "Just send *this* message", keyAt: at("this") }]} />
       <AbsoluteFill style={{ transform: `translateY(${(1 - rise) * 1500}px) scale(${drift})`, transformOrigin: "50% 30%" }}>
         <Phone><ThreadScreen t={t} mode="typing" /></Phone>
       </AbsoluteFill>
-      <CapBand />
       {bannerOut > 0 ? <div style={{ opacity: bannerOut }}><MissedBanner t={t} a={-10} /></div> : null}
     </AbsoluteFill>
   );
@@ -372,21 +374,18 @@ const Timer: React.FC = () => {
         {/* the ring and clock: behind his head (depth), the clock in the wall space above it */}
         <div style={{ position: "absolute", left: RC.x - R - 40, top: RC.y - R - 40, width: 2 * R + 80, height: 2 * R + 80, transform: `scale(${0.85 + 0.15 * enterS})`, opacity: Math.min(1, enterS * 3) }}>
           <svg width={2 * R + 80} height={2 * R + 80} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-            <circle cx={R + 40} cy={R + 40} r={R} fill="rgba(20,20,20,.86)" stroke="rgba(255,255,255,.16)" strokeWidth={30} />
+            <circle cx={R + 40} cy={R + 40} r={R} fill="rgba(20,20,20,.28)" stroke="rgba(255,255,255,.22)" strokeWidth={30} />
             <circle cx={R + 40} cy={R + 40} r={R} fill="none" stroke={PINK} strokeWidth={30} strokeLinecap="round" strokeDasharray={`${C * lap1} ${C}`}
               transform={`rotate(-90 ${R + 40} ${R + 40})`} style={{ filter: `drop-shadow(0 0 ${14 + 20 * land}px rgba(255,61,139,.6))` }} />
             {lap2 > 0 ? <circle cx={R + 40} cy={R + 40} r={R - 40} fill="none" stroke="rgba(255,255,255,.6)" strokeWidth={12} strokeLinecap="round" strokeDasharray={`${C * (R - 40) / R * lap2} ${C}`}
               transform={`rotate(-90 ${R + 40} ${R + 40})`} /> : null}
           </svg>
-          <div style={{ position: "absolute", left: 0, right: 0, top: 48, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 120, letterSpacing: -4,
-            fontVariantNumeric: "tabular-nums", color: !over && t >= tMin ? PINK : "white", transform: `scale(${t >= tMin ? 1 + 0.14 * (1 - land) : 1})`,
-            textShadow: !over && t >= tMin ? "0 0 34px rgba(255,61,139,.55)" : "0 4px 20px rgba(0,0,0,.4)" }}>{fmt(Math.min(sec, 599))}</div>
+          {/* v6: no clock digits (a number block would compete with the captions); the ring alone runs the minute */}
         </div>
         <Sequence from={MATTE_F0} durationInFrames={119} layout="none">
           <AbsoluteFill><OffthreadVideo src={staticFile("e32/r13/matte_timer.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
         </Sequence>
       </AbsoluteFill>
-      <Headline ink rows={[{ a: T1, b: P2, text: "Reply within *a minute*", keyAt: at("minute,") }]} />
     </AbsoluteFill>
   );
 };
@@ -418,7 +417,6 @@ const BizApp: React.FC = () => {
   return (
     <AbsoluteFill>
       <BlurRoom />
-      <Headline rows={[{ a: P2, b: P3, text: "Let your line *handle it*", keyAt: at("handle"), size: 68 }]} />
       {/* slow continuous push through the whole scene, incl. the hold after the toggle (no frozen frames) */}
       <AbsoluteFill style={{ transform: `translateY(${60 * (1 - rise)}px) scale(${lerp(t, P2, P3, 1, 1.09, Easing.linear)})`, transformOrigin: "50% 30%" }}>
         <Phone>
@@ -461,7 +459,6 @@ const BizApp: React.FC = () => {
           </div>
         </Phone>
       </AbsoluteFill>
-      <CapBand />
     </AbsoluteFill>
   );
 };
@@ -475,11 +472,9 @@ const PhoneReply: React.FC = () => {
   return (
     <AbsoluteFill>
       <BlurRoom />
-      <Headline rows={[{ a: P3, b: F3, text: "He's *texting you*, not the next guy", keyAt: at("texting"), size: 54 }]} />
       <AbsoluteFill style={{ transform: `translateY(${60 * (1 - rise)}px) scale(${push})`, transformOrigin: "50% 22%" }}>
         <Phone><ThreadScreen t={t} mode="reply" /></Phone>
       </AbsoluteFill>
-      <CapBand />
     </AbsoluteFill>
   );
 };
@@ -537,10 +532,9 @@ export const R13: React.FC = () => {
       <Scene a={P2} b={P3}><BizApp /></Scene>
       <Scene a={P3} b={F3}><PhoneReply /></Scene>
       <Scene a={F3} b={END}><CloseWidget /></Scene>
-      <Captions13 />
+      <HouseCaptions W={WORDS as any} chunks={CHUNKS as any} y={CAP_Y} theme="dark" size={68} />
       <Audio src={staticFile("e32/r13/voice.wav")} />
-      <SfxTrack rows={SFX} dir="sfx32/r13" />
-      <EnvSfx rows={MUSIC} dir="sfx32/r13" />
+      <SfxTrack rows={SFX as any} dir="sfx32/r13/v6" />
     </AbsoluteFill>
   );
 };

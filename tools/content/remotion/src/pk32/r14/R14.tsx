@@ -6,14 +6,19 @@
 // site in a phone + its Google profile card): the call now goes to ONE phone, the other 3 lines hang up.
 // Depth moments (N21): "BAD LEADS" behind his head in the hook, "RENT" -> "OWN" behind his head (RVM matte).
 // CTA: a DM composer on his chest typing "yourwebsite.com".
+// v5 (7 Dec, Nick's general notes): music removed; house captions (HouseCaptions, one y); ONE attention block: the canvas
+// headlines are gone (only the small source lines stay as part of their graphic), the HOMEADVISOR behind-word is dropped, and the
+// captions hide while BAD LEADS / RENT-OWN sit behind his head, while the clipping, cheque and split diagrams tell the point,
+// and while the DM composer types (it leaves after the send); our client site opens on its hero (name/logo/phone under charcoal
+// bars, the r12 capture); house + situational sfx (v5/).
 // Every time comes from the word timings (words.ts, cut2 re-cut) and the footage cut list. Voice untouched (loudness.sh after render).
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { WORDS } from "./words";
-import { SFX, MUSIC } from "./sfx";
+import { SFX } from "./sfx_v5";
+import { HouseCaptions } from "../../house/Captions";
 import { Chunk, FONT, FPS, GFONT, HAND, Shot, Word, buildChunks31, chunkReport, clamp, easeInOut, easeOut, lerp, shotTransform, sp, useT, SfxTrack, FlashDip, Stars, PhoneGlyph } from "../../pk31/lib31";
 import { BrandDark, BrandStage, CARD_SHADOW, CHARCOAL, PINK } from "../../pk31/brand31";
-import { EnvSfx } from "../../pk31/ui31";
 
 const W = WORDS as unknown as Word[];
 const CAM = "e32/r14/cam.mp4";
@@ -58,6 +63,12 @@ const SPEC = [
 // captions run through EVERY scene at one y (reviewer 5 Dec); 4-word chunks allowed so each holds >= ~0.75 s where speech allows
 const ALL4 = SPEC.filter((l) => l.split(" ").length === 4);
 const CHUNKS = buildChunks31(W, SPEC, [[0, END]], ALL4);
+const T_DM_END = on("I", idx("website,")) + 0.6; // the DM composer leaves 0.6 s after the send; captions come back
+// one attention block: no captions while another text block is on screen
+const HIDE: [number, number][] = [[on("bad"), T_CHEQUE], [T_CHEQUE, T_FACE2], [T_SPLIT, T_FACE3], [T_SPLIT2, T_FACE4], [on("renting"), T_CTA], [on("DM"), T_DM_END]];
+// a chunk that starts inside a hide window ends with it (no leftover flash of an old line when the graphic leaves)
+CHUNKS.forEach((c) => { const h = HIDE.find(([a, b]) => c.a >= a - 0.05 && c.a < b); if (h) c.b = Math.min(c.b, h[1]); });
+
 const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
 }).join(", ");
@@ -87,7 +98,7 @@ const Headline: React.FC<{ a: number; children: React.ReactNode; dark?: boolean;
   const g = lerp(t, a, a + 0.3, 0, 1);
   return (
     <div style={{ position: "absolute", top, left: 60, right: 60, textAlign: "center", transform: `translateY(${16 * (1 - g)}px)` }}>
-      <div style={{ fontFamily: FONT, fontWeight: 800, fontSize: size, lineHeight: 1.08, letterSpacing: -size * 0.03, color: dark ? "#FFFFFF" : CHARCOAL }}>{children}</div>
+      {/* v5 one attention block: the headline text is dropped; only the small source line (part of the graphic) stays */}
       {sub ? <div style={{ marginTop: 14, fontFamily: GFONT, fontSize: 52, lineHeight: 1.25, color: dark ? "rgba(255,255,255,.8)" : "#555", letterSpacing: 0.3 }}>{sub}</div> : null}
     </div>
   );
@@ -139,7 +150,7 @@ const FaceLayer: React.FC = () => {
       <AbsoluteFill style={{ transform: "scaleX(-1)" }}><OffthreadVideo src={staticFile(CAM)} muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
       {hook ? (
         <>
-          {t < on("bad") ? <BehindWord text="HOMEADVISOR" a={on("HomeAdvisor")} color="#FFFFFF" size={128} /> : <BehindWord text="BAD LEADS" a={on("bad")} color={PINK} size={172} top={232} stag={0.6} />}
+          {t >= on("bad") ? <BehindWord text="BAD LEADS" a={on("bad")} color={PINK} size={172} top={232} stag={0.6} /> : null}
           <Sequence from={0} durationInFrames={109} layout="none">
             <AbsoluteFill style={{ transform: "scaleX(-1)" }}><OffthreadVideo src={staticFile("e32/r14/matte_hook.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
           </Sequence>
@@ -333,7 +344,7 @@ const SplitOwn: React.FC = () => {
   const z = lerp(t, T_SPLIT2, T_FACE4, 1.0, 1.05, Easing.linear);
   return (
     <BrandDark>
-      <Headline a={T_SPLIT2} size={72} top={190} sub="From your website + Google profile">Your call.<br /><Pk>Nobody else’s.</Pk></Headline>
+      <Headline a={T_SPLIT2} size={72} top={190}>Your call.<br /><Pk>Nobody else’s.</Pk></Headline>
       <AbsoluteFill style={{ transform: `scale(${z})`, transformOrigin: "50% 55%" }}>
         <Lines draw={[1, 1, 1, 1]} keep={0} cut={cut} />
         <LeadCard head="YOUR GOOGLE PROFILE" title="Incoming call" sub="Straight to your phone" pink enter={1} />
@@ -354,18 +365,17 @@ const OwnSite: React.FC = () => {
   const z = lerp(t, T_OWNSITE, T_SPLIT2, 1.0, 0.96, Easing.bezier(0.33, 0, 0.2, 1));
   return (
     <BrandStage a={T_OWNSITE} b={T_SPLIT2} breathe={0}>
-      <Headline a={T_OWNSITE} dark={false} size={80} top={180}>Your <Pk>own</Pk> website<br />+ Google profile</Headline>
-      <AbsoluteFill style={{ transform: `scale(${z})` }}>
+            <AbsoluteFill style={{ transform: `scale(${z})` }}>
         {/* v4: our real client site, "What we fix" section only (Playwright 1440 px capture of the site we built, 5 Dec; no header,
             hero, phone, licence, name or town; no faces; nothing blurred; no browser chrome) */}
-        <div style={{ position: "absolute", left: 60, top: 420, width: 960, height: 495, borderRadius: 30, overflow: "hidden", background: "white", boxShadow: CARD_SHADOW,
+        <div style={{ position: "absolute", left: 60, top: 400, width: 960, height: 600, borderRadius: 30, overflow: "hidden", background: "white", boxShadow: CARD_SHADOW,
           transform: `translateY(${30 * lerp(t, T_OWNSITE, T_OWNSITE + 0.3, 1, 0)}px) rotate(-1.5deg)` }}>
-          <Img src={staticFile("e32/r14/site_fix.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover",
+          <Img src={staticFile("e32/r12/paul_hero_cov.png")} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "50% 0%",
             transform: `scale(${lerp(t, T_OWNSITE, T_SPLIT2, 1.0, 1.06, Easing.linear)})`, transformOrigin: "30% 40%" }} />
         </div>
         {/* its Google Business Profile, as Google shows it (business name, rating, category, actions) */}
         {t >= tG ? (
-          <div style={{ position: "absolute", left: 480, top: 950, width: 540, background: "white", borderRadius: 30, boxShadow: "0 40px 90px rgba(20,20,20,.25), 0 8px 20px rgba(20,20,20,.12)",
+          <div style={{ position: "absolute", left: 480, top: 1030, width: 540, background: "white", borderRadius: 30, boxShadow: "0 40px 90px rgba(20,20,20,.25), 0 8px 20px rgba(20,20,20,.12)",
             padding: "30px 34px", boxSizing: "border-box", fontFamily: GFONT, transform: `translateY(${60 * (1 - g)}px) rotate(2deg)`, opacity: Math.min(1, g * 2.5), border: `4px solid ${PINK}` }}>
             <div style={{ fontSize: 26, color: "#5f6368", letterSpacing: 1 }}>Google</div>
             {/* v2: no client name, no rating: a neutral brand-colour bar where the name sits */}
@@ -406,17 +416,15 @@ const DmBar: React.FC = () => {
   );
 };
 
-const MUSIC_ON = true;
 // stem (v3, for deterministic level checks): "voice" | "sfx" | "music" render that audio layer alone; "caps" renders the captions alone on black
 export const R14: React.FC<{ stem?: string }> = ({ stem = "all" }) => {
   const t = useT();
   const faceOn = SHOW.some(([a, b]) => t >= a && t < b);
   if (stem !== "all") return (
     <AbsoluteFill style={{ background: "#000" }}>
-      {stem === "caps" ? <Captions14 chunks={CHUNKS} /> : null}
+      {stem === "caps" ? <HouseCaptions W={W} chunks={CHUNKS as any} y={CAP_Y} hide={HIDE} /> : null}
       {stem === "voice" ? <Audio src={staticFile("e32/r14/voice.wav")} /> : null}
-      {stem === "sfx" ? <SfxTrack rows={SFX} dir="sfx32/r14" /> : null}
-      {stem === "music" ? <EnvSfx rows={MUSIC} dir="sfx32/r14" /> : null}
+      {stem === "sfx" ? <SfxTrack rows={SFX as any} dir="sfx32/r14/v5" /> : null}
     </AbsoluteFill>
   );
   return (
@@ -427,12 +435,11 @@ export const R14: React.FC<{ stem?: string }> = ({ stem = "all" }) => {
       {t >= T_SPLIT && t < T_FACE3 ? <SplitPaid /> : null}
       {t >= T_OWNSITE && t < T_SPLIT2 ? <OwnSite /> : null}
       {t >= T_SPLIT2 && t < T_FACE4 ? <SplitOwn /> : null}
-      {t >= T_CTA ? <DmBar /> : null}
+      {t >= T_CTA && t < T_DM_END ? <DmBar /> : null}
       <FlashDip at={T_NEWS} />
-      <Captions14 chunks={CHUNKS} />
+      <HouseCaptions W={W} chunks={CHUNKS as any} y={CAP_Y} theme={(t) => (t >= T_OWNSITE && t < T_SPLIT2 ? "light" : "dark")} size={68} hide={HIDE} />
       <Audio src={staticFile("e32/r14/voice.wav")} />
-      <SfxTrack rows={SFX} dir="sfx32/r14" />
-      {MUSIC_ON ? <EnvSfx rows={MUSIC} dir="sfx32/r14" /> : null}
+      <SfxTrack rows={SFX as any} dir="sfx32/r14/v5" />
     </AbsoluteFill>
   );
 };

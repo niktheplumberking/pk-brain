@@ -79,6 +79,9 @@ const CHUNKS: HChunk[] = (() => {
 })();
 // one attention block: no captions while a text graphic tells the point
 const HIDE: [number, number][] = [[C_TITLE, C_B], [C_BOARD, C_E], [on("short"), C_G]];
+// a chunk that starts inside a hide window ends with it (no leftover flash of an old line when the graphic leaves)
+CHUNKS.forEach((c) => { const h = HIDE.find(([a, b]) => c.a >= a - 0.05 && c.a < b); if (h) c.b = Math.min(c.b, h[1]); });
+
 const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
 }).join(", ");
