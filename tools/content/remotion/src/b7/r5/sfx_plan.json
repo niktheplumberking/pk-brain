@@ -1,0 +1,7 @@
+[
+ {"t": 6.16, "file": "whoosh_transition.mp3", "dur": 1.0, "why": "whoosh_transition: full-screen cut to the clicks / calls / you pay canvas"},
+ {"t": 9.09, "file": "cash_register.mp3", "dur": 0.6, "why": "cash_register (situational): 'pay', the $1,184 lands"},
+ {"t": 13.83, "file": "thump_text.mp3", "dur": 0.8, "why": "thump_text: 'boom!', the Click charged card lands"},
+ {"t": 17.43, "file": "whoosh_transition.mp3", "dur": 1.0, "why": "whoosh_transition: full-screen cut to the search terms report (11.3 s after the first whoosh)"},
+ {"t": 23.31, "file": "pop_text.mp3", "why": "pop_text: 'DIY', the first row is excluded"}
+]

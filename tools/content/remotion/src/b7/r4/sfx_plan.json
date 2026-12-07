@@ -1,0 +1,7 @@
+[
+ {"t": 0.733, "file": "whoosh_transition.mp3", "dur": 1.2, "under": 15.0, "why": "whoosh_transition: full-screen cut to the long form on a phone (extra dB: the master limiter takes ~5 dB off the voice peaks here)"},
+ {"t": 6.713, "file": "pop_text.mp3", "why": "pop_text: the pink '14 boxes!' note pops on beside the phone"},
+ {"t": 9.267, "file": "whoosh_transition.mp3", "dur": 1.2, "why": "whoosh_transition: full-screen cut to the boxes canvas (8.5 s after the first whoosh)"},
+ {"t": 14.463, "file": "thump_text.mp3", "dur": 0.8, "why": "thump_text: the trimmed form card lands ('Their name')"},
+ {"t": 34.063, "file": "notify_message.mp3", "why": "notify_message: Nick's reply comes in on 'I'll' (situational: a reply arrives)"}
+]

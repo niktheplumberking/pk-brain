@@ -399,12 +399,15 @@ export const CallScreen: React.FC<{ w: number; name: string; status: string; ini
 /** Starts as the real empty state ("No comments yet"), the viewer types `word` in the bar, sends, it posts at the top,
  *  then the creator's reply lands under it. typed = chars; posted/replied 0..1. Avatar of the creator = live video. */
 export const IgComments: React.FC<{ w: number; h: number; creator: string; word: string; typed: number; sendPress: number; posted: number; replied: number; reply: string; replyFs?: number; replyIndent?: number;
-  avatar: { src: string; x: number; y: number; z: number } }> = ({ w, h, creator, word, typed, sendPress, posted, replied, reply, avatar, replyFs = 44, replyIndent = 132 }) => {
+  avatar: { src: string; x: number; y: number; z: number } | { img: string } }> = ({ w, h, creator, word, typed, sendPress, posted, replied, reply, avatar, replyFs = 44, replyIndent = 132 }) => {
   const k = w / 1000;
   const shown = word.slice(0, Math.floor(typed));
   const Av: React.FC<{ s: number; you?: boolean }> = ({ s, you }) => (
     <div style={{ width: s, height: s, borderRadius: "50%", overflow: "hidden", position: "relative", flex: "none", background: you ? "linear-gradient(135deg,#c7d2fe,#93a5cf)" : "#ccc" }}>
-      {you ? <svg width={s} height={s} viewBox="0 0 40 40"><circle cx={20} cy={16} r={7} fill="#fff" opacity={0.9} /><path d="M7 36c2-8 7-11 13-11s11 3 13 11" fill="#fff" opacity={0.9} /></svg> : (
+      {you ? <svg width={s} height={s} viewBox="0 0 40 40"><circle cx={20} cy={16} r={7} fill="#fff" opacity={0.9} /><path d="M7 36c2-8 7-11 13-11s11 3 13 11" fill="#fff" opacity={0.9} /></svg> : "img" in avatar ? (
+        // 7 Dec (Nick): a still of his WHOLE head, zoomed out, never his face zoomed in
+        <Img src={staticFile(avatar.img)} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+      ) : (
         <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(${s / 2 - avatar.x * avatar.z}px, ${s / 2 - avatar.y * avatar.z}px) scale(${avatar.z})` }}>
           <OffthreadVideo src={staticFile(avatar.src)} muted style={{ width: 1080, height: 1920 }} />
         </div>)}

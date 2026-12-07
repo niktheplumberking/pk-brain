@@ -1,0 +1,6 @@
+[
+ {"t": 10.30, "file": "thump_text.mp3", "dur": 0.8, "why": "thump_text: the full-frame 'But.' card lands"},
+ {"t": 14.20, "file": "pop_text.mp3", "why": "pop_text: the 5.0 perfect-score card appears ('looks too good')"},
+ {"t": 21.90, "file": "pop_text.mp3", "why": "pop_text: rule 2 'Never buy fake reviews' joins the list ('second'; 7.7 s after the first pop)"},
+ {"t": 26.5667, "file": "whoosh_transition.mp3", "dur": 1.2, "why": "whoosh_transition: full-screen cut to the reviews canvas"}
+]
