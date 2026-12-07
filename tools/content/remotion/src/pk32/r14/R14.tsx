@@ -55,7 +55,10 @@ const SHOTS: Shot[] = [
 // v7 (re-review 7 Dec): measured at full res on every caption face shot: beard bottom ~1010-1030, lav mic / fist from ~1080 (19.0 s,
 // 34.5 s) to ~1230; that leaves no band for a caption on his chest, and 1560 sat on his fist/forearm and crossed IG's bottom UI (1590).
 // So the captions sit ABOVE his head (head top >= ~330 on the face shots) on a small white card, one size (46) for the whole reel.
-const CAP_Y = 262, CAP_SIZE = 46;
+// v8 (Nick via coordinator 7 Dec): no pill; house captions (white, pink, charcoal ring, Urbanist 800) at 60 px, one y for the reel.
+// Head top measured at full res on every caption face shot: 390 (12.2 s), 336 (13.85 s, end of the "today?" push), 378-402
+// (18.5-19.7 s), 336-360 (33.4-35.4 s). Glyphs (descenders included) span ~y-24..y+27, so y 255 keeps >= ~50 px clear of his hair.
+const CAP_Y = 255, CAP_SIZE = 60;
 const SPEC = [
   "Did you know", "HomeAdvisor had to", "pay plumbers back for", "all the bad *leads?",
   "Back in 2023,", "the government said", "a lot of their", "leads weren't", "even ready to hire.",
@@ -69,11 +72,29 @@ const SPEC = [
   "And if you just", "*DM me your website,", "I can tell you", "immediately", "what's wrong and", "what to fix.",
 ];
 // captions run through EVERY scene at one y (reviewer 5 Dec); 4-word chunks allowed so each holds >= ~0.75 s where speech allows
-const T_DM_END = on("I", idx("website,")) + 0.6; // the DM composer leaves 0.6 s after the send; captions come back
+const T_DM_END = on("immediately"); // v8: the DM composer leaves on "immediately" (0.44 s after the send); captions come back
 // one attention block: no captions while another text block is on screen (v6: the whole hook, where the clipping card sits)
 const HIDE: [number, number][] = [[0, T_CHEQUE], [T_CHEQUE, T_FACE2], [T_SPLIT, T_FACE3], [T_SPLIT2, T_CTA], [T_CTA, T_DM_END]]; // v6: RENT/OWN and the DM composer own their whole shots (no 0.5 s caption stubs)
 // v6: Caps2 chunks (>= ~0.8 s each, one line, never inside a hide window)
-const CHUNKS = buildChunks2(W as any, END, HIDE, { keys: ["30", "today?", "paying", "instead?", "DM"], softChars: 14, maxChars: 30, mergeChars: 30 });
+// v8: chunks set by hand so each fits ONE line at 60 px (x 160-900) and is visible >= 0.8 s, broken at phrase edges
+const KEYS = ["today?", "instead?", "website", "wrong", "fix."];
+const mk = (w0: number, w1: number, a: number, b: number) => ({ a, b, text: W.slice(w0, w1 + 1).map((w) => w.w).join(" "),
+  words: W.slice(w0, w1 + 1).map((w, k) => ({ i: w0 + k, key: KEYS.includes(w.w) })) });
+const iBut = idx("But", idx("back.")), iYou = idx("you", iBut), iSo = idx("So", idx("what.")), iId = idx("I'd"), iInto = idx("into", iId),
+  iAnd = idx("and", iInto), iImm = idx("immediately"), iAnd2 = idx("and", iImm);
+const CHUNKS = [
+  mk(iBut, iYou - 1, T_FACE2, on("you", iBut)),                   // But why should
+  mk(iYou, iYou + 2, on("you", iBut), T_SPLIT),                   // you care today?
+  // "So what would I do instead?" is ~800 px at 60 px (wider than x 160-900), so "instead?" gets its own chunk, held 0.8 s;
+  // the next two chunks start 0.19 s / 0.11 s after their first word is said (the word shows at once) so every chunk stays >= 0.8 s
+  mk(iSo, iId - 2, T_FACE3, on("instead?")),                      // So what would I do
+  mk(iId - 1, iId - 1, on("instead?"), on("instead?") + 0.8),     // instead?
+  mk(iId, iInto - 1, on("instead?") + 0.8, on("into", iId) + 0.11), // I'd simply put that money
+  mk(iInto, iAnd - 1, on("into", iId) + 0.11, on("and", iInto)),  // into my own website
+  mk(iAnd, iAnd + 3, on("and", iInto), T_SPLIT2),                 // and my Google profile.
+  mk(iImm, iAnd2 - 1, T_DM_END, on("and", iImm)),                 // immediately what's wrong
+  mk(iAnd2, W.length - 1, on("and", iImm), END),                  // and what to fix.
+];
 
 const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
@@ -442,7 +463,7 @@ export const R14: React.FC<{ stem?: string }> = ({ stem = "all" }) => {
   const faceOn = SHOW.some(([a, b]) => t >= a && t < b);
   if (stem !== "all") return (
     <AbsoluteFill style={{ background: "#000" }}>
-      {stem === "caps" ? <Caps2 W={W as any} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} plate /> : null}
+      {stem === "caps" ? <Caps2 W={W as any} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} oneLine fitW={9999} /> : null}
       {stem === "voice" ? <Audio src={staticFile("e32/r14/voice_v6.wav")} /> : null}
       {stem === "sfx" ? <SfxTrack rows={SFX as any} dir="sfx32/r14/v5" /> : null}
     </AbsoluteFill>
@@ -458,7 +479,7 @@ export const R14: React.FC<{ stem?: string }> = ({ stem = "all" }) => {
       {t >= T_CTA && t < T_DM_END ? <DmBar /> : null}
       <FlashDip at={T_NEWS} />
       {t < T_NEWS ? <HookClip /> : null}
-      <Caps2 W={W as any} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} plate />
+      <Caps2 W={W as any} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} oneLine fitW={9999} theme={(t) => (t >= T_OWNSITE && t < T_SPLIT2 ? "light" : "dark")} />
       <Audio src={staticFile("e32/r14/voice_v6.wav")} />
       <SfxTrack rows={SFX as any} dir="sfx32/r14/v5" />
     </AbsoluteFill>
