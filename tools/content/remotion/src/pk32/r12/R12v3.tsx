@@ -8,7 +8,7 @@
 // 4. One attention block: the per-scene headlines ("Not convinced. Not sold." etc.) are gone; captions hide while the money graphic runs.
 // 5. Money graphic kept as Nick loved it (greys made pure white = brand colours).
 // 6. Sound: no music; sparkle removed; cash register kept; fresh house-set downloads (sfx32/r12/v3).
-// 7. Our site (Plumbing by Paul) opens on its HERO; business name/logo, phones and the photo caption covered by charcoal bars.
+// 7. Our site (Plumbing by Paul) opens on its HERO, clean and sharp (Nick 7 Dec 13:09 UTC: client names and logos may show; no bars).
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, interpolate, staticFile } from "remotion";
 import { WORDS } from "./words_v3";
@@ -164,15 +164,15 @@ const HerrCard: React.FC = () => {
     </div>
   );
 };
-// OUR work: Plumbing by Paul HERO (real 1440x900 capture). Logo, phones, truck/van signs and the names caption under charcoal bars.
+// OUR work: Plumbing by Paul HERO (real 1440x900 capture), shown clean: Nick OK'd client names/logos on 7 Dec.
 const T_HERE = at("right", idx("one", idx("brand")));
 const PaulCard: React.FC = () => {
   const t = useT();
   const k = CARD.w / 1440;
   const push = lerp(t, PAUL, END, 1.0, 1.06, Easing.linear);
   return (
-    <div style={{ position: "absolute", inset: 0, background: "white", transformOrigin: "50% 45%", transform: `scale(${push})` }}>
-      <Img src={staticFile("e32/r12/paul_hero_cov.png")} style={{ position: "absolute", left: 0, top: -40 * k, width: 1440 * k, height: 900 * k }} />
+    <div style={{ position: "absolute", inset: 0, background: "white", transformOrigin: "50% 60%", transform: `scale(${push})` }}>
+      <Img src={staticFile("e32/r12/paul_hero.png")} style={{ position: "absolute", left: 0, top: 0, width: 1440 * k, height: 900 * k }} />
     </div>
   );
 };
