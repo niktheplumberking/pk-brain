@@ -204,7 +204,7 @@ const DarkMath: React.FC = () => {
         <div style={{ marginTop: 30, display: "flex", justifyContent: "center", alignItems: "center", gap: 34 }}>
           <span style={{ ...land(t, tAb), fontWeight: 900, fontSize: 170, color: "rgba(255,255,255,.85)" }}>≈</span>
           <span style={{ fontWeight: 900, fontSize: 330, letterSpacing: -16, lineHeight: 0.95, color: GOLD, textShadow: `0 0 ${60 * g155}px rgba(255,61,139,.7)`,
-            ...land(t, t155, { damping: 12, stiffness: 200, mass: 0.7 }) }}>$153</span>
+            ...land(t, t155, { damping: 12, stiffness: 200, mass: 0.7 }) }}>$155</span>
         </div>
         <div><span style={{ fontFamily: FONT, fontWeight: 700, fontSize: 76, letterSpacing: -1.5, color: "white", ...land(t, t155 + 0.25) }}>per booked job</span></div>{/* 7 Dec: Urbanist (was handwritten), sized to clear the polaroid */}
       </div>
