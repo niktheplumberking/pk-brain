@@ -11,12 +11,12 @@
 // His text selections pop a browser extension menu, so while he selects, the page is held on a clean frame of the same
 // scroll position and the edit draws the highlights itself (yellow marker, as he says each name).
 import React from "react";
-import { AbsoluteFill, Audio, Freeze, Img, OffthreadVideo, interpolate, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Easing, Freeze, Img, OffthreadVideo, interpolate, staticFile } from "remotion";
 import { WORDS } from "../../pk31/r8_words31";
 import { SFX } from "./sfx";
 import { Caps } from "../b1/Caps";
 import { CHUNKS } from "./chunks";
-import { BrollStill, CANVAS, FPS, GFONT, LightStage, MARKER, Scene, SfxTrack, clamp, easeInOut, easeOut, lerp, sp, useT } from "../../pk31/lib31";
+import { BrollStill, FPS, GFONT, MARKER, Scene, SfxTrack, clamp, easeInOut, easeOut, lerp, sp, useT } from "../../pk31/lib31";
 import { KineticW as Kinetic } from "../../pk31/pink31";
 import { BrowserWindow, enter } from "../../pk31/ui31b";
 
@@ -142,6 +142,16 @@ const Panel: React.FC = () => {
 
 // ---- captions: one line of 1-3 words at ONE y for the whole reel (1350): above his hair in the split (hair ~1410), on his
 // chest under the chin in the face shots (chin ~1240) ----
+// 7 Dec review: the "next time you're on a job" scene sits on brand white #FFFFFF (was the lavender LightStage canvas); same zoom
+const WhiteStage: React.FC<{ a: number; b: number; children: React.ReactNode; breathe?: number }> = ({ a, b, children, breathe = 0.06 }) => {
+  const t = useT();
+  const z = lerp(t, a, b, 1.0, 1 - breathe, Easing.bezier(0.33, 0, 0.2, 1));
+  return (
+    <AbsoluteFill style={{ background: "#FFFFFF" }}>
+      <AbsoluteFill style={{ transform: `scale(${z})` }}>{children}</AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
 const CAP_Y = 1312; // 7 Dec review: 18 px up so "family" / "plumbers," clear his hair; // 7 Dec: 2 lines (1263-1397) between the panel (ends 1250) and his hair (~1410)
 // ============ the door: who is coming through their door (N21 photoreal still) ============
 const Door: React.FC = () => {
@@ -170,7 +180,7 @@ const Fix: React.FC = () => {
   const win = sp(t, tUse, { damping: 18, stiffness: 220, mass: 0.6 });
   const push = lerp(t, C7, C9, 1, 1.09, (x) => x); // 7 Dec review: linear and a bit stronger, so the scene never sits still (was eased 1 -> 1.05: 0.70 s freeze at the end)
   return (
-    <LightStage a={C7} b={C9} breathe={0.02}>
+    <WhiteStage a={C7} b={C9} breathe={0.02}>
       {t < tTake ? kin("next", "site,", 0) : t < tUse ? kin("take", "photos", idx("site,")) : kin("and", "section.", idx("take"), ["Meet", "Our", "Team"])}
       {t >= tUse ? (
         <div style={{ position: "absolute", left: WIN.left, top: WIN.top, opacity: Math.min(1, win * 2), transform: `scale(${0.97 + 0.03 * win})`, transformOrigin: "50% 40%" }}>
@@ -186,7 +196,7 @@ const Fix: React.FC = () => {
         <Img src={staticFile("img31/r8/team.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover", transform: `scale(${push})` }} />
         <AbsoluteFill style={{ background: "white", opacity: flash }} />
       </div>
-    </LightStage>
+    </WhiteStage>
   );
 };
 
@@ -199,7 +209,7 @@ const After: React.FC = () => {
   // final pass (review: 5.2 s static ending): a slow linear push on the fixed page, the picture keeps moving to the end
   const z = lerp(t, C9, END, 1, 1.08, (x) => x);
   return (
-    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: PANEL.top + PANEL.h, background: CANVAS, overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,.18)" }}>
+    <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: PANEL.top + PANEL.h, background: "#FFFFFF", overflow: "hidden", boxShadow: "0 10px 30px rgba(0,0,0,.18)" }}>
       <div style={{ position: "absolute", inset: 0, transform: `translateY(${AFTER_DY}px) scale(${z})`, transformOrigin: "50% 50%" }}>
         <div style={{ position: "absolute", left: WIN.left, top: WIN.top }}>
           <BrowserWindow w={WIN.w} url="yourplumbing.com/about" tab="Meet Our Team | Your Plumbing Co." pageH={771}>
