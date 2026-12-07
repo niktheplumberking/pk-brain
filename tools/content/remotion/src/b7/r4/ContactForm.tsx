@@ -21,7 +21,7 @@ import { CallBig, ContactForm, Field, IgComments, PhoneShell, Tap } from "../../
 import { HouseCaptions } from "../../house/Captions";
 import { specChunks } from "../../house/chunks";
 import { HouseCaptions2 } from "../../house/Captions2";
-/** moves a canvas' content up / down and scales it (origin: top centre), so the caption line (y 1350) stays clear */
+/** moves a canvas' content up / down and scales it (origin: top centre), so the caption band (top, y ~185-320) stays clear */
 const Fit: React.FC<{ dy: number; k?: number; children: React.ReactNode; push?: [number, number, number] }> = ({ dy, k = 1, children, push }) => {
   const t = useT();
   // optional slow LINEAR push [a, b, amount] so a mostly empty canvas never sits frozen (freezedetect)
@@ -47,8 +47,11 @@ const SINK_A = snap(at("somebody") - 0.03); // N21 still: "somebody with water u
 const PHONE_A = snap(at("has") - 0.03); // face + the form on a phone beside his head (the old 6-11 s spirit)
 const CALL_A = snap(at("call") - 0.03); // "call the customer anyways, right?" -> iOS call screen
 const SHORT_A = snap(at("because", idx("work")) - 0.03); // "because short contact forms always get filled."
+// eyes on the lens at every shot start (review 7 Dec): the graphic before the shot holds until he is on the lens
+// (measured on the frames: 6.23 eyes closed to ~6.5, 12.63 down to ~12.97, 27.57 closed to ~27.97); audio untouched
+const EYE1 = PHONE_A + F(10), EYE2 = C2 + F(11), EYE3 = C7 + F(13);
 // face windows (captions on)
-const SHOW: [number, number][] = [[0, FORM_A], [C0, SINK_A], [PHONE_A, C1], [C2, C3], [C4, C5], [C6, CALL_A], [C7, SHORT_A]];
+const SHOW: [number, number][] = [[0, FORM_A], [C0, SINK_A], [EYE1, C1], [EYE2, C3], [C4, C5], [C6, CALL_A], [EYE3, SHORT_A]];
 
 // ---- camera: static framing per shot inside the caps (opening <= 1.08x, face <= 1.30x). Face measured per segment (Haar,
 // 1080 space): x 499-522, y 670-753, w ~300. Centred everywhere except the phone-beside-head shot, which frames him left on
@@ -63,8 +66,10 @@ const SHOTS: Shot[] = [
   { a: C7, b: SHORT_A, z: 1.2, x: 518, y: 986, push: { at: snap(at("more", idx("means")) - 0.1), d: 0.5, z: 1.26, why: "'more work': the payoff of fewer boxes" } },
 ];
 
-// ---- house captions: ONE y (1350) for the whole reel; theme by scene ----
-const CAP_Y = 1350;
+// ---- house captions: ONE y for the whole reel; theme by scene. Review 7 Dec: at 1350 they covered his hands and mic; his
+// head top is at y >= 350 in every face shot, so the captions sit in the top band (line 1 y 220, line 2 ends ~y 320) and
+// the canvases keep that band free. ----
+const CAP_Y = 220;
 const SPEC = [
   "Does your website", "contact form", "have too many", "*boxes?",
   "But why", "do I ask?", "Well, you see,",
@@ -82,10 +87,13 @@ const SPEC = [
 ];
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
 const CUTS = [FORM_A, C0, SINK_A, PHONE_A, C1, C2, C3, C4, C5, C6, CALL_A, C7, SHORT_A, C9];
-const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, END], mergeChars: 24, lineChars: 22, minDur: 0.8, oneLineIn: [[C2, C3], [C4, C5], [C7, SHORT_A]] }); // face shots where his hands sit at line-2 height
-const LIGHT: [number, number][] = [[FORM_A, C0], [C1, C2], [C3, C4], [C5, C6], [CALL_A, C7], [SHORT_A, C9], [C9, 99]];
+const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, END], mergeChars: 24, lineChars: 22, minDur: 0.8 });
+const LIGHT: [number, number][] = [[FORM_A, C0], [C1, EYE2], [C3, C4], [C5, C6], [CALL_A, EYE3], [SHORT_A, C9], [C9, 99]];
 const theme = (t: number) => (LIGHT.some(([a, b]) => t >= a && t < b) ? "light" : "dark") as "light" | "dark";
-const HIDE: [number, number][] = [[PHONE_A, C1]]; // the "14 boxes!" note + phone tell the point (one attention block)
+// the "14 boxes!" note + phone tell the point; from the moment Nick's reply lands, the comment card's own reply text carries
+// "I'll check your site and form" (one attention block, review 7 Dec)
+// while a graphic is held over a shot start (EYE2, EYE3) the captions wait for his face (no chunk split by the hold)
+const HIDE: [number, number][] = [[PHONE_A, C1], [C2, EYE2], [C7, EYE3], [at("I'll") - 0.03, 99]];
 
 // ---- the plumber site's contact form (generic) ----
 const LONG: Field[] = [
@@ -118,7 +126,7 @@ const LongFormPhone: React.FC = () => {
   const scroll = lerp(t, at("form") + 0.25, C0, 0, 560, easeInOut); // starts once the phone has nearly settled; stops before the Send button leaves white below
   return (
     <LightStage a={FORM_A} b={C0} breathe={0.03}>
-      <Fit dy={-173} k={0.78}>
+      <Fit dy={29} k={0.78}>
       <div style={{ position: "absolute", top: 440, left: (1080 - 701) / 2, opacity: fade, transform: `translateY(${(1 - s) * 160}px) scale(${0.97 + 0.03 * s})` }}>
         <PhoneShell w={660}>
           <div style={{ position: "absolute", top: 90, left: 0, right: 0, bottom: 0, overflow: "hidden" }}>
@@ -133,7 +141,7 @@ const LongFormPhone: React.FC = () => {
 
 // ============ S2 N21 still: "somebody with water under the sink" ============
 const SinkStill: React.FC = () => (
-  <BrollStill a={SINK_A} b={PHONE_A} src="img31/r4/sink.jpg" from={1.0} to={1.07} origin="40% 30%">
+  <BrollStill a={SINK_A} b={EYE1} src="img31/r4/sink.jpg" from={1.0} to={1.07} origin="40% 30%">
     <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(0,0,0,.78) 0%, rgba(0,0,0,.45) 38%, rgba(0,0,0,0) 56%)" }} />
   </BrollStill>
 );
@@ -193,11 +201,12 @@ const PhoneBeside: React.FC = () => {
 const EXTRA = ["Email", "Street address", "Zip code", "Preferred time", "How did you hear about us?", "Company name"];
 const ExtraBoxes: React.FC = () => {
   const t = useT();
-  const t0 = at("extra") - 0.03, t1 = at("them") - 0.03, tL = at("leave.") - 0.03;
+  // the boxes fly out on "leave." but finish exactly on the (held) cut to his face, so the canvas is never empty (review 7 Dec)
+  const t0 = at("extra") - 0.03, t1 = at("them") - 0.03, tL = Math.max(at("leave.") - 0.03, EYE2 - 0.38 - 5 * 0.035 - 0.02);
   const step = (t1 - t0) / (EXTRA.length - 1);
   return (
-    <LightStage a={C1} b={C2} breathe={0.03}>
-      <Fit dy={-169} push={[C1, C2, 0.06]}>
+    <LightStage a={C1} b={EYE2} breathe={0.03}>
+      <Fit dy={-119} push={[C1, EYE2, 0.06]}>
       {EXTRA.map((label, i) => {
         const on = i === 0 ? C1 : t0 + i * step;
         const s = i === 0 ? 1 : sp(t, on, { damping: 14, stiffness: 280, mass: 0.5 }); // 7 Dec: box 1 is there on the cut frame (no empty canvas)
@@ -229,7 +238,7 @@ const Trim: React.FC = () => {
     <LightStage a={C3} b={C4} breathe={0}>
       {/* final pass: a LINEAR slow breathe over the whole 6.2 s scene (LightStage's eased breathe was at rest from 19.67) */}
       <AbsoluteFill style={{ transform: `scale(${lerp(t, C3, C4, 1, 0.97, Easing.linear)})` }}>
-      <Fit dy={-133} k={0.777}>
+      <Fit dy={77} k={0.777}>
       <Card x={90} y={390} w={900} s={s}>
         <ContactForm accent={INK} sentBg={MARKER} w={900} title="Request service" fields={TRIM} rowH={132} fs={1.15} ring={RING}
           keep={(i) => { const k = keepIdx.indexOf(i); return k < 0 ? 0 : sp(t, kAt[k], { damping: 12, stiffness: 260, mass: 0.5 }); }}
@@ -248,7 +257,7 @@ const EmailGone: React.FC = () => {
   const tE = at("email") - 0.03, tA = at("as", idx("box", idx("email"))) - 0.03;
   return (
     <LightStage a={C5} b={C6} breathe={0.02}>
-      <Fit dy={-158}>
+      <Fit dy={-78}>
       <Card x={90} y={460} w={900} s={s}>
         <ContactForm accent={INK} sentBg={MARKER} w={900} title="Request service" fields={FOUR} rowH={150} fs={1.2} ring={RING} keep={(i) => (i === 2 ? 0 : 1)}
           strike={(i) => (i === 2 ? lerp(t, tE, tE + 0.3, 0, 1) : 0)} gone={(i) => (i === 2 ? lerp(t, tA, tA + 0.35, 0, 1, easeInOut) : 0)} />
@@ -263,8 +272,8 @@ const CallScene: React.FC = () => {
   const t = useT();
   const s = sp(t, CALL_A, { damping: 18, stiffness: 190, mass: 0.7 });
   return (
-    <LightStage a={CALL_A} b={C7} breathe={0.03}>
-      <Fit dy={-145} k={0.75}>
+    <LightStage a={CALL_A} b={EYE3} breathe={0.03}>
+      <Fit dy={57} k={0.75}>
       <div style={{ position: "absolute", top: 420, left: (1080 - 721) / 2, transform: `translateY(${(1 - s) * 600}px)` }}>
         <PhoneShell w={680} dark><CallBig w={680} name="Sarah Miller" status="calling mobile…" initials="SM" t={t} a={CALL_A} /></PhoneShell>
       </div>
@@ -283,7 +292,7 @@ const ShortForm: React.FC = () => {
   const tF = at("filled.") - 0.03;
   return (
     <LightStage a={SHORT_A} b={C9} breathe={0.02}>
-      <Fit dy={-235}>
+      <Fit dy={-137}>
       <Card x={90} y={520} w={900} s={s}>
         <ContactForm accent={INK} sentBg={MARKER} w={900} title="Request service" fields={SHORT} rowH={160} fs={1.25} keep={() => 0}
           typed={(i) => lerp(t, T[i], T[i] + D[i], 0, SHORT[i].value!.length + 1, (x) => x)} sent={sp(t, tF, { damping: 12, stiffness: 260, mass: 0.5 })} />
@@ -308,7 +317,7 @@ const CtaScene: React.FC = () => {
   const sendX = CTA_X + CTA_W - 40 * k - 18 * k - 42 * k, sendY = CTA_Y + CTA_H - 44 * k - 55 * k;
   return (
     <LightStage a={C9} b={END} breathe={0.02}>
-      <Fit dy={-240}>
+      <Fit dy={-118} push={[C9, END, 0.04]}>{/* slow push: the card never sits frozen while the captions wait (review 7 Dec) */}
       <div style={{ position: "absolute", left: CTA_X, top: CTA_Y, transform: `translateY(${(1 - s) * 140}px)` }}>{/* opaque from the cut frame (slides up 140 px) */}
         <IgComments w={CTA_W} h={CTA_H} creator="nick.bennettx" word="SITE" typed={typed} sendPress={press} posted={posted} replied={replied}
           reply="I'll check your site and form." replyFs={37} replyIndent={40} avatar={{ img: "img33/nick_avatar.jpg" }} />
@@ -326,15 +335,15 @@ export const ContactFormReel: React.FC = () => {
     <AbsoluteFill style={{ background: CANVAS }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
       <Scene a={FORM_A} b={C0}><LongFormPhone /></Scene>
-      <Scene a={SINK_A} b={PHONE_A}><SinkStill /></Scene>{/* final pass: hard cut, no white flash (the whoosh carries it) */}
-      <Scene a={PHONE_A} b={C1}><PhoneBeside /></Scene>
-      <Scene a={C1} b={C2}><ExtraBoxes /></Scene>
+      <Scene a={SINK_A} b={EYE1}><SinkStill /></Scene>{/* final pass: hard cut, no white flash (the whoosh carries it) */}
+      <Scene a={EYE1} b={C1}><PhoneBeside /></Scene>
+      <Scene a={C1} b={EYE2}><ExtraBoxes /></Scene>
       <Scene a={C3} b={C4}><Trim /></Scene>
       <Scene a={C5} b={C6}><EmailGone /></Scene>
-      <Scene a={CALL_A} b={C7}><CallScene /></Scene>
+      <Scene a={CALL_A} b={EYE3}><CallScene /></Scene>
       <Scene a={SHORT_A} b={C9}><ShortForm /></Scene>
       <Scene a={C9} b={END}><CtaScene /></Scene>
-      <HouseCaptions2 W={W} chunks={CHUNKS} y={CAP_Y} theme={theme} hide={HIDE} size={60} />
+      <HouseCaptions2 W={W} chunks={CHUNKS} y={CAP_Y} theme={theme} hide={HIDE} size={58} />
       <Audio src={staticFile("e31/r4/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx33/r4" />{/* final pass: library sounds only, no gain-envelope rows (EnvSfx had none left) */}
     </AbsoluteFill>

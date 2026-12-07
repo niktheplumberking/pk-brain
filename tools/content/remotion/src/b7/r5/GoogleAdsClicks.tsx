@@ -57,11 +57,15 @@ const SHOTS: Shot[] = [
   { a: C7, b: END, z: 1.2, x: 540, y: 1120, push: { at: snap(at("not", idx("and", idx("leads"))) - 0.1), d: 0.6, z: 1.27, why: "'not for the lessons': the payoff" } },
 ];
 
-// ---- house captions: ONE y (1350) for the whole reel (the hook clip too: x 160-900 keeps clear of his face PIP at x 690+ y < 510) ----
-const CAP_Y = 1350;
+// ---- house captions: ONE y for the whole reel. Review 7 Dec: at 1350 they sat on the lav mic (closing shot) and the notebook
+// (selfie); his head top is at y >= 325 in every face shot, so the captions sit in the top band (line 1 y 200, line 2 ends
+// ~y 300) and the canvases keep that band free. The hook clip has its own face inset at top right (x 690+, y < 510): there the
+// caption column is x 40-680. ----
+const CAP_Y = 200;
+const xAt = (t: number): [number, number] | null => (t < C0 ? [40, 680] : null);
 const SPEC = [
   "Plumbers, if", "you're still paying", "for Google", "Ads, I have", "terrible news", "to tell you.",
-  "Now you must", "be wondering,", "why did I", "say this? Well,", "it's simply because",
+  "Now you must", "be wondering, |", "why did I", "say this? |", "Well,", "it's simply because",
   "some of your", "clicks will never", "call you,", "but you still", "have to pay", "for them.",
   "Someone searching", "on Google", "how to fix", "a leaking faucet", "clicks on your", "ad, and boom!", "You've just", "paid for", "that lead.",
   "But there is", "a page on", "Google Ads", "that actually", "shows you what", "they typed.", "It is the", "search terms report.",
@@ -69,7 +73,7 @@ const SPEC = [
   "Only pay for", "the leads", "and not for", "the lessons.",
 ];
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
-const CHUNKS = specChunks(W, SPEC, { cuts: [C0, CLICKS_A, CLICKS_B, RESULTS_A, C3, REPORT_A, C5, NEG_A, C6, C7, at("boom!") - 0.03], mergeChars: 24, lineChars: 22, minDur: 0.8, oneLineIn: [[C0, CLICKS_A], [C3, REPORT_A], [C7, END]] }); // face shots where the notebook, his hands or the lav mic sit at line-2 height
+const CHUNKS = specChunks(W, SPEC, { cuts: [C0, CLICKS_A, CLICKS_B, RESULTS_A, C3, REPORT_A, C5, NEG_A, C6, C7, at("boom!") - 0.03], mergeChars: 24, lineChars: 22, minDur: 0.8 });
 const LIGHT: [number, number][] = [[CLICKS_A, CLICKS_B], [RESULTS_A, C3], [REPORT_A, C5], [NEG_A, C6], [C6, C7]];
 const theme = (t: number) => (LIGHT.some(([a, b]) => t >= a && t < b) ? "light" : "dark") as "light" | "dark";
 // one attention block: the counters, the typed query and the "Click charged" card carry the words there
@@ -109,7 +113,7 @@ const ClicksScene: React.FC = () => {
   const cost = Math.round(lerp(t, tCall, tBut, 0, 1184, easeInOut)); // round 3: the row lands on "call" (rows build 1-2-3), the count ends on "but", marker on "pay"
   return (
     <LightStage a={CLICKS_A} b={CLICKS_B} breathe={0.03}>
-      <Fit dy={-305} push={[CLICKS_A, CLICKS_B, 0.05]}>
+      <Fit dy={-270} push={[CLICKS_A, CLICKS_B, 0.05]}>
       <div style={{ position: "absolute", top: 640, left: 0, right: 0 }}>
         <Stat label="Clicks" value={String(clicks)} on={CLICKS_A} t={t} />{/* 7 Dec: on the cut frame (no empty canvas); counts from "clicks" */}
         <div style={{ height: 3, background: "#E3DEE6", margin: "0 70px" }} />
@@ -152,7 +156,7 @@ const ResultsScene: React.FC = () => {
   const dim = lerp(t, tBoom, tBoom + 0.2, 0, 1);
   return (
     <LightStage a={RESULTS_A} b={C3} breathe={0.02}>
-      <Fit dy={-170} push={[RESULTS_A, C3, 0.05]}>
+      <Fit dy={-70} push={[RESULTS_A, C3, 0.05]}>
       <div style={{ position: "absolute", top: 440, left: 50, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 50}px)`, filter: `saturate(${1 - 0.6 * dim})` }}>
         <GoogleResults w={980} h={900} query={QUERY} ad={AD} press={press} results={ORGANIC} />
         <AbsoluteFill style={{ background: `rgba(246,243,247,${0.55 * dim})`, borderRadius: 47 }} />
@@ -181,7 +185,7 @@ const ReportScene: React.FC = () => {
   const tTyped = at("typed.") - 0.03, tS = at("search", idx("the", idx("is"))) - 0.03;
   return (
     <LightStage a={REPORT_A} b={C5} breathe={0.02}>
-      <Fit dy={-270} push={[REPORT_A, C5, 0.05]}>
+      <Fit dy={-100} push={[REPORT_A, C5, 0.05]}>
       <div style={{ position: "absolute", top: 470, left: 50, opacity: Math.min(1, s * 2), transform: `translateY(${(1 - s) * 50}px)` }}>
         <SearchTermsReport w={980} rows={TERMS} titleMark={lerp(t, tS, tS + 0.3, 0, 1)}
           hi={(i) => (i === 0 ? lerp(t, tTyped, tTyped + 0.2, 0, 1) : 0)} />
@@ -201,7 +205,7 @@ const NegScene: React.FC = () => {
   };
   return (
     <LightStage a={NEG_A} b={C6} breathe={0.02}>
-      <Fit dy={-330}>
+      <Fit dy={-150}>
       <div style={{ position: "absolute", top: 520, left: 50 }}>
         <SearchTermsReport w={980} rows={TERMS} out={kill} />
       </div>
@@ -217,7 +221,7 @@ const StopScene: React.FC = () => {
   return (
     <LightStage a={C6} b={C7} breathe={0.02}>
       {/* review 30 Nov: 27.80-28.47 froze on "for these guys"; the line now carries those words as he says them */}
-      <Fit dy={-310}>
+      <Fit dy={-150}>
       <div style={{ position: "absolute", top: 520, left: 50 }}>
         <GoogleResults w={980} h={900} query={QUERY} ad={AD} adGone={lerp(t, tStop, tStop + 0.45, 0, 1, easeInOut)} results={ORGANIC} />
       </div>
@@ -238,7 +242,7 @@ export const GoogleAdsClicks: React.FC = () => {
       <Scene a={REPORT_A} b={C5}><ReportScene /></Scene>
       <Scene a={NEG_A} b={C6}><NegScene /></Scene>
       <Scene a={C6} b={C7}><StopScene /></Scene>
-      <HouseCaptions2 W={W} chunks={CHUNKS} y={CAP_Y} theme={theme} hide={HIDE} size={60} />
+      <HouseCaptions2 W={W} chunks={CHUNKS} y={CAP_Y} theme={theme} hide={HIDE} size={58} xAt={xAt} />
       {/* voice: untouched except the APPROVED light EQ on the hook clip 0-3.40 s (Nick, 30 Nov 07:26 UTC), see the r5 plan */}
       <Audio src={staticFile("e31/r5/voice_hookeq_j.wav")} />
       <SfxTrack rows={SFX} dir="sfx33/r5" />

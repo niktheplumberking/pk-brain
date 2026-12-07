@@ -15,7 +15,7 @@ import { WORDS } from "./words";
 import { SFX } from "./sfx";
 import { CANVAS as CANVAS_BG, CHARCOAL, FONT, FPS, Glass, Move, PINK, Pin, StarRow, Strike, focusTransform, sp, track, useT } from "../../pk29/lib29";
 import { SfxTrack } from "../../pk31/lib31";
-import { HouseCaptions, HChunk } from "../../house/Captions";
+import type { HChunk } from "../../house/Captions";
 import { specChunks } from "../../house/chunks";
 import { HouseCaptions2 } from "../../house/Captions2";
 
@@ -27,11 +27,16 @@ const at = (w: string, from = 0) => W[idx(w, from)].s;
 // footage cuts (out_s of cut/edl.json)
 const CUTS = [0.5667, 2.1, 10.2667, 12.0667, 15.4667, 18.6667, 21.7, 26.5667];
 const CANVAS: [number, number] = [26.5667, 29.3833]; // covers him straightening up at the start of the last take
-const BUT: [number, number] = [10.2667, 10.5333]; // full-frame "But." while he walks into frame
+const BUT: [number, number] = [10.2667, 10.8667]; // full-frame "But." while he walks into frame (held to 10.87: he is settled and on the lens; review 7 Dec)
+// J-cuts (review 7 Dec, eyes on the lens at every shot start): the AUDIO cuts stay between sentences (12.0667, 15.4667); the
+// VIDEO of the previous shot runs on (his silent hold after the sentence) and the next shot starts once he is on the lens.
+// Camera file e29/c2cam_p50j.mp4 = cut/cam.mp4 with out frames 308-559 rebuilt: src 12271-12334 | 13075-13175 + 8 held
+// frames of 13175 (under the 5.0 card, with a slow push) | 13955-14033.
+const VCUT1 = 12.4, VCUT2 = 16.0333;
 
 const CAM: Move[] = [
-  { t: 0, z: 1.25, x: 520, y: 900, d: 0 },
-  { t: 0, z: 1.06, x: 530, y: 930, d: 0.55, e: "out" },
+  { t: 0, z: 1.08, x: 530, y: 920, d: 0 }, // opening zoom 1.08 (review 7 Dec: was 1.25)
+  { t: 0, z: 1.0, x: 540, y: 960, d: 0.55, e: "out" },
   { t: 0.5667, z: 1.0, x: 540, y: 960, d: 0 }, // cut: notebook in
   { t: 0.62, z: 1.08, x: 540, y: 900, d: 1.2 }, // slow push, notebook stays in frame
   { t: 2.1, z: 1.12, x: 525, y: 880, d: 0 }, // cut: punch (a real cut)
@@ -39,10 +44,11 @@ const CAM: Move[] = [
   { t: 4.5, z: 1.1, x: 530, y: 900, d: 1.6 }, // slow push through "...between 4.2 and 4.5 stars" (one take, no cuts)
   { t: 10.2667, z: 1.0, x: 540, y: 960, d: 0 }, // cut under the But card
   { t: 10.75, z: 1.12, x: 530, y: 890, d: 0.9 }, // "the reason is very simple"
-  { t: 12.0667, z: 1.0, x: 540, y: 960, d: 0 },
+  { t: VCUT1, z: 1.0, x: 540, y: 960, d: 0 },
   { t: 13.15, z: 1.15, x: 525, y: 880, d: 0.9 }, // "a perfect score"
-  { t: 15.4667, z: 1.12, x: 525, y: 880, d: 0 }, // "So what does..."
-  { t: 15.52, z: 1.0, x: 540, y: 960, d: 1.2, e: "out" },
+  { t: 15.3, z: 1.19, x: 525, y: 875, d: 0.73 }, // slow push through the held tail frames (never frozen)
+  { t: VCUT2, z: 1.12, x: 525, y: 880, d: 0 }, // "So what does..."
+  { t: VCUT2 + 0.05, z: 1.0, x: 540, y: 960, d: 1.2, e: "out" },
   { t: 18.6667, z: 1.0, x: 540, y: 960, d: 0 },
   { t: 20.05, z: 1.12, x: 530, y: 890, d: 0.8 }, // "do not panic"
   { t: 21.7, z: 1.0, x: 540, y: 960, d: 0 }, // cut between sentences
@@ -73,22 +79,8 @@ const Cam: React.FC = () => {
   const c = camAt(t);
   return (
     <AbsoluteFill style={{ transformOrigin: "0 0", transform: focusTransform(c.z, c.x, c.y, 540, 960) }}>
-      <OffthreadVideo src={staticFile("e29/c2cam_p50.mp4")} muted style={{ width: 1080, height: 1920 }} />
+      <OffthreadVideo src={staticFile("e29/c2cam_p50j.mp4")} muted style={{ width: 1080, height: 1920 }} />
     </AbsoluteFill>
-  );
-};
-
-const FlashPill: React.FC = () => {
-  const t = useT();
-  if (t >= 0.5667) return null;
-  const dot = 0.35 + 0.65 * Math.abs(Math.cos(t * Math.PI * 2.2));
-  return (
-    <div style={{ position: "absolute", top: 170, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 18, background: "rgba(24,24,22,.86)", border: "1px solid rgba(255,255,255,.12)", borderRadius: 999,
-        padding: "16px 34px", fontFamily: FONT, fontWeight: 900, fontSize: 46, letterSpacing: 4, color: "white", boxShadow: "0 18px 50px rgba(0,0,0,.35)" }}>
-        <span style={{ width: 20, height: 20, borderRadius: 99, background: PINK, opacity: dot, boxShadow: `0 0 18px ${PINK}` }} />FLASH NEWS
-      </div>
-    </div>
   );
 };
 
@@ -105,7 +97,7 @@ const ButPunch: React.FC = () => {
   );
 };
 
-const PERFECT: [number, number] = [at("looks") - 0.03, 15.4667];
+const PERFECT: [number, number] = [at("looks") - 0.03, VCUT2]; // ~1.85 s on screen (review 7 Dec: was 1.27 s)
 const PerfectCard: React.FC = () => {
   const [a, b] = PERFECT;
   const t = useT();
@@ -123,7 +115,7 @@ const PerfectCard: React.FC = () => {
   );
 };
 
-const PROFILE: [number, number] = [at("for", idx("mean")) - 0.04, 18.6667]; // from "for your Google profile?" (no 0.2 s caption flash)
+const PROFILE: [number, number] = [at("mean") - 0.04, 18.6667]; // from "mean for your Google profile?": 1.73 s (review 7 Dec: was 1.48 s)
 const ProfileCard: React.FC = () => (
   <Glass a={PROFILE[0]} b={PROFILE[1]} x={140} y={150} w={800} light>
     <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
@@ -182,7 +174,7 @@ const CanvasCard: React.FC = () => {
     <AbsoluteFill style={{ background: CANVAS_BG }}>
       <div style={{ position: "absolute", left: 90, top: 640, width: 900, height: 720, background: "white", borderRadius: 44, boxSizing: "border-box",
         boxShadow: "0 30px 80px rgba(20,20,40,.16), 0 6px 16px rgba(20,20,40,.08)", fontFamily: FONT, transform: `translateY(${30 * (1 - s)}px) scale(${1 + 0.035 * Math.min(1, (t - a) / (CANVAS[1] - a))})` }}>{/* slow linear push: the card never sits frozen */}
-        <HouseCaptions W={W} chunks={CANVAS_CHUNKS} y={120} theme="light" size={68} x0={20} x1={880} />
+        <HouseCaptions2 W={W} chunks={CANVAS_CHUNKS} y={120} theme="light" size={68} x0={20} x1={880} />{/* capped pop (review 7 Dec) */}
         <div style={{ position: "absolute", left: 60, right: 60, top: 250 }}>
           {rows.map((r, i) => {
             const star = 5 - i;
@@ -204,13 +196,13 @@ const CanvasCard: React.FC = () => {
 };
 
 // one attention block: captions hide while a text graphic tells the point
-const HIDE: [number, number][] = [[0, 0.5667], [BUT[0], at("the", idx("But"))], PERFECT, PROFILE, RULES, CANVAS]; // "But" is carried by the card
-const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, BUT[1], 0.5667, PERFECT[0], PERFECT[1], PROFILE[0], PROFILE[1], RULES[0], CANVAS[1]], mergeChars: 28, lineChars: 26, minDur: 0.8 }); // top line: no IG buttons up here
+// FLASH NEWS pill dropped (review 7 Dec: 0.57 s, too small to read): the caption carries "Flash news." (0.06-0.57, at a hard cut)
+const HIDE: [number, number][] = [BUT, [CUTS[3], VCUT1], PERFECT, PROFILE, RULES, CANVAS]; // "But" is carried by the card
+const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, BUT[1], VCUT1, VCUT2, PERFECT[0], PERFECT[1], PROFILE[0], PROFILE[1], RULES[0], CANVAS[1]], mergeChars: 28, lineChars: 26, minDur: 0.8 }); // top line: no IG buttons up here
 
 export const Perfect50: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
     <Cam />
-    <FlashPill />
     <ButPunch />
     <PerfectCard />
     <ProfileCard />
