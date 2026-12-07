@@ -75,10 +75,11 @@ const SHOTS: Shot[] = [
 const faceAt = (t: number) => (t < S4 && !(t >= T_CARD_END && t < T_BACK)) || (t >= S6 && t < S7) || (t >= S8 && t < S10);
 
 // ---------------------------------------------------------------- captions: word by word, ONE y (1330), x 150-890, every scene
-const CAP_Y = 1490, CAP_SIZE = 46; // v5: ONE line at 46 px on the laptop lid: below the mic hand (y <= ~1400), above his hands on the desk (y >= ~1540) and the IG overlay (> 1580)
-const SPEC = ["I designed the plumber's whole", "website before he even *paid me.", "Most people would call", "that *dumb but", "here's why I did it.", "Since pretty much every", "agency nowadays", "tells to the plumber *trust *me", "I decided to stop *pitching", "and to design the website *myself.", "With the plumber's name and", "phone number right at the *top.", "And here's what it taught me.", "The *design and upfront value", "started the conversation for me", "but I still needed that", "*one *call to get a final *yes.", "And I guess the same goes for you.", "That *estimate that you gave", "to your customer is gonna open", "the doors for you but you still", "have to give them a *follow-up", "*call in order to close the *job."];
+const CAP_Y = 1490, CAP_SIZE = 54; // v6: ONE line at 54 px (v5 46 px was too small) on the laptop lid: below the mic hand (y <= ~1400), above his hands on the desk (y >= ~1540) and the IG overlay (> 1580)
+const SPEC = ["I designed the plumber's", "whole website before", "he even *paid me.", "Most people would call that", "*dumb but here's why I did it.", "Since pretty much every", "agency nowadays tells", "to the plumber *trust *me", "I decided to stop *pitching and", "to design the website *myself.", "With the plumber's name", "and phone number", "right at the *top.", "And here's what it taught me.", "The *design and upfront", "value started the", "conversation for me", "but I still needed that", "*one *call to get a final *yes.", "And I guess", "the same goes for you.", "That *estimate that you gave", "to your customer is", "gonna open the doors", "for you but you still have", "to give them a *follow-up *call", "in order to close the *job."];
 const CUTS = [0.9, 3.8, 6.4333, 16.4667]; // footage cuts on his face (cut3/edl3.json); 12.33, 14.17, 14.9 fall under the canvas (audio-only)
-const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, T_BACK, S4, S6, S7, S8, S10].sort((x, y) => x - y) });
+// v6: caption cuts = only the cuts the viewer sees (3.8 s and T_BACK sit under the design hold; S6 = canvas -> face right before "And")
+const CHUNKS = specChunks(W, SPEC, { cuts: [0.9, 6.4333, 16.4667, S4, S7, S8, S10].sort((x, y) => x - y) });
 const T_ONE = on("one");
 const CAP_HIDE: [number, number][] = [[on("agency"), S4], [T_ONE, S9], [S10, END + 1]];
 const capTheme = (t: number): "dark" | "light" => ((t >= T_CARD_END && t < T_BACK) || (t >= S4 && t < S6) || (t >= S7 && t < S8) ? "light" : "dark");
@@ -361,7 +362,7 @@ export const R11v4: React.FC = () => {
       {(t >= S4 && t < S6) || (t >= S7 && t < S8) ? <Canvas /> : null}
       {t >= T_ONE && t < S9 ? <OneCall /> : null}
       {t >= S10 ? <Story /> : null}
-      <WrapCaptions W={W} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} theme={capTheme} hide={CAP_HIDE} x0={165} x1={915} maxLines={1} />
+      <WrapCaptions W={W} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} theme={capTheme} hide={CAP_HIDE} x0={160} x1={900} maxLines={1} />
       <Audio src={staticFile("e32/r11/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx32/r11/v4" />
     </AbsoluteFill>

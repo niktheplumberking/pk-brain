@@ -46,7 +46,7 @@ const CAM = "e32/r19/cam.mp4";
 const F = (f: number) => f / FPS;
 // footage cuts of the v4 re-cut (frames): 76, 126, 230 (4 silent frames trimmed after it), 274, 372, 476, 579, 650, 704, 758 (821 = last voice frame)
 const CJ = F(76), C1 = F(126), C3 = F(476), C4 = F(579), C5 = F(650), C6 = F(758);
-export const R19V6_FRAMES = 875; // v7: 29.17 s: "homepage." ends 27.35, then the three cards hold 1.6 s on their own (review 7 Dec)
+export const R19V6_FRAMES = 825; // v8: 27.5 s: "homepage." ends 27.35 + 0.15 s (the cards land on "ones on your homepage", no dead air)
 const END = R19V6_FRAMES / FPS;
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
 const idx = (w: string, from = 0) => { const k = W.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
@@ -62,10 +62,11 @@ const SHOTS: Shot[] = [
 ];
 
 // ---------------------------------------------------------------- captions: word by word, one fixed y, every scene
-const CAP_Y = 1525, CAP_SIZE = 50; // v7 (review 7 Dec): ONE line at 50 px, y ~1497-1553: below his hand + lav mic (y ~1200-1460), above the IG overlay (> 1580); x 190-890
-const SPEC = ["Every plumber needs", "these *three *reviews", "on their *Google,", "and no, not", "just any reviews.", "Because the next homeowner", "is looking for their *town", "and their *issue.", "The first one names your *town,", "the second one names", "a *job you've done,", "like a water heater repair,", "and the third one is the one", "that most of the plumbers", "completely *forget.", "It's a review with a *photo", "of the finished job,", "just like one right here.", "So next time you", "ask for a *customer *review,", "make sure that you", "ask for the *town,", "for the *job,", "and for the *photo.", "And then just put the best", "ones on your *homepage."];
+const CAP_Y = 1525, CAP_SIZE = 54; // v8: ONE line at 54 px (50 px was too small), y ~1497-1553: below his hand + lav mic (y ~1200-1460), above the IG overlay (> 1580); x 190-890
+const SPEC = ["Every plumber needs", "these *three *reviews", "on their *Google,", "and no, not just any reviews.", "Because the next homeowner", "is looking for their *town", "and their *issue.", "The first one names", "your *town, the second one", "names a *job you've done,", "like a water heater repair,", "and the third one is the one", "that most of the plumbers", "completely *forget.", "It's a review with a *photo", "of the finished job,", "just like one right here.", "So next time you ask", "for a *customer *review,", "make sure that you ask", "for the *town, for the *job,", "and for the *photo.", "And then just put the best", "ones on your *homepage."];
 const CUTS = [76, 126, 230, 274, 372, 476, 579, 650, 704, 758].map(F); // footage cuts of the v4 re-cut
-const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, 27.4] });
+// v8: caption cuts = only the footage cuts the viewer sees (the others sit under the canvases)
+const CHUNKS = specChunks(W, SPEC, { cuts: [76, 126, 476, 579, 650].map(F) });
 const capTheme = (t: number): "dark" | "light" => (t >= C1 && t < C3 ? "light" : "dark");
 
 // ---------------------------------------------------------------- emphasis: pink underline that draws, text turns pink
@@ -298,9 +299,8 @@ const STACK = [{ x: 80, y: 236 }, { x: 352, y: 512 }, { x: 80, y: 788 }], SK = 0
 const PANEL = { x: 70, y: 300, w: 940, h: 900 };
 // v7 (independent review, 7 Dec): the ending is simpler and slower. On "And then just put the best ones on your homepage" the real
 // homepage hero sits still (no fast scroll, captions below it); after "homepage." the page leaves and the three review cards land
-// LARGE on their own (no site heading behind them) and hold T_HOLD s with the captions off (one block).
-const T_FINAL = 27.4; // "homepage." ends 27.35
-const T_HOLD = 1.6;
+// LARGE on their own (no site heading behind them), captions off (one block). v8: they land on "ones" (26.3 s), the reel ends 0.15 s after "homepage."
+const T_FINAL = 26.3; // v8: on("ones") - the three cards land while he says "ones on your homepage" (captions off: the cards are their own block)
 const BIG = { s: 0.94, x: 58, ys: [150, 520, 890] }; // 900-wide cards at 0.94 = 846 px, x 58-904
 const Canvas2: React.FC = () => {
   const t = useT();
