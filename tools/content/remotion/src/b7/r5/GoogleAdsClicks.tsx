@@ -17,6 +17,7 @@ import {
 import { GResult, GoogleResults, SearchTermsReport, Tap, TermRow } from "../../pk31/ui31";
 import { HouseCaptions } from "../../house/Captions";
 import { specChunks } from "../../house/chunks";
+import { HouseCaptions2 } from "../../house/Captions2";
 /** moves a canvas' content up / down and scales it (origin: top centre), so the caption line (y 1350) stays clear */
 const Fit: React.FC<{ dy: number; k?: number; children: React.ReactNode; push?: [number, number, number] }> = ({ dy, k = 1, children, push }) => {
   const t = useT();
@@ -68,7 +69,7 @@ const SPEC = [
   "Only pay for", "the leads", "and not for", "the lessons.",
 ];
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
-const CHUNKS = specChunks(W, SPEC, { cuts: [C0, CLICKS_A, CLICKS_B, RESULTS_A, C3, REPORT_A, C5, NEG_A, C6, C7, at("boom!") - 0.03], mergeChars: 24, minDur: 0.8 });
+const CHUNKS = specChunks(W, SPEC, { cuts: [C0, CLICKS_A, CLICKS_B, RESULTS_A, C3, REPORT_A, C5, NEG_A, C6, C7, at("boom!") - 0.03], mergeChars: 24, lineChars: 22, minDur: 0.8, oneLineIn: [[C0, CLICKS_A], [C3, REPORT_A], [C7, END]] }); // face shots where the notebook, his hands or the lav mic sit at line-2 height
 const LIGHT: [number, number][] = [[CLICKS_A, CLICKS_B], [RESULTS_A, C3], [REPORT_A, C5], [NEG_A, C6], [C6, C7]];
 const theme = (t: number) => (LIGHT.some(([a, b]) => t >= a && t < b) ? "light" : "dark") as "light" | "dark";
 // one attention block: the counters, the typed query and the "Click charged" card carry the words there
@@ -237,7 +238,7 @@ export const GoogleAdsClicks: React.FC = () => {
       <Scene a={REPORT_A} b={C5}><ReportScene /></Scene>
       <Scene a={NEG_A} b={C6}><NegScene /></Scene>
       <Scene a={C6} b={C7}><StopScene /></Scene>
-      <HouseCaptions W={W} chunks={CHUNKS} y={CAP_Y} theme={theme} hide={HIDE} size={60} />
+      <HouseCaptions2 W={W} chunks={CHUNKS} y={CAP_Y} theme={theme} hide={HIDE} size={60} />
       {/* voice: untouched except the APPROVED light EQ on the hook clip 0-3.40 s (Nick, 30 Nov 07:26 UTC), see the r5 plan */}
       <Audio src={staticFile("e31/r5/voice_hookeq_j.wav")} />
       <SfxTrack rows={SFX} dir="sfx33/r5" />
@@ -245,4 +246,4 @@ export const GoogleAdsClicks: React.FC = () => {
   );
 };
 
-export const GA_TIMELINE = { C0, C1, C2, C3, C4, C5, C6, C7, END, CLICKS_A, RESULTS_A, REPORT_A, NEG_A, SHOW, HIDE, CHUNKS: CHUNKS.map((c) => ({ a: +c.a.toFixed(3), b: +c.b.toFixed(3), text: c.text })) };
+export const GA_TIMELINE = { C0, C1, C2, C3, C4, C5, C6, C7, END, CLICKS_A, RESULTS_A, REPORT_A, NEG_A, SHOW, HIDE, CHUNKS: CHUNKS.map((c) => ({ a: +c.a.toFixed(3), b: +c.b.toFixed(3), text: c.text, br: c.br })) };

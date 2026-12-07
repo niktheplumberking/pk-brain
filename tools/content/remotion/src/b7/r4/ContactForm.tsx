@@ -20,6 +20,7 @@ import {
 import { CallBig, ContactForm, Field, IgComments, PhoneShell, Tap } from "../../pk31/ui31";
 import { HouseCaptions } from "../../house/Captions";
 import { specChunks } from "../../house/chunks";
+import { HouseCaptions2 } from "../../house/Captions2";
 /** moves a canvas' content up / down and scales it (origin: top centre), so the caption line (y 1350) stays clear */
 const Fit: React.FC<{ dy: number; k?: number; children: React.ReactNode; push?: [number, number, number] }> = ({ dy, k = 1, children, push }) => {
   const t = useT();
@@ -77,11 +78,11 @@ const SPEC = [
   "because you're gonna", "call the customer", "anyways, right?",
   "Fewer boxes", "simply means", "more work",
   "because short", "contact forms", "always get filled.",
-  "And if you", "comment the word", "*SITE,", "I'll check your", "website and your", "contact form.",
+  "And if you", "comment the word", "*SITE, |", "I'll check your", "website and your", "contact form.",
 ];
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
 const CUTS = [FORM_A, C0, SINK_A, PHONE_A, C1, C2, C3, C4, C5, C6, CALL_A, C7, SHORT_A, C9];
-const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, END], mergeChars: 24, minDur: 0.8 });
+const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, END], mergeChars: 24, lineChars: 22, minDur: 0.8, oneLineIn: [[C2, C3], [C4, C5], [C7, SHORT_A]] }); // face shots where his hands sit at line-2 height
 const LIGHT: [number, number][] = [[FORM_A, C0], [C1, C2], [C3, C4], [C5, C6], [CALL_A, C7], [SHORT_A, C9], [C9, 99]];
 const theme = (t: number) => (LIGHT.some(([a, b]) => t >= a && t < b) ? "light" : "dark") as "light" | "dark";
 const HIDE: [number, number][] = [[PHONE_A, C1]]; // the "14 boxes!" note + phone tell the point (one attention block)
@@ -333,11 +334,11 @@ export const ContactFormReel: React.FC = () => {
       <Scene a={CALL_A} b={C7}><CallScene /></Scene>
       <Scene a={SHORT_A} b={C9}><ShortForm /></Scene>
       <Scene a={C9} b={END}><CtaScene /></Scene>
-      <HouseCaptions W={W} chunks={CHUNKS} y={CAP_Y} theme={theme} hide={HIDE} size={60} />
+      <HouseCaptions2 W={W} chunks={CHUNKS} y={CAP_Y} theme={theme} hide={HIDE} size={60} />
       <Audio src={staticFile("e31/r4/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx33/r4" />{/* final pass: library sounds only, no gain-envelope rows (EnvSfx had none left) */}
     </AbsoluteFill>
   );
 };
 
-export const CF_TIMELINE = { C0, C1, C2, C3, C4, C5, C6, C7, C9, END, FORM_A, SINK_A, PHONE_A, CALL_A, SHORT_A, SHOW, HIDE, CHUNKS: CHUNKS.map((c) => ({ a: +c.a.toFixed(3), b: +c.b.toFixed(3), text: c.text })) };
+export const CF_TIMELINE = { C0, C1, C2, C3, C4, C5, C6, C7, C9, END, FORM_A, SINK_A, PHONE_A, CALL_A, SHORT_A, SHOW, HIDE, CHUNKS: CHUNKS.map((c) => ({ a: +c.a.toFixed(3), b: +c.b.toFixed(3), text: c.text, br: c.br })) };

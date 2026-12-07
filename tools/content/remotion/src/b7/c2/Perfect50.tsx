@@ -17,6 +17,7 @@ import { CANVAS as CANVAS_BG, CHARCOAL, FONT, FPS, Glass, Move, PINK, Pin, StarR
 import { SfxTrack } from "../../pk31/lib31";
 import { HouseCaptions, HChunk } from "../../house/Captions";
 import { specChunks } from "../../house/chunks";
+import { HouseCaptions2 } from "../../house/Captions2";
 
 export const P50_FRAMES = 984; // 32.80 s: ends 0.13 s after "job." decays (same tail as the approved v3 end cut)
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
@@ -58,12 +59,12 @@ const camAt = (t: number) => {
 
 const SPEC = [
   "Flash news.", "Five stars", "can cost you *jobs now.", "A research center", "proved that", "customers are more likely",
-  "to call plumbers", "who have ratings", "between *4.2", "and *4.5 stars", "over the ones", "that have *five stars.",
+  "to call plumbers", "who have ratings", "between *4.2", "and *4.5 +stars |", "over the ones", "that have *five stars.",
   "But", "the reason", "is very simple.", "Believe it or not,", "a *perfect score", "looks too good", "to be true.",
   "So what does", "this actually mean", "for your *Google profile?", "First of all,", "do not *panic", "over one bad review.",
   "And second of all,", "*never ever", "buy *fake reviews", "just to cover it up.",
   "Real reviews with a few", "honest, prepared ones",
-  "make the business", "feel more *natural.", "And *natural", "wins you the *job.",
+  "make the business", "feel more *natural. |", "And *natural", "wins you the *job.",
 ];
 const CAP_Y = 300;
 
@@ -204,7 +205,7 @@ const CanvasCard: React.FC = () => {
 
 // one attention block: captions hide while a text graphic tells the point
 const HIDE: [number, number][] = [[0, 0.5667], [BUT[0], at("the", idx("But"))], PERFECT, PROFILE, RULES, CANVAS]; // "But" is carried by the card
-const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, BUT[1], 0.5667, PERFECT[0], PERFECT[1], PROFILE[0], PROFILE[1], RULES[0], CANVAS[1]], mergeChars: 28, minDur: 0.8 }); // top line: no IG buttons up here
+const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, BUT[1], 0.5667, PERFECT[0], PERFECT[1], PROFILE[0], PROFILE[1], RULES[0], CANVAS[1]], mergeChars: 28, lineChars: 26, minDur: 0.8 }); // top line: no IG buttons up here
 
 export const Perfect50: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
@@ -215,10 +216,10 @@ export const Perfect50: React.FC = () => (
     <ProfileCard />
     <Rules />
     <CanvasCard />
-    <HouseCaptions W={W} chunks={CHUNKS} y={CAP_Y} theme="dark" hide={HIDE} size={62} x0={90} x1={990} />
+    <HouseCaptions2 W={W} chunks={CHUNKS} y={CAP_Y} theme="dark" hide={HIDE} size={62} x0={90} x1={990} />
     <Audio src={staticFile("e29/c2voice_p50.wav")} />
     <SfxTrack rows={SFX} dir="sfx33/c2" />
   </AbsoluteFill>
 );
 
-export const P50_TIMELINE = { CUTS, CANVAS, BUT, PERFECT, PROFILE, RULES, HIDE, CHUNKS: CHUNKS.map((c) => ({ a: +c.a.toFixed(3), b: +c.b.toFixed(3), text: c.text })) };
+export const P50_TIMELINE = { CUTS, CANVAS, BUT, PERFECT, PROFILE, RULES, HIDE, CHUNKS: CHUNKS.map((c) => ({ a: +c.a.toFixed(3), b: +c.b.toFixed(3), text: c.text, br: c.br })) };
