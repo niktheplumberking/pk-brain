@@ -14,21 +14,26 @@
 // a 4K medium crop with his hands and the monitor in view; the final board reads as a plan sketch (dashed boxes, "how I'd lay it out").
 // v4 (5 Dec, review): title clip ends on its last full "JOIN OUR CREW" frame (held 0.45 s under the card drift, no slip back to
 // "CI"); pink pill starts with the photo (2.43 s on screen); new Epidemic bed (bossa piano, r26 keeps eedee402); soft whoosh on the title card landing.
+// v5 (7 Dec, Nick's review): no monitor crops for titles: "Join our crew" is typed in brand type (Urbanist) on a clean card;
+// footage re-cut so every B-roll shot change lands BETWEEN sentences (one shot per sentence, 4K medium crops re-made from raw);
+// the 0.85 s dead pause after "build it." trimmed to 0.3 s (voice v5, later words -0.55 s); music bed removed; house captions
+// (HouseCaptions, one y); one attention block: captions hidden while the title card, the page board and the quote card show;
+// the final plan board dropped (it would have to cut mid-sentence and sit under captions); house sfx (fresh downloads, v5/).
 // Signature (this reel only): the careers page assembled section by section from those real pieces.
 import React from "react";
 import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile } from "remotion";
-import { WORDS } from "./words";
-import { SFX, MUSIC } from "./sfx";
+import { WORDS } from "./words_v5";
+import { SFX } from "./sfx_v5";
+import { HouseCaptions, HChunk } from "../../house/Captions";
 import { Cam, FONT, FPS, HAND, Scene, Shot, SfxTrack, easeInOut, lerp, sp, useT } from "../../pk31/lib31";
 import { BrandDark, CHARCOAL, PINK } from "../../pk31/brand31";
-import { EnvSfx } from "../../pk31/ui31";
 
-const CAM = "e32/r25/cam.mp4";
-// cuts of cam.mp4 (frames 0 85 162 228 303 381 558 609 767 831 894), see edl.json
+const CAM = "e32/r25/v5/cam.mp4";
+// v5 cuts of cam.mp4 (frames 0 130 303 367 528 593 751 878), every one in a pause between sentences:
+// A wide raw 214.0 | B 4K medium raw 228.0 | C wide raw 296.0 (push) | board | E 4K medium raw 312.5 | F 4K medium raw 298.6 | G wide raw 318.0
 const F = (f: number) => f / FPS;
-const C_TITLE = F(85), C_WIDE2 = F(162), C_HEAD = F(228), C_PUSH = F(303), C_BOARD = F(381), C_HEAD2 = F(558), C_QUOTE = F(609),
-  C_WIDE3 = F(767), C_FINAL = F(831);
-export const R25_FRAMES = 894; // 29.80 s: "apply." decays by ~29.66 (energy), ends 0.14 s after it
+const C_TITLE = 2.8, C_B = F(130), C_PUSH = F(303), C_BOARD = F(367), C_E = F(528), C_QUOTE = F(593), C_G = F(751);
+export const R25_FRAMES = 878; // 29.27 s: "apply." decays by ~29.11, ends ~0.15 s after it
 const END = R25_FRAMES / FPS;
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
 const idx = (w: string, from = 0) => { const k = W.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
@@ -38,66 +43,45 @@ const on = (w: string, from = 0) => at(w, from) - 0.03;
 // ---------------------------------------------------------------- camera (B-roll, not face shots: gentle moves only)
 // wide shot: monitor centre ~ (270, 1240), his head top ~ y 820; captions sit in the sky above his head
 const SHOTS: Shot[] = [
-  { a: 0, b: C_TITLE, z: 1.0, x: 540, y: 960, push: { at: 0, d: C_TITLE, z: 1.05, why: "slow move in from frame 1 on the hook" } },
-  { a: C_TITLE, b: C_WIDE2, z: 1.0, x: 540, y: 960 },
-  { a: C_WIDE2, b: C_HEAD, z: 1.04, x: 560, y: 960 },
-  { a: C_HEAD, b: C_PUSH, z: 1.0, x: 540, y: 960, push: { at: C_HEAD, d: C_PUSH - C_HEAD, z: 1.05, why: "slow drift on the 4K medium crop (hands + monitor)" } },
+  { a: 0, b: C_B, z: 1.0, x: 540, y: 960, push: { at: 0, d: C_B, z: 1.05, why: "slow move in from frame 1 on the hook" } },
+  { a: C_B, b: C_PUSH, z: 1.0, x: 540, y: 960, push: { at: C_B, d: C_PUSH - C_B, z: 1.06, why: "slow drift on the 4K medium crop (hands + monitor) for the whole sentence" } },
   { a: C_PUSH, b: C_BOARD, z: 1.0, x: 540, y: 960, push: { at: C_PUSH, d: C_BOARD - C_PUSH, z: 1.12, why: "'here's the page': the camera moves toward his screen" } },
-  { a: C_BOARD, b: C_HEAD2, z: 1.0, x: 540, y: 960 },
-  { a: C_HEAD2, b: C_QUOTE, z: 1.0, x: 540, y: 960, push: { at: C_HEAD2, d: C_QUOTE - C_HEAD2, z: 1.05, why: "'my favorite part': slow move in" } },
-  { a: C_QUOTE, b: C_WIDE3, z: 1.0, x: 540, y: 960, push: { at: C_QUOTE, d: C_WIDE3 - C_QUOTE, z: 1.08, why: "the tech's line: slow push on him at the keyboard (no still frames)" } },
-  { a: C_WIDE3, b: END + 1, z: 1.04, x: 520, y: 960 },
+  { a: C_BOARD, b: C_E, z: 1.0, x: 540, y: 960 },
+  { a: C_E, b: C_QUOTE, z: 1.0, x: 540, y: 960, push: { at: C_E, d: C_QUOTE - C_E, z: 1.05, why: "'my favorite part': slow move in" } },
+  { a: C_QUOTE, b: C_G, z: 1.0, x: 540, y: 960, push: { at: C_QUOTE, d: C_G - C_QUOTE, z: 1.08, why: "the tech's line: slow push on him at the keyboard" } },
+  { a: C_G, b: END + 1, z: 1.0, x: 540, y: 960, push: { at: C_G, d: END - C_G, z: 1.05, why: "payoff: slow move in to the end" } },
 ];
 // the push in S4 aims at the screen (bottom-left): shift the focus point while zooming, frame always filled
 const pushShot = (t: number): Shot => {
   const z = lerp(t, C_PUSH, C_BOARD, 1.0, 1.12, easeInOut);
   return { a: C_PUSH, b: C_BOARD, z, x: Math.max(540 / z, 540 - (540 - 540 / 1.12) * ((z - 1) / 0.12)), y: Math.min(1920 - 960 / z, 960 + (1920 - 960 / 1.12 - 960) * ((z - 1) / 0.12)) };
 };
-const boardAt = (t: number) => (t >= C_BOARD && t < C_HEAD2) || t >= C_FINAL;
-const cardAt = (t: number) => t >= C_TITLE && t < C_WIDE2;
+const boardAt = (t: number) => t >= C_BOARD && t < C_E;
+const cardAt = (t: number) => t >= C_TITLE && t < C_B;
 
-// ---------------------------------------------------------------- captions: word by word, ONE y in the sky above his head
-const CAP_Y = 520, CAP_SIZE = 80, CAP_L = 160, CAP_W = 730; // x 160-890 (IG buttons x > 900); head top >= ~640 at the push's end
+// ---------------------------------------------------------------- captions: house component, ONE y in the sky above his head
+const CAP_Y = 520; // x 160-900; his head top >= ~640 in every shot
 const SPEC = ["A lot of plumber", "websites forget", "to add this one page,", "which is *careers *page.",
-  "And honestly,", "finding good", "technicians is one", "of the *hardest parts", "of running a plumbing", "company right now.",
+  "And honestly,", "finding good technicians", "is one of the *hardest", "parts of running", "a plumbing company", "right now.",
   "So here's the page", "and how I would build it.", "First I would", "put the *pay *range", "right on top,", "next to a *photo",
-  "of the *truck they'd", "actually drive.", "And then comes", "my *favorite *part.", "I add a short", "line from a *technician",
-  "who already works there", "about *why he *stays.", "Because good technicians", "*Google you too,", "so give them a", "*real *reason to apply."];
-type Cap = { a: number; b: number; words: { i: number; key: boolean }[]; len: number };
-const CAPS: Cap[] = (() => {
+  "of the *truck they'd", "actually drive.", "And then comes my", "*favorite *part.", "I add a short", "line from a *technician",
+  "who already works there", "about *why he *stays.", "Because good technicians", "*Google you too,", "so give them a *real", "*reason to apply."];
+const CHUNKS: HChunk[] = (() => {
   let i = 0;
-  const cs = SPEC.map((line) => ({ a: 0, b: 0, len: line.replace(/\*/g, "").length, words: line.split(" ").map((tok) => {
+  const cs = SPEC.map((line) => ({ a: 0, b: 0, text: line.replace(/\*/g, ""), words: line.split(" ").map((tok) => {
     const c = tok.replace(/^\*/, ""); if (W[i].w !== c) throw new Error(`caption mismatch ${c} vs ${W[i].w}`);
     return { i: i++, key: tok.startsWith("*") };
   }) }));
   if (i !== W.length) throw new Error("captions do not cover every word");
-  cs.forEach((c, k) => { const s = W[c.words[0].i].s; c.a = k === 0 ? 0 : Math.min(s, Math.max(W[cs[k - 1].words.slice(-1)[0].i].e + 0.03, s - 0.3)); });
-  cs.forEach((c, k) => { c.b = k + 1 < cs.length ? cs[k + 1].a : END; });
+  cs.forEach((c, k) => { c.a = k === 0 ? 0 : W[c.words[0].i].s - 0.03; });
+  cs.forEach((c, k) => { const last = W[c.words[c.words.length - 1].i]; c.b = k + 1 < cs.length ? Math.min(cs[k + 1].a, last.e + 0.6) : END; });
   return cs;
 })();
+// one attention block: no captions while a text graphic tells the point
+const HIDE: [number, number][] = [[C_TITLE, C_B], [C_BOARD, C_E], [on("short"), C_G]];
 const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
 }).join(", ");
-const Captions: React.FC = () => {
-  const t = useT();
-  const c = CAPS.find((x) => t >= x.a && t < x.b);
-  if (!c) return null;
-  const fs = Math.min(CAP_SIZE, Math.floor(1420 / c.len)); // one line always (long chunks set a little smaller)
-  return (
-    <div style={{ position: "absolute", left: CAP_L, width: CAP_W, top: CAP_Y, transform: "translateY(-50%)", display: "flex", flexWrap: "nowrap",
-      justifyContent: "center", fontFamily: FONT, fontWeight: 800, fontSize: fs, letterSpacing: -1.4, lineHeight: 1.08, whiteSpace: "nowrap" }}>
-      {c.words.map((w) => {
-        const s = W[w.i].s - 0.03;
-        const p = sp(t, s, { damping: 14, stiffness: 320, mass: 0.45 });
-        return (
-          <span key={w.i} style={{ margin: `0 ${fs * 0.12}px`, color: w.key ? PINK : "#FFFFFF", opacity: t < s ? 0 : Math.min(1, p * 2.5),
-            display: "inline-block", transform: `translateY(${(1 - p) * 14}px) scale(${0.86 + 0.14 * p})`,
-            textShadow: `${ring(w.key ? 4 : 3.5, w.key ? "#FFFFFF" : CHARCOAL)}, 0 6px 16px rgba(0,0,0,.45)` }}>{W[w.i].w}</span>
-        );
-      })}
-    </div>
-  );
-};
 
 // ---------------------------------------------------------------- pieces
 const handText: React.CSSProperties = { fontFamily: HAND, fontWeight: 700, color: PINK, textShadow: `${ring(3, "#FFFFFF")}, 0 10px 30px rgba(0,0,0,.45)` };
@@ -134,30 +118,41 @@ const CamLayer: React.FC = () => {
   );
 };
 
-// S2 "this one page, which is careers page": the real title being typed in Figma, lifted off his monitor (nav bar cropped off)
+// S1 "this one page, which is careers page": the page's title, typed by us in brand type (Nick 7 Dec: never crop it off the monitor)
+const TypedTitle: React.FC<{ a: number; size: number; stagger?: number }> = ({ a, size, stagger = 0.08 }) => {
+  const t = useT();
+  const words = [["Join", "#FFFFFF"], ["our", "#FFFFFF"], ["crew", PINK]] as const;
+  return (
+    <div style={{ display: "flex", justifyContent: "center", gap: size * 0.24, fontFamily: FONT, fontWeight: 800, fontSize: size, letterSpacing: -size * 0.035, lineHeight: 1 }}>
+      {words.map(([w, col], k) => {
+        const p = sp(t, a + k * stagger, { damping: 14, stiffness: 230, mass: 0.5 });
+        return <span key={w} style={{ color: col, display: "inline-block", opacity: Math.min(1, p * 2.5), transform: `translateY(${(1 - p) * size * 0.35}px)`,
+          textShadow: "0 10px 40px rgba(0,0,0,.45)" }}>{w}</span>;
+      })}
+    </div>
+  );
+};
+const Pill: React.FC<{ a: number; text: string; size?: number }> = ({ a, text, size = 40 }) => {
+  const t = useT(); const p = sp(t, a, { damping: 13, stiffness: 240, mass: 0.5 });
+  return (
+    <div style={{ display: "flex", justifyContent: "center" }}>
+      <div style={{ padding: `${size * 0.22}px ${size * 0.6}px`, borderRadius: 999, background: PINK, color: "#FFFFFF", fontFamily: FONT, fontWeight: 800, fontSize: size,
+        letterSpacing: size * 0.12, opacity: t < a ? 0 : Math.min(1, p * 2), transform: `scale(${0.8 + 0.2 * p})`, boxShadow: "0 12px 30px rgba(0,0,0,.4)" }}>{text}</div>
+    </div>
+  );
+};
 const TitleInsert: React.FC = () => {
   const t = useT();
-  const p = sp(t, C_TITLE - 0.03, { damping: 15, stiffness: 210, mass: 0.55 });
-  const tC = on("careers");
-  const lab = sp(t, tC, { damping: 13, stiffness: 240, mass: 0.5 });
-  const x = 60 + (1 - p) * -200, y = 760 + (1 - p) * 420, s = (0.45 + 0.55 * p) * lerp(t, C_TITLE, C_WIDE2, 1.0, 1.03, easeInOut);
+  const drift = lerp(t, C_TITLE, C_B, 1.0, 1.03, easeInOut);
   return (
-    <>
-      <div style={{ position: "absolute", left: x, top: y, transform: `scale(${s})`, transformOrigin: "0% 100%", opacity: Math.min(1, p * 3) }}>
-        <Card x={0} y={0} w={960} h={226} glow={t >= tC ? Math.min(1, lab) * 0.8 : 0}>
-          <Sequence from={Math.round(C_TITLE * FPS)} layout="none">
-            <OffthreadVideo src={staticFile("e32/r25/c_title.mp4")} muted style={{ width: 960, display: "block", marginTop: -30 }} />
-          </Sequence>
-        </Card>
-      </div>
-      <div style={{ position: "absolute", left: 120, width: 840, top: 1060, textAlign: "center", fontSize: 120, lineHeight: 1, ...handText,
-        opacity: t < tC ? 0 : Math.min(1, lab * 2), transform: `translateY(${(1 - lab) * 26}px) rotate(-3deg)` }}>the careers page</div>
-    </>
+    <AbsoluteFill style={{ transform: `scale(${drift})` }}>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 700 }}><Pill a={C_TITLE} text="CAREERS PAGE" size={42} /></div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 820 }}><TypedTitle a={C_TITLE + 0.08} size={160} /></div>
+    </AbsoluteFill>
   );
 };
 
 // S5 board 1: the page starts to come together (real title -> pay range note -> real truck photo)
-const TITLE_W = 900, TITLE_H = 167; // title_still.png is 1000x185 (site nav bar cropped off: logo/phone)
 const TRUCK_W = 820, TRUCK_H = Math.round(820 * 951 / 1440);
 const Board1: React.FC = () => {
   const t = useT();
@@ -166,12 +161,12 @@ const Board1: React.FC = () => {
   const pay = sp(t, tPay, { damping: 13, stiffness: 240, mass: 0.5 });
   const ph = sp(t, tPhoto, { damping: 15, stiffness: 190, mass: 0.6 });
   const tr = sp(t, tPhoto, { damping: 13, stiffness: 240, mass: 0.5 });
-  const zoom = lerp(t, C_BOARD, C_HEAD2, 1.0, 1.03, easeInOut);
+  const zoom = lerp(t, C_BOARD, C_E, 1.0, 1.03, easeInOut);
   return (
     <BrandDark>
       <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: "50% 45%" }}>
-        <div style={{ position: "absolute", left: 90, top: 640, opacity: Math.min(1, a0 * 2), transform: `translateY(${(1 - a0) * 60}px) scale(${0.94 + 0.06 * a0})` }}>
-          <Card x={0} y={0} w={TITLE_W} h={TITLE_H}><Img src={staticFile("e32/r25/title_still.png")} style={{ width: TITLE_W, display: "block" }} /></Card>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 660, opacity: Math.min(1, a0 * 2), transform: `translateY(${(1 - a0) * 60}px)` }}>
+          <TypedTitle a={C_BOARD - 0.03} size={124} stagger={0.06} />
         </div>
         {/* pay range: a handwritten note pointing at the top of the page (it was not on his screen yet, so no fake UI line) */}
         <Arrow a={tPay + 0.1} x={150} y={800} w={140} h={130} d="M 110 120 C 60 100, 30 60, 40 10 M 18 38 L 40 8 L 66 34" len={260} />
@@ -199,7 +194,7 @@ const QuoteOver: React.FC = () => {
   const p = sp(t, a, { damping: 14, stiffness: 220, mass: 0.5 });
   const tWhy = on("why");
   const u = t < tWhy ? 0 : lerp(t, tWhy, tWhy + 0.35, 0, 1);
-  const drift = lerp(t, a, C_WIDE3, 1.0, 1.03, easeInOut);
+  const drift = lerp(t, a, C_G, 1.0, 1.03, easeInOut);
   return (
     <div style={{ position: "absolute", left: 50, width: 760, top: 630, padding: "26px 34px", borderRadius: 28, background: "rgba(20,20,20,.80)",
       boxShadow: "0 24px 60px rgba(0,0,0,.45)", opacity: Math.min(1, p * 2), transform: `translateY(${(1 - p) * 30}px) scale(${drift})`, transformOrigin: "0 0",
@@ -212,63 +207,16 @@ const QuoteOver: React.FC = () => {
   );
 };
 
-// S9 the plan: a sketch of how he'd lay the page out, built from the real pieces (dashed boxes, handwritten labels, no site chrome)
-const DASH = "4px dashed rgba(255,255,255,.75)";
-const Board2: React.FC = () => {
-  const t = useT();
-  const tReal = on("real");
-  const DONE = END - 0.2; // all motion settles before the last frames
-  const k = sp(t, C_FINAL - 0.03, { damping: 16, stiffness: 220, mass: 0.6 });
-  const k2 = sp(t, C_FINAL + 0.15, { damping: 16, stiffness: 220, mass: 0.6 });
-  const k3 = sp(t, C_FINAL + 0.3, { damping: 16, stiffness: 220, mass: 0.6 });
-  const g = t < tReal ? 0 : lerp(t, tReal, Math.min(tReal + 0.4, DONE), 0, 1);
-  const zoom = lerp(t, C_FINAL, DONE, 1.0, 1.025, easeInOut);
-  const X = 70, Y = 730, Wd = 940;
-  return (
-    <BrandDark>
-      <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: "50% 50%" }}>
-        <div style={{ position: "absolute", left: X, width: Wd, top: 616, textAlign: "center", fontSize: 92, lineHeight: 1, ...handText, opacity: Math.min(1, k * 2),
-          transform: `rotate(-2deg) translateY(${(1 - k) * 20}px)` }}>how I'd lay it out</div>
-        {/* outer sketch frame */}
-        <div style={{ position: "absolute", left: X, top: Y, width: Wd, height: 700, borderRadius: 30, border: DASH, opacity: Math.min(1, k * 2),
-          boxShadow: `0 0 0 ${10 * g}px rgba(255,61,139,${0.9 * g}), 0 0 ${120 * g}px rgba(255,61,139,${0.6 * g})` }} />
-        {/* real title (from his screen) */}
-        <div style={{ position: "absolute", left: X + 30, top: Y + 30, opacity: Math.min(1, k * 2), transform: `translateY(${(1 - k) * 40}px)` }}>
-          <Img src={staticFile("e32/r25/title_still.png")} style={{ width: Wd - 60, display: "block", borderRadius: 16 }} />
-        </div>
-        {/* pay range: a sketch box (it is a plan, not built yet) */}
-        <div style={{ position: "absolute", left: X + 30, top: Y + 230, width: 340, height: 250, borderRadius: 20, border: `4px dashed ${PINK}`, display: "flex",
-          flexDirection: "column", alignItems: "center", justifyContent: "center", opacity: Math.min(1, k2 * 2), transform: `scale(${0.9 + 0.1 * k2})` }}>
-          <div style={{ ...handText, fontSize: 80, lineHeight: 1, textShadow: "none" }}>pay range</div>
-          <div style={{ ...handText, fontSize: 54, lineHeight: 1.1, textShadow: "none", color: "#FFFFFF" }}>goes here</div>
-        </div>
-        {/* the real truck photo from his design */}
-        <div style={{ position: "absolute", left: X + 400, top: Y + 230, opacity: Math.min(1, k2 * 2), transform: `translateX(${(1 - k2) * 300}px)` }}>
-          <Img src={staticFile("e32/r25/truck.jpg")} style={{ width: 510, height: 250, objectFit: "cover", display: "block", borderRadius: 18 }} />
-        </div>
-        {/* the line he typed */}
-        <div style={{ position: "absolute", left: X + 30, top: Y + 515, width: Wd - 60, height: 150, borderRadius: 20, border: DASH, padding: "18px 26px", boxSizing: "border-box",
-          fontFamily: FONT, fontWeight: 800, fontSize: 41, lineHeight: 1.12, letterSpacing: -0.8, color: "#FFFFFF",
-          opacity: Math.min(1, k3 * 2), transform: `translateY(${(1 - k3) * 40}px)` }}>
-          <span style={{ color: PINK }}>“</span>I stay because they treat us like family.<span style={{ color: PINK }}>”</span>
-        </div>
-      </AbsoluteFill>
-    </BrandDark>
-  );
-};
-
 export const R25: React.FC = () => (
   <AbsoluteFill style={{ background: CHARCOAL }}>
     <CamLayer />
-    <Scene a={C_TITLE} b={C_WIDE2}><TitleInsert /></Scene>
-    <Scene a={C_BOARD} b={C_HEAD2}><Board1 /></Scene>
-    <Scene a={C_QUOTE} b={C_WIDE3}><QuoteOver /></Scene>
-    <Scene a={C_FINAL} b={END + 1}><Board2 /></Scene>
-    <Captions />
-    <Audio src={staticFile("e32/r25/voice.wav")} />
-    <SfxTrack rows={SFX as any} dir="sfx32/r25" />
-    <EnvSfx rows={MUSIC as any} dir="sfx32/r25" />
+    <Scene a={C_TITLE} b={C_B}><TitleInsert /></Scene>
+    <Scene a={C_BOARD} b={C_E}><Board1 /></Scene>
+    <Scene a={C_QUOTE} b={C_G}><QuoteOver /></Scene>
+    <HouseCaptions W={W} chunks={CHUNKS} y={CAP_Y} theme="dark" size={68} hide={HIDE} />
+    <Audio src={staticFile("e32/r25/v5/voice.wav")} />
+    <SfxTrack rows={SFX as any} dir="sfx32/r25/v5" />
   </AbsoluteFill>
 );
-export const R25_TIMELINE = { C_TITLE, C_WIDE2, C_HEAD, C_PUSH, C_BOARD, C_HEAD2, C_QUOTE, C_WIDE3, C_FINAL, END,
-  CAPS: CAPS.map((c) => ({ a: +c.a.toFixed(2), d: +(c.b - c.a).toFixed(2), text: c.words.map((w) => W[w.i].w).join(" ") })) };
+export const R25_TIMELINE = { C_TITLE, C_B, C_PUSH, C_BOARD, C_E, C_QUOTE, C_G, END,
+  CAPS: CHUNKS.map((c) => ({ a: +c.a.toFixed(2), d: +(c.b - c.a).toFixed(2), text: c.text })) };

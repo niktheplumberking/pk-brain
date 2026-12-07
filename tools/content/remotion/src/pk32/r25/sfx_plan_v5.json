@@ -1,0 +1,6 @@
+[
+ {"t": 2.85, "file": "whoosh_transition.mp3", "under": 10, "why": "full-screen change: the footage blurs back and the typed 'Join our crew' title card comes in"},
+ {"t": 12.25, "file": "whoosh_transition.mp3", "under": 10, "why": "full-screen change to the page board ('First I would...')"},
+ {"t": 15.67, "file": "thump_text.mp3", "under": 10, "dur": 0.55, "why": "the truck photo card lands on 'photo'"},
+ {"t": 20.87, "file": "pop_text.mp3", "under": 10, "why": "the technician quote card pops in on 'short line'"}
+]
