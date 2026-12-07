@@ -21,10 +21,11 @@
 // the final plan board dropped (it would have to cut mid-sentence and sit under captions); house sfx (fresh downloads, v5/).
 // Signature (this reel only): the careers page assembled section by section from those real pieces.
 import React from "react";
-import { AbsoluteFill, Audio, Img, OffthreadVideo, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { WORDS } from "./words_v5";
 import { SFX } from "./sfx_v5";
-import { HouseCaptions, HChunk } from "../../house/Captions";
+import { HChunk } from "../../house/Captions";
+import { Caps2, buildChunks2, chunkStats } from "./Caps2";
 import { Cam, FONT, FPS, HAND, Scene, Shot, SfxTrack, easeInOut, lerp, sp, useT } from "../../pk31/lib31";
 import { BrandDark, CHARCOAL, PINK } from "../../pk31/brand31";
 
@@ -32,6 +33,7 @@ const CAM = "e32/r25/v5/cam.mp4";
 // v5 cuts of cam.mp4 (frames 0 130 303 367 528 593 751 878), every one in a pause between sentences:
 // A wide raw 214.0 | B 4K medium raw 228.0 | C wide raw 296.0 (push) | board | E 4K medium raw 312.5 | F 4K medium raw 298.6 | G wide raw 318.0
 const F = (f: number) => f / FPS;
+const P_B = 5.15, P_G = 27.16; // v6 punch-ins inside a shot, in comma pauses ("honestly, | finding", "too, | so")
 const C_TITLE = 2.8, C_B = F(130), C_PUSH = F(303), C_BOARD = F(367), C_E = F(528), C_QUOTE = F(593), C_G = F(751);
 export const R25_FRAMES = 878; // 29.27 s: "apply." decays by ~29.11, ends ~0.15 s after it
 const END = R25_FRAMES / FPS;
@@ -44,12 +46,14 @@ const on = (w: string, from = 0) => at(w, from) - 0.03;
 // wide shot: monitor centre ~ (270, 1240), his head top ~ y 820; captions sit in the sky above his head
 const SHOTS: Shot[] = [
   { a: 0, b: C_B, z: 1.0, x: 540, y: 960, push: { at: 0, d: C_B, z: 1.05, why: "slow move in from frame 1 on the hook" } },
-  { a: C_B, b: C_PUSH, z: 1.0, x: 540, y: 960, push: { at: C_B, d: C_PUSH - C_B, z: 1.06, why: "slow drift on the 4K medium crop (hands + monitor) for the whole sentence" } },
+  { a: C_B, b: P_B, z: 1.0, x: 540, y: 960, push: { at: C_B, d: P_B - C_B, z: 1.04, why: "slow drift on the 4K medium crop" } },
+  { a: P_B, b: C_PUSH, z: 1.2, x: 600, y: 1100, push: { at: P_B, d: C_PUSH - P_B, z: 1.28, why: "v6: punch-in at the comma pause 'And honestly, | finding good technicians' onto his hands + monitor, then a slow push" } },
   { a: C_PUSH, b: C_BOARD, z: 1.0, x: 540, y: 960, push: { at: C_PUSH, d: C_BOARD - C_PUSH, z: 1.12, why: "'here's the page': the camera moves toward his screen" } },
   { a: C_BOARD, b: C_E, z: 1.0, x: 540, y: 960 },
   { a: C_E, b: C_QUOTE, z: 1.0, x: 540, y: 960, push: { at: C_E, d: C_QUOTE - C_E, z: 1.05, why: "'my favorite part': slow move in" } },
   { a: C_QUOTE, b: C_G, z: 1.0, x: 540, y: 960, push: { at: C_QUOTE, d: C_G - C_QUOTE, z: 1.08, why: "the tech's line: slow push on him at the keyboard" } },
-  { a: C_G, b: END + 1, z: 1.0, x: 540, y: 960, push: { at: C_G, d: END - C_G, z: 1.05, why: "payoff: slow move in to the end" } },
+  { a: C_G, b: P_G, z: 1.0, x: 540, y: 960, push: { at: C_G, d: P_G - C_G, z: 1.04, why: "payoff: slow move in" } },
+  { a: P_G, b: END + 1, z: 1.2, x: 600, y: 1100, push: { at: P_G, d: END - P_G, z: 1.27, why: "v6: punch-in at the comma pause 'Google you too, | so give them' onto his hands + monitor" } },
 ];
 // the push in S4 aims at the screen (bottom-left): shift the focus point while zooming, frame always filled
 const pushShot = (t: number): Shot => {
@@ -66,21 +70,13 @@ const SPEC = ["A lot of plumber", "websites forget", "to add this one page,", "w
   "So here's the page", "and how I would build it.", "First I would", "put the *pay *range", "right on top,", "next to a *photo",
   "of the *truck they'd", "actually drive.", "And then comes my", "*favorite *part.", "I add a short", "line from a *technician",
   "who already works there", "about *why he *stays.", "Because good technicians", "*Google you too,", "so give them a *real", "*reason to apply."];
-const CHUNKS: HChunk[] = (() => {
-  let i = 0;
-  const cs = SPEC.map((line) => ({ a: 0, b: 0, text: line.replace(/\*/g, ""), words: line.split(" ").map((tok) => {
-    const c = tok.replace(/^\*/, ""); if (W[i].w !== c) throw new Error(`caption mismatch ${c} vs ${W[i].w}`);
-    return { i: i++, key: tok.startsWith("*") };
-  }) }));
-  if (i !== W.length) throw new Error("captions do not cover every word");
-  cs.forEach((c, k) => { c.a = k === 0 ? 0 : W[c.words[0].i].s - 0.03; });
-  cs.forEach((c, k) => { const last = W[c.words[c.words.length - 1].i]; c.b = k + 1 < cs.length ? Math.min(cs[k + 1].a, last.e + 0.6) : END; });
-  return cs;
-})();
+// v6 (review 7 Dec): auto chunks >= ~0.8 s, may wrap to 2 lines (Caps2); built after HIDE below
+
 // one attention block: no captions while a text graphic tells the point
 const HIDE: [number, number][] = [[C_TITLE, C_B], [C_BOARD, C_E], [on("short"), C_G]];
 // a chunk that starts inside a hide window ends with it (no leftover flash of an old line when the graphic leaves)
-CHUNKS.forEach((c) => { const h = HIDE.find(([a, b]) => c.a >= a - 0.05 && c.a < b); if (h) c.b = Math.min(c.b, h[1]); });
+const CHUNKS: HChunk[] = buildChunks2(W, END, HIDE, { keys: ["careers", "hardest", "pay", "range", "photo", "truck", "favorite", "technician", "why", "stays.", "Google", "real", "reason"], softChars: 20, maxChars: 32 });
+export const R25_CAPSTATS = chunkStats(CHUNKS);
 
 const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
   const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
@@ -146,11 +142,13 @@ const Pill: React.FC<{ a: number; text: string; size?: number }> = ({ a, text, s
 };
 const TitleInsert: React.FC = () => {
   const t = useT();
-  const drift = lerp(t, C_TITLE, C_B, 1.0, 1.03, easeInOut);
+  const drift = lerp(t, C_TITLE, C_B, 1.0, 1.1, Easing.linear); // v6: keeps moving to the cut (no frozen hold 3.7-4.33)
+  const ul = lerp(t, on("page."), on("page.") + 0.45, 0, 1, easeInOut); // pink underline draws under "crew" on "page."
   return (
     <AbsoluteFill style={{ transform: `scale(${drift})` }}>
       <div style={{ position: "absolute", left: 0, right: 0, top: 700 }}><Pill a={C_TITLE} text="CAREERS PAGE" size={42} /></div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 820 }}><TypedTitle a={C_TITLE + 0.08} size={160} /></div>
+      <div style={{ position: "absolute", left: 610, top: 1010, width: 300 * ul, height: 14, borderRadius: 14, background: PINK, boxShadow: "0 4px 18px rgba(255,61,139,.6)" }} />
     </AbsoluteFill>
   );
 };
@@ -190,6 +188,11 @@ const Board1: React.FC = () => {
 
 // S7 the line he typed ("I stay because they treat us like family.", read off his screen at raw 5:04-5:09), set as text over a
 // real medium shot of him at the keyboard; pink underline on "why he stays"
+/** v6: the tech's line types on while he says "line from a technician who already works there" (layout reserved, no reflow) */
+const TypeOn: React.FC<{ text: string; a: number; b: number }> = ({ text, a, b }) => {
+  const t = useT(); const n = Math.round(lerp(t, a, b, 0, text.length, Easing.linear));
+  return <>{text.split("").map((ch, k) => <span key={k} style={{ opacity: k < n ? 1 : 0 }}>{ch}</span>)}</>;
+};
 const QuoteOver: React.FC = () => {
   const t = useT();
   const a = on("short");
@@ -202,8 +205,8 @@ const QuoteOver: React.FC = () => {
     <div style={{ position: "absolute", left: 50, width: 760, top: 630, padding: "26px 34px", borderRadius: 28, background: "rgba(20,20,20,.80)",
       boxShadow: "0 24px 60px rgba(0,0,0,.45)", opacity: Math.min(1, p * 2), transform: `translateY(${(1 - p) * 30}px) scale(${drift})`, transformOrigin: "0 0",
       fontFamily: FONT, fontWeight: 800, fontSize: 60, lineHeight: 1.14, letterSpacing: -1.1, color: "#FFFFFF" }}>
-      <span style={{ color: PINK }}>“</span>I stay because they<br />
-      <span style={{ position: "relative", display: "inline-block" }}>treat us like family.
+      <span style={{ color: PINK }}>“</span><TypeOn text="I stay because they" a={on("line")} b={on("works")} /><br />
+      <span style={{ position: "relative", display: "inline-block" }}><TypeOn text="treat us like family." a={on("works")} b={on("about")} />
         <span style={{ position: "absolute", left: 0, bottom: -6, height: 11, borderRadius: 11, width: `${100 * u}%`, background: PINK, boxShadow: "0 4px 18px rgba(255,61,139,.6)" }} />
       </span><span style={{ color: PINK }}>”</span>
     </div>
@@ -216,10 +219,10 @@ export const R25: React.FC = () => (
     <Scene a={C_TITLE} b={C_B}><TitleInsert /></Scene>
     <Scene a={C_BOARD} b={C_E}><Board1 /></Scene>
     <Scene a={C_QUOTE} b={C_G}><QuoteOver /></Scene>
-    <HouseCaptions W={W} chunks={CHUNKS} y={CAP_Y} theme="dark" size={68} hide={HIDE} />
+    <Caps2 W={W} chunks={CHUNKS} y={CAP_Y} size={62} cap={22} grow="down" />
     <Audio src={staticFile("e32/r25/v5/voice.wav")} />
     <SfxTrack rows={SFX as any} dir="sfx32/r25/v5" />
   </AbsoluteFill>
 );
 export const R25_TIMELINE = { C_TITLE, C_B, C_PUSH, C_BOARD, C_E, C_QUOTE, C_G, END,
-  CAPS: CHUNKS.map((c) => ({ a: +c.a.toFixed(2), d: +(c.b - c.a).toFixed(2), text: c.text })) };
+  CAPS: CHUNKS.map((c) => ({ a: +c.a.toFixed(2), d: +(c.b - c.a).toFixed(2), text: c.text })), STATS: R25_CAPSTATS };

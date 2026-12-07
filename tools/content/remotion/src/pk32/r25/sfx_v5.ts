@@ -20,10 +20,10 @@ export const SFX = [
   "file": "thump_text.mp3",
   "at": 15.64,
   "from": 0.0,
-  "vol": 0.0473,
+  "vol": 0.0452,
   "dur": 0.55,
   "why": "the truck photo card lands on 'photo'",
-  "note": "event 15.67s voice peak -17.4 dBFS (+-0.5 s), sfx peak -> -27.4 dBFS (-26.5 dB)"
+  "note": "event 15.67s voice peak -17.4 dBFS (+-0.5 s), sfx peak -> -27.8 dBFS (-26.9 dB)"
  },
  {
   "file": "pop_text.mp3",

@@ -1,0 +1,115 @@
+// House captions that may wrap to TWO lines (local copy of src/house/Captions.tsx look, as in pk32/r12/R12v3.tsx), plus a
+// chunk builder that keeps nearly every visible chunk >= ~0.8 s (review 7 Dec). Used by pk32 r25, r13 and r14.
+// Line 1 sits on the reel's one caption y, line 2 below it. Words appear only when said; the current word pops pink.
+import React from "react";
+import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { CHAR, HChunk, HWord, PINK, WHITE } from "../../house/Captions";
+
+const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
+  const a = (k / 16) * Math.PI * 2; return `${(Math.cos(a) * px).toFixed(2)}px ${(Math.sin(a) * px).toFixed(2)}px 0 ${col}`;
+}).join(", ");
+const clean = (w: string) => w.toLowerCase().replace(/[^a-z0-9$%']/g, "");
+
+/** Visible windows = [0, end] minus the hide windows. Words are grouped per window (by onset); inside a window a chunk grows
+ *  until it lasts >= minDur (to the next chunk's start) AND ends on a phrase edge or has >= softChars; it never passes maxChars
+ *  and never spans a gap > 0.7 s. A short last chunk in a window is merged into the one before when it fits (mergeChars). */
+export const buildChunks2 = (W: HWord[], end: number, hide: [number, number][],
+  opts: { keys?: string[]; minDur?: number; softChars?: number; maxChars?: number; mergeChars?: number } = {}): HChunk[] => {
+  const keys = (opts.keys ?? []).map(clean), minDur = opts.minDur ?? 0.8, soft = opts.softChars ?? 14, maxC = opts.maxChars ?? 30,
+    mergeC = opts.mergeChars ?? 36;
+  const hs = [...hide].filter(([a, b]) => b > a).sort((x, y) => x[0] - y[0]);
+  const wins: [number, number][] = []; let s = 0;
+  hs.forEach(([a, b]) => { if (a > s) wins.push([s, a]); s = Math.max(s, b); });
+  if (s < end) wins.push([s, end]);
+  const out: HChunk[] = [];
+  const len = (g: number[]) => g.map((i) => W[i].w).join(" ").length;
+  wins.forEach(([wa, wb]) => {
+    const idx = W.map((_, i) => i).filter((i) => W[i].s >= wa - 0.04 && W[i].s < wb);
+    if (!idx.length) return;
+    const groups: number[][] = []; let cur: number[] = [];
+    idx.forEach((i, k) => {
+      const nx = idx[k + 1];
+      if (cur.length && (len([...cur, i]) > maxC || W[i].s - W[cur[cur.length - 1]].e > 0.7)) { groups.push(cur); cur = []; }
+      cur.push(i);
+      const nextStart = nx !== undefined ? W[nx].s : wb;
+      const dur = nextStart - W[cur[0]].s;
+      const edge = /[.?!,]$/.test(W[i].w);
+      const sentEnd = /[.?!]$/.test(W[i].w);
+      if (nx !== undefined && ((dur >= minDur && (edge || len(cur) >= soft)) || sentEnd)) { groups.push(cur); cur = []; }
+    });
+    if (cur.length) groups.push(cur);
+    // merge short groups (by their visible time) into the previous group when the text still fits
+    for (let k = groups.length - 1; k > 0; k--) {
+      const g = groups[k], nxs = groups[k + 1] ? W[groups[k + 1][0]].s : wb;
+      if (nxs - W[g[0]].s < minDur && len([...groups[k - 1], ...g]) <= mergeC) { groups.splice(k - 1, 2, [...groups[k - 1], ...g]); }
+    }
+    // still-short groups: take words from the end of the previous group while that one stays >= minDur
+    for (let k = 1; k < groups.length; k++) {
+      const st = (g: number[]) => W[g[0]].s;
+      const endOf = (j: number) => (groups[j + 1] ? st(groups[j + 1]) : wb);
+      let guard = 0;
+      while (endOf(k) - st(groups[k]) < minDur && groups[k - 1].length > 1 && guard++ < 4) {
+        const prev = groups[k - 1]; const mv = prev[prev.length - 1];
+        if (st(groups[k]) - st(prev) - (st(groups[k]) - W[mv].s) < minDur) break; // previous would get too short
+        if (len([mv, ...groups[k]]) > maxC) break;
+        prev.pop(); groups[k].unshift(mv);
+      }
+    }
+    if (groups.length > 1) { // a short FIRST group merges forward
+      const g = groups[0]; if (W[groups[1][0]].s - Math.max(wa, W[g[0]].s - 0.03) < minDur && len([...g, ...groups[1]]) <= mergeC) groups.splice(0, 2, [...g, ...groups[1]]);
+    }
+    groups.forEach((g, k) => {
+      const a = k === 0 ? Math.max(wa, W[g[0]].s - 0.03) : W[g[0]].s - 0.03;
+      const last = W[g[g.length - 1]];
+      const b = groups[k + 1] ? W[groups[k + 1][0]].s - 0.03 : Math.min(wb, Math.max(last.e + 0.6, a + minDur));
+      out.push({ a, b, text: g.map((i) => W[i].w).join(" "), words: g.map((i) => ({ i, key: keys.includes(clean(W[i].w)) })) });
+    });
+  });
+  return out;
+};
+
+/** report: chunks shorter than 0.8 s and the max characters per second */
+export const chunkStats = (cs: HChunk[]) => {
+  const short = cs.filter((c) => c.b - c.a < 0.8).map((c) => `${c.text} (${(c.b - c.a).toFixed(2)})`);
+  const cps = Math.max(...cs.map((c) => c.text.length / (c.b - c.a)));
+  return { n: cs.length, short, maxCps: +cps.toFixed(1) };
+};
+
+/** One line when the chunk fits `cap` characters; otherwise TWO balanced lines (never one word alone on line 2).
+ *  grow "down": line 1 on y, line 2 below (sky captions); "up": the last line on y, line 1 above (keeps line 2 off mic/hands). */
+export const splitLines = (words: string[], cap: number): number => {
+  const total = words.join(" ").length; if (total <= cap || words.length < 3) return words.length;
+  let best = 1, bd = 1e9;
+  for (let k = 1; k < words.length - 1; k++) { // line 2 keeps >= 2 words
+    const a = words.slice(0, k).join(" ").length, b = words.slice(k).join(" ").length;
+    const d = Math.abs(a - b); if (d < bd) { bd = d; best = k; }
+  }
+  return best;
+};
+export const Caps2: React.FC<{ W: HWord[]; chunks: HChunk[]; y: number; size?: number; cap?: number; grow?: "down" | "up"; theme?: (t: number) => "dark" | "light" }> =
+  ({ W, chunks, y, size = 62, cap = 22, grow = "down", theme }) => {
+    const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = (f + 0.002) / fps;
+    const c = chunks.find((x) => t >= x.a && t < x.b);
+    if (!c) return null;
+    const th = theme ? theme(t) : "dark";
+    const base = th === "dark" ? WHITE : CHAR;
+    const shadow = th === "dark" ? `${ring(3.5, CHAR)}, 0 4px 14px rgba(0,0,0,.55)` : `${ring(3.5, WHITE)}, 0 3px 10px rgba(0,0,0,.18)`;
+    let curI = -1; c.words.forEach((w) => { if (t >= W[w.i].s) curI = w.i; });
+    const lh = size * 1.15;
+    const k = splitLines(c.words.map((w) => W[w.i].w), cap);
+    const lines = k >= c.words.length ? [c.words] : [c.words.slice(0, k), c.words.slice(k)];
+    const top = grow === "down" || lines.length === 1 ? y - lh / 2 : y - lh / 2 - lh;
+    const word = (w: { i: number; key: boolean }) => {
+      const s0 = W[w.i].s; const shown = t >= s0; const isCur = w.i === curI;
+      const pop = spring({ frame: f - Math.round(s0 * fps), fps, config: { damping: 11, stiffness: 260, mass: 0.5 } });
+      const scale = !shown ? 1 : isCur ? interpolate(pop, [0, 1], [0.6, 1.07]) : 1;
+      const op = !shown ? 0 : interpolate(pop, [0, 0.35], [0, 1], { extrapolateRight: "clamp" });
+      return <span key={w.i} style={{ display: "inline-block", whiteSpace: "nowrap", margin: `0 ${size * 0.19}px`, color: isCur || w.key ? PINK : base,
+        opacity: op, transform: `scale(${scale})`, transformOrigin: "50% 80%", textShadow: shadow }}>{W[w.i].w}</span>;
+    };
+    return (
+      <div style={{ position: "absolute", left: 160, width: 740, top, fontFamily: "Urbanist, sans-serif", fontWeight: 800, fontSize: size, letterSpacing: -1.2, lineHeight: 1.15 }}>
+        {lines.map((ln, j) => <div key={j} style={{ display: "flex", justifyContent: "center", whiteSpace: "nowrap" }}>{ln.map(word)}</div>)}
+      </div>
+    );
+  };
