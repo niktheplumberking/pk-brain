@@ -18,22 +18,24 @@
 // talk; no hand-written labels / headline over captions); house sfx (4 in 29 s, fresh downloads).
 import React from "react";
 import { AbsoluteFill, Audio, Img, staticFile, interpolate } from "remotion";
-import { WORDS8 } from "./words8";
-import { SFX8 } from "./sfx8";
+import { WORDS9 } from "./words9";
+import { SFX9 } from "./sfx9";
 import { Cam, FONT, FPS, HAND, Scene, Shot, SfxTrack, clamp, easeInOut, easeOut, lerp, sp, useT } from "../../pk31/lib31";
 import { BrandDark, CHARCOAL, PINK } from "../../pk31/brand31";
 import { HouseCaptions, HChunk, HWord } from "../../house/Captions";
 
-const DIR = "e32/r24/v8";
+const DIR = "e32/r24/v9";
 const CAM = `${DIR}/cam.mp4`;
 const IMG_A = `${DIR}/a.jpg`, IMG_B = `${DIR}/b.jpg`;
 const OW = 1170; // capture basis width (390 css px x 3); the files are 2x that (DPR 6), the maths stays in this basis
 // v8 cut (s): v3 0-12.80 | "So which one gets the call?" take 12.80-14.667 | H take 14.667-19.467 | 19.467-21.167 (cut at the
 // sentence end "thing. | Do you", under the screen change) | payoff 21.167-26.033 | CTA footage 26.033-29.00
-const C_SPLIT = 3.8333, C_FACE2 = 13.50, C_H = 14.6667, C_FACE3 = 15.50, C_ZOOM = 19.4667;
-export const R24_FRAMES = 870; // 29.00 s: "website." decays to the floor at 28.87 (tail 0.13 s)
+// v9 polish: the two pauses around "So which one gets the call?" trimmed by 2 frames each (~0.22 s), so everything from
+// 12.80 s moves -0.067 s and everything from the H take -0.133 s
+const C_SPLIT = 3.8333, C_FACE2 = 13.4333, C_H = 14.5333, C_FACE3 = 15.3667, C_ZOOM = 19.3333;
+export const R24_FRAMES = 866; // 28.87 s: tail 0.10 s after "website." decays
 const END = R24_FRAMES / FPS;
-const W = WORDS8 as unknown as HWord[];
+const W = WORDS9 as unknown as HWord[];
 const idx = (w: string, from = 0) => { const k = W.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
 const at = (w: string, from = 0) => W[idx(w, from)].s;
 const on = (w: string, from = 0) => at(w, from) - 0.03;
@@ -56,7 +58,7 @@ const SPEC = ["Which plumber's home page", "gets the call first?", "Is it *A or 
   "Take a guess and", "try to be real.", "What does each one say?", "The first one says", "*welcome *to and their *name,",
   "while the second one has", "quality plumbers", "in *Groves, *Texas.", "So which one gets the call?",
   "Of course it's a *B", "because a homeowner", "in a hurry wants to know", "only one thing.",
-  "Do you cover his", "*service *area?", "Your name tells them", "who you are,", "but your head title", "has to say",
+  "Do you cover", "his *service *area?", "Your name tells them", "who you are,", "but your head title", "has to say",
   "what area you cover.", "Now if you comment", "the word title,", "I'll write one", "for your website."];
 const CHUNKS: HChunk[] = (() => {
   let i = 0;
@@ -66,6 +68,8 @@ const CHUNKS: HChunk[] = (() => {
   }) }));
   if (i !== W.length) throw new Error("captions do not cover every word");
   cs.forEach((c, k) => { c.a = k === 0 ? 0 : W[c.words[0].i].s - 0.03; });
+  // a chunk shorter than 0.8 s may hold up to 0.1 s into the next word: the next chunk then shows a beat late (never early)
+  cs.forEach((c, k) => { const n = cs[k + 1]; if (n && n.a - c.a < 0.8) n.a = Math.min(c.a + 0.8, W[n.words[0].i].s + 0.1); });
   cs.forEach((c, k) => { const last = W[c.words[c.words.length - 1].i]; c.b = k + 1 < cs.length ? cs[k + 1].a : END; c.b = Math.min(c.b, Math.max(last.e + 0.6, c.a + 0.8)); });
   return cs;
 })();
@@ -299,7 +303,7 @@ const TitleCrop: React.FC<{ src: string; c: Crop; w: number; label: string; glow
 const handText: React.CSSProperties = { fontFamily: HAND, fontWeight: 700, color: PINK, textShadow: `${ring(3, "#FFFFFF")}, 0 10px 30px rgba(0,0,0,.45)` };
 const Payoff: React.FC = () => {
   const t = useT();
-  const tWho = on("who"), tBut = on("but", idx("are,")), tHead = on("head"), tArea = on("has", idx("title")); // "what area you cover" from "has to say" so it reads >= 2 s
+  const tWho = on("who"), tBut = on("but", idx("are,")), tHead = on("head"), tArea = on("say"); // "what area you cover" from "say" (~2 s read until "comment")
   const a0 = sp(t, C_PAY - 0.05, { damping: 16, stiffness: 220, mass: 0.6 });
   const bIn = sp(t, tBut, { damping: 15, stiffness: 200, mass: 0.6 });
   const who = sp(t, tWho, { damping: 13, stiffness: 240, mass: 0.5 });
@@ -329,6 +333,7 @@ const Payoff: React.FC = () => {
 };
 
 // ---------------------------------------------------------------- S8 (face): the comment word, from "comment" to the end; captions hidden
+const REASON = Array.from({ length: 6 }, (_, k) => idx("I'll") + k); // I'll write one for your website.
 const CTA: React.FC = () => {
   const t = useT();
   const tC = on("comment"), tT = on("title,");
@@ -343,6 +348,15 @@ const CTA: React.FC = () => {
       <div style={{ position: "absolute", left: 0, right: 0, top: 236, textAlign: "center", fontFamily: FONT, fontWeight: 900, fontSize: 250, lineHeight: 1,
         color: PINK, letterSpacing: interpolate(k, [0, 1], [70, -6], clamp), textShadow: `${ring(5, "#FFFFFF")}, 0 18px 50px rgba(0,0,0,.45)`,
         opacity: t < tC ? 0 : Math.min(1, k * 2), transform: `scale(${(0.85 + 0.15 * k) * (1 + 0.08 * hit)})` }}>TITLE</div>
+      {/* same card, one block: the reason, word by word as he says it (sound-off viewers) */}
+      <div style={{ position: "absolute", left: 60, right: 60, top: 506, display: "flex", justifyContent: "center", flexWrap: "nowrap", whiteSpace: "nowrap",
+        fontFamily: FONT, fontWeight: 800, fontSize: 58, letterSpacing: -0.5, color: "#FFFFFF", textShadow: `${ring(3, CHARCOAL)}, 0 8px 22px rgba(0,0,0,.45)` }}>
+        {REASON.map((i) => {
+          const p = sp(t, W[i].s - 0.03, { damping: 13, stiffness: 260, mass: 0.5 });
+          return <span key={i} style={{ margin: "0 11px", display: "inline-block", opacity: t < W[i].s - 0.03 ? 0 : Math.min(1, p * 2),
+            transform: `translateY(${(1 - p) * 14}px)`, color: W[i].w === "website." ? PINK : "#FFFFFF" }}>{W[i].w}</span>;
+        })}
+      </div>
     </div>
   );
 };
@@ -364,7 +378,7 @@ export const R24v7: React.FC = () => {
       <Scene a={C_CTA} b={END + 1}><CTA /></Scene>
       <HouseCaptions W={W} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} theme="dark" hide={HIDE} />
       <Audio src={staticFile(`${DIR}/voice.wav`)} />
-      <SfxTrack rows={SFX8 as any} dir="sfx32/r24/v7" />
+      <SfxTrack rows={SFX9 as any} dir="sfx32/r24/v7" />
     </AbsoluteFill>
   );
 };
