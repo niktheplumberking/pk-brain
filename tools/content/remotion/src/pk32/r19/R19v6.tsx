@@ -1,5 +1,7 @@
 // Reel #19 "Three Google reviews" v6 (Nick's 7 Dec general notes, BRIEF2; he has not reviewed #19 yet). Changes from v5
 // ("Tip 19 - v5"), nothing else:
+// 7 Dec (Nick: client names + logos may show on the hero): paul_mob_hero.png = the real mobile hero with no charcoal bars.
+// Captions moved to y 1530 so line 2 never sits on his hand / lav mic (y ~1200-1460 on the walk-and-talk shots).
 // 1. One attention block: the kinetic headline "their town + their issue", the handwritten "most plumbers never ask for the
 //    photo" and the "on your homepage" headline are gone; captions carry those lines. The review cards / Maps screens stay
 //    (screens with their own small TOWN / JOB / PHOTO tags, no separate text block). The search + listing move up 150 px.
@@ -55,7 +57,7 @@ const SHOTS: Shot[] = [
 ];
 
 // ---------------------------------------------------------------- captions: word by word, one fixed y, every scene
-const CAP_Y = 1350, CAP_SIZE = 58; // x 160-880: clear of the IG buttons (x > 900)
+const CAP_Y = 1530, CAP_SIZE = 58; // 7 Dec: below his hand + lav mic (y ~1200-1460 on the walk-and-talk shots); x 160-880: clear of the IG buttons (x > 900)
 const SPEC = ["Every plumber needs these *three *reviews", "on their *Google,", "and no, not just any reviews.", "Because the next homeowner is looking", "for their *town and their *issue.", "The first one names your *town,", "the second one names a *job you've done,", "like a water heater repair,", "and the third one is the one", "that most of the plumbers completely *forget.", "It's a review with a *photo", "of the finished job, just like one right here.", "So next time you ask for a *customer *review,", "make sure that you ask for the *town,", "for the *job,", "and for the *photo.", "And then just put the best ones on your *homepage."];
 const CUTS = [76, 126, 230, 274, 372, 476, 579, 650, 704, 758].map(F); // footage cuts of the v4 re-cut
 const CHUNKS = specChunks(W, SPEC, { cuts: CUTS });
@@ -293,7 +295,7 @@ const ChestCard: React.FC = () => {
 const STACK = [{ x: 80, y: 236 }, { x: 352, y: 512 }, { x: 80, y: 788 }], SK = 0.72;
 const PANEL = { x: 70, y: 300, w: 940, h: 900 };
 const IK = PANEL.w / 860; // paul_reviews.png px -> screen px
-const HERO_H = Math.round(1440 * PANEL.w / 780); // paul_mob_hero_cov.png (780 x 1440 crop of the real mobile capture) at panel width
+const HERO_H = Math.round(1440 * PANEL.w / 780); // paul_mob_hero.png (780 x 1440 crop of the real mobile capture) at panel width
 const HEAD_CROP = { top: 30, h: 320 }; // eyebrow + heading only (no badge, no carousel, no staff stamps)
 const G = 0.5, GX = 540 - (920 * G) / 2, GY = PANEL.y + HEAD_CROP.h * IK + 50; // the stack, shrunk as one group into the section
 const Canvas2: React.FC = () => {
@@ -323,7 +325,7 @@ const Canvas2: React.FC = () => {
           <div style={{ position: "absolute", left: PANEL.x, top: PANEL.y, opacity: pageIn, width: PANEL.w, height: PANEL.h, borderRadius: 40, overflow: "hidden",
             background: "#E8F3F8", boxShadow: "0 40px 90px rgba(0,0,0,.35)", transform: `translateY(${(1 - pageIn) * 60}px)` }}>
             <div style={{ position: "absolute", left: 0, top: -pgScroll, width: PANEL.w, height: HERO_H, overflow: "hidden" }}>
-              <Img src={staticFile("e32/r19/paul_mob_hero_cov.png")} style={{ width: PANEL.w, display: "block" }} />
+              <Img src={staticFile("e32/r19/paul_mob_hero.png")} style={{ width: PANEL.w, display: "block" }} />
             </div>
             <div style={{ position: "absolute", left: 0, top: HERO_H - pgScroll, width: PANEL.w, height: HEAD_CROP.h * IK, overflow: "hidden" }}>
               <Img src={staticFile("e32/r19/paul_reviews.png")} style={{ position: "absolute", left: 0, top: -HEAD_CROP.top * IK, width: PANEL.w }} />

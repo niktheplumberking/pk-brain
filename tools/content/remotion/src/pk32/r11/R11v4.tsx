@@ -13,6 +13,9 @@
 //    card now grows into the full hero design on the light canvas for "Most people would call that dumb, but" and his face
 //    returns on "here's why I did it." (eyes on the lens).
 // 6. No zoom jump at "And I guess" (continuous footage): one slow push instead.
+// 7. (7 Dec, Nick: client names + logos may show on the hero) hero_clean.png = the hero with NO charcoal bars (logo, phones,
+//    van, yard signs all visible). Caption chunk "right at the top." (0.79 s) -> "With the plumber's name" / "and phone number right
+//    at the top." (both >= 0.8 s).
 // 4. Sound: no music; house set only (pop, whoosh, thump), fresh downloads in sfx32/r11/v4.
 // Batch 2 reel #11 "My story 1: I designed his site before he paid" (STORY), v1. Built 5 Dec 2026 on pk31 (lib31 + brand31).
 // Signature (this reel only): a Figma-style design canvas with a cursor and selection boxes on OUR real design work.
@@ -71,7 +74,7 @@ const faceAt = (t: number) => (t < S4 && !(t >= T_CARD_END && t < T_BACK)) || (t
 
 // ---------------------------------------------------------------- captions: word by word, ONE y (1330), x 150-890, every scene
 const CAP_Y = 1330, CAP_SIZE = 58;
-const SPEC = ["I designed the plumber's whole website", "before he even *paid me.", "Most people would call that *dumb but", "here's why I did it.", "Since pretty much every", "agency nowadays tells to", "the plumber *trust *me", "I decided to stop *pitching", "and to design the website *myself.", "With the plumber's name and phone number", "right at the *top.", "And here's what it taught me.", "The *design and upfront value", "started the conversation for me", "but I still needed that", "*one *call to get a final *yes.", "And I guess the same goes for you.", "That *estimate that you gave to your customer", "is gonna open the doors for you", "but you still have to give them", "a *follow-up *call in order to close the *job."];
+const SPEC = ["I designed the plumber's whole website", "before he even *paid me.", "Most people would call that *dumb but", "here's why I did it.", "Since pretty much every", "agency nowadays tells to", "the plumber *trust *me", "I decided to stop *pitching", "and to design the website *myself.", "With the plumber's name", "and phone number right at the *top.", "And here's what it taught me.", "The *design and upfront value", "started the conversation for me", "but I still needed that", "*one *call to get a final *yes.", "And I guess the same goes for you.", "That *estimate that you gave to your customer", "is gonna open the doors for you", "but you still have to give them", "a *follow-up *call in order to close the *job."];
 const CUTS = [0.9, 3.8, 6.4333, 16.4667]; // footage cuts on his face (cut3/edl3.json); 12.33, 14.17, 14.9 fall under the canvas (audio-only)
 const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, T_BACK, S4, S6, S7, S8, S10].sort((x, y) => x - y) });
 const T_ONE = on("one");
@@ -130,7 +133,7 @@ const HookCard: React.FC = () => {
       boxShadow: "0 30px 70px rgba(20,20,20,.35), 0 0 0 6px #FFFFFF", opacity: Math.min(1, p * 2),
       transform: `translateY(${(1 - p) * -120}px) rotate(${(1 - p) * -3}deg)` }}>
       <div style={{ position: "absolute", inset: 0, transform: `scale(${drift})`, transformOrigin: "30% 40%" }}>
-        <Img src={staticFile("e32/r11/hero_v4.png")} style={{ position: "absolute", left: -X0 * s, top: -Y0 * s, width: 1440 * s, height: 1400 * s, maxWidth: "none" }} />
+        <Img src={staticFile("e32/r11/hero_clean.png")} style={{ position: "absolute", left: -X0 * s, top: -Y0 * s, width: 1440 * s, height: 1400 * s, maxWidth: "none" }} />
       </div>
     </div>
   );
@@ -147,7 +150,7 @@ const DesignHold: React.FC = () => {
     <AbsoluteFill style={{ background: "#F5F5F5" }}>
       <div style={{ position: "absolute", left: 20, top: 260, width: W0, height: H0, borderRadius: 22, overflow: "hidden", background: "#FFFFFF",
         boxShadow: "0 24px 60px rgba(20,20,20,.18)", transform: `scale(${(0.86 + 0.14 * p) * z})`, transformOrigin: "50% 40%", opacity: Math.min(1, p * 2) }}>
-        <Img src={staticFile("e32/r11/hero_v4.png")} style={{ position: "absolute", left: 0, top: 0, width: 1440 * s, height: 1400 * s, maxWidth: "none" }} />
+        <Img src={staticFile("e32/r11/hero_clean.png")} style={{ position: "absolute", left: 0, top: 0, width: 1440 * s, height: 1400 * s, maxWidth: "none" }} />
       </div>
     </AbsoluteFill>
   );
@@ -263,7 +266,7 @@ const Canvas: React.FC = () => {
           transform: `translate(${540 - c.cx * c.z}px, ${YC - c.cy * c.z}px) scale(${c.z})` }}>
           <FrameBox y={F1.y} h={F1.h} label="Home - Desktop 1440" fillAt={S4} z={c.z}>
             <div style={{ position: "absolute", left: 0, top: 0, width: 1440, height: 1000, overflow: "hidden" }}>
-              <Img src={staticFile("e32/r11/hero_v4.png")} style={{ width: 1440, height: 1400 }} />
+              <Img src={staticFile("e32/r11/hero_clean.png")} style={{ width: 1440, height: 1400 }} />
             </div>
           </FrameBox>
           <FrameBox y={F2.y} h={F2.h} label="H2 Router" fillAt={T_F2} z={c.z}>
