@@ -1,0 +1,6 @@
+[
+ {"t": 0.86, "file": "notify_message.mp3", "under": 10, "why": "a call comes in: the Missed Call banner drops in on 'missed a call'"},
+ {"t": 3.95, "file": "typing_keys.mp3", "under": 15.5, "why": "visible typing: the text is typed live on the phone from 'Hey,'"},
+ {"t": 11.68, "file": "whoosh_transition.mp3", "under": 10, "why": "full-screen change: phone -> his face on 'matters' (v7 cut6 timing)"},
+ {"t": 20.67, "file": "notify_message.mp3", "under": 10, "why": "a text arrives: the homeowner's reply lands on 'customer' (v7 cut6 timing)"}
+]

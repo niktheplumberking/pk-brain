@@ -9,21 +9,25 @@
 // v6 (7 Dec, Nick's general notes): music bed removed; house captions (HouseCaptions, one y); ONE attention block: the
 // headlines above the phone / over his head are gone, captions hide while the Missed Call banner, the phone screens (their own
 // text) and the Close rate card show; the timer ring keeps no digits so it can sit with captions; house + situational sfx (v6/).
+// v7 (7 Dec independent review): cut6 footage/voice: the mid-sentence breath cuts (5.43, 14.37, 25.87 s) are restored so each
+// phrase is one breath, the 25.87 jump cut + punch-in is gone, sentence edges keep >= 0.15 s ("job. | But" +0.13 s, "guy. | So"
+// +0.2 s, "sink, | then" +0.13 s); the first 4 frames hold his centred frame (he was still settling); the phone app scene starts on
+// the take change (hides his 3-frame turn); captions: Caps2 one-line chunks >= ~0.8 s; the timer matte re-made for cut6.
 // Brand: charcoal, white, PK pink #FF3D8B as the accent; iOS UI colours only inside the phone replica.
 import React from "react";
 import "@fontsource/roboto/700.css";
 import { AbsoluteFill, Audio, Easing, OffthreadVideo, Sequence, interpolate, staticFile } from "remotion";
-import { WORDS } from "./words";
-import { SFX } from "./sfx_v6";
-import { HouseCaptions } from "../../house/Captions";
+import { WORDS } from "./words_v7";
+import { SFX } from "./sfx_v7";
+import { Caps2, buildChunks2, chunkStats } from "../r25/Caps2";
 import type { Chunk, Word } from "../../pk31/lib31";
 import { CAP_MIN, Cam, FONT, FPS, Shot, SfxTrack, chunkReport, clamp, easeInOut, easeOut, lerp, shotTransform, sp, useT } from "../../pk31/lib31";
 
 const CHAR = "#141414", PINK = "#FF3D8B";
 const IOS = "-apple-system, 'Helvetica Neue', Roboto, Arial, sans-serif";
 const SMS_GREEN = "#34C759";
-const CAM = "e32/r13/cam.mp4";
-export const R13_FRAMES = 835;
+const CAM = "e32/r13/cam_v7.mp4";
+export const R13_FRAMES = 862;
 const END = R13_FRAMES / FPS;
 const F = (f: number) => f / FPS;
 const idx = (w: string, from = 0) => { const k = WORDS.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
@@ -35,11 +39,10 @@ const snap = (t: number) => Math.round(t * FPS) / FPS;
 // ---- scene boundaries
 const P1 = F(70); // phone rises on the footage cut right before "Next time, just send this message" (2.40)
 const F2 = snap(at("matters") - 0.03); // face: "matters more than the words do"
-const T1 = F(388); // v2: the 60-second ring lives BEHIND HIS HEAD on a face shot (person matte), from "Try to reply" (footage cut)
-const P2 = snap(at("then") - 0.03); // business-phone app from "then just let your business line handle it"
+const T1 = F(396); // v2: the 60-second ring lives BEHIND HIS HEAD on a face shot (person matte), from "Try to reply" (footage cut)
+const P2 = F(520); // v7: on the take change, before his 3-frame turn; business-phone app from "then just let your business line handle it"
 const P3 = snap(at("Congrats,") - 0.03); // the homeowner replies
 const F3 = snap(at("So") - 0.03); // face, the last line
-const JC = F(776); // footage jump cut inside the last face shot, scale jump on it
 const SHOW: [number, number][] = [[0, P1], [F2, T1], [F3, END]]; // plain face shots (lib31 Cam)
 const PHONE: [number, number][] = [[P1, F2], [P2, F3]]; // phone scenes: captions sit on the charcoal band under the phone
 // captions run through every scene except while the message is being typed (the typing IS his words)
@@ -50,13 +53,12 @@ const CAP_SHOW: [number, number][] = [[0, at("ever")], [snap(at("matters") - 0.0
 const SHOTS: Shot[] = [
   { a: 0, b: P1, z: 1.0, x: 540, y: 960, push: { at: 0, d: P1, z: 1.04, why: "gentle move from frame 1 (rule 6)" } },
   { a: F2, b: T1, z: 1.12, x: 520, y: 880, push: { at: F2, d: T1 - F2, z: 1.17, why: "v5: gentle push through 'matters more than the words do'" } },
-  { a: F3, b: JC, z: 1.0, x: 540, y: 960, push: { at: F3, d: JC - F3, z: 1.08, why: "v5: slow push through the 3.3 s last line, no static hold" } },
-  { a: JC, b: END, z: 1.2, x: 520, y: 880 },
+  { a: F3, b: END, z: 1.0, x: 540, y: 960, push: { at: F3, d: END - F3, z: 1.1, why: "v7: one slow push through the whole last line (no jump cut, no punch-in)" } },
 ];
 const TIMER_SHOT: Shot = { a: T1, b: P2, z: 1.0, x: 540, y: 960, push: { at: T1, d: P2 - T1, z: 1.05, why: "the clock is running: slow push through the whole minute" } };
 
 // ---- captions: one line, one fixed y, every scene (v2: 3-4 words, >= ~0.75 s where his pace allows)
-const CAP_Y = 1340;
+const CAP_Y = 1500; // review 7 Dec: one line only, below his fist and lav mic (mic ~1110-1200, fist to ~1460 at full res)
 const SPEC = ["Plumbers, have you", "ever *missed a *call", "while on a job?", "Next time, just send", "this message.", "Hey, it's Dave", "from Dave's Plumbing.", "I'm sorry I", "missed your call,", "I'm on a", "job.", "But make sure you add", "what's going on", "and what is", "your address.", "But the time here", "*matters more than", "the words do.", "Try to reply within", "a *minute, but if it's", "not possible since", "you're under a *sink,", "then just let your", "business line", "*handle it for you.", "Congrats, now you've", "got the customer", "*texting you instead of", "calling the next guy.", "So please, always try", "to reply to your", "customers as soon", "as possible and", "watch your *close *rate", "*spike *up."];
 // v3: 4-5 word chunks where the width allows (lib31's builder caps at 4 words, so this local copy allows 5; same timing logic)
 const buildChunks13 = (W: Word[], spec: string[], show: [number, number][]): Chunk[] => {
@@ -86,7 +88,10 @@ const buildChunks13 = (W: Word[], spec: string[], show: [number, number][]): Chu
   });
   return out;
 };
-const CHUNKS = buildChunks13(WORDS, SPEC, CAP_SHOW);
+// v7: captions only on face shots, never with the banner / phone screens / Close rate card; one-line chunks >= ~0.8 s
+const HIDE13: [number, number][] = [[at("missed") - 0.03, snap(at("matters") - 0.03)], [P2, snap(at("So") - 0.03)], [at("watch") - 0.03, END]];
+const CHUNKS = buildChunks2(WORDS as any, END, HIDE13, { keys: ["missed", "call", "matters", "minute,", "sink,"], softChars: 14, maxChars: 22, mergeChars: 32 });
+export const R13_CAPSTATS = chunkStats(CHUNKS);
 const inPhone = (t: number) => PHONE.some(([a, b]) => t >= a && t < b);
 /** Captions31 logic (sync wins, one change per word, 2-frame cut) with a second look for the phone scenes: there they sit on
  *  the charcoal band under the phone, so upcoming words are white 45% and spoken words white (keywords pink). */
@@ -355,7 +360,7 @@ const PhoneOne: React.FC = () => {
 
 // ---- S2 reply within a minute: the 60-second ring
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-const MATTE_F0 = 388; // matte_rvm.py frames [388, 507) of the flipped cam
+const MATTE_F0 = 396; // v7: matte_rvm.py frames [396, 520) of cam_v7 (already flipped)
 const RC = { x: 515, y: 610 }; // ring centre in source pixels: around his head, the top half in the wall space above it
 const Timer: React.FC = () => {
   const t = useT();
@@ -382,8 +387,8 @@ const Timer: React.FC = () => {
           </svg>
           {/* v6: no clock digits (a number block would compete with the captions); the ring alone runs the minute */}
         </div>
-        <Sequence from={MATTE_F0} durationInFrames={119} layout="none">
-          <AbsoluteFill><OffthreadVideo src={staticFile("e32/r13/matte_timer.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
+        <Sequence from={MATTE_F0} durationInFrames={124} layout="none">
+          <AbsoluteFill><OffthreadVideo src={staticFile("e32/r13/matte_timer_v7.webm")} transparent muted style={{ width: 1080, height: 1920 }} /></AbsoluteFill>
         </Sequence>
       </AbsoluteFill>
     </AbsoluteFill>
@@ -532,10 +537,10 @@ export const R13: React.FC = () => {
       <Scene a={P2} b={P3}><BizApp /></Scene>
       <Scene a={P3} b={F3}><PhoneReply /></Scene>
       <Scene a={F3} b={END}><CloseWidget /></Scene>
-      <HouseCaptions W={WORDS as any} chunks={CHUNKS as any} y={CAP_Y} theme="dark" size={68} />
-      <Audio src={staticFile("e32/r13/voice.wav")} />
+      <Caps2 W={WORDS as any} chunks={CHUNKS} y={CAP_Y} size={58} oneLine fitW={720} />
+      <Audio src={staticFile("e32/r13/voice_v7.wav")} />
       <SfxTrack rows={SFX as any} dir="sfx32/r13/v6" />
     </AbsoluteFill>
   );
 };
-export const R13_TIMELINE = { P1, F2, T1, P2, P3, F3, JC, END, T_SEND, SHOW, CHUNKS: chunkReport(WORDS, CHUNKS) };
+export const R13_TIMELINE = { P1, F2, T1, P2, P3, F3, END, T_SEND, SHOW, CAPS: CHUNKS.map((c) => `${c.a.toFixed(2)} ${(c.b - c.a).toFixed(2)} ${c.text}`), STATS: R13_CAPSTATS };

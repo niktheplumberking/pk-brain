@@ -41,7 +41,8 @@ export const buildChunks2 = (W: HWord[], end: number, hide: [number, number][],
     // merge short groups (by their visible time) into the previous group when the text still fits
     for (let k = groups.length - 1; k > 0; k--) {
       const g = groups[k], nxs = groups[k + 1] ? W[groups[k + 1][0]].s : wb;
-      if (nxs - W[g[0]].s < minDur && len([...groups[k - 1], ...g]) <= mergeC) { groups.splice(k - 1, 2, [...groups[k - 1], ...g]); }
+      const prevEnds = /[.?!]$/.test(W[groups[k - 1][groups[k - 1].length - 1]].w); // never merge across a sentence edge
+      if (nxs - W[g[0]].s < minDur && !prevEnds && len([...groups[k - 1], ...g]) <= mergeC) { groups.splice(k - 1, 2, [...groups[k - 1], ...g]); }
     }
     // still-short groups: take words from the end of the previous group while that one stays >= minDur
     for (let k = 1; k < groups.length; k++) {
@@ -52,6 +53,7 @@ export const buildChunks2 = (W: HWord[], end: number, hide: [number, number][],
         const prev = groups[k - 1]; const mv = prev[prev.length - 1];
         if (st(groups[k]) - st(prev) - (st(groups[k]) - W[mv].s) < minDur) break; // previous would get too short
         if (len([mv, ...groups[k]]) > maxC) break;
+        if (/[.?!]$/.test(W[mv].w)) break; // never pull a sentence's last word across the sentence edge
         prev.pop(); groups[k].unshift(mv);
       }
     }
@@ -86,8 +88,18 @@ export const splitLines = (words: string[], cap: number): number => {
   }
   return best;
 };
-export const Caps2: React.FC<{ W: HWord[]; chunks: HChunk[]; y: number; size?: number; cap?: number; grow?: "down" | "up"; theme?: (t: number) => "dark" | "light" }> =
-  ({ W, chunks, y, size = 62, cap = 22, grow = "down", theme }) => {
+/** Width of a one-line chunk in px at `size` (canvas measure in the render browser; rough estimate where there is no canvas). */
+const lineWidth = (words: string[], size: number): number => {
+  const ls = -1.2 * words.join("").length + words.length * size * 0.38;
+  try {
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (ctx) { ctx.font = `800 ${size}px Urbanist, sans-serif`; return ctx.measureText(words.join("")).width + ls; }
+  } catch { /* node */ }
+  return words.join("").length * size * 0.56 + ls;
+};
+/** oneLine: never wrap; a chunk wider than fitW px is drawn at a smaller size so it fits (review 7 Dec: line 2 sat on his mic). */
+export const Caps2: React.FC<{ W: HWord[]; chunks: HChunk[]; y: number; size?: number; cap?: number; grow?: "down" | "up"; theme?: (t: number) => "dark" | "light"; oneLine?: boolean; fitW?: number }> =
+  ({ W, chunks, y, size: size0 = 62, cap = 22, grow = "down", theme, oneLine = false, fitW = 720 }) => {
     const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = (f + 0.002) / fps;
     const c = chunks.find((x) => t >= x.a && t < x.b);
     if (!c) return null;
@@ -95,8 +107,9 @@ export const Caps2: React.FC<{ W: HWord[]; chunks: HChunk[]; y: number; size?: n
     const base = th === "dark" ? WHITE : CHAR;
     const shadow = th === "dark" ? `${ring(3.5, CHAR)}, 0 4px 14px rgba(0,0,0,.55)` : `${ring(3.5, WHITE)}, 0 3px 10px rgba(0,0,0,.18)`;
     let curI = -1; c.words.forEach((w) => { if (t >= W[w.i].s) curI = w.i; });
+    const size = oneLine ? Math.min(size0, Math.floor(size0 * fitW / Math.max(1, lineWidth(c.words.map((w) => W[w.i].w), size0)))) : size0;
     const lh = size * 1.15;
-    const k = splitLines(c.words.map((w) => W[w.i].w), cap);
+    const k = oneLine ? c.words.length : splitLines(c.words.map((w) => W[w.i].w), cap);
     const lines = k >= c.words.length ? [c.words] : [c.words.slice(0, k), c.words.slice(k)];
     const top = grow === "down" || lines.length === 1 ? y - lh / 2 : y - lh / 2 - lh;
     const word = (w: { i: number; key: boolean }) => {
@@ -108,7 +121,7 @@ export const Caps2: React.FC<{ W: HWord[]; chunks: HChunk[]; y: number; size?: n
         opacity: op, transform: `scale(${scale})`, transformOrigin: "50% 80%", textShadow: shadow }}>{W[w.i].w}</span>;
     };
     return (
-      <div style={{ position: "absolute", left: 160, width: 740, top, fontFamily: "Urbanist, sans-serif", fontWeight: 800, fontSize: size, letterSpacing: -1.2, lineHeight: 1.15 }}>
+      <div style={{ position: "absolute", left: 160, width: 740, top: oneLine ? y - (size0 * 1.15) / 2 : top, height: oneLine ? size0 * 1.15 : undefined, display: oneLine ? "flex" : undefined, flexDirection: "column", justifyContent: "center", fontFamily: "Urbanist, sans-serif", fontWeight: 800, fontSize: size, letterSpacing: -1.2, lineHeight: 1.15 }}>
         {lines.map((ln, j) => <div key={j} style={{ display: "flex", justifyContent: "center", whiteSpace: "nowrap" }}>{ln.map(word)}</div>)}
       </div>
     );
