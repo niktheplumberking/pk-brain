@@ -1,0 +1,7 @@
+[
+ {"t": 2.33, "file": "thump_text.mp3", "under": 10, "dur": 0.8, "why": "the hook $130 lands behind his head (big number lands)"},
+ {"t": 6.40, "file": "whoosh_transition.mp3", "under": 10, "dur": 1.0, "why": "full-screen change: his face -> the math canvas"},
+ {"t": 16.30, "file": "cash_register.mp3", "under": 10, "why": "money said: '$130' per lead lands"},
+ {"t": 24.30, "file": "whoosh_transition.mp3", "under": 10, "dur": 1.0, "why": "full-screen change: dark canvas -> our site (Paul hero)"},
+ {"t": 28.10, "file": "notify_message.mp3", "under": 10, "dur": 0.95, "why": "a call arrives: first 'Incoming call' pops on 'continue'"}
+]
