@@ -12,7 +12,7 @@ const ring = (px: number, col: string) => Array.from({ length: 16 }, (_, k) => {
 }).join(", ");
 
 export const WrapCaptions: React.FC<{ W: HWord[]; chunks: HChunk[]; y: number; theme?: "dark" | "light" | ((t: number) => "dark" | "light");
-  size?: number; hide?: [number, number][]; x0?: number; x1?: number }> = ({ W, chunks, y, theme = "dark", size = 58, hide = [], x0 = 160, x1 = 900 }) => {
+  size?: number; hide?: [number, number][]; x0?: number; x1?: number; maxLines?: 1 | 2 }> = ({ W, chunks, y, theme = "dark", size = 58, hide = [], x0 = 160, x1 = 900, maxLines = 2 }) => {
   const f = useCurrentFrame(); const { fps } = useVideoConfig(); const t = (f + 0.002) / fps;
   if (hide.some(([a, b]) => t >= a && t < b)) return null;
   const c = chunks.find((x) => t >= x.a && t < x.b);
@@ -27,7 +27,7 @@ export const WrapCaptions: React.FC<{ W: HWord[]; chunks: HChunk[]; y: number; t
   const est = (ws: typeof c.words) => ws.reduce((a, w) => a + W[w.i].w.length * 0.49 * size + 0.38 * size, 0);
   const n = c.words.length;
   let rows = [c.words];
-  if (n > 1 && est(c.words) > x1 - x0 - 40) {
+  if (maxLines === 2 && n > 1 && est(c.words) > x1 - x0 - 40) { // maxLines 1 (review 7 Dec, #11 #19): chunks are sized to one line
     let best = -1, bd = Infinity;
     for (let k = 1; k < n; k++) {
       if (n >= 4 && (k < 2 || n - k < 2)) continue;

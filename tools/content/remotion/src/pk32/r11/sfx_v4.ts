@@ -19,12 +19,12 @@ export const SFX = [
  },
  {
   "file": "thump.mp3",
-  "at": 21.455,
+  "at": 20.67,
   "from": 0.0,
-  "vol": 0.0486,
+  "vol": 0.0427,
   "dur": 0.7,
   "why": "",
-  "note": "event 21.48s voice peak -17.0 dBFS (+-0.5 s), sfx peak -> -27.1 dBFS (-26.3 dB)"
+  "note": "event 20.70s voice peak -17.8 dBFS (+-0.5 s), sfx peak -> -28.3 dBFS (-27.4 dB)"
  },
  {
   "file": "whoosh.mp3",

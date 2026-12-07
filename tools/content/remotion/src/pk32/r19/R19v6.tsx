@@ -1,3 +1,8 @@
+// v7 (independent review, 7 Dec): (a) his footage is flipped back (the ESSENTIALS logo read backwards); shot centres mirrored;
+//    (b) the opening holds his first eyes-on-lens frame for 4 frames (0.13 s, before "Every") instead of the settle-in;
+//    (c) captions ONE line, 50 px, y 1525 (clear of his hand / mic and the IG overlay); (d) the ending: still homepage hero, then
+//    the three cards large on their own for 1.6 s, captions off; (e) "So what are the first two?" stays out: its only take is
+//    muttered ~17 dB under his delivery, inside a stretch where he rehearses the lines (raising it brings up the room hiss).
 // Reel #19 "Three Google reviews" v6 (Nick's 7 Dec general notes, BRIEF2; he has not reviewed #19 yet). Changes from v5
 // ("Tip 19 - v5"), nothing else:
 // 7 Dec (Nick: client names + logos may show on the hero): paul_mob_hero.png = the real mobile hero with no charcoal bars.
@@ -41,7 +46,7 @@ const CAM = "e32/r19/cam.mp4";
 const F = (f: number) => f / FPS;
 // footage cuts of the v4 re-cut (frames): 76, 126, 230 (4 silent frames trimmed after it), 274, 372, 476, 579, 650, 704, 758 (821 = last voice frame)
 const CJ = F(76), C1 = F(126), C3 = F(476), C4 = F(579), C5 = F(650), C6 = F(758);
-export const R19V6_FRAMES = 825; // 27.5 s: "homepage." ends 27.35, 0.15 s tail
+export const R19V6_FRAMES = 875; // v7: 29.17 s: "homepage." ends 27.35, then the three cards hold 1.6 s on their own (review 7 Dec)
 const END = R19V6_FRAMES / FPS;
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
 const idx = (w: string, from = 0) => { const k = W.findIndex((x, j) => j >= from && x.w === w); if (k < 0) throw new Error(`word ${w}`); return k; };
@@ -51,16 +56,16 @@ const on = (w: string, from = 0) => at(w, from) - 0.03;
 // ---------------------------------------------------------------- camera on the face shots
 const SHOTS: Shot[] = [
   { a: 0, b: CJ, z: 1.0, x: 540, y: 960, push: { at: 0, d: CJ, z: 1.04, why: "gentle move from frame 1" } },
-  { a: CJ, b: C1, z: 1.1, x: 552, y: 873 },
+  { a: CJ, b: C1, z: 1.1, x: 528, y: 873 }, // v7: x mirrored (footage flipped)
   { a: C3, b: C4, z: 1.0, x: 540, y: 960, push: { at: C3, d: C4 - C3, z: 1.03, why: "slow push while the photo card sits above his head" } },
-  { a: C4, b: C5, z: 1.08, x: 552, y: 889, push: { at: C4, d: C5 - C4, z: 1.14, why: "v6: slow push over the whole shot (the fast 0.45 s punch-in mid-sentence read as a fake cut, Nick's Edu 4 note)" } },
+  { a: C4, b: C5, z: 1.08, x: 528, y: 889, push: { at: C4, d: C5 - C4, z: 1.14, why: "v6: slow push over the whole shot (the fast 0.45 s punch-in mid-sentence read as a fake cut, Nick's Edu 4 note)" } },
 ];
 
 // ---------------------------------------------------------------- captions: word by word, one fixed y, every scene
-const CAP_Y = 1530, CAP_SIZE = 58; // 7 Dec: below his hand + lav mic (y ~1200-1460 on the walk-and-talk shots); x 160-880: clear of the IG buttons (x > 900)
-const SPEC = ["Every plumber needs these *three *reviews", "on their *Google,", "and no, not just any reviews.", "Because the next homeowner is looking", "for their *town and their *issue.", "The first one names your *town,", "the second one names a *job you've done,", "like a water heater repair,", "and the third one is the one", "that most of the plumbers completely *forget.", "It's a review with a *photo", "of the finished job, just like one right here.", "So next time you ask for a *customer *review,", "make sure that you ask for the *town,", "for the *job,", "and for the *photo.", "And then just put the best ones on your *homepage."];
+const CAP_Y = 1525, CAP_SIZE = 50; // v7 (review 7 Dec): ONE line at 50 px, y ~1497-1553: below his hand + lav mic (y ~1200-1460), above the IG overlay (> 1580); x 190-890
+const SPEC = ["Every plumber needs", "these *three *reviews", "on their *Google,", "and no, not", "just any reviews.", "Because the next homeowner", "is looking for their *town", "and their *issue.", "The first one names your *town,", "the second one names", "a *job you've done,", "like a water heater repair,", "and the third one is the one", "that most of the plumbers", "completely *forget.", "It's a review with a *photo", "of the finished job,", "just like one right here.", "So next time you", "ask for a *customer *review,", "make sure that you", "ask for the *town,", "for the *job,", "and for the *photo.", "And then just put the best", "ones on your *homepage."];
 const CUTS = [76, 126, 230, 274, 372, 476, 579, 650, 704, 758].map(F); // footage cuts of the v4 re-cut
-const CHUNKS = specChunks(W, SPEC, { cuts: CUTS });
+const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, 27.4] });
 const capTheme = (t: number): "dark" | "light" => (t >= C1 && t < C3 ? "light" : "dark");
 
 // ---------------------------------------------------------------- emphasis: pink underline that draws, text turns pink
@@ -294,53 +299,50 @@ const ChestCard: React.FC = () => {
 // ============ S5+S6 one dark canvas: the checklist, then the reviews section of the real homepage ============
 const STACK = [{ x: 80, y: 236 }, { x: 352, y: 512 }, { x: 80, y: 788 }], SK = 0.72;
 const PANEL = { x: 70, y: 300, w: 940, h: 900 };
-const IK = PANEL.w / 860; // paul_reviews.png px -> screen px
-const HERO_H = Math.round(1440 * PANEL.w / 780); // paul_mob_hero.png (780 x 1440 crop of the real mobile capture) at panel width
-const HEAD_CROP = { top: 30, h: 320 }; // eyebrow + heading only (no badge, no carousel, no staff stamps)
-const G = 0.5, GX = 540 - (920 * G) / 2, GY = PANEL.y + HEAD_CROP.h * IK + 50; // the stack, shrunk as one group into the section
+// v7 (independent review, 7 Dec): the ending is simpler and slower. On "And then just put the best ones on your homepage" the real
+// homepage hero sits still (no fast scroll, captions below it); after "homepage." the page leaves and the three review cards land
+// LARGE on their own (no site heading behind them) and hold T_HOLD s with the captions off (one block).
+const T_FINAL = 27.4; // "homepage." ends 27.35
+const T_HOLD = 1.6;
+const BIG = { s: 0.94, x: 58, ys: [150, 520, 890] }; // 900-wide cards at 0.94 = 846 px, x 58-904
 const Canvas2: React.FC = () => {
   const t = useT();
   const sure = idx("sure");
   const lit = [on("town,", sure), on("job,", sure), on("photo.", sure)];
-  const tPut = on("put");
-  // v6 (BRIEF2): the homepage opens on its HERO as he says "And then just put", then scrolls to its reviews heading while the cards
-  // shrink in front of it; on "your homepage" it scrolls to the reviews section under the cards
   const tPg = C6 + 0.05;
   const pageIn = lerp(t, tPg, tPg + 0.25, 0, 1, easeOut);
-  const pgScroll = lerp(t, on("your", idx("ones")) - 0.1, on("homepage.") + 0.1, 0, HERO_H, easeInOut);
-  // v6: the cards step out of the way while the hero shows (C6 -> +0.3 s), then land one by one on the reviews section once it
-  // has scrolled in (no small cards over the hero headline)
-  const ex = lerp(t, C6, C6 + 0.3, 0, 1, easeInOut);
-  const tLand = on("homepage.") - 0.12;
-  const gp = t >= tLand ? 1 : 0;
-  const z = t < C6 ? lerp(t, C5, C6, 1.0, 1.035, easeInOut) : lerp(t, C6, END, 1.0, 1.04, easeInOut);
-  const glowOf = (i: number) => (t < lit[i] ? 0 : i < 2 && t >= lit[i + 1] ? Math.max(0, lerp(t, lit[i + 1], lit[i + 1] + 0.25, 1, 0)) : lerp(t, lit[i], lit[i] + 0.15, 0, 1) * (1 - gp));
+  const pageOut = lerp(t, T_FINAL - 0.05, T_FINAL + 0.25, 0, 1, easeInOut);
+  const ex = lerp(t, C6, C6 + 0.3, 0, 1, easeInOut); // the checklist cards step out of the way while the hero shows
+  const z = t < C6 ? lerp(t, C5, C6, 1.0, 1.035, easeInOut) : 1.0;
+  const glowOf = (i: number) => (t < lit[i] ? 0 : i < 2 && t >= lit[i + 1] ? Math.max(0, lerp(t, lit[i + 1], lit[i + 1] + 0.25, 1, 0)) : lerp(t, lit[i], lit[i] + 0.15, 0, 1));
   const texts = [lukeText(lit[0]), pattyText(lit[1]), doriText(lit[2])];
   const revs = [LUKE, PATTY, DORI];
-  const g = 1 + (G - 1) * gp, ox = 80 + (GX - 80) * gp, oy = 236 + (GY - 236) * gp;
+  const fin = t >= T_FINAL;
   return (
     <BrandDark>
       <AbsoluteFill style={{ transformOrigin: "50% 50%", transform: `scale(${z})` }}>
-        {t >= tPg ? (
-          <div style={{ position: "absolute", left: PANEL.x, top: PANEL.y, opacity: pageIn, width: PANEL.w, height: PANEL.h, borderRadius: 40, overflow: "hidden",
-            background: "#E8F3F8", boxShadow: "0 40px 90px rgba(0,0,0,.35)", transform: `translateY(${(1 - pageIn) * 60}px)` }}>
-            <div style={{ position: "absolute", left: 0, top: -pgScroll, width: PANEL.w, height: HERO_H, overflow: "hidden" }}>
-              <Img src={staticFile("e32/r19/paul_mob_hero.png")} style={{ width: PANEL.w, display: "block" }} />
-            </div>
-            <div style={{ position: "absolute", left: 0, top: HERO_H - pgScroll, width: PANEL.w, height: HEAD_CROP.h * IK, overflow: "hidden" }}>
-              <Img src={staticFile("e32/r19/paul_reviews.png")} style={{ position: "absolute", left: 0, top: -HEAD_CROP.top * IK, width: PANEL.w }} />
-            </div>
+        {t >= tPg && pageOut < 1 ? (
+          <div style={{ position: "absolute", left: PANEL.x, top: PANEL.y, opacity: pageIn * (1 - pageOut), width: PANEL.w, height: PANEL.h, borderRadius: 40, overflow: "hidden",
+            background: "#E8F3F8", boxShadow: "0 40px 90px rgba(0,0,0,.35)", transform: `translateY(${(1 - pageIn) * 60 - pageOut * 120}px) scale(${1 + 0.02 * lerp(t, tPg, T_FINAL, 0, 1)})` }}>
+            <Img src={staticFile("e32/r19/paul_mob_hero.png")} style={{ width: PANEL.w, display: "block" }} />
           </div>
         ) : null}
         {[0, 1, 2].map((i) => {
+          if (fin) {
+            const land = landFrom(t, T_FINAL + 0.1 + i * 0.12, -140, -4);
+            return (
+              <Place key={i} x={BIG.x} y={BIG.ys[i]} s={BIG.s} style={land}>
+                <Card r={revs[i]} text={texts[i]} lines={2} tagAt={lit[i]} photoH={i === 2 ? 200 : 0} />
+              </Place>
+            );
+          }
           const enter0 = landFrom(t, C5 + i * 0.08, -100, -5);
-          const land = landFrom(t, tLand + i * 0.08, -140, -4);
-          const enter: React.CSSProperties = t < tLand ? { opacity: (enter0.opacity as number) * (1 - ex), transform: `${enter0.transform} translateY(${ex * 260}px)` } : land;
+          const enter: React.CSSProperties = { opacity: (enter0.opacity as number) * (1 - ex), transform: `${enter0.transform} translateY(${ex * 260}px)` };
           const gl = glowOf(i);
           return (
-            <Place key={i} x={ox + (STACK[i].x - 80) * g} y={oy + (STACK[i].y - 236) * g} s={SK * g * (1 + 0.03 * gl)}
+            <Place key={i} x={STACK[i].x} y={STACK[i].y} s={SK * (1 + 0.03 * gl)}
               style={{ ...enter, opacity: (enter.opacity as number) * (t >= lit[i] || t >= C6 ? 1 : 0.9) }}>
-              <Card r={revs[i]} text={texts[i]} lines={2} tagAt={lit[i]} glow={gl} photoH={i === 2 ? 200 : 0} shadow={gp < 1} />
+              <Card r={revs[i]} text={texts[i]} lines={2} tagAt={lit[i]} glow={gl} photoH={i === 2 ? 200 : 0} />
             </Place>
           );
         })}
@@ -359,7 +361,8 @@ export const R19v6: React.FC = () => {
       <Scene a={C1} b={C3}><Canvas1 /></Scene>
       <Scene a={C3} b={C4}><ChestCard /></Scene>
       <Scene a={C5} b={END}><Canvas2 /></Scene>
-      <WrapCaptions W={W} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} theme={capTheme} />
+      <WrapCaptions W={W} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} theme={capTheme} hide={[[T_FINAL, END + 1]]} x0={t < 0.88 ? 255 : 175} x1={t < 0.88 ? 985 : 905} maxLines={1} />
+      {/* v7: the first chunk ("Every plumber needs", 0.10-0.88 s) sits 80 px right: his fist holds the mic low-left (x <= 360) during the walk-in; text x 384-857 */}
       <Audio src={staticFile("e32/r19/voice.wav")} />
       <SfxTrack rows={SFX as any} dir="sfx32/r19/v6" />
     </AbsoluteFill>

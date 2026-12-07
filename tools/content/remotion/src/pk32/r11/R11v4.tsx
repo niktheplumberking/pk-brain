@@ -16,6 +16,8 @@
 // 7. (7 Dec, Nick: client names + logos may show on the hero) hero_clean.png = the hero with NO charcoal bars (logo, phones,
 //    van, yard signs all visible). Caption chunk "right at the top." (0.79 s) -> "With the plumber's name" / "and phone number right
 //    at the top." (both >= 0.8 s).
+// 8. v5 (independent review, 7 Dec): design takes over at 2.40 s (covers the look-away 2.47-2.87); captions ONE line, 46 px, y 1490
+//    (clear of his mic hand and his hands on the desk); "= YES." up 1.2 s; thump 2 dB lower.
 // 4. Sound: no music; house set only (pop, whoosh, thump), fresh downloads in sfx32/r11/v4.
 // Batch 2 reel #11 "My story 1: I designed his site before he paid" (STORY), v1. Built 5 Dec 2026 on pk31 (lib31 + brand31).
 // Signature (this reel only): a Figma-style design canvas with a cursor and selection boxes on OUR real design work.
@@ -48,7 +50,7 @@ const on = (w: string, from = 0) => at(w, from) - 0.03;
 
 // ---------------------------------------------------------------- scene windows (from the words + the cut list in cut3/edl3.json)
 const T_CARD = on("plumber's");             // 1.45 the real header frame lands above his head (v2: one big readable thing)
-const T_CARD_END = on("Most"); // v4: the card hands over to the full-screen design (DesignHold)
+const T_CARD_END = 2.4; // v5 (review 7 Dec): the full-screen design takes over at 2.40 s, before he looks away (2.47-2.87, "website / before") - v4 was on("Most")
 const S2 = on("Most");                      // 3.89 face (footage cut at 3.80)
 const S3 = on("Since");
 const T_BACK = on("here's"); // v4: face returns here (he looks down at the start of the shot, 3.8-4.3 s)                     // 6.57 TRUST ME behind him
@@ -73,8 +75,8 @@ const SHOTS: Shot[] = [
 const faceAt = (t: number) => (t < S4 && !(t >= T_CARD_END && t < T_BACK)) || (t >= S6 && t < S7) || (t >= S8 && t < S10);
 
 // ---------------------------------------------------------------- captions: word by word, ONE y (1330), x 150-890, every scene
-const CAP_Y = 1330, CAP_SIZE = 58;
-const SPEC = ["I designed the plumber's whole website", "before he even *paid me.", "Most people would call that *dumb but", "here's why I did it.", "Since pretty much every", "agency nowadays tells to", "the plumber *trust *me", "I decided to stop *pitching", "and to design the website *myself.", "With the plumber's name", "and phone number right at the *top.", "And here's what it taught me.", "The *design and upfront value", "started the conversation for me", "but I still needed that", "*one *call to get a final *yes.", "And I guess the same goes for you.", "That *estimate that you gave to your customer", "is gonna open the doors for you", "but you still have to give them", "a *follow-up *call in order to close the *job."];
+const CAP_Y = 1490, CAP_SIZE = 46; // v5: ONE line at 46 px on the laptop lid: below the mic hand (y <= ~1400), above his hands on the desk (y >= ~1540) and the IG overlay (> 1580)
+const SPEC = ["I designed the plumber's whole", "website before he even *paid me.", "Most people would call", "that *dumb but", "here's why I did it.", "Since pretty much every", "agency nowadays", "tells to the plumber *trust *me", "I decided to stop *pitching", "and to design the website *myself.", "With the plumber's name and", "phone number right at the *top.", "And here's what it taught me.", "The *design and upfront value", "started the conversation for me", "but I still needed that", "*one *call to get a final *yes.", "And I guess the same goes for you.", "That *estimate that you gave", "to your customer is gonna open", "the doors for you but you still", "have to give them a *follow-up", "*call in order to close the *job."];
 const CUTS = [0.9, 3.8, 6.4333, 16.4667]; // footage cuts on his face (cut3/edl3.json); 12.33, 14.17, 14.9 fall under the canvas (audio-only)
 const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, T_BACK, S4, S6, S7, S8, S10].sort((x, y) => x - y) });
 const T_ONE = on("one");
@@ -287,7 +289,7 @@ const Canvas: React.FC = () => {
 // ---------------------------------------------------------------- S8: 1 CALL -> YES. in the wall space above his head
 const OneCall: React.FC = () => {
   const t = useT();
-  const a = T_ONE, y = on("yes.");
+  const a = T_ONE, y = on("to", idx("one")); // v5: "= YES." lands on "to get a final yes" (1.2 s up, was 0.47 s)
   const p = sp(t, a, { damping: 16, stiffness: 220, mass: 0.6 });
   const q = sp(t, y, { damping: 11, stiffness: 320, mass: 0.5 });
   return (
@@ -359,7 +361,7 @@ export const R11v4: React.FC = () => {
       {(t >= S4 && t < S6) || (t >= S7 && t < S8) ? <Canvas /> : null}
       {t >= T_ONE && t < S9 ? <OneCall /> : null}
       {t >= S10 ? <Story /> : null}
-      <WrapCaptions W={W} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} theme={capTheme} hide={CAP_HIDE} />
+      <WrapCaptions W={W} chunks={CHUNKS} y={CAP_Y} size={CAP_SIZE} theme={capTheme} hide={CAP_HIDE} x0={165} x1={915} maxLines={1} />
       <Audio src={staticFile("e32/r11/voice.wav")} />
       <SfxTrack rows={SFX} dir="sfx32/r11/v4" />
     </AbsoluteFill>

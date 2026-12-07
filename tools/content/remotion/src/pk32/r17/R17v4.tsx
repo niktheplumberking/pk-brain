@@ -24,6 +24,10 @@
 // Footage: cut2 (the given cut had 3 restarts: "So when they ex-", "Well, if it's during-" and a mumbled "picks up the phone"
 // before "picks up your office"; removed, gaps at cuts tightened to <= 0.21 s). Every time comes from the aligned words.
 // Brand: charcoal #141414, white, PK pink #FF3D8B, Urbanist; Google/SER colours only inside their real pages.
+// v5 (independent review, 7 Dec): (a) "Make sure somebody always picks up," is ONE continuous take (cut3: cond 1006-1047), the
+//    only join is in the pause before "your office" (the script comma); (b) the meter holds 0.67 s longer (S4H) so his face
+//    returns on "can you do about it?" with his eyes on the lens (squint 16.87-17.5 is under the graphic); (c) "or an answering
+//    service" comes up on "office" (1.5 s on screen, was 0.73 s).
 import React from "react";
 import { AbsoluteFill, Audio, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { WORDS } from "./words";
@@ -48,10 +52,11 @@ const S2B = F(149); // "a missed call on Local Services Ads ..." (footage cut)
 const S3 = F(247); // "So when exactly do you pay for it?" (footage cut)
 const S4 = F(506); // v3: the meter holds "charged as a lead" ~3.2 s and PAID 1.7 s, up to the footage cut before "So what actually"
 const S5 = F(506); // "So what actually can you do about it?" (footage cut)
+const S4H = F(526); // v5 (review 7 Dec): the meter holds through "So what actually" (he squints 16.87-17.5) - face from "can you do about it?"
 const S6 = F(559); // "Make sure somebody always picks up ..." (footage cut)
 const S7 = F(658); // v4: back to his face at the sentence start "Just have somebody..." (footage cut), not inside "answer the phone" // v3: "or an answering service" holds 2.35 s; face from "phone, and trust me,"
 const S8 = F(742); // "the more calls you get from your own Google Maps spot, the less you need these ads." (footage cut)
-const FACE: [number, number][] = [[0, S2], [S4, S6], [S7, S8]];
+const FACE: [number, number][] = [[0, S2], [S4H, S6], [S7, S8]];
 
 // ---- camera: one static framing per shot within the caps (opening <= 1.08, face <= 1.30). Face centre x ~495, eyes y 660-740.
 const SHOTS: Shot[] = [
@@ -65,10 +70,10 @@ const MATTES = [{ f0: 0, n: 114, src: "e32/r17/matte_a.webm" }];
 
 // ---- captions: word by word, 3-4 word chunks, ONE fixed y through ALL scenes (reviewer 5 Dec)
 const CAP_Y = 1330, CAP_FS = 58; // 720 px centred = x 180-900: clear of the IG buttons (x > 900)
-const SPEC = ["Google can now charge you", "for the *calls you've *missed", "and yes, you've heard it right.", "Since *October *1st,", "a missed call on Local Services Ads", "can count as a *lead.", "So when exactly do you *pay for it?", "Well, if it's during the *business *hours", "and the caller stays on the line", "for more than *20 *seconds,", "that means that you just *paid", "for that *call and for that *lead.", "So what actually can you do about it?", "Make sure somebody always *picks *up,", "your office or an *answering *service.", "Just have somebody always *answer", "the phone, and trust me,", "the more calls you get from your own", "*Google *Maps *spot,", "the *less you need", "these *ads."];
-const CUTS = [67, 113, 149, 247, 301, 423, 506, 559, 589, 602, 658, 742, 815].map(F); // footage cuts of cut2
+const SPEC = ["Google can now charge you", "for the *calls you've *missed", "and yes, you've heard it right.", "Since *October *1st,", "a missed call on Local Services Ads", "can count as a *lead.", "So when exactly do you *pay for it?", "Well, if it's during the *business *hours", "and the caller stays on the line", "for more than *20 *seconds,", "that means that you just *paid", "for that *call and for that *lead.", "So what actually", "can you do about it?", "Make sure somebody always *picks *up,", "your office or an *answering *service.", "Just have somebody always *answer", "the phone, and trust me,", "the more calls you get from your own", "*Google *Maps *spot,", "the *less you need", "these *ads."];
+const CUTS = [67, 113, 149, 247, 301, 423, 506, 559, 600, 658, 742, 815].map(F); // footage cuts of cut3 (v5: one join at 600, in the pause after "picks up,")
 const CHUNKS = specChunks(WORDS as any, SPEC, { cuts: [...CUTS, S7].sort((x, y) => x - y) });
-const CAP_HIDE: [number, number][] = [[S3, S4], [S6, S7], [S8, END + 1]]; // text graphics tell the point: captions off
+const CAP_HIDE: [number, number][] = [[S3, S4H], [S6, S7], [S8, END + 1]]; // text graphics tell the point: captions off
 
 // ---- shared: a scene headline (one per scene, held for the whole scene)
 const Headline: React.FC<{ a: number; text: React.ReactNode; color?: string; top?: number; size?: number }> = ({ a, text, color = WHITE, top = 168, size = 92 }) => {
@@ -279,7 +284,7 @@ const MissedCall: React.FC = () => {
   const t20 = at("20") - 0.03, tSec = at("seconds,") - 0.03;
   const secs = (t: number) => t < t20 ? interpolate(t, [S3 + 0.1, t20], [0, 20], clamp) : 20 + (t - t20) * 1.0; // 4x fast-forward to 0:20, then real time
   return (
-    <Meter a={S3} b={S4} secs={secs} billed={tSec} ringing={(t) => t < tSec}
+    <Meter a={S3} b={S4H} secs={secs} billed={tSec} ringing={(t) => t < tSec}
       status={(t) => t < tSec ? { text: "Ringing… nobody picks up", color: "rgba(255,255,255,.6)" } : { text: "Missed call: charged as a lead", color: PINK }}
       hours={at("business") - 0.03} paidAt={at("paid") - 0.03}
       headline={<>When do you <Pk>pay</Pk>?</>} />
@@ -291,7 +296,7 @@ const Answered: React.FC = () => {
   return (
     <Meter a={S6} b={S7} secs={secs} ringing={(t) => t < tUp}
       status={(t) => t < tUp ? { text: "Ringing…", color: "rgba(255,255,255,.6)" } : { text: "Answered: you get the job", color: WHITE }}
-      fix={{ a: "Your office", at: at("office") - 0.03, b: "or an answering service", bt: at("answering") - 0.03 }}
+      fix={{ a: "Your office", at: at("your", idx("up,")) - 0.03, b: "or an answering service", bt: at("office") - 0.03 }} // v5: row 2 up 1.5 s (was 0.73)
       headline={<><Pk>Always</Pk> pick up</>} />
   );
 };
@@ -355,7 +360,7 @@ export const R17v4: React.FC<{ stem?: "voice" | "sfx" }> = ({ stem }) => {
       {t < S2 ? <MatteLayer /> : null}
       {t >= S2 && t < S2B ? <SerPage /> : null}
       {t >= S2B && t < S3 ? <GsPage /> : null}
-      {t >= S3 && t < S4 ? <MissedCall /> : null}
+      {t >= S3 && t < S4H ? <MissedCall /> : null}
       {t >= S6 && t < S7 ? <Answered /> : null}
       {t >= S8 ? <MapsVsAds /> : null}
       <WrapCaptions W={WORDS as any} chunks={CHUNKS} y={CAP_Y} size={CAP_FS} theme="dark" hide={CAP_HIDE} />
