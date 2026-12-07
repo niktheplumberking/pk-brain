@@ -58,7 +58,7 @@ const SHOTS: Shot[] = [
 const TIMER_SHOT: Shot = { a: T1, b: P2, z: 1.0, x: 540, y: 960, push: { at: T1, d: P2 - T1, z: 1.05, why: "the clock is running: slow push through the whole minute" } };
 
 // ---- captions: one line, one fixed y, every scene (v2: 3-4 words, >= ~0.75 s where his pace allows)
-const CAP_Y = 1500; // review 7 Dec: one line only, below his fist and lav mic (mic ~1110-1200, fist to ~1460 at full res)
+const CAP_Y = 300; // v8 (7 Dec): above his head (head top >= ~460 on every caption shot); at 1500 his fist, wrist and the clap sat on the line
 const SPEC = ["Plumbers, have you", "ever *missed a *call", "while on a job?", "Next time, just send", "this message.", "Hey, it's Dave", "from Dave's Plumbing.", "I'm sorry I", "missed your call,", "I'm on a", "job.", "But make sure you add", "what's going on", "and what is", "your address.", "But the time here", "*matters more than", "the words do.", "Try to reply within", "a *minute, but if it's", "not possible since", "you're under a *sink,", "then just let your", "business line", "*handle it for you.", "Congrats, now you've", "got the customer", "*texting you instead of", "calling the next guy.", "So please, always try", "to reply to your", "customers as soon", "as possible and", "watch your *close *rate", "*spike *up."];
 // v3: 4-5 word chunks where the width allows (lib31's builder caps at 4 words, so this local copy allows 5; same timing logic)
 const buildChunks13 = (W: Word[], spec: string[], show: [number, number][]): Chunk[] => {
@@ -91,6 +91,23 @@ const buildChunks13 = (W: Word[], spec: string[], show: [number, number][]): Chu
 // v7: captions only on face shots, never with the banner / phone screens / Close rate card; one-line chunks >= ~0.8 s
 const HIDE13: [number, number][] = [[at("missed") - 0.03, snap(at("matters") - 0.03)], [P2, snap(at("So") - 0.03)], [at("watch") - 0.03, END]];
 const CHUNKS = buildChunks2(WORDS as any, END, HIDE13, { keys: ["missed", "call", "matters", "minute,", "sink,"], softChars: 14, maxChars: 22, mergeChars: 32 });
+// v8 (7 Dec): ONE size (58) for every chunk, no shrink: "matters more than the words do." (~810 px) is split at "the", and the
+// first chunk starts on frame 0, so every chunk fits x 160-900 on one line and holds >= 0.8 s
+{
+  const k = CHUNKS.findIndex((c) => c.text.startsWith("matters"));
+  const c = CHUNKS[k], n = CHUNKS[k + 1], iThe = c.words[3].i;
+  const cut = WORDS[iThe].s + 0.012, tail = c.words.slice(3);
+  const sub = (ws: typeof c.words, a: number, b: number) => ({ a, b, words: ws, text: ws.map((w) => WORDS[w.i].w).join(" ") });
+  CHUNKS.splice(k, 1, sub(c.words.slice(0, 3), c.a, cut), sub(tail, cut, n.a + 0.08));
+  n.a += 0.08; // "Try" shows 0.05 s after it is said so "the words do." holds 0.8 s
+  CHUNKS[0].a = 0;
+  // the clap (23.3-24.2 s): his hands meet at x ~180-300, y ~1480-1560, so "So please," stays short and centred (x ~400-660),
+  // and "always" opens the next chunk (shown 0.13 s after it is said, both chunks >= 0.8 s)
+  const q = CHUNKS.findIndex((x) => x.text.startsWith("So please,")), r = CHUNKS[q + 1];
+  const aw = CHUNKS[q].words.slice(2);
+  CHUNKS[q] = sub(CHUNKS[q].words.slice(0, 2), CHUNKS[q].a, CHUNKS[q].a + 0.8);
+  CHUNKS[q + 1] = sub([...aw, ...r.words], CHUNKS[q].b, r.b);
+}
 export const R13_CAPSTATS = chunkStats(CHUNKS);
 const inPhone = (t: number) => PHONE.some(([a, b]) => t >= a && t < b);
 /** Captions31 logic (sync wins, one change per word, 2-frame cut) with a second look for the phone scenes: there they sit on
@@ -537,7 +554,7 @@ export const R13: React.FC = () => {
       <Scene a={P2} b={P3}><BizApp /></Scene>
       <Scene a={P3} b={F3}><PhoneReply /></Scene>
       <Scene a={F3} b={END}><CloseWidget /></Scene>
-      <Caps2 W={WORDS as any} chunks={CHUNKS} y={CAP_Y} size={58} oneLine fitW={720} />
+      <Caps2 W={WORDS as any} chunks={CHUNKS} y={CAP_Y} size={58} oneLine fitW={9999} />
       <Audio src={staticFile("e32/r13/voice_v7.wav")} />
       <SfxTrack rows={SFX as any} dir="sfx32/r13/v6" />
     </AbsoluteFill>
