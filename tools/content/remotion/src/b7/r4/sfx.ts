@@ -6,7 +6,7 @@ export const SFX = [
   "from": 0.027,
   "vol": 0.2309,
   "dur": 1.2,
-  "why": "whoosh_transition: full-screen cut to the long form on a phone (extra dB: the master limiter takes ~5 dB off the voice peaks here)",
+  "why": "whoosh_transition: the long form phone rises in at the open (re-review 7 Dec: the reel opens on it) (extra dB: the master limiter takes ~5 dB off the voice peaks here)",
   "note": "event 0.73s voice peak -7.1 dBFS (+-0.5 s), sfx peak -> -22.1 dBFS (-12.7 dB)"
  },
  {

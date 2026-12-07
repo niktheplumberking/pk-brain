@@ -42,7 +42,11 @@ const at = (w: string, from = 0) => WORDS[idx(w, from)].s;
 const snap = (t: number) => Math.round(t * FPS) / FPS;
 
 // ---- scene boundaries (frame edges) ----
-const FORM_A = at("contact"); // = end of "website" (no gap): the scene cuts in on frame 22
+const FORM_A = at("contact"); // = end of "website" (no gap): the scene cut in on frame 22 until the re-review
+// re-review 7 Dec: cam frames 0-10 have his eyes down/half shut while he says "Does" (and he is still mid-word when they
+// open), so the reel OPENS on the long form phone, tied to the line "Does your website contact form have too many boxes?",
+// and his face first shows at C0 ("But why do I ask?"). Audio untouched; one cut fewer in the first 2.4 s.
+const OPEN_A = 0;
 const SINK_A = snap(at("somebody") - 0.03); // N21 still: "somebody with water under the sink"
 const PHONE_A = snap(at("has") - 0.03); // face + the form on a phone beside his head (the old 6-11 s spirit)
 const CALL_A = snap(at("call") - 0.03); // "call the customer anyways, right?" -> iOS call screen
@@ -51,7 +55,7 @@ const SHORT_A = snap(at("because", idx("work")) - 0.03); // "because short conta
 // (measured on the frames: 6.23 eyes closed to ~6.5, 12.63 down to ~12.97, 27.57 closed to ~27.97); audio untouched
 const EYE1 = PHONE_A + F(10), EYE2 = C2 + F(11), EYE3 = C7 + F(13);
 // face windows (captions on)
-const SHOW: [number, number][] = [[0, FORM_A], [C0, SINK_A], [EYE1, C1], [EYE2, C3], [C4, C5], [C6, CALL_A], [EYE3, SHORT_A]];
+const SHOW: [number, number][] = [[C0, SINK_A], [EYE1, C1], [EYE2, C3], [C4, C5], [C6, CALL_A], [EYE3, SHORT_A]];
 
 // ---- camera: static framing per shot inside the caps (opening <= 1.08x, face <= 1.30x). Face measured per segment (Haar,
 // 1080 space): x 499-522, y 670-753, w ~300. Centred everywhere except the phone-beside-head shot, which frames him left on
@@ -86,9 +90,9 @@ const SPEC = [
   "And if you", "comment the word", "*SITE, |", "I'll check your", "website and your", "contact form.",
 ];
 const W = WORDS as unknown as { w: string; s: number; e: number }[];
-const CUTS = [FORM_A, C0, SINK_A, PHONE_A, C1, C2, C3, C4, C5, C6, CALL_A, C7, SHORT_A, C9];
+const CUTS = [C0, SINK_A, PHONE_A, C1, C2, C3, C4, C5, C6, CALL_A, C7, SHORT_A, C9];
 const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, END], mergeChars: 24, lineChars: 22, minDur: 0.8 });
-const LIGHT: [number, number][] = [[FORM_A, C0], [C1, EYE2], [C3, C4], [C5, C6], [CALL_A, EYE3], [SHORT_A, C9], [C9, 99]];
+const LIGHT: [number, number][] = [[OPEN_A, C0], [C1, EYE2], [C3, C4], [C5, C6], [CALL_A, EYE3], [SHORT_A, C9], [C9, 99]];
 const theme = (t: number) => (LIGHT.some(([a, b]) => t >= a && t < b) ? "light" : "dark") as "light" | "dark";
 // the "14 boxes!" note + phone tell the point; from the moment Nick's reply lands, the comment card's own reply text carries
 // "I'll check your site and form" (one attention block, review 7 Dec)
@@ -121,11 +125,11 @@ const LongFormPhone: React.FC = () => {
   const t = useT();
   // calm entrance (Nick: "pops too fast"): 0.8 s ease-out rise from 160 px, no spring overshoot; fully opaque on the cut
   // frame (final-pass review: the canvas must not open empty, frame 22 showed only a ghost of the phone)
-  const s = lerp(t, FORM_A, FORM_A + 0.8, 0, 1, Easing.bezier(0.22, 1, 0.36, 1));
+  const s = lerp(t, OPEN_A, OPEN_A + 0.8, 0, 1, Easing.bezier(0.22, 1, 0.36, 1));
   const fade = 1;
   const scroll = lerp(t, at("form") + 0.25, C0, 0, 560, easeInOut); // starts once the phone has nearly settled; stops before the Send button leaves white below
   return (
-    <LightStage a={FORM_A} b={C0} breathe={0.03}>
+    <LightStage a={OPEN_A} b={C0} breathe={0.03}>
       <Fit dy={29} k={0.78}>
       <div style={{ position: "absolute", top: 440, left: (1080 - 701) / 2, opacity: fade, transform: `translateY(${(1 - s) * 160}px) scale(${0.97 + 0.03 * s})` }}>
         <PhoneShell w={660}>
@@ -334,7 +338,7 @@ export const ContactFormReel: React.FC = () => {
   return (
     <AbsoluteFill style={{ background: CANVAS }}>
       {faceOn ? <Cam src={CAM} shots={SHOTS} /> : null}
-      <Scene a={FORM_A} b={C0}><LongFormPhone /></Scene>
+      <Scene a={OPEN_A} b={C0}><LongFormPhone /></Scene>
       <Scene a={SINK_A} b={EYE1}><SinkStill /></Scene>{/* final pass: hard cut, no white flash (the whoosh carries it) */}
       <Scene a={EYE1} b={C1}><PhoneBeside /></Scene>
       <Scene a={C1} b={EYE2}><ExtraBoxes /></Scene>

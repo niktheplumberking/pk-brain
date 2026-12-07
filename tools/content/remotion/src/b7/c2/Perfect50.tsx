@@ -13,7 +13,7 @@ import React from "react";
 import { AbsoluteFill, Audio, OffthreadVideo, staticFile } from "remotion";
 import { WORDS } from "./words";
 import { SFX } from "./sfx";
-import { CANVAS as CANVAS_BG, CHARCOAL, FONT, FPS, Glass, Move, PINK, Pin, StarRow, Strike, focusTransform, sp, track, useT } from "../../pk29/lib29";
+import { CANVAS as CANVAS_BG, CHARCOAL, FONT, FPS, Glass, Move, PINK, Pin, StarRow, focusTransform, sp, track, useT } from "../../pk29/lib29";
 import { SfxTrack } from "../../pk31/lib31";
 import type { HChunk } from "../../house/Captions";
 import { specChunks } from "../../house/chunks";
@@ -97,21 +97,58 @@ const ButPunch: React.FC = () => {
   );
 };
 
-const PERFECT: [number, number] = [at("looks") - 0.03, VCUT2]; // ~1.85 s on screen (review 7 Dec: was 1.27 s)
+// Re-review 7 Dec (lip-sync at the J-cuts): both picture gaps are now under FULL-FRAME graphics, so his face never shows
+// while the next sentence is already voiced. 1) "Believe it or not," on a charcoal card from the audio cut (12.07) until
+// after "not," (the picture cut at 12.4 happens under it). 2) The 5.0 card is full-frame from "looks" to the picture cut 16.03.
+const end = (w: string, from = 0) => W[idx(w, from)].e;
+const BELIEVE: [number, number] = [CUTS[3], Math.round((end("not,") + 0.1) * FPS) / FPS];
+const BelieveCard: React.FC = () => {
+  const t = useT();
+  const [a, b] = BELIEVE;
+  if (t < a || t >= b) return null;
+  const s = sp(t, a, { damping: 16, stiffness: 300, mass: 0.5 });
+  const ws = W.slice(idx("Believe"), idx("not,") + 1);
+  return (
+    <AbsoluteFill style={{ background: CHARCOAL, alignItems: "center", justifyContent: "center" }}>
+      <div style={{ fontFamily: FONT, fontWeight: 900, fontSize: 150, letterSpacing: -5, lineHeight: 1.05, color: "white", textAlign: "center",
+        transform: `scale(${0.9 + 0.1 * s})` }}>
+        {ws.map((w, k) => (
+          <React.Fragment key={k}>
+            <span style={{ opacity: t >= w.s - 0.02 ? 1 : 0.18, color: w.w === "not," && t >= w.s - 0.02 ? PINK : "white" }}>{w.w.replace(",", "")}</span>
+            {k === 1 ? <br /> : " "}
+          </React.Fragment>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+const PERFECT: [number, number] = [at("looks") - 0.03, VCUT2]; // ~1.85 s on screen, full-frame (re-review 7 Dec)
 const PerfectCard: React.FC = () => {
   const [a, b] = PERFECT;
   const t = useT();
+  if (t < a || t >= b) return null;
+  const s = sp(t, a, { damping: 16, stiffness: 260, mass: 0.6 });
+  const tr = at("true.");
+  const p = Math.min(1, Math.max(0, (t - tr) / (6 / FPS)));
+  const push = 1 + 0.12 * Math.min(1, (t - a) / (b - a)); // slow linear push: never frozen (0.04 tripped freezedetect)
   return (
-    <>
-      <Glass a={a} b={b} x={190} y={140} w={700} light>
-        <div style={{ display: "flex", alignItems: "center", gap: 22 }}>
-          <span style={{ fontWeight: 900, fontSize: 104, letterSpacing: -4 }}>5.0</span>
-          <StarRow fill={5} size={64} empty="rgba(0,0,0,.12)" />
+    <AbsoluteFill style={{ background: CANVAS_BG }}>
+      <div style={{ position: "absolute", left: 90, top: 760, width: 900, height: 400, background: "white", borderRadius: 44, boxSizing: "border-box",
+        padding: "60px 64px", fontFamily: FONT, color: CHARCOAL, boxShadow: "0 30px 80px rgba(20,20,40,.16), 0 6px 16px rgba(20,20,40,.08)",
+        transform: `translateY(${40 * (1 - s)}px) scale(${(0.94 + 0.06 * s) * push})`, opacity: Math.min(1, s * 2) }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 30 }}>
+          <span style={{ fontWeight: 900, fontSize: 180, letterSpacing: -7, lineHeight: 1 }}>5.0</span>
+          <StarRow fill={5} size={92} empty="rgba(0,0,0,.12)" />
         </div>
-        <div style={{ fontWeight: 700, fontSize: 32, color: "rgba(20,20,20,.55)", marginTop: 2 }}>Perfect score</div>
-      </Glass>
-      {t >= at("true.") ? <Strike a={at("true.")} b={b - 3 / FPS} x1={210} y1={300} x2={870} y2={220} /> : null}
-    </>
+        <div style={{ fontWeight: 700, fontSize: 52, color: "rgba(20,20,20,.55)", marginTop: 14 }}>Perfect score</div>
+        {t >= tr ? (/* the pink strike stays until the card leaves (re-review 7 Dec) */
+          <svg width={900} height={400} style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
+            <line x1={30} y1={290} x2={30 + 840 * p} y2={290 - 190 * p} stroke={PINK} strokeWidth={18} strokeLinecap="round" style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,.35))" }} />
+          </svg>
+        ) : null}
+      </div>
+    </AbsoluteFill>
   );
 };
 
@@ -172,10 +209,9 @@ const CanvasCard: React.FC = () => {
   const s = sp(t, a, { damping: 18, stiffness: 220, mass: 0.6 });
   return (
     <AbsoluteFill style={{ background: CANVAS_BG }}>
-      <div style={{ position: "absolute", left: 90, top: 640, width: 900, height: 720, background: "white", borderRadius: 44, boxSizing: "border-box",
-        boxShadow: "0 30px 80px rgba(20,20,40,.16), 0 6px 16px rgba(20,20,40,.08)", fontFamily: FONT, transform: `translateY(${30 * (1 - s)}px) scale(${1 + 0.035 * Math.min(1, (t - a) / (CANVAS[1] - a))})` }}>{/* slow linear push: the card never sits frozen */}
-        <HouseCaptions2 W={W} chunks={CANVAS_CHUNKS} y={120} theme="light" size={68} x0={20} x1={880} />{/* capped pop (review 7 Dec) */}
-        <div style={{ position: "absolute", left: 60, right: 60, top: 250 }}>
+      <div style={{ position: "absolute", left: 90, top: 740, width: 900, height: 440, background: "white", borderRadius: 44, boxSizing: "border-box",
+        boxShadow: "0 30px 80px rgba(20,20,40,.16), 0 6px 16px rgba(20,20,40,.08)", fontFamily: FONT, transform: `translateY(${30 * (1 - s)}px) scale(${1 + 0.1 * Math.min(1, (t - a) / (CANVAS[1] - a))})` }}>{/* slow linear push: the card never sits frozen (0.035 tripped freezedetect once the captions left the card) */}
+        <div style={{ position: "absolute", left: 60, right: 60, top: 81 }}>
           {rows.map((r, i) => {
             const star = 5 - i;
             const g = sp(t, a + 0.08 + i * 0.07, { damping: 20, stiffness: 200, mass: 0.6 });
@@ -197,21 +233,24 @@ const CanvasCard: React.FC = () => {
 
 // one attention block: captions hide while a text graphic tells the point
 // FLASH NEWS pill dropped (review 7 Dec: 0.57 s, too small to read): the caption carries "Flash news." (0.06-0.57, at a hard cut)
-const HIDE: [number, number][] = [BUT, [CUTS[3], VCUT1], PERFECT, PROFILE, RULES, CANVAS]; // "But" is carried by the card
-const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, BUT[1], VCUT1, VCUT2, PERFECT[0], PERFECT[1], PROFILE[0], PROFILE[1], RULES[0], CANVAS[1]], mergeChars: 28, lineChars: 26, minDur: 0.8 }); // top line: no IG buttons up here
+const HIDE: [number, number][] = [BUT, BELIEVE, PERFECT, PROFILE, RULES, CANVAS]; // "But" is carried by the card
+const CHUNKS = specChunks(W, SPEC, { cuts: [...CUTS, BUT[1], BELIEVE[1], VCUT2, PERFECT[0], PERFECT[1], PROFILE[0], PROFILE[1], RULES[0], CANVAS[1]], mergeChars: 28, lineChars: 26, minDur: 0.8 }); // top line: no IG buttons up here
 
 export const Perfect50: React.FC = () => (
   <AbsoluteFill style={{ background: "#000" }}>
     <Cam />
     <ButPunch />
+    <BelieveCard />
     <PerfectCard />
     <ProfileCard />
     <Rules />
     <CanvasCard />
     <HouseCaptions2 W={W} chunks={CHUNKS} y={CAP_Y} theme="dark" hide={HIDE} size={62} x0={90} x1={990} />
+    {/* the canvas card's spoken line uses the SAME caption position as the rest of the reel (re-review 7 Dec: one y only) */}
+    <HouseCaptions2 W={W} chunks={CANVAS_CHUNKS} y={CAP_Y} theme="light" hide={[[0, CANVAS[0]], [CANVAS[1], 99]]} size={62} x0={90} x1={990} />
     <Audio src={staticFile("e29/c2voice_p50.wav")} />
     <SfxTrack rows={SFX} dir="sfx33/c2" />
   </AbsoluteFill>
 );
 
-export const P50_TIMELINE = { CUTS, CANVAS, BUT, PERFECT, PROFILE, RULES, HIDE, CHUNKS: CHUNKS.map((c) => ({ a: +c.a.toFixed(3), b: +c.b.toFixed(3), text: c.text, br: c.br })) };
+export const P50_TIMELINE = { CUTS, CANVAS, BUT, BELIEVE, PERFECT, PROFILE, RULES, HIDE, CHUNKS: CHUNKS.map((c) => ({ a: +c.a.toFixed(3), b: +c.b.toFixed(3), text: c.text, br: c.br })) };
