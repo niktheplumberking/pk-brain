@@ -4,7 +4,7 @@
 // - ONE attention block: captions hidden while a number/text graphic tells the line (hook $130, the whole math canvas, the
 //   Maps graphic, the "comment the word GOOGLE" graphic). The hook $130 now leaves on "and honestly" so captions take over;
 //   the CTA graphic leaves on "I'll". Website chapter: title dropped, the site image (no text of ours) sits with captions.
-// - Our site opens on the HERO (Plumbing by Paul hero, logo + phones under charcoal bars, same file as the Herr audit).
+// - Our site opens on the HERO: the clean Plumbing by Paul hero (Nick 7 Dec 13:09 UTC: client names and logos may show; no bars).
 // - House captions (pink + white / pink + charcoal on the white stage), no music, house sfx (fresh downloads, sfx_v5.ts).
 // Below: the v4 header.
 // Batch 2 reel #22 "Money 1: what one Google Ads lead costs" (MONEY MATH), v1, built 5 Dec 2026.
@@ -363,8 +363,8 @@ const MathCanvas: React.FC = () => {
 };
 
 // ============ the white chapter: our real work, then the Maps pin that keeps ringing ============
-// v5: OUR real work opens on its HERO (Nick 7 Dec): Plumbing by Paul hero, real 1440x900 capture, logo + phones under clean
-// charcoal bars (public/e32/r12/paul_hero_cov.png, the same file the Herr audit v3 uses). No title over it (one attention block:
+// v5: OUR real work opens on its HERO (Nick 7 Dec): Plumbing by Paul hero, real 1440x900 capture, shown clean (Nick 7 Dec
+// 13:09 UTC: our clients' names and logos may show; public/e32/r12/paul_hero.png, uncovered). No title over it (one attention block:
 // the site is an image, the captions tell the line). Slow push, no scroll, nothing blurred.
 const PAGE_W = 1000, SRC_X0 = 110, SRC_X1 = 1330; // v5: page cropped to its content column, card 1000 px wide (x 40-1040)
 const Website: React.FC = () => {
@@ -377,7 +377,7 @@ const Website: React.FC = () => {
     <BrandStage a={T_SOL} b={T_MAPS} breathe={0.03}>
       <div style={{ position: "absolute", top: 1180 / 2 + 250 / 2 - h / 2 + 10, left: 40, transform: `translateY(${50 * (1 - p)}px) scale(${push})`, transformOrigin: "50% 50%" }}>
         <div style={{ position: "relative", width: PAGE_W, height: h, borderRadius: 30, overflow: "hidden", background: "white", boxShadow: CARD_SHADOW }}>
-          <Img src={staticFile("e32/r12/paul_hero_cov.png")} style={{ position: "absolute", left: -SRC_X0 * k, top: 0, width: 1440 * k, height: 900 * k }} />
+          <Img src={staticFile("e32/r12/paul_hero.png")} style={{ position: "absolute", left: -SRC_X0 * k, top: 0, width: 1440 * k, height: 900 * k }} />
         </div>
       </div>
     </BrandStage>
