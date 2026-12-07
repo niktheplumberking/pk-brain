@@ -36,6 +36,6 @@
   "notes": [
     "no music (Nick 7 Dec)",
     "sfx: whoosh 25.03, pop 27.13, cash 33.48 (v2 level), pop 35.07; no sparkle",
-    "captions: house style, one line per chunk at 50 px on y 1400 (two-line chunks touched the lav mic), every visible chunk >= 0.8 s"
+    "captions: house style, one line per chunk at 58 px on y 1400 (two-line chunks touched the lav mic; 50 px judged too small), short 2-5 word chunks, every visible chunk >= 0.8 s, no lone words"
   ]
 }
