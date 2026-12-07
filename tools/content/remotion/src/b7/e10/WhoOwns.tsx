@@ -2,7 +2,7 @@
 //   NO music of any kind (Nick); house captions (b7/b1/Caps.tsx: pink + white, a word appears only when said, face shots only as
 //   before); the DM avatar fits his whole head (live cam zoomed out, z 0.16, was 0.27 = face zoomed in); sound effects = house set
 //   + situational (5, was 7: the click and the processed boom dropped, the '24' boom is now the house thump), 8-12 dB under the
-//   voice, fresh Higgsfield downloads (sfx33/e10/); Mike's Plumbing hero shown clean
+//   voice, fresh Higgsfield downloads (sfx33/e10/); Mike's Plumbing hero with name/logo, phones and owner name under charcoal bars (not signed yet)
 //   (Nick 7 Dec 13:09 UTC: our clients' names/logos may show). Everything else is the approved v4.
 // Batch 1 reel #10 "Do you actually own your plumbing website?" (EDUCATIONAL), v4 = the v2 Nick saw on 30 Nov ("Edu 10 - v2.mp4",
 // R10v3.tsx @ 31c437b) with ONLY his notes applied (Nick 1 Dec: v3 was rebuilt and got worse):
@@ -68,6 +68,28 @@ const kin = (from: string, to: string, opts: Partial<React.ComponentProps<typeof
     style={{ position: "absolute", top: KIN_TOP, left: 60, right: 60, ...(opts.style || {}) }} />;
 
 // ============ S1 setup: the site at its domain, then gone (Db canvas + Chrome window) ============
+// 7 Dec (coordinator): Mike hasn't signed and his site isn't live, so until Nick says otherwise his name/logo, phone numbers and
+// owner name stay under clean charcoal bars (never blur). Boxes in the 1440 x 970 capture's px. Paul stays uncovered.
+const MIKE_BARS: [number, number, number, number][] = [
+  [1298, 7, 106, 25], // top bar phone
+  [114, 48, 126, 80], // header logo
+  [1104, 62, 160, 38], // header phone button number
+  [550, 145, 122, 25], // announcement bar phone
+  [746, 196, 200, 126], // hero logo badge (tilted)
+  [138, 699, 156, 32], // hero phone button number
+  [1030, 812, 168, 24], // owner name on the caption card
+  [905, 55, 150, 30], // "Text Mike a photo" header button label
+  [440, 698, 150, 30], // "Text Mike a photo" hero button label
+];
+const MikesHero: React.FC = () => {
+  const k = 920 / 1440;
+  return (
+    <div style={{ position: "relative", width: 920, height: 620 }}>
+      <Img src={staticFile("real31/r10v4/mikes_desk_970.jpg")} style={{ width: 920, height: 620, display: "block" }} />
+      {MIKE_BARS.map(([x, y, w, h], i) => <div key={i} style={{ position: "absolute", left: x * k, top: y * k, width: w * k, height: h * k, background: "#141414", borderRadius: 4 }} />)}
+    </div>
+  );
+};
 const Setup: React.FC = () => {
   const t = useT();
   const tGo = at("go") - 0.03, tYour = at("your", idx("domain,")) - 0.03 - 0.06, tMom = at("moment") - 0.03 - 0.06;
@@ -77,9 +99,9 @@ const Setup: React.FC = () => {
     <BrandStage a={SETUP} b={C1}>
       {t < tYour ? kin("If", "domain,", { mark: ["domain"] }) : t < tMom ? kin("your", "them", { mark: ["go"] }, idx("domain,")) : kin("the", "paying.", { mark: ["stop", "paying"] }, idx("them"))}
       <div style={{ position: "absolute", top: 500, left: 80, ...slide(t, SETUP, 50) }}>{/* review 1 Dec: 30 px lower so the pink headline markers clear the window */}
-        <BrowserWindowP w={920} url="yourplumbing.com" tab={gone ? "yourplumbing.com" : "Plumber in Riverside, CA | Mike's Plumbing"} pageH={620} urlMark={at("domain,") - 0.03}>
+        <BrowserWindowP w={920} url="yourplumbing.com" tab={gone ? "yourplumbing.com" : "Plumber in Riverside, CA"} pageH={620} urlMark={at("domain,") - 0.03}>
           {/* v4: OUR real work, the Mike's Plumbing preview we built (Playwright 1440 x 970 desktop -> 920 x 620, sharp, no blur) */}
-          {gone ? <ChromeError w={920} domain="yourplumbing.com" /> : <Img src={staticFile("real31/r10v4/mikes_desk_970.jpg")} style={{ width: 920, height: 620, display: "block" }} />}
+          {gone ? <ChromeError w={920} domain="yourplumbing.com" /> : <MikesHero />}
           {glitch > 0 ? <div style={{ position: "absolute", inset: 0, background: `repeating-linear-gradient(0deg, rgba(255,255,255,${0.9 * glitch}) 0 6px, rgba(0,0,0,${0.15 * glitch}) 6px 9px)`,
             transform: `translateX(${Math.round(18 * glitch * (Math.floor(t * 60) % 2 ? 1 : -1))}px)` }} /> : null}
         </BrowserWindowP>

@@ -22,7 +22,7 @@ import { WORDS } from "../../pk31/r6_words31";
 import { SFX } from "./sfx";
 import { Caps } from "../b1/Caps";
 import { CHUNKS } from "./chunks";
-import { BrollStill, Cam, FPS, FramedCam, GFONT, LightStage, Scene, Shot, SfxTrack, lerp, useT } from "../../pk31/lib31";
+import { BrollStill, Cam, FPS, FramedCam, GFONT, Scene, Shot, SfxTrack, lerp, useT } from "../../pk31/lib31";
 import { Avatar, GStar, enter } from "../../pk31/ui31b";
 import { KineticW as Kinetic, MarkW as Mark } from "../../pk31/pink31";
 
@@ -44,8 +44,19 @@ const SHOTS: Shot[] = SHOW.filter(([a]) => a > 0).map(([a, b]) => ({ a, b, z: 1.
 
 const CAP_Y = 1580; // 7 Dec: ONE y for the whole reel, below his chin in the 1.15x hook too (was 1640 for the first chunk, 1350 after)
 
+// 7 Dec (coordinator): the lavender/grey LightStage canvas is off-brand; same zoom on brand charcoal #141414, white headline
+// text (Kinetic dark), pink accents as before; the white review card keeps its contrast.
+const CharStage: React.FC<{ a: number; b: number; children: React.ReactNode; breathe?: number }> = ({ a, b, children, breathe = 0.06 }) => {
+  const t = useT();
+  const z = lerp(t, a, b, 1.0, 1 - breathe, Easing.bezier(0.33, 0, 0.2, 1));
+  return (
+    <AbsoluteFill style={{ background: "#141414" }}>
+      <AbsoluteFill style={{ transform: `scale(${z})` }}>{children}</AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
 const kin = (from: string, to: string, opts: Partial<React.ComponentProps<typeof Kinetic>> = {}, fromAfter = 0, toAfter = 0) =>
-  <Kinetic W={WORDS} from={idx(from, fromAfter)} to={idx(to, toAfter)} size={96} {...opts} hideUnspoken
+  <Kinetic W={WORDS} from={idx(from, fromAfter)} to={idx(to, toAfter)} size={96} dark {...opts} hideUnspoken
     style={{ position: "absolute", top: 236, left: 60, right: 60, ...(opts.style || {}) }} />;
 
 // ---- typing helper: several segments typed in sequence, one caret at the live end ----
@@ -125,11 +136,11 @@ export const Hook: React.FC = () => {
   const t = useT();
   const tReply = at("reply") - 0.03;
   return (
-    <LightStage a={0} b={C1} breathe={0.04}>
+    <CharStage a={0} b={C1} breathe={0.04}>
       {kin("Steal", "review.", { mark: ["one-star"] })}
       <ReviewCard style={{ top: 700 }} active={t >= tReply} starPop={at("one-star") - 0.03}
         reply={t < tReply ? <span style={{ color: "#9AA0A6" }}>Write a reply…</span> : <Caret />} />
-    </LightStage>
+    </CharStage>
   );
 };
 
@@ -159,21 +170,21 @@ const Build: React.FC = () => {
   const typing = t >= segs[0].a && t < end("way.") + 0.3;
   const nm = s.slice(0, NAME.length);
   return (
-    <LightStage a={C4} b={C5} breathe={0.03}>
+    <CharStage a={C4} b={C5} breathe={0.03}>
       {t < tAnd ? kin("Start", "name", { mark: ["first", "name"], hideUnspoken: false }) : kin("and", "says", {}, idx("name"))}
       <ReviewCard style={{ top: 600, ...slide(t, C4) }} active={typing}
         reply={<>{s.length === 0 ? <span style={{ color: "#9AA0A6" }}>Write a reply…</span> : null}
           {nm ? <Mark a={at("name") - 0.03}>{nm}</Mark> : null}{s.slice(NAME.length)}{typing ? <Caret /> : null}</>} />
-    </LightStage>
+    </CharStage>
   );
 };
 
 // ============ F the part most owners get wrong (framed shot + kinetic; "wrong" changes colour once) ============
 const Wrong: React.FC = () => (
-  <LightStage a={C5} b={C6} breathe={0.03}>
+  <CharStage a={C5} b={C6} breathe={0.03}>
     {kin("Now", "wrong.", { size: 88, hideUnspoken: false })}
     <FramedCam src={CAM} a={C5 - 0.25} b={C6} face={{ x: 540, eyes: 640 }} z={0.92} top={560} h={900} />
-  </LightStage>
+  </CharStage>
 );
 
 // final pass 30 Nov: the "please call me directly" marker is gone: the line is only complete at frame 715 and the scene
@@ -190,7 +201,7 @@ const Fix: React.FC = () => {
   const l3 = typedText(t, [{ text: L3, a: tPl, dur: end("directly.") - at("please") }]);
   const typing = t >= tPl && t < end("directly.") + 0.3;
   return (
-    <LightStage a={C6} b={C7} breathe={0.03}>
+    <CharStage a={C6} b={C7} breathe={0.03}>
       {t < tAnd ? kin("Just", "public", { mark: ["argument"], hideUnspoken: false }) : kin("and", "reply:", { mark: ["add"] }, idx("public"))}
       <ReviewCard style={{ top: 600, ...slide(t, C6) }} active={typing}
         reply={<>{NAME}{L1}{L2}
@@ -201,7 +212,7 @@ const Fix: React.FC = () => {
             </div>) : null}
           {t >= tPl ? <div style={{ marginTop: 8 }}>{l3}{typing ? <Caret /> : null}</div> : null}
         </>} />
-    </LightStage>
+    </CharStage>
   );
 };
 
@@ -210,11 +221,11 @@ const Seen: React.FC = () => {
   const t = useT();
   const tThat = at("that", idx("see")) - 0.03;
   return (
-    <LightStage a={C7} b={C8} breathe={0.03}>
+    <CharStage a={C7} b={C8} breathe={0.03}>
       {t < tThat ? kin("Now", "see", { size: 88, hideUnspoken: false }, idx("directly.")) : kin("that", "work.", { size: 88, mark: ["owner", "who", "cares"] }, idx("see"))}
       <ReviewCard style={{ top: 600, ...slide(t, C7) }} headMark={at("owner", idx("you're")) - 0.03}
         reply={<>{NAME}{L1}{L2}<div style={{ marginTop: 8 }}>{L3}</div></>} />
-    </LightStage>
+    </CharStage>
   );
 };
 

@@ -211,6 +211,19 @@ const IgScene: React.FC = () => {
 // map footer note and the pale space below it; both resting
 // frames start and end in white space (no letters cut by the window edge). No Jim anywhere: no face, name, number or handle (Nick: Jim's
 // consent; every frame DOM-checked at capture, 0 of 93 hits). The browser is bigger than v2 (1000 x 860) so the site is the hero.
+// 7 Dec (coordinator): Mike hasn't signed and his site isn't live, so until Nick says otherwise his name/logo, phone numbers and
+// owner name stay under clean charcoal bars (never blur). Boxes in the 1440 x 970 capture's px. Paul stays uncovered.
+const MIKE_BARS: [number, number, number, number][] = [
+  [1298, 7, 106, 25], // top bar phone
+  [114, 48, 126, 80], // header logo
+  [1104, 62, 160, 38], // header phone button number
+  [550, 145, 122, 25], // announcement bar phone
+  [746, 196, 200, 126], // hero logo badge (tilted)
+  [138, 699, 156, 32], // hero phone button number
+  [1030, 812, 168, 24], // owner name on the caption card
+  [905, 55, 150, 30], // "Text Mike a photo" header button label
+  [440, 698, 150, 30], // "Text Mike a photo" hero button label
+];
 const BW = 1000, BH = 860, BTOP = 400;
 const SiteBuild: React.FC = () => {
   const t = useT();
@@ -220,12 +233,15 @@ const SiteBuild: React.FC = () => {
       <Kinetic W={WORDS} from={idx("after", idx("in"))} to={idx("website", idx("their"))} size={88} mark={["build"]}
         style={{ position: "absolute", top: 150, left: 60, right: 60 }} />
       <div style={{ position: "absolute", top: BTOP, left: (1080 - BW) / 2, opacity: Math.min(1, win * 2), transform: `translateY(${(1 - win) * 50}px)` }}>
-        <BrowserShell w={BW} h={BH} url="mikes-plumbing-riverside.vercel.app">
-          {/* 7 Dec (Nick: never show United Plumbing or Jim; our clients' names/logos may show): OUR real work, the Mike's Plumbing
+        <BrowserShell w={BW} h={BH} url={(<><span style={{ display: "inline-block", width: 290, height: 22, borderRadius: 5, background: "#141414", verticalAlign: "middle" }} />.vercel.app</>) as unknown as string} /* 7 Dec: Mike's domain under a charcoal bar (not signed yet) */>
+          {/* 7 Dec (Nick: never show United Plumbing or Jim; our clients' names/logos may show; Mike not signed yet, so his name/logo/phones are barred): OUR real work, the Mike's Plumbing
               hero (Playwright 1440 x 970 desktop capture, sharp, never blurred), fitted to the window height, slow 1.00 -> 1.04 push */}
           <div style={{ width: BW, height: BH - 70, overflow: "hidden", position: "relative", background: "#0E0E0E" }}>
-            <Img src={staticFile("real31/r10v4/mikes_desk_970.jpg")} style={{ position: "absolute", height: BH - 70, width: (BH - 70) * 1440 / 970,
-              left: (BW - (BH - 70) * 1440 / 970) / 2, top: 0, transform: `scale(${lerp(t, SITE2_A, C10, 1, 1.04)})`, transformOrigin: "35% 45%" }} />
+            <div style={{ position: "absolute", height: BH - 70, width: (BH - 70) * 1440 / 970, left: (BW - (BH - 70) * 1440 / 970) / 2, top: 0,
+              transform: `scale(${lerp(t, SITE2_A, C10, 1, 1.04)})`, transformOrigin: "35% 45%" }}>
+              <Img src={staticFile("real31/r10v4/mikes_desk_970.jpg")} style={{ width: "100%", height: "100%", display: "block" }} />
+              {MIKE_BARS.map(([x, y, w, h], i) => { const k = (BH - 70) / 970; return <div key={i} style={{ position: "absolute", left: x * k, top: y * k, width: w * k, height: h * k, background: "#141414", borderRadius: 4 }} />; })}
+            </div>
           </div>
         </BrowserShell>
       </div>
