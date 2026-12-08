@@ -59,15 +59,17 @@ time zone; the daily brief reads them in Europe/Belgrade). Owner = who must act.
 | 58 | now | Move the MindXBridge audit from PC OneDrive to Dropbox (onedrive.com) so cloud threads can read it | Nick | MindXBridge | 5 Dec | same thread 4 Dec 14:31 UTC |
 | 59 | when Nick wants IG research on the Mac | Sign in to the sukunda02 IG research account in Chrome on the MacBook | Nick | Claude Editor | 5 Dec | same thread 4 Dec 14:31 UTC |
 | 60 | when Nick has sorted his gallery | Thailand trip film: Nick puts keeper videos in a Dropbox folder and sends its name; Claude picks landscape clips with film potential | Nick, then Claude | Claude Editor | 5 Dec | project chat 3 Dec 07:21-07:30 UTC |
-| 61 | when Nick chooses (he said the morning of 6 Dec) | Review all 19 Bangkok reels in 07 DONE in one pass; Claude sorts notes into general + per-reel fixes | Nick, then Claude | Claude Editor | 6 Dec | project chat 5 Dec 09:44 + 15:13 UTC 7 Dec brief: no review received yet. |
-| 62 | now | Yes or no: may #25 show the 1st Choice truck photo with its logos covered | Nick | Claude Editor | 6 Dec | project chat 5 Dec 15:13 UTC |
+| 61 | when Nick chooses (he said the morning of 6 Dec) | Review all 19 Bangkok reels in 07 DONE in one pass; Claude sorts notes into general + per-reel fixes | Nick, then Claude | Claude Editor | 6 Dec | project chat 5 Dec 09:44 + 15:13 UTC 7 Dec brief: no review received yet. 8 Dec brief: Nick reviewed 7 Dec 09:30 UTC; all 19 fixed and back in 07 DONE 19:53 UTC; Nick does a second review 8 Dec (reminder 1:30 PM Dubai). |
+| 62 | now | Yes or no: may #25 show the 1st Choice truck photo with its logos covered | Nick | Claude Editor | 6 Dec | project chat 5 Dec 15:13 UTC 8 Dec: Nick said yes 7 Dec 13:09 UTC to showing client names/logos on hero sections (likely settles this; truck photo not named, so left open). |
 | 63 | when free | Phone screenshots of the retention graphs for the 10 reels listed in the Claude Editor thread | Nick | Claude Editor | 6 Dec | project chat 5 Dec 10:56 UTC |
 | 64 | in Dubai (Nick's plan) | Film Dubai scripts #29-#34 (2 hotel window, 2 car, 2 coffee shop; PK Reel Scripts Doc), raw to 01 RAW SHORT | Nick films, Claude edits | Claude Editor | 6 Dec | project chat 5 Dec 09:51-10:56 UTC 7 Dec brief: no Dubai raws in records yet (don't know if filmed). |
+| 65 | now | 3 calls on the fixed reels: Mike's site covered or shown in 'Who owns your website'; 1-star reply line at 19.7 s keep or re-record; cover or keep the notebook swear word | Nick | Claude Editor | 8 Dec | project chat 7 Dec 19:53 UTC |
 
 ## Done (date + proof)
 
 | Done | Item | Main thread | Proof |
 |---|---|---|---|
+| 7 Dec | Nick's 7 Dec review applied to all 19 reels (one attention block, pink/white house captions, house sfx, no music, cuts between sentences, Paul hero shown); 2nd independent review; back in 07 DONE, hash-checked | Claude Editor | commits c690314..3edcb62; project chat 19:53 UTC |
 | 5 Dec | 10 new Bangkok reels (#11-14, 17, 19, 22, 24, 25, 26) edited, reviewed and delivered to 07 DONE (19 there in total), via the Dropbox upload link Nick approved 09:44 UTC (#57); Skit 7 deleted at his word; 6 Dubai scripts #29-#34 rebuilt from research + IG stats | Claude Editor | commits 02f3012..f8f5a4f, 1fb3cc8 (upload proven, content-hash match); project chat 15:13 UTC |
 | 3 Dec | 3 Dec handoff saved (PC off 8+ days, Mike postponed, MindXBridge first, contract draft rule); 9 talking reels (#11-14, 17, 19, 22, 24, 26) cut to Nick's last good takes and checked word by word | Claude Editor / general | commits c03cc15, 38c9ecf, fab0e8c; Claude Editor thread 3 Dec 05:49 UTC |
 | 3 Dec | #52 done: Nick uploaded the 10 filmed reels (2 Dec), the #12 Herr screen recording and the #25 voiceover (3 Dec); all matched to scripts | Claude Editor | /mnt/project-files/claude-editor/batches/2026-12-02-raw-map.md; Claude Editor thread 2 Dec 19:46 + 3 Dec 03:50 UTC |
