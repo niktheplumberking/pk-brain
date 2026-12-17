@@ -1,6 +1,6 @@
 ---
 name: ig-human
-description: "Jake's generic Instagram tool (ig-human). Load ONLY when Nick types /ig-human or names ig-human. Never load it by topic: Plumber King content uses the pka-* skills, whose rules win."
+description: "Jake's generic Instagram tool (ig-human). Use for Plumber King scripting and copy work (Nick, 17 Dec), or when Nick types /ig-human. The pka-* skills' rules win where they differ."
 ---
 
 # ig-human

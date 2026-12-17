@@ -62,7 +62,7 @@ phone shot = cutaway; cut the work to the voiceover's meaning.
 
 ## Workflow
 Raw in (hash) -> probe/normalize -> transcribe -> match to script (flag lines he changed) -> mind-reader flags ->
-cut -> the reel's idea + timeline -> build (Remotion; load `remotion-best-practices`) -> music + sfx -> loudness.sh ->
+cut -> the reel's idea + timeline -> build (HyperFrames, Nick 17 Dec: `npx hyperframes`, `telemetry disable` first; ffmpeg for simple cuts) -> music + sfx -> loudness.sh ->
 self-review against a SnapInsta ref -> `pka-reel-reviewer` agent (tell it this file's intent; it checks facts, sync,
 overlaps, levels, and whether the reel looks like a template) -> export 1080x1920 30 fps H.264+AAC -> deliver.
 Commands for each step: archive, "Steps".

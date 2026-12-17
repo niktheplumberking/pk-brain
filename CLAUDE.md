@@ -10,9 +10,9 @@ Nick's personal preferences (how to talk to him) load separately from his accoun
 ## Routing: which skill or file to use (load it BEFORE starting)
 | Task (Nick's words) | Use |
 |---|---|
-| scripts, weekend/Friday batch, audits, B-roll, edu/educational, hooks, reel script | skill `pka-video-scripts` (scripts checked by agent `pka-script-reviewer`) |
+| scripts, weekend/Friday batch, audits, B-roll, edu/educational, hooks, reel script | skill `pka-video-scripts` rules (8 formats, voice, research) + the content tools below to do the work (scripts checked by agent `pka-script-reviewer`) |
 | post descriptions, captions text, "script" for a finished video | skill `pka-post-descriptions` |
-| edit the videos/reels, cut the raw footage, captions burned in, zooms, sound effects, loudness, saving the finished files | skill `pka-video-edit` (finished reel checked by agent `pka-reel-reviewer`) |
+| edit the videos/reels, cut the raw footage, captions burned in, zooms, sound effects, loudness, saving the finished files | skill `pka-video-edit` rules + HyperFrames to build (finished reel checked by agent `pka-reel-reviewer`) |
 | viral reel to break down or recreate, research, intel, find formats, ideas bank | skill `pka-content-research` |
 | long video, long-form, clips, clipping, podcast clips | skill `pka-clipping` (then each clip through `pka-video-edit`) |
 | client site, redesign, Figma, build/launch a site | skill `pka-client-site` + skill `pka-site-craft` (how to reach United/Paul quality) (+ claude-seo skills `seo-*` for SEO) |
@@ -21,10 +21,9 @@ Nick's personal preferences (how to talk to him) load separately from his accoun
 | a Jev gate/pick/score, when a skill step calls for it or Nick asks (only then; max 5 Jev calls per task) | skill `jev-judge` |
 | reverse engineer an app/binary/site capture | skill `reverse-engineer-anything` |
 | Apple-quality design, site checklist, site playbook | skills `apple-design`, `apple-website-checklist`, `plumberking-site-playbook` |
-| /ig-reel, /ig-caption and the other /ig-* commands | Jake's `ig-*` skills, ONLY when Nick calls them by name |
+| content tools (Nick, 17 Dec): ALL scripting + editing | trend research `/last30days`; scripts, hooks, captions, DMs Jake's `ig-*` skills; final copy pass humanizer / `ig-human`; edits HyperFrames (`npx hyperframes`, ffmpeg for simple cuts); motion copy `/reanimate`; styles ui-ux-pro-max. Full list: plumber-king-agency `docs/content/HANDOFF-content-tools.md`. The pka-* rules win where the tools' defaults differ. last30days, humanizer and HyperFrames load only in a session started in the plumber-king-agency repo. |
 | (never for Plumber King work unless Nick asks) | account skills `client-progress-report`, `progress-sync`: the developer's |
 
-When scripting work is underway, remind Nick once that Jake's /ig-* tools exist (his request, 16 Nov).
 
 ## Which source wins
 1. What Nick says in the current thread.

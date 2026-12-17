@@ -1,6 +1,6 @@
 ---
 name: ig-caption
-description: "Jake's generic Instagram tool (ig-caption). Load ONLY when Nick types /ig-caption or names ig-caption. Never load it by topic: Plumber King content uses the pka-* skills, whose rules win."
+description: "Jake's generic Instagram tool (ig-caption). Use for Plumber King scripting and copy work (Nick, 17 Dec), or when Nick types /ig-caption. The pka-* skills' rules win where they differ."
 ---
 
 # ig-caption

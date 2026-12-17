@@ -1,6 +1,6 @@
 ---
 name: ig-audit
-description: "Jake's generic Instagram tool (ig-audit). Load ONLY when Nick types /ig-audit or names ig-audit. Never load it by topic: Plumber King content uses the pka-* skills, whose rules win."
+description: "Jake's generic Instagram tool (ig-audit). Use for Plumber King scripting and copy work (Nick, 17 Dec), or when Nick types /ig-audit. The pka-* skills' rules win where they differ."
 ---
 
 # ig-audit

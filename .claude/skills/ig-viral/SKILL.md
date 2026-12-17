@@ -1,6 +1,6 @@
 ---
 name: ig-viral
-description: "Jake's generic Instagram tool (ig-viral). Load ONLY when Nick types /ig-viral or names ig-viral. Never load it by topic: Plumber King content uses the pka-* skills, whose rules win."
+description: "Jake's generic Instagram tool (ig-viral). Use for Plumber King scripting and copy work (Nick, 17 Dec), or when Nick types /ig-viral. The pka-* skills' rules win where they differ."
 ---
 
 # ig-viral

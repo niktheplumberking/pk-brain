@@ -1,6 +1,6 @@
 ---
 name: ig-carousel
-description: "Jake's generic Instagram tool (ig-carousel). Load ONLY when Nick types /ig-carousel or names ig-carousel. Never load it by topic: Plumber King content uses the pka-* skills, whose rules win."
+description: "Jake's generic Instagram tool (ig-carousel). Use for Plumber King scripting and copy work (Nick, 17 Dec), or when Nick types /ig-carousel. The pka-* skills' rules win where they differ."
 ---
 
 # ig-carousel

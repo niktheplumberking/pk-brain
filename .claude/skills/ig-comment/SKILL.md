@@ -1,6 +1,6 @@
 ---
 name: ig-comment
-description: "Jake's generic Instagram tool (ig-comment). Load ONLY when Nick types /ig-comment or names ig-comment. Never load it by topic: Plumber King content uses the pka-* skills, whose rules win."
+description: "Jake's generic Instagram tool (ig-comment). Use for Plumber King scripting and copy work (Nick, 17 Dec), or when Nick types /ig-comment. The pka-* skills' rules win where they differ."
 ---
 
 # ig-comment

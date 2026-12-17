@@ -1,6 +1,6 @@
 ---
 name: ig-profile
-description: "Jake's generic Instagram tool (ig-profile). Load ONLY when Nick types /ig-profile or names ig-profile. Never load it by topic: Plumber King content uses the pka-* skills, whose rules win."
+description: "Jake's generic Instagram tool (ig-profile). Use for Plumber King scripting and copy work (Nick, 17 Dec), or when Nick types /ig-profile. The pka-* skills' rules win where they differ."
 ---
 
 # ig-profile

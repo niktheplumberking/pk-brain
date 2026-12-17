@@ -1,6 +1,6 @@
 ---
 name: ig-story
-description: "Jake's generic Instagram tool (ig-story). Load ONLY when Nick types /ig-story or names ig-story. Never load it by topic: Plumber King content uses the pka-* skills, whose rules win."
+description: "Jake's generic Instagram tool (ig-story). Use for Plumber King scripting and copy work (Nick, 17 Dec), or when Nick types /ig-story. The pka-* skills' rules win where they differ."
 ---
 
 # ig-story

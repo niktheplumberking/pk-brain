@@ -313,8 +313,9 @@ script is delivered.
 - Spares such as United before/after still need Jim's OK (section 7).
 
 ## 13. Other skills
-- Jake's 13 ig-* skills exist (ig-reel, ig-caption, ig-viral, ig-human and others); remind Nick they're available when working on
-  scripting; never apply their hashtag/beat-sheet/comment-ask defaults over these rules.
+- Tools (Nick, 17 Dec): write with Jake's ig-* skills (ig-reel, ig-caption, ig-viral...), research trends with /last30days,
+  final pass with humanizer / ig-human. These rules (8 formats, voice, research, lengths) win over the tools' defaults
+  (hashtags, beat sheets, comment asks). Tool list: plumber-king-agency docs/content/HANDOFF-content-tools.md.
 - If an ig-* tool (hookscore, beats, humanize, detect) is used, run it privately and use it to improve the
   script; don't paste its output unless Nick asks. Ignore hookscore's low marks on audit openers: accuracy
   to the screen comes first.

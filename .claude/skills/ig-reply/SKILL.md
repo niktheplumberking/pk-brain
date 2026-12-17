@@ -1,6 +1,6 @@
 ---
 name: ig-reply
-description: "Jake's generic Instagram tool (ig-reply). Load ONLY when Nick types /ig-reply or names ig-reply. Never load it by topic: Plumber King content uses the pka-* skills, whose rules win."
+description: "Jake's generic Instagram tool (ig-reply). Use for Plumber King scripting and copy work (Nick, 17 Dec), or when Nick types /ig-reply. The pka-* skills' rules win where they differ."
 ---
 
 # ig-reply

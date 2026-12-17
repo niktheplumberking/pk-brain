@@ -1,6 +1,6 @@
 ---
 name: ig-repurpose
-description: "Jake's generic Instagram tool (ig-repurpose). Load ONLY when Nick types /ig-repurpose or names ig-repurpose. Never load it by topic: Plumber King content uses the pka-* skills, whose rules win."
+description: "Jake's generic Instagram tool (ig-repurpose). Use for Plumber King scripting and copy work (Nick, 17 Dec), or when Nick types /ig-repurpose. The pka-* skills' rules win where they differ."
 ---
 
 # ig-repurpose
